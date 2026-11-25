@@ -279,6 +279,18 @@ const PARAMS=[
   prm('Critters','crPoll','Pollination multiplier',1,0,20,.05,'Scale pollination probability on contact.'),
   prm('Critters','crHunt','Hunting on',1,0,1,1,'Allow targeting and eating smaller critters.'),
   prm('Critters','crDrain','Energy drain',.35,0,50,.05,'Energy used per simulated second.'),
+  prm('Critters','crShoalSize','Sweep shoal size',6,1,128,1,'Same-species neighbours within 12 cells needed to start a sweep; excludes self.'),
+  prm('Critters','crSweepChance','Sweep chance per tick',.004,0,1,.001,'Sweep-start probability per tick in a qualifying shoal; nearby sweeps multiply it by five.'),
+  prm('Critters','crSweepCooldown','Sweep cooldown (s)',4,0,120,.25,'Simulated seconds of rest after a sweep.'),
+  prm('Critters','crExcavateMult','Excavator gust multiplier',1,0,10,.1,'Scales excavator gust impulses; zero disables gusts but not occasional digging.'),
+  prm('Critters','crBloomBoost','Bloom boost',1,0,50,.05,'Extra spawn weighting from available food biomass.'),
+  prm('Critters','crOutbreak','Outbreak threshold',.03,0,1,.001,'Plant fraction that triggers emergency grazer spawning.'),
+  prm('Underwater fire','fireOn','Underwater fire',1,0,1,1,'Enable cold fire after grazing. Turning it off extinguishes existing fires.'),
+  prm('Underwater fire','fireChance','Ignition chance',.08,0,1,.01,'Chance of ignition per eaten vine cell.'),
+  prm('Underwater fire','fireFuel','Cells per ignition',220,1,4096,1,'Maximum cells ignited by one fire, including its starting cell.'),
+  prm('Underwater fire','fireSpread','Spread chance',.35,0,1,.01,'Chance per eligible neighbour tried, with at most two tries per burning cell per tick.'),
+  prm('Underwater fire','fireDuration','Burn duration',40,1,255,1,'Physics ticks before a burning cell is consumed.'),
+  prm('Underwater fire','fireMaxActive','Simultaneous fires',6,0,64,1,'Maximum number of separate ignitions still burning.'),
 ];
 const PARAM_BY_KEY=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
 const DEF=Object.fromEntries(PARAMS.map(p=>[p.k,p.d]));
@@ -474,6 +486,8 @@ function allocate(w,h){
   gene=new Uint8Array(N);vx=new Float32Array(N);vy=new Float32Array(N);moved=new Uint32Array(N);
   cvs.width=W;cvs.height=H;ctx.imageSmoothingEnabled=false;
   img=ctx.createImageData(W,H);data=img.data;
+  burnReset();
+  burnTimer=new Uint8Array(N);
   plasmaColWave=new Float32Array(W);
   plasmaRowWave=new Float32Array(H);
   plasmaRadIndex=new Uint16Array(N);
@@ -520,15 +534,115 @@ function swap(a,b){let q=world[a];world[a]=world[b];world[b]=q;q=age[a];age[a]=a
 function set(x,y,t,g=0){if(inb(x,y)){const i=ix(x,y);world[i]=t;age[i]=wet[i]=sun[i]=vx[i]=vy[i]=0;gene[i]=g;}}
 function put(x,y,t,g){if(inb(x,y)&&world[ix(x,y)]===EMPTY)set(x,y,t,g);}
 
+// ---------- underwater fire (Sol): bounded cold burn along connected vines ----------
+let burnTimer=new Uint8Array(0);
+const burnActive=[],burnOwner=[],burnMaterial=[];
+const burnCandidates=new Int32Array(8);
+let burnFireCount=0;
+
+function burnIsVine(t){return t===VINE||t===TENDRIL;}
+function burnDuration(){return Math.max(1,Math.min(255,P.fireDuration|0));}
+
+function burnReset(){
+  for(let k=0;k<burnActive.length;k++)burnTimer[burnActive[k]]=0;
+  burnActive.length=burnOwner.length=burnMaterial.length=0;
+  burnFireCount=0;
+}
+
+function burnAdd(i,fire,duration){
+  --fire.fuel;
+  ++fire.live;
+  burnTimer[i]=duration;
+  burnActive.push(i);
+  burnOwner.push(fire);
+  burnMaterial.push(world[i]);
+}
+
+function burnRemove(k){
+  burnTimer[burnActive[k]]=0;
+  const fire=burnOwner[k];
+  if(--fire.live===0)--burnFireCount;
+  const last=burnActive.length-1;
+  if(k!==last){
+    burnActive[k]=burnActive[last];
+    burnOwner[k]=burnOwner[last];
+    burnMaterial[k]=burnMaterial[last];
+  }
+  burnActive.pop();burnOwner.pop();burnMaterial.pop();
+}
+
+function burnIgnite(x,y){
+  if(!P.fireOn||burnFireCount>=(P.fireMaxActive|0)||!inb(x,y))return false;
+  const i=ix(x,y);
+  const fuel=Math.min(4096,P.fireFuel|0);
+  if(fuel<1||burnTimer[i]||!burnIsVine(world[i])||Math.random()>=P.fireChance)return false;
+  ++burnFireCount;
+  burnAdd(i,{fuel,live:0},burnDuration());
+  if(Math.random()<.15)toast('A vine flares with cold blue fire.');
+  return true;
+}
+
+function burnSpread(x,y,fire,duration){
+  let n=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if((!dx&&!dy)||!inb(x+dx,y+dy))continue;
+    const j=ix(x+dx,y+dy);
+    if(!burnTimer[j]&&burnIsVine(world[j]))burnCandidates[n++]=j;
+  }
+  // Draw at most two eligible neighbours, without replacement.
+  for(let tries=0;tries<2&&n>0&&fire.fuel>0;tries++){
+    const pick=(Math.random()*n)|0;
+    const j=burnCandidates[pick];
+    burnCandidates[pick]=burnCandidates[--n];
+    if(Math.random()<P.fireSpread)burnAdd(j,fire,duration);
+  }
+}
+
+function burnTick(){
+  if(!burnActive.length)return;
+  if(!P.fireOn){burnReset();return;}
+  const duration=burnDuration();
+  // Walking backward keeps swap-removals safe and defers new embers to the next tick.
+  for(let k=burnActive.length-1;k>=0;k--){
+    const i=burnActive[k];
+    if(world[i]!==burnMaterial[k]){burnRemove(k);continue;}
+    const left=--burnTimer[i];
+    const fire=burnOwner[k];
+    if(left&&(fire.fuel<=0||P.fireSpread<=0))continue;
+    const x=i%W,y=(i-x)/W;
+    if(left){
+      burnSpread(x,y,fire,duration);
+    }else{
+      set(x,y,EMPTY);
+      // Ash: occasionally a seed drifts up into the water above.
+      if(y>0&&world[ix(x,y-1)]===WATER&&Math.random()<.02)set(x,y-1,SEED);
+      burnRemove(k);
+    }
+  }
+}
+
 // ---------- critters (entities, not grid cells) ----------
-// Species catalogue designed by Luna. Batch A (ids 1-6) is appended when it arrives.
+// Species catalogue designed by Luna.
 const CRITTER_SPECIES=[
+  {id: "mossmunch", name: "Nibblebyte", kind: "swimmer", sprite: ["..b..", ".aba.", "abacb", ".aaa."], palette: {a: "#77e36f", b: "#d5ff75", c: "#185b6a"}, speed: 0.34, turnRate: 0.18, spawnWeight: 3, maxCount: 12, lifespanSec: 210, schooling: 0.4, currentFollow: 0.25, depth: [0.5, 0.9], eats: ["FROND", "PETAL", "VINE"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "graze", effectRate: 0.42, blurb: "Vacuum-mops kelp, then flees anything with more teeth than pixels."},
+  {id: "bloomboing", name: "Bloomboing", kind: "swimmer", sprite: ["..b..", ".bcb.", "abacb", ".aaa."], palette: {a: "#f75fba", b: "#b679ff", c: "#fff27a"}, speed: 0.42, turnRate: 0.24, spawnWeight: 3, maxCount: 10, lifespanSec: 180, schooling: 0.65, currentFollow: 0.35, depth: [0.15, 0.65], eats: ["SEED", "POD"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "pollinate", effectRate: 0.58, blurb: "Pollinates at speed; considers every seed a tiny dance partner."},
+  {id: "driftjelly", name: "Driftjelly", kind: "drifter", sprite: ["..bbb..", ".baaab.", "baaaacb", ".a.a.a.", "..b.b.."], palette: {a: "#58e6dd", b: "#9b67ff", c: "#f7e879"}, speed: 0.08, turnRate: 0.04, spawnWeight: 3, maxCount: 6, lifespanSec: 300, schooling: 0.08, currentFollow: 0.9, depth: [0.1, 0.8], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A slow-motion snack sieve with excellent tentacle posture."},
+  {id: "scuttlebot", name: "Scuttlebot", kind: "crawler", sprite: ["..ab.", ".abca", "abcbc", ".a.a."], palette: {a: "#32f4d0", b: "#c8ff5e", c: "#ff62d5"}, speed: 0.17, turnRate: 0.14, spawnWeight: 1.0, maxCount: 8, lifespanSec: 180, schooling: 0.12, currentFollow: 0.18, depth: [0.86, 1.0], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "Its legs are mostly decorative; the crumbs aren't."},
+  {id: "coilviper", name: "Coilviper", kind: "swimmer", sprite: ["...ab..", "..abcac", "abcabca", ".a...a."], palette: {a: "#45d5ff", b: "#9374ff", c: "#ff4fa3"}, speed: 0.38, turnRate: 0.2, spawnWeight: 0.8, maxCount: 3, lifespanSec: 220, schooling: 0.1, currentFollow: 0.32, depth: [0.22, 0.72], eats: ["mossmunch", "bloomboing", "pixelfry", "sparkshrimp"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A spring-loaded noodle with snack-sized ambitions."},
+  {id: "glitchgator", name: "Glitchgator", kind: "swimmer", sprite: ["..a.a....", "abcabcab.", ".abcabcab", "..bcbcbca", "..a...a.."], palette: {a: "#6eff9f", b: "#7b58ff", c: "#ff6bdb"}, speed: 0.12, turnRate: 0.07, spawnWeight: 0.35, maxCount: 1, lifespanSec: 300, schooling: 0, currentFollow: 0.24, depth: [0.16, 0.9], eats: ["coilviper", "mossmunch", "scuttlebot"], fleesFrom: [], plantEffect: "none", effectRate: 0, blurb: "Slow as kelp, relentless as a pop-up."},
   { id: "pixelfry", name: "Pixelfry", kind: "swimmer", sprite: ["..b..", "abacc", "..b.."], palette: { a: "#59f2d0", b: "#ff5aa8", c: "#fff09c" }, speed: 0.62, turnRate: 0.34, spawnWeight: 3, maxCount: 24, lifespanSec: 360, schooling: 0.85, currentFollow: 0.28, depth: [0.12, 0.62], eats: ["BLOOM", "PETAL"], fleesFrom: ["coilviper"], plantEffect: "pollinate", effectRate: 0.58, blurb: "A school of neon commas, all fleeing the same typo." },
   { id: "grubzilla", name: "Grubzilla", kind: "burrower", sprite: ["...b...", "abaccc.", "aabcccc", "..abcc."], palette: { a: "#80ff6b", b: "#974cff", c: "#ffc857" }, speed: 0.13, turnRate: 0.08, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.92, 1], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.22, blurb: "Digs for SEED and occasionally unearths an ancient patch note." },
   { id: "lanternsnail", name: "Lanternsnail", kind: "crawler", sprite: ["..b.c..", ".abca..", "abbbccc", "..aaaa."], palette: { a: "#ffb66e", b: "#bd7dff", c: "#8dfcf2" }, speed: 0.07, turnRate: 0.035, spawnWeight: 3, maxCount: 10, lifespanSec: 2600, schooling: 0, currentFollow: 0.05, depth: [0.87, 1], eats: ["CORAL", "FUNGUS"], fleesFrom: [], plantEffect: "graze", effectRate: 0.22, blurb: "Grazes CORAL one pixel at a time; calls it fine dining." },
   { id: "voidwhale", name: "Voidwhale", kind: "drifter", sprite: ["b........", ".abbbcc..", ".abbbccc.", "abbbcccac", "b........"], palette: { a: "#74f8ff", b: "#8b5dff", c: "#ffd36f" }, speed: 0.06, turnRate: 0.025, spawnWeight: 0.2, maxCount: 1, lifespanSec: 7200, schooling: 0, currentFollow: 0.86, depth: [0.04, 0.56], eats: ["BLOOM"], fleesFrom: [], plantEffect: "pollinate", effectRate: 0.72, blurb: "Rare as a clean server log; politely pollinates the neighborhood." },
   { id: "sparkshrimp", name: "Sparkshrimp", kind: "swimmer", sprite: ["....c.", "..abcc", "ababc.", ".abc.."], palette: { a: "#8dff68", b: "#ff64c7", c: "#fff27a" }, speed: 0.46, turnRate: 0.27, spawnWeight: 3, maxCount: 14, lifespanSec: 540, schooling: 0.25, currentFollow: 0.38, depth: [0.3, 0.84], eats: ["GLOW"], fleesFrom: ["coilviper"], plantEffect: "graze", effectRate: 0.32, blurb: "Steals GLOW and leaves tiny neon footprints, never receipts." },
   { id: "crystalcrab", name: "Crystalcrab", kind: "crawler", sprite: ["..b.c..", ".abccc.", "aabbccc", "b.b.bcc"], palette: { a: "#68e8ff", b: "#a96dff", c: "#f7fbff" }, speed: 0.16, turnRate: 0.12, spawnWeight: 3, maxCount: 8, lifespanSec: 1600, schooling: 0, currentFollow: 0.05, depth: [0.86, 1], eats: ["CRYSTAL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.28, blurb: "Polishes CRYSTAL with its claws, then invoices the moon." },
+  // Excavators (Sol flex): burrowers that fling loose material in gusts.
+  { id: "quasarmole", name: "Quasarmole", kind: "burrower", sprite: ["..bb...", ".abbcc.", "aabbccc", ".b.b.b."], palette: { a: "#ffc477", b: "#fa83bc", c: "#e5ffff" }, speed: 0.12, turnRate: 0.14, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 3, force: 2.4, period: 2.8 }, blurb: "Excavates tiny wormholes. Mostly finds sand." },
+  { id: "ionbadger", name: "Ionbadger", kind: "burrower", sprite: ["...bb....", "..aabbc..", ".aaabbccc", "aabbbbbc.", "..b...b.."], palette: { a: "#9ef5d0", b: "#b5a0ff", c: "#fff2a1" }, speed: 0.10, turnRate: 0.10, spawnWeight: 2, maxCount: 4, lifespanSec: 1800, schooling: 0, currentFollow: 0, depth: [0.88, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 4, force: 3.2, period: 4.0 }, blurb: "Runs a particle accelerator with absolutely no planning permission." },
+  { id: "orbitgrub", name: "Orbitgrub", kind: "burrower", sprite: ["..bc.", "aabcc", ".b.b."], palette: { a: "#ffd98a", b: "#74ddff", c: "#fff7ed" }, speed: 0.17, turnRate: 0.18, spawnWeight: 4, maxCount: 8, lifespanSec: 1100, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 2, force: 1.8, period: 1.9 }, blurb: "Believes every pebble deserves a brief space programme." },
+  // Vine clearers (Terra): mostly outbreak-driven.
+  { id: "vinevac", name: "Vinevac Swarm", kind: "swimmer", sprite: [".ab..", "abcca", ".ab.."], palette: { a: "#71fff0", b: "#b78cff", c: "#f6d9ff" }, speed: 0.42, turnRate: 0.22, spawnWeight: 0.6, maxCount: 30, lifespanSec: 1000, schooling: 0.9, currentFollow: 0.3, depth: [0.05, 0.9], eats: ["VINE", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.9, blurb: "Tiny vacuum drones that turn runaway vines into tasteful negative space." },
+  { id: "thornmower", name: "Thornmower Mk. II", kind: "crawler", sprite: [".ab...", "abcca.", "a...c."], palette: { a: "#d8ff75", b: "#ffb85c", c: "#f7edff" }, speed: 0.12, turnRate: 0.16, spawnWeight: 0.35, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.85, 1], eats: ["VINE", "THORN", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.8, blurb: "A cheerful hedge-trimmer rover with a plasma mower deck and no reverse gear." },
 ];
 const CRITTER_SPECIES_EXAMPLE=[
   {
@@ -598,32 +712,105 @@ function crPixelIndex(s,x,y,left,p){
 
 // Return the supported anchor row or NaN. Probe only the two feet and
 // midpoint; search a bounded step height rather than scanning a column.
-function crSurface(s,x,y,reach){
-  const mid=Math.floor(x),lo=mid-s.ox,hi=mid+s.right;
-  const start=Math.floor(y);
-  let row=start+s.bottom;
-  if(lo<0||hi>=W||row<0||row>=H)return NaN;
-  const solid=r=>r>=H||!crOpen(world[ix(lo,r)])||
-    !crOpen(world[ix(mid,r)])||!crOpen(world[ix(hi,r)]);
-  let n=0;
-  if(solid(row)){
-    while(row>0&&solid(row)&&n<reach){row--;n++;}
-    if(solid(row))return NaN;
-  }else{
-    while(!solid(row+1)&&n<reach){row++;n++;}
-    if(!solid(row+1))return NaN;
+// Row flags: 0 = open, 1 = climbable plant, 2 = other obstruction.
+const crCellFlags=Uint8Array.from({length:256},(_,t)=>
+  crOpen(t)?0:t!==SEED&&crPlants.has(t)?1:2);
+const crPairFlags=Uint8Array.from({length:65536},(_,v)=>
+  crCellFlags[v&255]|crCellFlags[v>>>8]);
+
+let crViewedWorld,crGridView;
+function crFourFlags(i){
+  const v=crGridView.getUint32(i,true);
+  return crPairFlags[v&65535]|crPairFlags[v>>>16];
+}
+
+// Exact span test. A seven-cell foot row takes two unaligned loads;
+// the overlapping byte is harmless because flags are ORed.
+function crRowFlags(x,y,w){
+  if(x<0||x+w>W||y<0||y>=H)return 2;
+  let i=ix(x,y);
+  if(w===1)return crCellFlags[world[i]];
+  if(crViewedWorld!==world){
+    crViewedWorld=world;
+    crGridView=new DataView(world.buffer,world.byteOffset,world.byteLength);
   }
-  return row-s.bottom>=s.oy?row-s.bottom:NaN;
+  if(w<=3)return crPairFlags[crGridView.getUint16(i,true)]|
+    (w===3?crCellFlags[world[i+2]]:0);
+  const last=i+w-4;
+  let flags=0;
+  for(;i<last;i+=4)flags|=crFourFlags(i);
+  return flags|crFourFlags(last);
+}
+
+function crHardBox(s,bx,by){
+  const x=bx-s.ox;
+  for(let y=by-s.oy;y<=by+s.bottom;y++){
+    if(crRowFlags(x,y,s.w)&2)return true;
+  }
+  return false;
+}
+
+// Placement query only. Walking does not search for, or snap to, a row.
+function crSurface(s,x,y,reach){
+  const bx=Math.floor(x),lo=bx-s.ox;
+  let by=Math.floor(y);
+  if(lo<0||lo+s.w>W)return NaN;
+  for(let n=0;n<=reach;n++){
+    const foot=by+s.bottom;
+    if(foot<0||foot>=H)return NaN;
+    if(crRowFlags(lo,foot,s.w)){
+      by--;
+    }else if(crRowFlags(lo,foot+1,s.w)){
+      if(by<s.oy)return NaN;
+      if(!crHardBox(s,bx,by))return by;
+      by--;
+    }else{
+      by++;
+    }
+  }
+  return NaN;
+}
+
+function crDeflect(c,dx,dy,wallX,wallY){
+  const h=Math.atan2(wallY?-dy:dy,wallX?-dx:dx);
+  c.heading=c.wander=h;
+  c.bend=c.bendGoal=0;
+  c.speed*=.55;
+  c.avoid=30;
+  c.leg=0;
+  c.rest=90+rand(121);
+}
+
+function crUpdateFace(c,wallFace){
+  if(c.faceLock>0)c.faceLock--;
+  const dir=wallFace||(Math.abs(c.vx)>.005?Math.sign(c.vx):0);
+  if(!dir||dir===c.facing){
+    c.reverseTicks=0;
+  }else{
+    c.reverseTicks++;
+    if(!c.faceLock&&(wallFace||c.reverseTicks>=18)){
+      c.facing=dir;
+      c.reverseTicks=0;
+      c.faceLock=18;
+    }
+  }
 }
 
 function crSpawn(){
   const counts=new Map();
   for(const c of crActors)counts.set(c.s,(counts.get(c.s)||0)+1);
+  const filter=crSpawn.foodFilter;
+  const census=globalThis.crCensus;
   let s=null,total=0;
   for(const t of crTypes){
-    if(t.w>W||t.h>H||(counts.get(t)||0)>=t.maxCount||t.spawnWeight<=0)continue;
-    total+=t.spawnWeight;
-    if(Math.random()*total<t.spawnWeight)s=t;
+    if(t.w>W||t.h>H||(counts.get(t)||0)>=t.maxCount||t.spawnWeight<=0||(filter&&!filter(t)))continue;
+    // Outbreak weighting: species whose food is abundant arrive more often.
+    let food=0;
+    if(census)for(const material of t.food)food+=census[material]||0;
+    const abundance=Math.min(1+P.crBloomBoost*20,Math.max(1,1+P.crBloomBoost*(food/N)*100));
+    const weight=t.spawnWeight*abundance;
+    total+=weight;
+    if(Math.random()*total<weight)s=t;
   }
   if(!s)return;
   const leftEdge=rand(2)===0, x=leftEdge?s.ox:W-1-s.right;
@@ -647,7 +834,10 @@ function crSpawn(){
   }
   const heading=leftEdge?0:Math.PI;
   crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,
-    noise:0,fade:0,dead:false,next:-1,prey:null,rolled:false});
+    facing:leftEdge?1:-1,reverseTicks:0,faceLock:0,speed:0,
+    wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,
+    leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
+    fade:0,dead:false,next:-1,prey:null,rolled:false});
   if(!crSeen.has(s.id)){crSeen.add(s.id);toast(s.name+': '+s.blurb);}
 }
 
@@ -712,9 +902,39 @@ function crSteer(c,currentsActive){
     if(d2<best){best=d2;tx=dx;ty=dy;}
   }
 
-  c.noise=.88*c.noise+.12*(Math.random()*2-1);
-  const wander=c.heading+c.noise*1.6;
-  let sx=.8*Math.cos(wander),sy=.8*Math.sin(wander);
+  const ground=s.kind==='crawler',urgent=!!(fx||fy||best<Infinity);
+  const v=s.speed*P.crSpeed;
+  const top=clamp(s.depth[0]*(H-1),s.oy,H-1-s.bottom);
+  const bottom=clamp(s.depth[1]*(H-1),top,H-1-s.bottom);
+
+  // Slow, low-frequency wander: the heading bend drifts toward a new goal every few seconds.
+  if(--c.bendTicks<=0){
+    c.bendTicks=90+rand(151);
+    c.bendGoal=(Math.random()*2-1)*Math.min(.012,.45*s.turnRate);
+  }
+  c.bend+=.025*(c.bendGoal-c.bend);
+  c.wander=(c.wander+c.bend)%crTau;
+  let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander);
+
+  // Occasional long roaming legs toward a waypoint across the tank.
+  if(!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
+    const span=W-1-s.right-s.ox;
+    const far=.65+.35*Math.random();
+    c.goalX=s.ox+span*(c.x<s.ox+span*.5?far:1-far);
+    c.goalY=top+Math.random()*(bottom-top);
+    const dist=Math.hypot(c.goalX-c.x,ground?0:c.goalY-c.y);
+    c.leg=120+Math.ceil(2*dist/Math.max(.02,v));
+  }
+  if(c.leg){
+    const gx=c.goalX-c.x,gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
+    if(--c.leg===0||d<2){
+      c.leg=0;
+      c.rest=180+rand(421);
+      c.wander=c.heading;
+    }else if(!urgent){
+      sx+=2.2*gx/d;sy+=2.2*gy/d;
+    }
+  }
   if(school){
     const k=s.schooling/school;
     sx+=k*(1.4*ax+cx/7);sy+=k*(1.4*ay+cy/7);
@@ -727,14 +947,26 @@ function crSteer(c,currentsActive){
     const k=5/Math.hypot(fx,fy);
     sx=fx*k;sy=fy*k;
   }
-  const top=s.depth[0]*(H-1),bottom=s.depth[1]*(H-1);
-  sy+=clamp((clamp(c.y,top,bottom)-c.y)*.3,-3,3);
   sx+=.38*(Math.max(0,5-(c.x-s.ox))-Math.max(0,5-(W-1-s.right-c.x)));
-  sy+=.38*(Math.max(0,5-(c.y-s.oy))-Math.max(0,5-(H-1-s.bottom-c.y)));
-  const delta=Math.atan2(sy,sx)-c.heading;
-  c.heading+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-s.turnRate,s.turnRate);
-  const v=s.speed*P.crSpeed;
-  c.dx=v*Math.cos(c.heading);c.dy=v*Math.sin(c.heading);
+  if(ground){
+    // Crawlers steer horizontally only, so their heading never tips toward vertical.
+    sy=0;
+    if(Math.abs(sx)<.08)sx=Math.cos(c.heading)<0?-1:1;
+  }else{
+    sy+=clamp((clamp(c.y,top,bottom)-c.y)*.3,-3,3);
+    sy+=.38*(Math.max(0,5-(c.y-s.oy))-Math.max(0,5-(H-1-s.bottom-c.y)));
+  }
+
+  let target=(sx||sy)?Math.atan2(sy,sx):c.heading;
+  if(c.avoid>0){c.avoid--;target=c.wander;}
+  const delta=target-c.heading;
+  const err=Math.atan2(Math.sin(delta),Math.cos(delta));
+  c.heading+=clamp(err*(urgent?.7:.14),-s.turnRate,s.turnRate);
+  // Ease speed toward the desired cruise; fleeing and hunting respond faster.
+  const cruise=v*(urgent?1:1-.25*Math.abs(err)/Math.PI);
+  c.speed+=(cruise-c.speed)*(urgent?.4:.08);
+  c.dx=c.speed*Math.cos(c.heading);
+  c.dy=ground?0:c.speed*Math.sin(c.heading);
   if(currentsActive&&s.currentFollow){
     const x=Math.floor(c.x),y=Math.floor(c.y),i=ix(x,y);
     const diag=P.plasmaFd*currentDiagCos[x+y];
@@ -756,6 +988,21 @@ function crTouch(c,i){
     if(Math.random()>=s.effectRate*P.crGraze)return;
     if(t===BLOOM)set(x,y,FROND,gene[i]);
     else set(x,y,EMPTY);
+    if(t===VINE||t===TENDRIL){
+      // Dense vine meshes: also bite up to two connected cells of the same material.
+      const nearby=[];
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx,ny=y+dy;
+        if((dx||dy)&&inb(nx,ny)&&world[ix(nx,ny)]===t)nearby.push([nx,ny]);
+      }
+      for(let n=0;n<2&&nearby.length;n++){
+        const j=(Math.random()*nearby.length)|0;
+        const [nx,ny]=nearby.splice(j,1)[0];
+        if(Math.random()<s.effectRate*P.crGraze)set(nx,ny,EMPTY);
+      }
+      // The bitten cell is gone, so any underwater fire starts on a surviving neighbour.
+      for(const [nx,ny] of nearby)if(world[ix(nx,ny)]===t){burnIgnite(nx,ny);break;}
+    }
   }else if(s.plantEffect==='pollinate'){
     c.rolled=true;
     if(Math.random()>=s.effectRate*P.crPoll)return;
@@ -782,54 +1029,242 @@ function crSwapGrain(a,b){
   }
 }
 
+// Shoal sweeps (Sol flex): big enough schools carve an arc through plants together.
+function crShoalSweep(c){
+  const s=c.s;
+  if(s.schooling<.5||(s.plantEffect!=='graze'&&s.plantEffect!=='pollinate'))return;
+  const dt=1/Math.max(1,P.simHz);
+  c.crSweepCooldown=Math.max(0,(c.crSweepCooldown||0)-dt);
+  let sw=c.crSweep;
+
+  if(!sw){
+    if(c.crSweepCooldown>0||!crCols||!crHeads.length)return;
+
+    // Reject most ticks before doing any bucket work.
+    const chance=clamp(P.crSweepChance,0,1),roll=Math.random();
+    if(roll>=Math.min(1,chance*5))return;
+
+    const needed=Math.max(1,Math.round(P.crShoalSize));
+    const rows=Math.ceil(crHeads.length/crCols);
+    // Buckets precede movement: pad by one bucket, then test current positions.
+    const bx0=Math.max(0,Math.floor((c.x-12)/16)-1);
+    const bx1=Math.min(crCols-1,Math.floor((c.x+12)/16)+1);
+    const by0=Math.max(0,Math.floor((c.y-12)/16)-1);
+    const by1=Math.min(rows-1,Math.floor((c.y+12)/16)+1);
+    let count=0,together=false;
+    neighbours:
+    for(let by=by0;by<=by1;by++)for(let bx=bx0;bx<=bx1;bx++){
+      for(let j=crHeads[bx+by*crCols];j!==-1;j=crActors[j].next){
+        const n=crActors[j];
+        if(n===c||n.dead||n.fade||n.s.id!==s.id)continue;
+        const dx=n.x-c.x,dy=n.y-c.y;
+        if(dx*dx+dy*dy>144)continue;
+        count++;
+        if(n.crSweep)together=true;
+        if(count>=needed&&together)break neighbours;
+      }
+    }
+    if(count<needed||roll>=Math.min(1,chance*(together?5:1)))return;
+
+    const speed=Math.hypot(c.vx,c.vy);
+    const ux=speed>1e-6?c.vx/speed:Math.cos(c.heading);
+    const uy=speed>1e-6?c.vy/speed:Math.sin(c.heading);
+    sw=c.crSweep={
+      x:c.x,y:c.y,ux,uy,side:Math.random()<.5?-1:1,
+      time:0,step:0,changed:0,seen:new Set()
+    };
+  }
+
+  sw.time+=dt;
+  const last=Math.min(10,Math.floor(sw.time*20));
+  const rate=s.effectRate*(s.plantEffect==='graze'?P.crGraze:P.crPoll);
+
+  // Eleven stations along a radius-10 arc; three cells across.
+  // At most six candidate cells per tick, with twelve changes per sweep.
+  for(let budget=0;budget<2&&sw.step<=last&&sw.changed<12;budget++){
+    const angle=sw.step++/10,sn=Math.sin(angle),cs=Math.cos(angle);
+    const across=sw.side*10*(1-cs);
+    const px=sw.x+sw.ux*10*sn-sw.uy*across;
+    const py=sw.y+sw.uy*10*sn+sw.ux*across;
+    const nx=-sw.side*sw.ux*sn-sw.uy*cs;
+    const ny=-sw.side*sw.uy*sn+sw.ux*cs;
+    for(let band=-1;band<=1&&sw.changed<12;band++){
+      const x=Math.round(px+nx*band),y=Math.round(py+ny*band);
+      if(!inb(x,y))continue;
+      const i=ix(x,y);
+      if(sw.seen.has(i))continue;
+      sw.seen.add(i);
+      const t=world[i];
+      if(!crPlants.has(t))continue;
+      if(s.plantEffect==='graze'){
+        if(!s.food.has(t)||Math.random()>=rate)continue;
+        if(t===BLOOM)set(x,y,FROND,gene[i]);
+        else set(x,y,EMPTY);
+      }else{
+        if(t!==FROND||Math.random()>=rate)continue;
+        set(x,y,BLOOM,gene[i]);
+      }
+      sw.changed++;
+      score++;
+      c.energy=Math.min(36,c.energy+2);
+    }
+  }
+
+  // Stay visibly "in a sweep" to neighbours even after hitting the change cap.
+  if(sw.time>=.5){
+    c.crSweep=null;
+    c.crSweepCooldown=Math.max(0,P.crSweepCooldown);
+    if(sw.changed&&Math.random()<.04){
+      toast(s.plantEffect==='graze'
+        ?`A ${s.name} shoal mows the frond meadow.`
+        :`A ${s.name} shoal paints the meadow in blooms.`);
+    }
+  }
+}
+
+// Excavators (Sol flex): periodic wind-like gusts that fling nearby loose material.
+function crExcavate(c){
+  const e=c.s.excavate;
+  if(!e)return;
+  const dt=1/Math.max(1,P.simHz),period=Math.max(.05,e.period);
+  if(c.crExcavateIn==null)c.crExcavateIn=period*(.7+Math.random()*.6);
+  c.crExcavateIn-=dt;
+  if(c.crExcavateIn>0)return;
+  c.crExcavateIn=period*(.7+Math.random()*.6);
+
+  const facing=(c.facing|| (Math.cos(c.heading)<0?-1:1));
+  const gx=Math.floor(c.x),gy=Math.floor(c.y);
+  const gain=Math.max(0,P.crExcavateMult);
+  if(gain>0){
+    const saved=[
+      P.windRadius,P.brush,P.windClick,
+      P.windCurl,P.windLift,P.windRise
+    ];
+    try{
+      P.windRadius=Math.max(1,Math.round(e.radius));
+      P.brush=0;
+      P.windClick=Math.max(0,e.force)*gain;
+      P.windCurl*=gain;
+      P.windLift*=gain;
+      P.windRise*=gain;
+      blow(gx,gy,facing*.6,-1,true);
+    }finally{
+      [
+        P.windRadius,P.brush,P.windClick,
+        P.windCurl,P.windLift,P.windRise
+      ]=saved;
+    }
+  }
+
+  if(Math.random()<.3){
+    const y=gy+rand(2),front=gx+facing,back=gx-facing;
+    if(inb(front,y)&&inb(back,y)){
+      const a=ix(front,y),b=ix(back,y),t=world[a];
+      if((t===SOIL||t===SAND)&&crOpen(world[b]))crSwapGrain(a,b);
+    }
+  }
+}
+
+// Crawler locomotion: walks along terrain, climbs plant faces, eases vertically (no row snapping).
+function crWalk(c,left,tip){
+  const s=c.s,ax=Math.floor(c.x),ay=Math.floor(c.y),foot=ay+s.bottom;
+  const dx=clamp(c.dx,-1,1),dir=Math.sign(dx);
+  let nx=c.x+dx,bx=Math.floor(nx),wall=0,rise=false;
+
+  if(bx<s.ox||bx>W-1-s.right){
+    wall=-dir;
+    nx=c.x;bx=ax;
+  }else{
+    crTouch(c,crPixelIndex(s,nx,c.y,left,tip));
+    if(bx!==ax){
+      // Only the entering column can present a new side obstacle.
+      const edge=dir>0?bx+s.right:bx-s.ox;
+      for(let r=foot;r>=ay-s.oy;r--){
+        const f=crCellFlags[world[ix(edge,r)]];
+        if(!f)continue;
+        // Step up a low terrain lip. A taller hard face is a wall,
+        // not a vine. A plant face can be ascended over many ticks.
+        if((f&2)&&r<foot-1){wall=-dir;break;}
+        rise=true;
+      }
+      if(rise||wall){nx=c.x;bx=ax;}
+    }
+  }
+
+  if(!wall&&(crRowFlags(bx-s.ox,foot,s.w)&1))rise=true;
+  if(rise&&!wall&&(crRowFlags(bx-s.ox,ay-s.oy-1,s.w)&2)){
+    // No headroom. Do not repeatedly attempt the same climb.
+    wall=-dir;rise=false;nx=c.x;bx=ax;
+  }
+  if(wall)crDeflect(c,dx,0,true,false);
+
+  const supported=crRowFlags(bx-s.ox,foot+1,s.w)!==0;
+  const step=rise&&!wall?-1:supported?0:1;
+  // Aim at cell centres, not boundaries: a descending ease toward
+  // integer y would approach the next row without ever entering it.
+  const ny=c.y+.25*(ay+step+.5-c.y);
+  if(!crHardBox(s,bx,Math.floor(ny))){
+    c.x=nx;c.y=ny;c.terrainClip=false;
+    crTouch(c,crPixelIndex(s,c.x,c.y,left,tip));
+  }else{
+    // No move into hard terrain. The grid itself can also change under
+    // a stationary actor; distinguish that from an attempted wall hit.
+    c.terrainClip=crHardBox(s,ax,ay);
+    if(c.terrainClip){
+      const clear=crSurface(s,c.x,c.y,2);
+      if(Number.isFinite(clear)){c.y=clear+.5;c.terrainClip=false;}
+    }
+  }
+  return wall;
+}
+
 function crMove(c){
-  const s=c.s,x0=c.x,y0=c.y,left=Math.cos(c.heading)<0;
+  const s=c.s,x0=c.x,y0=c.y,left=c.facing<0;
   const dx=c.dx,dy=c.dy;
   const angle=Math.atan2(dy,left?-dx:dx);
   const tip=s.tips[(Math.round(angle*8/crTau)+8)%8];
-  const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
-  const mx=dx/steps,my=dy/steps;
-  let swapped=false;
-  // Sweep in <=1-cell increments. A pathological current cannot force an
-  // unbounded loop; excess travel in that tick is discarded, not teleported.
-  for(let n=0;n<Math.min(steps,32);n++){
-    const nx=c.x+mx;
-    let ny=c.y+my;
-    const wallX=nx<s.ox||Math.floor(nx)>W-1-s.right;
-    const wallY=ny<s.oy||Math.floor(ny)>H-1-s.bottom;
-    if(wallX||wallY){
-      c.heading=Math.atan2(wallY?-Math.sin(c.heading):Math.sin(c.heading),
-                           wallX?-Math.cos(c.heading):Math.cos(c.heading));
-      break;
-    }
-    let i=crPixelIndex(s,nx,ny,left,tip);
-    crTouch(c,i); // leading pixel of the swept sprite, including blocked bites
-    if(s.kind==='crawler'){
-      ny=crSurface(s,nx,ny,2);
-      if(!Number.isFinite(ny)){c.heading=left?0:Math.PI;break;}
-      i=crPixelIndex(s,nx,ny,left,tip);
+  let wallFace=0;
+  if(s.kind==='crawler'){
+    wallFace=crWalk(c,left,tip);
+  }else{
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
+    const mx=dx/steps,my=dy/steps,burrow=s.kind==='burrower';
+    let swapped=false;
+    // Bound probe cost even with unusually large speed/current settings.
+    // Never stretch a sub-step past one cell to make up the distance.
+    for(let n=0;n<Math.min(steps,4);n++){
+      const nx=c.x+mx,ny=c.y+my;
+      const wallX=nx<s.ox||Math.floor(nx)>W-1-s.right;
+      const wallY=ny<s.oy||Math.floor(ny)>H-1-s.bottom;
+      if(wallX||wallY){
+        crDeflect(c,dx,dy,wallX,wallY);
+        if(wallX)wallFace=-Math.sign(dx);
+        break;
+      }
+      const i=crPixelIndex(s,nx,ny,left,tip);
       crTouch(c,i);
-    }
-    const t=world[i],burrow=s.kind==='burrower';
-    if(!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
-      c.heading=s.kind==='crawler'?(left?0:Math.PI):
-        Math.atan2(-Math.sin(c.heading),-Math.cos(c.heading))+(Math.random()-.5)*.7;
-      break;
-    }
-    if(burrow&&!swapped){
-      const ax=Math.floor(c.x),ay=Math.floor(c.y),bx=Math.floor(nx),by=Math.floor(ny);
-      if(Math.abs(ax-bx)+Math.abs(ay-by)===1){
-        const a=ix(ax,ay),b=ix(bx,by),grain=world[b];
-        if((grain===SOIL||grain===SAND)&&crOpen(world[a])&&Math.random()<.045){
-          crSwapGrain(a,b);swapped=true;
+      const t=world[i];
+      if(!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
+        crDeflect(c,dx,dy,true,true);
+        break;
+      }
+      if(burrow&&!swapped){
+        const ax=Math.floor(c.x),ay=Math.floor(c.y),bx=Math.floor(nx),by=Math.floor(ny);
+        if(Math.abs(ax-bx)+Math.abs(ay-by)===1){
+          const a=ix(ax,ay),b=ix(bx,by),grain=world[b];
+          if((grain===SOIL||grain===SAND)&&crOpen(world[a])&&Math.random()<.045){
+            crSwapGrain(a,b);swapped=true;
+          }
         }
       }
+      c.x=nx;c.y=ny;
     }
-    c.x=nx;c.y=ny;
   }
   c.vx=c.x-x0;c.vy=c.y-y0;
+  // Facing changes only after a sustained reversal or a wall, so sprites never mirror rapidly.
+  crUpdateFace(c,wallFace);
 
-  const faceLeft=Math.cos(c.heading)<0;
+  const faceLeft=c.facing<0;
   if(s.plantEffect!=='none')for(let k=0;k<3&&!c.rolled;k++){
     crTouch(c,crPixelIndex(s,c.x,c.y,faceLeft,s.pixels[rand(s.pixels.length)]));
   }
@@ -850,6 +1285,43 @@ function crTick(currentsActive){
   const cap=Math.max(0,Math.floor(P.crCap));
   if(crActors.length>cap)crActors.length=cap;
   if(crActors.length<cap&&Math.random()<P.crSpawn)crSpawn();
+  crOutbreakTick();
+
+  // Outbreak response (Terra): when one plant material overruns the tank, its eaters flood in.
+  function crOutbreakTick(){
+    const census=globalThis.crCensus;
+    if(!census)return;
+
+    const threshold=N*P.crOutbreak;
+    const plants=[BLOOM,FROND,VINE,TENDRIL,THORN];
+    const names={[BLOOM]:'Bloom',[FROND]:'Frond',[VINE]:'Vine',[TENDRIL]:'Tendril',[THORN]:'Thorn'};
+    let material=globalThis.crOutbreakMaterial;
+    if(!Number.isInteger(material))material=-1;
+
+    if(material>=0&&census[material]<=threshold*.5){
+      material=-1;
+      globalThis.crOutbreakMaterial=-1;
+    }
+
+    if(material<0){
+      let largest=-1;
+      for(const plant of plants){
+        if(census[plant]>threshold&&(largest<0||census[plant]>census[largest]))largest=plant;
+      }
+      if(largest>=0){
+        material=largest;
+        globalThis.crOutbreakMaterial=material;
+        toast(material===VINE||material===TENDRIL
+          ?names[material]+' outbreak! The Vinevac swarm is inbound.'
+          :names[material]+' outbreak! Grazers are inbound.');
+      }
+    }
+
+    if(material<0||census[material]<=threshold)return;
+    crSpawn.foodFilter=type=>type.food.has(material);
+    for(let attempt=0;attempt<2&&crActors.length<cap;attempt++)crSpawn();
+    crSpawn.foodFilter=null;
+  }
   if(!crActors.length)return;
   const dt=1/Math.max(1,P.simHz);
   for(const c of crActors){
@@ -869,6 +1341,7 @@ function crTick(currentsActive){
   crBuckets();
   for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,currentsActive);
   for(const c of crActors)if(!c.dead&&!c.fade)crMove(c);
+  for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
   let keep=0;
   for(const c of crActors)if(!c.dead)crActors[keep++]=c;
   crActors.length=keep;
@@ -878,14 +1351,18 @@ function crDraw(){
   if(!P.crOn)return 0;
   let live=0;
   for(const c of crActors){
-    const s=c.s,left=Math.cos(c.heading)<0;
+    const s=c.s,left=c.facing<0;
     const x=Math.floor(c.x)-s.ox,y=Math.floor(c.y)-s.oy;
     const a=c.fade?clamp(c.fade/crFadeSec,0,1):1;
     if(!c.fade)live++;
     for(const p of s.pixels){
       const px=x+(left?s.w-1-p.x:p.x),py=y+p.y;
       if(!inb(px,py))continue;
-      const k=4*ix(px,py),rgb=p.col;
+      const i=ix(px,py);
+      // Only needed if external terrain encased an actor and there
+      // wasn't a free local pose. Ordinary drawing has no world probe.
+      if(c.terrainClip&&(crCellFlags[world[i]]&2))continue;
+      const k=4*i,rgb=p.col;
       if(a===1){data[k]=rgb[0];data[k+1]=rgb[1];data[k+2]=rgb[2];}
       else for(let j=0;j<3;j++)data[k+j]+=(rgb[j]-data[k+j])*a;
     }
@@ -897,6 +1374,7 @@ function moveTo(i,spots){for(const [x,y] of spots)if(empty(x,y)){const j=ix(x,y)
 function setup(){
   world.fill(0);age.fill(0);wet.fill(0);sun.fill(0);gene.fill(0);vx.fill(0);vy.fill(0);moved.fill(0);score=0;frame=0;
   crReset();
+  burnReset();
   const depth=Math.max(1,Math.round(P.seafloorDepth));
   const floorTop=Math.max(0,H-depth), soilCut=floorTop+depth*.125;
   for(let y=floorTop;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);world[i]=(y>soilCut||Math.random()<P.soilFraction)?SOIL:SAND;if(Math.random()<P.rockChance)world[i]=ROCK;}
@@ -1014,6 +1492,7 @@ function step(){
     else if(t===BLOOM&&age[i]>800&&Math.random()<pr(.01*P.growthMul)){world[i]=FROND;age[i]=0;}
   }
   if(frame%50===0)for(let i=0;i<N;i++)if((world[i]===FROND||world[i]===GLOW)&&Math.random()<.025)score++;
+  burnTick();
   crTick(currentsActive);
 }
 
@@ -1059,8 +1538,11 @@ function render(){
   let cores=0,emitters=0,life=0;
   const ph=noisePhase*97,thr=Math.round(clamp(P.noiseDensity,0,1)*1000);
   preparePlasma(performance.now());
+  const crCensus=globalThis.crCensus||(globalThis.crCensus=new Uint32Array(21));
+  crCensus.fill(0);
   for(let i=0;i<N;i++){
     const t=world[i];
+    crCensus[t]++;
     let r,g,b;
     if(t===SEED){const c=genomeRGB[gene[i]]||[255,255,255];r=c[0];g=c[1];b=c[2];}
     else{
@@ -1094,6 +1576,14 @@ function render(){
         }
         r=clamp(r,0,255);g=clamp(g,0,255);b=clamp(b,0,255);
       }
+    }
+    if(burnTimer[i]&&(t===VINE||t===TENDRIL)){
+      // Cold underwater fire: hot white-cyan when fresh, fading to deep magenta.
+      const heat=Math.min(1,burnTimer[i]/burnDuration());
+      const flicker=((i*7+frame)&3)<<1;
+      r=(104+130*heat*heat+flicker)|0;
+      g=(8+240*heat+flicker)|0;
+      b=(120+129*heat+flicker)|0;
     }
     if(t>=STEM&&t!==ROCK)life++;
     if(t===STEM||t===CACTUS||t===REED||t===FUNGUS||t===CRYSTAL)cores++;
