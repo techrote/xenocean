@@ -265,11 +265,11 @@ const PARAMS=[
   prm('xhaos (LUT only)','xhaosSeed','Seed',1337,-2147483648,2147483647,1,'Seed used by the deterministic random sampler.'),
   prm('xhaos (LUT only)','xhaosPeriod','Period (seconds)',0,0,86400,.001,'0 applies only on changes; otherwise xhaos reapplies periodically.'),
   prm('Currents','currentsOn','On',1,0,1,1,'Enable ocean-current acceleration for loose particles.'),
-  prm('Currents','currentStrength','Strength',.02,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
+  prm('Currents','currentStrength','Strength',3,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
   prm('Currents','currentUpwell','Upwell',0,-10,10,.001,'Optional divergent component along the plasma gradient.'),
   prm('Currents','currentCoolantWeight','Coolant weight',1,-10,10,.01,'Current multiplier for coolant/water.'),
-  prm('Currents','currentSedimentWeight','Sediment weight',.15,-10,10,.01,'Current multiplier for soil and sand.'),
-  prm('Currents','currentSeedWeight','Seed weight',.4,-10,10,.01,'Current multiplier for seeds.'),
+  prm('Currents','currentSedimentWeight','Sediment weight',.04,-10,10,.01,'Current multiplier for soil and sand, strongest at the seafloor surface.'),
+  prm('Currents','currentSeedWeight','Seed weight',.12,-10,10,.01,'Current multiplier for seeds.'),
 ];
 const PARAM_BY_KEY=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
 const DEF=Object.fromEntries(PARAMS.map(p=>[p.k,p.d]));
@@ -550,6 +550,7 @@ function step(){
   if(frame%sd===0)for(let i=0;i<N;i++)if(sun[i])sun[i]--;
   const currentStrength=P.currentStrength,currentUpwell=P.currentUpwell;
   const currentsActive=P.currentsOn!==0&&(currentStrength!==0||currentUpwell!==0);
+  const currentFloorY=H-Math.max(1,Math.round(P.seafloorDepth));
   if(currentsActive){
     const currentT=performance.now()*.001*P.plasmaTimeSpeed;
     for(let x=0;x<W;x++)currentColCos[x]=Math.cos(x*P.plasmaFx+currentT*P.plasmaSx);
@@ -564,12 +565,28 @@ function step(){
     if(loose(t)){
       if(currentsActive){
         // Ocean currents: rotated gradient of the plasma field, so flow runs along the visible bands.
-        const currentWeight=t===WATER?P.currentCoolantWeight:t===SEED?P.currentSeedWeight:P.currentSedimentWeight;
+        // Sediment is only stirred within 16 rows of the seafloor surface.
+        const currentWeight=t===WATER?P.currentCoolantWeight:t===SEED?P.currentSeedWeight:
+          P.currentSedimentWeight*Math.max(0,1-Math.abs(y-currentFloorY)*.0625);
         const radCos=currentRadCos[plasmaRadIndex[i]];
         const dFdx=(P.plasmaFx*currentColCos[x]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUX[i])*.25;
         const dFdy=(P.plasmaFy*currentRowCos[y]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUY[i])*.25;
-        vx[i]+=currentWeight*(currentStrength*dFdy+currentUpwell*dFdx);
-        vy[i]+=currentWeight*(-currentStrength*dFdx+currentUpwell*dFdy);
+        const ax=currentWeight*(currentStrength*dFdy+currentUpwell*dFdx);
+        const ay=currentWeight*(-currentStrength*dFdx+currentUpwell*dFdy);
+        if(t===WATER){
+          // Entrainment: where the flow is strong, water rides the band instead of falling out of it.
+          const follow=Math.min(1,16*(Math.abs(ax)+Math.abs(ay)));
+          const retain=1-.18*follow;
+          vx[i]=retain*vx[i]+ax;
+          // Gravity is added below; offset it only where the flow entrains water.
+          vy[i]=retain*vy[i]+ay-.96*P.gravWater*follow;
+        }else{
+          // Steer toward a bounded drift so seeds can still settle and sediment is stirred, not blasted.
+          const drift=t===SEED?(y>=currentFloorY-1?.06:.12):.16;
+          const steer=Math.min(1,8*Math.abs(ax));
+          vx[i]+=steer*((ax<0?-drift:drift)-vx[i]);
+          vy[i]+=ay;
+        }
       }
       const water=t===WATER;
       vy[i]=clamp(vy[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
