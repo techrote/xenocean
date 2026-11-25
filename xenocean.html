@@ -48,6 +48,8 @@
   .note{color:var(--dim);font-size:11px;line-height:1.5;margin:0}
   #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
   canvas#world{image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:crosshair;touch-action:none;box-shadow:0 0 0 1px var(--line)}
+  #pbrWorld{position:absolute;inset:auto;align-self:center;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+  #pbrWorld[hidden]{display:none}
   #hint{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:11px;pointer-events:none}
 </style>
 </head>
@@ -130,6 +132,8 @@
             <div class="stat"><strong id="score">0</strong><span>bio-data</span></div>
             <div class="stat"><strong id="lutBitsFlipped">0</strong><span>lut bits flipped</span></div>
             <div class="stat"><strong id="critterCount">0</strong><span>critters</span></div>
+            <div class="stat"><strong id="coolantPct">0.0%</strong><span>coolant</span></div>
+            <div class="stat"><strong id="coolantDrunk">0</strong><span>coolant drunk</span></div>
           </div>
         </div>
       </div>
@@ -157,6 +161,7 @@
 </header>
 <main id="stage">
   <canvas id="world" aria-label="Pixel cybernetic plant and sand simulation"></canvas>
+  <canvas id="pbrWorld" aria-hidden="true" hidden></canvas>
   <div id="hint">DRAG TO SEED • WIND: DRAG VECTOR / CLICK UPDRAFT • SPACE PAUSE</div>
 </main>
 </div>
@@ -190,7 +195,7 @@ const PARAMS=[
   prm('Physics','gravSolid','Gravity (solids)',.115,-5,5,.001,'Downward acceleration per tick for soil, sand and seeds.'),
   prm('Physics','gravWater','Gravity (coolant)',.055,-5,5,.001,'Downward acceleration per tick for coolant.'),
   prm('Physics','dragSolid','Air drag (solids)',.988,0,2,.001,'Velocity retained per tick while airborne.'),
-  prm('Physics','dragWater','Air drag (coolant)',.976,0,2,.001,'Velocity retained per tick while airborne.'),
+  prm('Physics','dragWater','Air drag (coolant)',.94,0,2,.001,'Sideways coolant velocity retained per physics tick.'),
   prm('Physics','vMaxDown','Terminal fall',2.25,0,200,.01,'Maximum downward speed, cells per tick.'),
   prm('Physics','vMaxUp','Terminal rise',3.8,0,200,.01,'Maximum upward speed.'),
   prm('Physics','vMaxSide','Side speed cap',3.8,0,200,.01,'Maximum sideways speed.'),
@@ -214,7 +219,7 @@ const PARAMS=[
   prm('Wind','windVMax','Wind speed cap',4.4,0,500,.01,'Maximum speed a gust can impart.'),
   prm('Wind','windMinDrag','Min drag step',.025,0,50,.001,'Smallest mouse movement that counts as a drag.'),
   prm('Brush','brush','Brush radius (cells)',3,1,500,1,'Size of the paint and eraser brush.'),
-  prm('Matter','soilFraction','Soil share of seafloor',.84,0,1,.001,'Fraction of the seafloor that is soil instead of sand, below the top eighth.'),
+  prm('Matter','soilFraction','Soil share of seafloor',.84,0,1,.001,'Fraction of the top eighth of the seafloor that is soil instead of sand; deeper rows are all soil.'),
   prm('Matter','seafloorDepth','Seafloor depth (rows)',16,1,2048,1,'Starting seafloor depth. Default 16 rows (one quarter of the original 64). Applies on reboot.'),
   prm('Matter','bankHeight','Bank wave amplitude',4,0,512,.5,'Height of the wavy soil lip above the seafloor.'),
   prm('Matter','rockChance','Rock chance',.025,0,1,.001,'Chance a seafloor cell is rock.'),
@@ -260,6 +265,15 @@ const PARAMS=[
   prm('Plasma mix','plasmaFoliageWeight','Foliage weight',0,-4,4,.001,'Plasma weight for fronds, vines and petals.'),
   prm('Plasma mix','plasmaEmittersWeight','Emitters weight',.6,-4,4,.001,'Plasma weight for blooms, glow cells, pods and coral.'),
 
+  prm('PBR shading','pbrOn','On',0,0,1,1,'Shade the finished image using WebGL2. Cosmetic only.'),
+  prm('PBR shading','pbrSway','Light sway (rad/s)',.24,-12,12,.01,'Rate of the side-to-side light swing. Zero holds the light above the tank.'),
+  prm('PBR shading','pbrElevation','Light elevation (deg)',55,0,90,.5,'Angle out of the image plane: 0 grazes edges; 90 faces the tank.'),
+  prm('PBR shading','pbrSpec','Specular strength',1,0,8,.01,'Strength of reflected key-light highlights.'),
+  prm('PBR shading','pbrRough','Roughness multiplier',1,0,4,.01,'Lower values sharpen reflections; higher values broaden them.'),
+  prm('PBR shading','pbrNormal','Normal strength',1.6,0,16,.05,'Relief at material boundaries. Zero gives a flat surface.'),
+  prm('PBR shading','pbrEmit','Emissive strength',1,0,8,.01,'Self-light from blooms, glow cells, pods, coral and cold fire.'),
+  prm('PBR shading','pbrAmbient','Ambient light',.42,0,4,.01,'Fill light tinted by the working plasma palette while plasma is active.'),
+
   prm('xhaos (LUT only)','xhaosOn','Enable xhaos',0,0,1,1,'Bit-corrupts only the working plasma LUT.'),
   prm('xhaos (LUT only)','xhaosRatio','Bytes per flipped bit',8,1,4096,1,'One LUT bit is flipped for each N-byte window.'),
   prm('xhaos (LUT only)','xhaosSampler','Sampler',0,0,1,1,'0 fixed stride, 1 seeded random byte and bit per window.'),
@@ -268,14 +282,25 @@ const PARAMS=[
   prm('Currents','currentsOn','On',1,0,1,1,'Enable ocean-current acceleration for loose particles.'),
   prm('Currents','currentStrength','Strength',3,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
   prm('Currents','currentUpwell','Upwell',0,-10,10,.001,'Optional divergent component along the plasma gradient.'),
-  prm('Currents','currentCoolantWeight','Coolant weight',1,-10,10,.01,'Current multiplier for coolant/water.'),
+  prm('Currents','currentCoolantWeight','Coolant weight',.18,-10,10,.01,'Current multiplier for coolant/water.'),
   prm('Currents','currentSedimentWeight','Sediment weight',.04,-10,10,.01,'Current multiplier for soil and sand, strongest at the seafloor surface.'),
   prm('Currents','currentSeedWeight','Seed weight',.12,-10,10,.01,'Current multiplier for seeds.'),
+  prm('Coolant','coolantEntrainment','Gravity offset in flow',.12,-4,4,.01,'Fraction of coolant gravity cancelled at full entrainment. The former value was 0.96.'),
+  prm('Coolant','coolantMoveChance','Move chance per tick',.25,0,1,.01,'Chance to take a cell step. Forces and wetting still update every tick; 1 restores full-speed stepping.'),
+  prm('Coolant','coolantTrickleOn','Trickle on',1,0,1,1,'Enable the top-edge source. Excess-coolant evaporation is controlled separately.'),
+  prm('Coolant','coolantRate','Base trickle (drops/s)',2,0,10000,.1,'Entry attempts per simulated second just below target. Blocked entries are skipped.'),
+  prm('Coolant','coolantDeficitBoost','Empty-tank rate boost',2,0,100,.1,'Extra multiple of the base rate at full deficit. A boost of 2 gives triple rate when empty.'),
+  prm('Coolant','coolantDrinkMatch','Drink replacement',1,0,4,.05,'While below target, add this multiple of the recent fish drinking rate to the trickle. Zero lets drinking draw the tank down.'),
+  prm('Coolant','coolantTarget','Target tank fraction',.05,0,1,.001,'Share of all tank cells desired as coolant. The trickle stops at this level.'),
+  prm('Coolant','coolantEvapBand','Evaporation margin',.01,0,1,.001,'Extra fraction of tank capacity tolerated above target before evaporation starts.'),
+  prm('Coolant','coolantEvapRate','Evaporation fraction/s',.002,0,1,.0001,'Above the margin, fraction of coolant sampled for removal per simulated second, subject to the probe cap. Zero disables evaporation.'),
+  prm('Coolant','coolantProbeCap','Max probes per tick',128,1,256,1,'Work limit for random entry or evaporation attempts. Unused or blocked attempts do not accumulate.'),
   prm('Critters','crOn','On',1,0,1,1,'Enable critter simulation and drawing.'),
   prm('Critters','crSpawn','Spawn rate',.02,0,1,.001,'Chance of an entry attempt per physics tick.'),
   prm('Critters','crCap','Population cap',60,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
   prm('Critters','crGraze','Grazing multiplier',1,0,20,.05,'Scale grazing probability on contact.'),
+  prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
   prm('Critters','crPoll','Pollination multiplier',1,0,20,.05,'Scale pollination probability on contact.'),
   prm('Critters','crHunt','Hunting on',1,0,1,1,'Allow targeting and eating smaller critters.'),
   prm('Critters','crDrain','Energy drain',.35,0,50,.05,'Energy used per simulated second.'),
@@ -301,6 +326,225 @@ const groupLocks={}, rowRefs={}, lockBtns={};
 let W=0,H=0,N=0;
 let world,age,wet,sun,gene,vx,vy,moved,img,data;
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
+const pbrCanvas=$('#pbrWorld');
+let pbrGL=null,pbrState=null,pbrFailed=false,pbrLost=false,pbrNotified=false;
+
+function pbrFallback(){
+  if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
+  if(P.pbrOn&&!pbrNotified){
+    pbrNotified=true;
+    toast('PBR shading unavailable. Using the 2D view.');
+  }
+}
+
+pbrCanvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();
+  pbrLost=true;
+  pbrState=null; // All handles from this context generation are invalid.
+  pbrFallback();
+});
+pbrCanvas.addEventListener('webglcontextrestored',()=>{
+  pbrLost=false;
+  pbrFailed=false; // Rebuild lazily, only if shading is requested.
+});
+
+const pbrVS=`#version 300 es
+void main(){
+  // One oversized triangle covers the viewport without a vertex buffer.
+  vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(p*2.0-1.0,0.0,1.0);
+}`;
+
+const pbrFS=`#version 300 es
+precision highp float;
+precision highp int;
+uniform highp sampler2D uColor;
+uniform highp usampler2D uId,uBurn;
+uniform vec3 uLight,uSky;
+uniform vec4 uSurface; // specular strength, roughness scale, normal strength, emission scale
+uniform float uAmbient;
+out vec4 outColor;
+
+// Existing id order: roughness, metalness, emission, dielectric specular tint
+// (tint interpolates from white to the material's own hue).
+const vec4 mat[21]=vec4[21](
+  vec4(.99,.00,.00,.00), // EMPTY
+  vec4(.96,.00,.00,.14), // SOIL
+  vec4(.76,.02,.00,.24), // SAND
+  vec4(.27,.00,.00,.06), // WATER
+  vec4(.50,.06,.00,.30), // SEED
+  vec4(.78,.00,.00,.18), // STEM
+  vec4(.46,.00,.00,.18), // FROND
+  vec4(.40,.00,.48,.24), // BLOOM
+  vec4(.84,.08,.00,.12), // ROCK
+  vec4(.55,.00,.00,.20), // VINE
+  vec4(.32,.04,.90,.30), // GLOW
+  vec4(.69,.00,.00,.16), // FUNGUS
+  vec4(.62,.00,.00,.12), // CACTUS
+  vec4(.46,.00,.00,.18), // REED
+  vec4(.23,.38,.00,.55), // CRYSTAL
+  vec4(.51,.00,.00,.25), // PETAL
+  vec4(.42,.07,.38,.25), // POD
+  vec4(.59,.02,.44,.22), // CORAL
+  vec4(.48,.00,.00,.17), // TENDRIL
+  vec4(.35,.00,.00,.14), // LILY
+  vec4(.52,.04,.00,.22)  // THORN
+);
+
+float heightAt(ivec2 p,ivec2 last){
+  uint id=texelFetch(uId,clamp(p,ivec2(0),last),0).r;
+  return id==0u ? 0.0 : (id==3u ? .20 : 1.0);
+}
+vec3 linearRGB(vec3 c){
+  return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));
+}
+vec3 displayRGB(vec3 c){
+  return mix(12.92*c,1.055*pow(c,vec3(1.0/2.4))-.055,step(vec3(.0031308),c));
+}
+void main(){
+  ivec2 last=textureSize(uId,0)-1;
+  ivec2 p=ivec2(gl_FragCoord.xy);
+  p.y=last.y-p.y; // Raw texture row zero is world row zero (the top).
+  vec4 pixel=texelFetch(uColor,p,0);
+  vec3 src=pixel.rgb;
+  int id=int(texelFetch(uId,p,0).r);
+  if(pixel.a==0.0 || id==0 || id>20){outColor=vec4(src,1);return;}
+
+  vec4 m=mat[id];
+  vec3 base=linearRGB(src);
+  vec2 slope=vec2(
+    heightAt(p-ivec2(1,0),last)-heightAt(p+ivec2(1,0),last),
+    heightAt(p-ivec2(0,1),last)-heightAt(p+ivec2(0,1),last)
+  );
+  // Coordinates are right, down, toward viewer; uLight uses the same axes.
+  vec3 n=normalize(vec3(.5*uSurface.z*slope,1));
+  vec3 h=normalize(uLight+vec3(0,0,1));
+  float nl=max(dot(n,uLight),0.0),nv=n.z,nh=clamp(dot(n,h),0.0,1.0);
+  float rough=clamp(m.x*uSurface.y,.085,1.0);
+  float a=rough*rough,a2=a*a;
+  float d=(1.0-nh*nh)+nh*nh*a2;
+  float D=a2/(3.141593*d*d);
+  float k=(rough+1.0)*(rough+1.0)*.125;
+  float vis=.25/(mix(nl,1.0,k)*mix(nv,1.0,k));
+  vec3 hue=base/max(.001,max(base.r,max(base.g,base.b)));
+  float reflectance=id==3 ? .022 : .04;
+  vec3 f0=mix(reflectance*mix(vec3(1),hue,m.w),base,m.y);
+  vec3 F=f0+(1.0-f0)*pow(1.0-clamp(h.z,0.0,1.0),5.0);
+
+  vec3 sky=mix(vec3(1),linearRGB(uSky),.45);
+  vec3 lit=base*(uAmbient*sky);
+  lit+=nl*((1.0-F)*(1.0-m.y)*base+3.141593*D*vis*F*uSurface.x);
+  float emission=m.z;
+  if((id==9 || id==18) && texelFetch(uBurn,p,0).r!=0u)emission+=1.1;
+  lit+=base*(emission*uSurface.w); // Fire already has its heat/flicker colour.
+
+  // Roll off bright reflections without clipping each colour channel separately.
+  float peak=max(lit.r,max(lit.g,lit.b));
+  if(peak>.85)lit*=(1.0-.15*exp(-((peak-.85)/.15)))/peak;
+  outColor=vec4(mix(src,displayRGB(lit),pixel.a),1);
+}`;
+
+function pbrInit(gl){
+  const s=pbrState={program:gl.createProgram(),tex:[],u:{},w:0,h:0,bytes:null};
+  for(const [stage,source] of [[gl.VERTEX_SHADER,pbrVS],[gl.FRAGMENT_SHADER,pbrFS]]){
+    const sh=gl.createShader(stage);
+    try{
+      gl.shaderSource(sh,source);
+      gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(s.program,sh);
+    }finally{
+      gl.deleteShader(sh); // Attached shaders live until the program releases them.
+    }
+  }
+  gl.linkProgram(s.program);
+  if(!gl.getProgramParameter(s.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(s.program));
+  gl.useProgram(s.program);
+  for(const name of ['uLight','uSky','uSurface','uAmbient']){
+    s.u[name]=gl.getUniformLocation(s.program,name);
+  }
+  const samplers=['uColor','uId','uBurn'];
+  for(let i=0;i<3;i++){
+    const tex=gl.createTexture();
+    if(!tex)throw Error('PBR texture creation failed');
+    s.tex.push(tex);
+    gl.activeTexture(gl.TEXTURE0+i);
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.uniform1i(gl.getUniformLocation(s.program,samplers[i]),i);
+  }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); // One-byte ID/timer rows may have odd widths.
+  gl.disable(gl.DITHER);
+  return s;
+}
+
+function pbrDraw(){
+  if(pbrFailed||pbrLost){pbrFallback();return;}
+  try{
+    const gl=pbrGL||(pbrGL=pbrCanvas.getContext('webgl2',{
+      alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false
+    }));
+    if(!gl)throw Error('WebGL2 unavailable');
+    const s=pbrState||pbrInit(gl);
+    if(s.w!==W||s.h!==H){
+      pbrCanvas.width=W;pbrCanvas.height=H;
+      if(gl.drawingBufferWidth!==W||gl.drawingBufferHeight!==H)throw Error('PBR buffer size unavailable');
+      gl.viewport(0,0,W,H);
+      for(let i=0;i<3;i++){
+        gl.activeTexture(gl.TEXTURE0+i);
+        gl.texImage2D(gl.TEXTURE_2D,0,i?gl.R8UI:gl.RGBA8,W,H,0,
+                      i?gl.RED_INTEGER:gl.RGBA,gl.UNSIGNED_BYTE,null);
+      }
+      if(gl.getError()!==gl.NO_ERROR)throw Error('PBR texture allocation failed');
+      s.w=W;s.h=H;
+    }
+    // Alias ImageData storage, without copying pixels or invoking DOM-source conversion.
+    if(!s.bytes)s.bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+    // putImageData has already run, so the spare alpha byte can carry a per-pixel shading weight:
+    // critter sprite pixels are left unshaded (fading ones blend back in). render() resets alpha to 255.
+    if(P.crOn)for(const c of crActors){
+      const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
+      for(const p of c.s.pixels){
+        const i=crPixelIndex(c.s,c.x,c.y,c.facing<0,p);
+        if(i<0||(c.terrainClip&&(crCellFlags[world[i]]&2)))continue;
+        const a=4*i+3;
+        s.bytes[a]=Math.round(s.bytes[a]*weight/255);
+      }
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,s.bytes);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,world);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,burnTimer);
+
+    const az=.9*Math.sin(performance.now()*.001*P.pbrSway);
+    const el=P.pbrElevation*Math.PI/180,span=Math.cos(el);
+    gl.uniform3f(s.u.uLight,Math.sin(az)*span,-Math.cos(az)*span,Math.sin(el));
+    if(plasmaActive&&plasmaPaletteCount>0){
+      // Representative mid-field colour, including phase and working-LUT edits.
+      const count=plasmaPaletteCount;
+      const j=3*((Math.floor(.5*(count-1)+plasmaHuePhase)%count+count)%count);
+      gl.uniform3f(s.u.uSky,plasmaPaletteRgb[j]/255,plasmaPaletteRgb[j+1]/255,plasmaPaletteRgb[j+2]/255);
+    }else gl.uniform3f(s.u.uSky,1,1,1);
+    gl.uniform4f(s.u.uSurface,P.pbrSpec,P.pbrRough,P.pbrNormal,P.pbrEmit);
+    gl.uniform1f(s.u.uAmbient,P.pbrAmbient);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(pbrCanvas.hidden)pbrCanvas.hidden=false;
+  }catch(err){
+    pbrFailed=true;
+    if(pbrGL&&pbrState&&!pbrGL.isContextLost()){
+      pbrGL.useProgram(null);
+      for(const tex of pbrState.tex)pbrGL.deleteTexture(tex);
+      pbrGL.deleteProgram(pbrState.program);
+    }
+    pbrState=null;
+    pbrFallback();
+  }
+}
 let selected='seed',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
 let simulationAccumulator=0,lastLoopAt=0,lastRenderAt=0;
 let noiseHz=1,noisePhase=0,nextNoiseAt=0;
@@ -327,6 +571,8 @@ const plasmaWeightByType=new Float32Array(21);
 
 let plasmaColWave,plasmaRowWave,plasmaDiagWave,plasmaRadWave,plasmaRadIndex;
 let currentColCos,currentRowCos,currentDiagCos,currentRadCos,currentRadUX,currentRadUY;
+let coolantStock=null; // Last rendered WATER census plus controller and drinking writes since that render.
+let coolantDrinkPending=0,coolantDrinkRate=0; // Cells drunk since the last coolant tick; smoothed drink rate (cells/s).
 let plasmaDiagFd=NaN,plasmaPaletteCount=2,plasmaHuePhase=0,plasmaBlendMode=0;
 let plasmaHasWeight=false,plasmaActive=false;
 let plasmaLutBitsFlipped=0,xhaosLastAt=-Infinity;
@@ -480,12 +726,16 @@ function toast(t){$('#msg').textContent=t;messageTimer=220;}
 
 // ---------- grid ----------
 function allocate(w,h){
+  coolantStock=null;coolantDrinkPending=0;coolantDrinkRate=0;
   W=Math.max(8,Math.round(w));H=Math.max(8,Math.round(h));N=W*H;
   P.gridW=W;P.gridH=H;refreshRow('gridW');refreshRow('gridH');
-  world=new Uint8Array(N);age=new Uint16Array(N);wet=new Uint16Array(N);sun=new Uint16Array(N);
+  world=new Uint8Array(N);age=new Uint32Array(N);wet=new Uint16Array(N);sun=new Uint16Array(N);
   gene=new Uint8Array(N);vx=new Float32Array(N);vy=new Float32Array(N);moved=new Uint32Array(N);
   cvs.width=W;cvs.height=H;ctx.imageSmoothingEnabled=false;
   img=ctx.createImageData(W,H);data=img.data;
+  // A same-size rebuild also replaces the ImageData backing store.
+  if(pbrState)pbrState.bytes=null;
+  if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
   burnReset();
   burnTimer=new Uint8Array(N);
   plasmaColWave=new Float32Array(W);
@@ -525,6 +775,7 @@ function fit(){
   const st=$('#stage'),aw=Math.max(1,st.clientWidth-2),ah=Math.max(1,st.clientHeight-2);
   const s=Math.max(.01,Math.min(aw/W,ah/H));
   cvs.style.width=Math.floor(W*s)+'px';cvs.style.height=Math.floor(H*s)+'px';
+  pbrCanvas.style.width=cvs.style.width;pbrCanvas.style.height=cvs.style.height;
 }
 function applyGrid(){allocate(P.gridW,P.gridH);setup();toast('Grid rebuilt at '+W+' × '+H+'.');}
 
@@ -694,12 +945,55 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
     return best;
   });
   return {...s,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,
+    drinkPerSec:.1*pixels.length*Math.max(0,
+      s.drinks??(s.kind==='swimmer'||s.kind==='drifter'?1:0)),
     diet:new Set(s.eats),food:new Set(s.eats.filter(k=>
       Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k])),
     threats:new Set(s.fleesFrom)};
 }).filter(s=>s.pixels.length);
 
+let crCoolantDrunk=0;
+
+function crSetCoolantDrunk(total){
+  if(total===crCoolantDrunk)return;
+  crCoolantDrunk=total;
+  const el=document.getElementById('coolantDrunk');
+  if(el)el.textContent=String(total);
+}
+
+function crDrinkTick(dt){
+  const scale=P.crDrink*dt;
+  if(!(scale>0))return;
+
+  const limit=40,count=crActors.length,start=count>limit?rand(count):0;
+  let drunk=0;
+  for(let k=0;k<count&&drunk<limit;k++){
+    const c=crActors[(start+k)%count],s=c.s;
+    if(c.dead||c.fade||s.drinkPerSec<=0)continue;
+    if(Math.random()>=Math.min(1,s.drinkPerSec*scale))continue;
+
+    const left=c.facing<0;
+    for(let n=0;n<3;n++){
+      const p=s.pixels[rand(s.pixels.length)];
+      const i=crPixelIndex(s,c.x,c.y,left,p);
+      if(i<0||world[i]!==WATER)continue;
+      set(i%W,Math.floor(i/W),EMPTY);
+      c.energy=Math.min(36,c.energy+.125);
+      drunk++;
+      break;
+    }
+  }
+  if(drunk){
+    crSetCoolantDrunk(crCoolantDrunk+drunk);
+    // Keep the coolant controller's stock live between renders and feed its drink-rate estimate.
+    // The next render's census corrects any drift from writes made elsewhere (paint, storms, growth).
+    if(coolantStock!==null)coolantStock=Math.max(0,coolantStock-drunk);
+    coolantDrinkPending+=drunk;
+  }
+}
+
 function crReset(){
+  crSetCoolantDrunk(0);
   crActors.length=0;
   crSeen.clear();
 }
@@ -995,13 +1289,17 @@ function crTouch(c,i){
         const nx=x+dx,ny=y+dy;
         if((dx||dy)&&inb(nx,ny)&&world[ix(nx,ny)]===t)nearby.push([nx,ny]);
       }
-      for(let n=0;n<2&&nearby.length;n++){
-        const j=(Math.random()*nearby.length)|0;
-        const [nx,ny]=nearby.splice(j,1)[0];
-        if(Math.random()<s.effectRate*P.crGraze)set(nx,ny,EMPTY);
+      // Partial shuffle: a neighbour that survives its bite roll stays eligible for ignition.
+      for(let n=0;n<2&&n<nearby.length;n++){
+        const j=n+rand(nearby.length-n),pick=nearby[j];
+        nearby[j]=nearby[n];nearby[n]=pick;
+        if(Math.random()<s.effectRate*P.crGraze)set(pick[0],pick[1],EMPTY);
       }
-      // The bitten cell is gone, so any underwater fire starts on a surviving neighbour.
-      for(const [nx,ny] of nearby)if(world[ix(nx,ny)]===t){burnIgnite(nx,ny);break;}
+      // The bitten cell is gone, so any underwater fire starts on a surviving, unlit neighbour.
+      for(const [nx,ny] of nearby){
+        const ni=ix(nx,ny);
+        if(world[ni]===t&&!burnTimer[ni]){burnIgnite(nx,ny);break;}
+      }
     }
   }else if(s.plantEffect==='pollinate'){
     c.rolled=true;
@@ -1111,7 +1409,8 @@ function crShoalSweep(c){
   }
 
   // Stay visibly "in a sweep" to neighbours even after hitting the change cap.
-  if(sw.time>=.5){
+  // At low physics rates, finish the arc before ending (per-tick work stays bounded).
+  if(sw.time>=.5&&(sw.step>10||sw.changed>=12)){
     c.crSweep=null;
     c.crSweepCooldown=Math.max(0,P.crSweepCooldown);
     if(sw.changed&&Math.random()<.04){
@@ -1306,7 +1605,8 @@ function crTick(currentsActive){
     if(material<0){
       let largest=-1;
       for(const plant of plants){
-        if(census[plant]>threshold&&(largest<0||census[plant]>census[largest]))largest=plant;
+        if(census[plant]>threshold&&(largest<0||census[plant]>census[largest])&&
+           crTypes.some(t=>t.plantEffect==='graze'&&t.food.has(plant)))largest=plant;
       }
       if(largest>=0){
         material=largest;
@@ -1318,7 +1618,7 @@ function crTick(currentsActive){
     }
 
     if(material<0||census[material]<=threshold)return;
-    crSpawn.foodFilter=type=>type.food.has(material);
+    crSpawn.foodFilter=type=>type.plantEffect==='graze'&&type.food.has(material);
     for(let attempt=0;attempt<2&&crActors.length<cap;attempt++)crSpawn();
     crSpawn.foodFilter=null;
   }
@@ -1342,6 +1642,7 @@ function crTick(currentsActive){
   for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,currentsActive);
   for(const c of crActors)if(!c.dead&&!c.fade)crMove(c);
   for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
+  crDrinkTick(dt);
   let keep=0;
   for(const c of crActors)if(!c.dead)crActors[keep++]=c;
   crActors.length=keep;
@@ -1369,14 +1670,20 @@ function crDraw(){
   }
   return live;
 }
-function moveTo(i,spots){for(const [x,y] of spots)if(empty(x,y)){const j=ix(x,y);swap(i,j);moved[j]=frame;return j;}return -1;}
 
 function setup(){
+  // A rebuilt tank starts clean: no inherited storm, outbreak, census or fractional sim time.
+  rainTicks=0;
+  simulationAccumulator=0;
+  lastLoopAt=0;
+  globalThis.crCensus=null;
+  globalThis.crOutbreakMaterial=-1;
+  coolantStock=null;coolantDrinkPending=0;coolantDrinkRate=0;
   world.fill(0);age.fill(0);wet.fill(0);sun.fill(0);gene.fill(0);vx.fill(0);vy.fill(0);moved.fill(0);score=0;frame=0;
   crReset();
   burnReset();
-  const depth=Math.max(1,Math.round(P.seafloorDepth));
-  const floorTop=Math.max(0,H-depth), soilCut=floorTop+depth*.125;
+  const depth=clamp(Math.round(P.seafloorDepth),1,H);
+  const floorTop=H-depth, soilCut=floorTop+depth*.125;
   for(let y=floorTop;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);world[i]=(y>soilCut||Math.random()<P.soilFraction)?SOIL:SAND;if(Math.random()<P.rockChance)world[i]=ROCK;}
   const bankTop=floorTop-2,bankBottom=floorTop+4,A=P.bankHeight;
   for(let x=0;x<W;x++){const y0=bankTop+Math.floor(Math.sin(x*.0575)*A+Math.sin(x*.0185)*A);for(let yy=y0;yy<bankBottom;yy++)if(inb(x,yy)&&world[ix(x,yy)]===EMPTY)set(x,yy,SOIL);}
@@ -1386,26 +1693,69 @@ function setup(){
 
 // ---------- growth ----------
 function growPlant(x,y,g){
+  set(x,y,EMPTY); // Consume the seed (g was captured by the caller) so the recipe can place its root.
   const up=(n,t=STEM)=>{for(let k=0;k<n;k++)put(x,y-k,t,g);};
   const disk=(cx,cy,r,t)=>{for(let yy=cy-r;yy<=cy+r;yy++)for(let xx=cx-r;xx<=cx+r;xx++)if(Math.abs(xx-cx)+Math.abs(yy-cy)<=r+1)put(xx,yy,t,g);};
-  if(g===0){up(5);disk(x,y-5,3,FROND);put(x-3,y-4,VINE,g);put(x+3,y-3,VINE,g);}
+  // Accent cells are placed before any disk that covers them, since put() only fills EMPTY cells.
+  if(g===0){up(5);put(x-3,y-4,VINE,g);put(x+3,y-3,VINE,g);disk(x,y-5,3,FROND);}
   else if(g===1){up(6,CACTUS);for(let k=2;k<6;k+=2){put(x-1,y-k,THORN,g);put(x+1,y-k,THORN,g);}put(x,y-6,BLOOM,g);}
-  else if(g===2){up(4);disk(x,y-5,2,PETAL);put(x,y-6,BLOOM,g);}
-  else if(g===3){disk(x,y,3,GLOW);put(x,y-1,POD,g);put(x+2,y-1,POD,g);}
+  else if(g===2){up(4);put(x,y-6,BLOOM,g);disk(x,y-5,2,PETAL);}
+  else if(g===3){put(x,y-1,POD,g);put(x+2,y-1,POD,g);disk(x,y,3,GLOW);}
   else if(g===4){up(7,REED);put(x-1,y-5,FROND,g);put(x+1,y-3,FROND,g);put(x,y-8,GLOW,g);}
   else if(g===5){up(4,CRYSTAL);put(x-1,y-3,CRYSTAL,g);put(x+1,y-2,CRYSTAL,g);put(x,y-5,GLOW,g);}
-  else if(g===6){up(4,FUNGUS);disk(x,y-5,2,POD);put(x,y-6,GLOW,g);}
+  else if(g===6){up(4,FUNGUS);put(x,y-6,GLOW,g);disk(x,y-5,2,POD);}
   else if(g===7){put(x,y,TENDRIL,g);put(x+1,y-1,TENDRIL,g);put(x+2,y-2,VINE,g);put(x+1,y-3,TENDRIL,g);put(x,y-4,BLOOM,g);}
-  else if(g===8){disk(x,y-1,3,CORAL);put(x,y-4,BLOOM,g);put(x-2,y-3,GLOW,g);}
-  else if(g===9){up(4);disk(x,y-5,2,LILY);put(x,y-6,PETAL,g);}
-  else if(g===10){up(6);disk(x,y-6,3,FROND);put(x-2,y-4,THORN,g);put(x+2,y-4,THORN,g);put(x,y-7,BLOOM,g);}
-  else {up(3,CACTUS);disk(x,y-3,2,CACTUS);put(x,y-5,GLOW,g);put(x+1,y-4,THORN,g);}
+  else if(g===8){put(x,y-4,BLOOM,g);put(x-2,y-3,GLOW,g);disk(x,y-1,3,CORAL);}
+  else if(g===9){up(4);put(x,y-6,PETAL,g);disk(x,y-5,2,LILY);}
+  else if(g===10){up(6);put(x-2,y-4,THORN,g);put(x+2,y-4,THORN,g);put(x,y-7,BLOOM,g);disk(x,y-6,3,FROND);}
+  else {up(3,CACTUS);put(x,y-5,GLOW,g);put(x+1,y-4,THORN,g);disk(x,y-3,2,CACTUS);}
   score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');
 }
 
 // ---------- physics ----------
+function coolantTrials(mean){
+  // Stochastic rounding preserves sub-one-drop rates without banking a burst.
+  return Math.min(Math.floor(P.coolantProbeCap),Math.floor(mean+Math.random()));
+}
+
+function coolantTick(){
+  const hz=Math.max(1,P.simHz);
+  // Smooth the fish drinking rate (about a 4 s time constant) so the trickle can replace it.
+  const drank=coolantDrinkPending;coolantDrinkPending=0;
+  coolantDrinkRate+=(drank*hz-coolantDrinkRate)*Math.min(1,.25/hz);
+  if(rainTicks>0){coolantStock=null;return;}
+  if(coolantStock===null)return;
+
+  const target=Math.round(N*P.coolantTarget);
+  const deficit=target-coolantStock;
+  if(deficit>0){
+    if(!P.coolantTrickleOn)return;
+    const rate=Math.max(0,P.coolantRate)*(1+P.coolantDeficitBoost*deficit/Math.max(1,target))+
+      Math.max(0,P.coolantDrinkMatch)*coolantDrinkRate;
+    if(!(rate>0))return;
+    const tries=Math.min(deficit,coolantTrials(rate/hz));
+    for(let k=0;k<tries;k++){
+      const x=rand(W);
+      if(empty(x,0)){set(x,0,WATER);coolantStock++;}
+    }
+    return;
+  }
+
+  const high=target+Math.ceil(N*P.coolantEvapBand);
+  if(coolantStock<=high||P.coolantEvapRate<=0)return;
+  // Each uniform probe hits coolant in proportion to its share of the tank.
+  const probes=coolantTrials(N*P.coolantEvapRate/hz);
+  for(let k=0;k<probes&&coolantStock>high;k++){
+    const i=rand(N);
+    if(world[i]!==WATER)continue;
+    set(i%W,Math.floor(i/W),EMPTY);
+    coolantStock--;
+  }
+}
+
 function step(){
   if(paused)return;frame++;
+  coolantTick();
   if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);}
   const sd=Math.max(1,Math.round(P.sunDecay));
   if(frame%sd===0)for(let i=0;i<N;i++)if(sun[i])sun[i]--;
@@ -1419,7 +1769,7 @@ function step(){
     for(let d=0;d<W+H-1;d++)currentDiagCos[d]=Math.cos(d*P.plasmaFd);
     for(let k=0;k<currentRadCos.length;k++)currentRadCos[k]=Math.cos(k*.25*P.plasmaFr-currentT*P.plasmaSr);
   }
-  for(let y=H-2;y>=0;y--)for(let x=0;x<W;x++){
+  for(let y=H-1;y>=0;y--)for(let x=0;x<W;x++){
     const i=ix(x,y),t=world[i];
     if(!t||moved[i]===frame)continue;
     age[i]++;
@@ -1440,7 +1790,7 @@ function step(){
           const retain=1-.18*follow;
           vx[i]=retain*vx[i]+ax;
           // Gravity is added below; offset it only where the flow entrains water.
-          vy[i]=retain*vy[i]+ay-.96*P.gravWater*follow;
+          vy[i]=retain*vy[i]+ay-P.coolantEntrainment*P.gravWater*follow;
         }else{
           // Steer toward a bounded drift so seeds can still settle and sediment is stirred, not blasted.
           const drift=t===SEED?(y>=currentFloorY-1?.06:.12):.16;
@@ -1452,34 +1802,42 @@ function step(){
       const water=t===WATER;
       vy[i]=clamp(vy[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
       vx[i]=clamp(vx[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
-      const sx=Math.abs(vx[i])>EPS?(vx[i]<0?-1:1):0;
-      const sy=Math.abs(vy[i])>EPS?(vy[i]<0?-1:1):0;
-      let j=-1,landed=false;
-      if(sy){
-        const airborne=empty(x,y+sy);
-        const routes=[];
-        if(sx&&Math.abs(vx[i])>.18)routes.push([x+sx,y+sy]);
-        routes.push([x,y+sy]);
-        if(sx)routes.push([x+sx,y]);
-        if(airborne||sy<0)j=moveTo(i,routes);
+      const tryMove=!water||P.coolantMoveChance>=1||Math.random()<P.coolantMoveChance;
+      const sx=tryMove&&Math.abs(vx[i])>EPS?(vx[i]<0?-1:1):0;
+      const sy=tryMove&&Math.abs(vy[i])>EPS?(vy[i]<0?-1:1):0;
+      // Pick one scalar destination (same route order as before), then swap once.
+      let j=-1,landed=false,tx=x,ty=y;
+      if(sy&&(sy<0||empty(x,y+sy))){
+        if(sx&&Math.abs(vx[i])>.18&&empty(x+sx,y+sy)){tx+=sx;ty+=sy;}
+        else if(empty(x,y+sy))ty+=sy;
+        else if(sx&&empty(x+sx,y))tx+=sx;
       }
-      if(j<0&&sy>0){
-        landed=true;vy[i]*=-P.bounce;
-        const slide=sx||(Math.random()<.5?-1:1);
-        j=moveTo(i,[[x+slide,y+1],[x+slide,y],[x-slide,y+1]]);
-        if(j<0)vx[i]*=water?P.frictionWater:(t===SAND?P.frictionSand:P.frictionSoil);
+      if(tx===x&&ty===y){
+        if(sy>0){
+          landed=true;vy[i]*=-P.bounce;
+          const slide=sx||(Math.random()<.5?-1:1);
+          if(empty(x+slide,y+1)){tx+=slide;ty++;}
+          else if(empty(x+slide,y))tx+=slide;
+          else if(empty(x-slide,y+1)){tx-=slide;ty++;}
+          else vx[i]*=water?P.frictionWater:(t===SAND?P.frictionSand:P.frictionSoil);
+        }else if(sy<0){
+          vy[i]*=-P.reboundUp;vx[i]*=.88;
+        }else if(sx){
+          if(empty(x+sx,y))tx+=sx;
+          else if(empty(x+sx,y+1)){tx+=sx;ty++;}
+          else vx[i]*=-.24;
+        }
       }
-      if(j<0&&sy<0){vy[i]*=-P.reboundUp;vx[i]*=.88;}
-      if(j<0&&sy===0&&sx){j=moveTo(i,[[x+sx,y],[x+sx,y+1]]);if(j<0)vx[i]*=-.24;}
+      if(tx!==x||ty!==y){j=ix(tx,ty);swap(i,j);moved[j]=frame;}
       const at=j>=0?j:i,ax=j>=0?j%W:x,ay=j>=0?Math.floor(j/W):y;
       if(j>=0){if(landed)vx[at]*=water?P.skidWater:P.skidSolid;vy[at]*=.985;}
-      else if(!landed){vx[at]*=.94;vy[at]*=.92;}
+      else if(tryMove&&!landed){vx[at]*=.94;vy[at]*=.92;}
       if(t===SOIL&&wet[at])wet[at]--;
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
       if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
     }
     else if(t===STEM||t===REED||t===CACTUS||t===FUNGUS||t===CRYSTAL){
-      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&y>2&&empty(x,y-1)&&world[ix(x,y+1)]!==EMPTY){set(x,y-1,t,gene[i]);age[i]=0;score++;}
+      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&y>2&&empty(x,y-1)&&!empty(x,y+1)){set(x,y-1,t,gene[i]);age[i]=0;score++;}
       if(age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,t===FUNGUS?POD:FROND,gene[i]);}
     }
     else if(t===VINE||t===TENDRIL){
@@ -1523,10 +1881,12 @@ function blow(gx,gy,dx,dy,clicked=false){
   const nx=dx/length,ny=dy/length,r=Math.max(1,Math.round(P.windRadius+P.brush*3));
   const strength=clicked?P.windClick:Math.min(P.windCap,P.windBase+length*P.windPerLen);
   const vmax=P.windVMax;
-  for(let yy=y-r;yy<=y+r;yy++)for(let xx=x-r;xx<=x+r;xx++){
-    if(!inb(xx,yy))continue;
+  const x0=Math.max(0,x-r),x1=Math.min(W-1,x+r);
+  const y0=Math.max(0,y-r),y1=Math.min(H-1,y+r);
+  for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
+    const i=ix(xx,yy);if(!loose(world[i]))continue;
     const dist=Math.hypot(xx-x,yy-y);if(dist>r)continue;
-    const falloff=Math.pow(1-dist/(r+1),.7),i=ix(xx,yy);if(!loose(world[i]))continue;
+    const falloff=Math.pow(1-dist/(r+1),.7);
     const rx=(xx-x)/(r||1),ry=(yy-y)/(r||1),power=strength*falloff;
     vx[i]=clamp(vx[i]+nx*power-ry*P.windCurl*falloff,-vmax,vmax);
     vy[i]=clamp(vy[i]+ny*power-P.windLift*falloff+rx*P.windRise*falloff,-vmax,vmax);
@@ -1592,7 +1952,11 @@ function render(){
   }
   const liveCritters=crDraw();
   ctx.putImageData(img,0,0);
+  if(P.pbrOn)pbrDraw();
+  else if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
   $('#critterCount').textContent=liveCritters;
+  coolantStock=crCensus[WATER];
+  $('#coolantPct').textContent=(100*coolantStock/N).toFixed(1)+'%';
   $('#treeCount').textContent=Math.max(0,Math.round(cores/4));
   $('#bloomCount').textContent=emitters;
   $('#score').textContent=score;
@@ -1626,7 +1990,9 @@ function loop(now){
     if(updates>=cap)simulationAccumulator=0;
   }
   const renderInterval=1000/Math.max(1,P.renderFps);
-  if(now-lastRenderAt>=renderInterval-.25){render();lastRenderAt=now;}
+  // Advance on the cap's schedule so a 60 FPS cap averages 60 on faster displays; never run ahead of now.
+  const slots=Math.floor((now-lastRenderAt+.25)/renderInterval);
+  if(slots>=1){lastRenderAt=Math.min(now,lastRenderAt+slots*renderInterval);render();}
   requestAnimationFrame(loop);
 }
 
@@ -1646,17 +2012,19 @@ function afterChange(k){
   refreshPlasmaSettings([k]);
   if((k==='gridW'||k==='gridH')&&(P.gridW!==W||P.gridH!==H))applyGrid();
 }
+function boundedParam(p,v){
+  return clamp(p.step===1?Math.round(v):v,p.min,p.max);
+}
 function setParam(k,v){
   const p=PARAM_BY_KEY[k];if(!p||!Number.isFinite(v))return;
-  if(p.step===1)v=Math.round(v);
-  P[k]=v;refreshRow(k);afterChange(k);
+  P[k]=boundedParam(p,v);refreshRow(k);afterChange(k);
 }
 function applyValues(obj){
   const changed=[];
   for(const k in obj){
     const p=PARAM_BY_KEY[k];if(!p||groupLocks[p.g])continue;
     const v=Number(obj[k]);if(!Number.isFinite(v))continue;
-    P[k]=p.step===1?Math.round(v):v;changed.push(k);
+    P[k]=boundedParam(p,v);changed.push(k);
   }
   changed.forEach(refreshRow);
   if(changed.includes('noiseContrast'))buildPalette();
