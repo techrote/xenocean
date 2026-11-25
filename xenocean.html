@@ -299,7 +299,9 @@ function buildPalette(){
 // ---------- plasma (cosmetic only; never touches physics) ----------
 const plasmaLutPristine=new Uint8Array(256*3);
 const plasmaLutWorking=new Uint8Array(256*3);
-const plasmaPaletteSamples=new Uint8Array(256);
+const plasmaPaletteSamples=new Float32Array(256);
+const plasmaPaletteRgb=new Float32Array(257*3); // Extra knot repeats knot 0 at the seam.
+let plasmaRadFrac,plasmaRadTail=0;
 const plasmaWeightByType=new Float32Array(21);
 
 let plasmaColWave,plasmaRowWave,plasmaDiagWave,plasmaRadWave,plasmaRadIndex;
@@ -343,7 +345,7 @@ function buildPlasmaPalette(){
 }
 function buildPlasmaPaletteSamples(){
   plasmaPaletteCount=Math.round(clamp(P.plasmaPaletteSize,2,256));
-  for(let i=0;i<plasmaPaletteCount;i++)plasmaPaletteSamples[i]=Math.round(i*255/(plasmaPaletteCount-1));
+  for(let i=0;i<plasmaPaletteCount;i++)plasmaPaletteSamples[i]=i*256/plasmaPaletteCount;
 }
 function buildPlasmaWeights(){
   const a=P.plasmaAmount;
@@ -434,9 +436,23 @@ function preparePlasma(now){
   if(!plasmaDiagWave||plasmaDiagWave.length!==W+H-1||plasmaDiagFd!==P.plasmaFd)rebuildPlasmaDiagonal();
   for(let k=0;k<plasmaRadWave.length;k++)plasmaRadWave[k]=Math.sin(k*.25*P.plasmaFr-t*P.plasmaSr);
 
-  let phase=Math.floor(now*.001*P.plasmaHueShiftSpeed)%plasmaPaletteCount;
+  // Upper neighbour if a cell's lower sample is the last entry in the allocated table.
+  plasmaRadTail=Math.sin(plasmaRadWave.length*.25*P.plasmaFr-t*P.plasmaSr);
+
+  let phase=(now*.001*P.plasmaHueShiftSpeed)%plasmaPaletteCount;
   if(phase<0)phase+=plasmaPaletteCount;
   plasmaHuePhase=phase;
+
+  // Sample the current working LUT once per palette knot, not once per pixel.
+  for(let s=0;s<plasmaPaletteCount;s++){
+    const u=plasmaPaletteSamples[s],lo=Math.floor(u),f=u-lo;
+    const a=lo*3,b=((lo+1)&255)*3,d=s*3;
+    for(let c=0;c<3;c++){
+      const v=plasmaLutWorking[a+c];
+      plasmaPaletteRgb[d+c]=v+(plasmaLutWorking[b+c]-v)*f;
+    }
+  }
+  plasmaPaletteRgb.copyWithin(plasmaPaletteCount*3,0,3);
   plasmaBlendMode=Math.round(clamp(P.plasmaBlendMode,0,3));
 }
 function toast(t){$('#msg').textContent=t;messageTimer=220;}
@@ -452,13 +468,16 @@ function allocate(w,h){
   plasmaColWave=new Float32Array(W);
   plasmaRowWave=new Float32Array(H);
   plasmaRadIndex=new Uint16Array(N);
+  plasmaRadFrac=new Float32Array(N);
   const centreX=(W-1)*.5,centreY=(H-1)*.5;
   let maxRadialIndex=0,i=0;
   for(let y=0;y<H;y++){
     const dy=y-centreY;
     for(let x=0;x<W;x++,i++){
-      const radialIndex=Math.round(Math.hypot(x-centreX,dy)*4);
+      const radialPos=Math.hypot(x-centreX,dy)*4;
+      const radialIndex=Math.floor(radialPos);
       plasmaRadIndex[i]=radialIndex;
+      plasmaRadFrac[i]=radialPos-radialIndex;
       if(radialIndex>maxRadialIndex)maxRadialIndex=radialIndex;
     }
   }
@@ -652,11 +671,17 @@ function render(){
       const w=plasmaWeightByType[t];
       if(w!==0){
         const x=i%W,y=(i-x)/W;
-        const field=(plasmaColWave[x]+plasmaRowWave[y]+plasmaDiagWave[x+y]+plasmaRadWave[plasmaRadIndex[i]])*.125+.5;
-        let paletteIndex=clamp(Math.floor(field*plasmaPaletteCount),0,plasmaPaletteCount-1)+plasmaHuePhase;
-        if(paletteIndex>=plasmaPaletteCount)paletteIndex-=plasmaPaletteCount;
-        const lutIndex=plasmaPaletteSamples[paletteIndex]*3;
-        const pr=plasmaLutWorking[lutIndex],pg=plasmaLutWorking[lutIndex+1],pb=plasmaLutWorking[lutIndex+2];
+        const rk=plasmaRadIndex[i],rad0=plasmaRadWave[rk];
+        const rad1=rk+1<plasmaRadWave.length?plasmaRadWave[rk+1]:plasmaRadTail;
+        const radial=rad0+(rad1-rad0)*plasmaRadFrac[i];
+        const field=(plasmaColWave[x]+plasmaRowWave[y]+plasmaDiagWave[x+y]+radial)*.125+.5;
+        let palettePos=clamp(field,0,1)*(plasmaPaletteCount-1)+plasmaHuePhase;
+        if(palettePos>=plasmaPaletteCount)palettePos-=plasmaPaletteCount;
+        const slot=Math.floor(palettePos),paletteFrac=palettePos-slot,base=slot*3;
+        const pr0=plasmaPaletteRgb[base],pg0=plasmaPaletteRgb[base+1],pb0=plasmaPaletteRgb[base+2];
+        const pr=pr0+(plasmaPaletteRgb[base+3]-pr0)*paletteFrac;
+        const pg=pg0+(plasmaPaletteRgb[base+4]-pg0)*paletteFrac;
+        const pb=pb0+(plasmaPaletteRgb[base+5]-pb0)*paletteFrac;
         if(plasmaBlendMode===0){
           r=r+(pr-r)*w;g=g+(pg-g)*w;b=b+(pb-b)*w;
         }else if(plasmaBlendMode===1){
@@ -778,6 +803,7 @@ function buildUI(){
     host.append(card);
   });
   $('#brushHost').append(makeRow(PARAM_BY_KEY.brush));
+  for(const k in rowRefs)refreshRow(k);
   refreshLocks();
 }
 
