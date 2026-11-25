@@ -128,6 +128,7 @@
             <div class="stat"><strong id="bloomCount">0</strong><span>emitters</span></div>
             <div class="stat"><strong id="mood">dormant</strong><span>signal state</span></div>
             <div class="stat"><strong id="score">0</strong><span>bio-data</span></div>
+            <div class="stat"><strong id="lutBitsFlipped">0</strong><span>lut bits flipped</span></div>
           </div>
         </div>
       </div>
@@ -230,6 +231,45 @@ const PARAMS=[
   prm('Life','bloomRate','Bloom rate',.013,0,1,.001,'Chance per tick a frond or pod blooms.'),
   prm('Life','emitRate','Side-shoot rate',.025,0,1,.001,'Chance per tick a stem sprouts a side shoot.'),
   prm('Life','vineRate','Vine rate',.035,0,1,.001,'Chance per tick a vine or tendril extends.'),
+
+  prm('Plasma','plasmaOn','Master plasma',1,0,1,1,'Enables cosmetic plasma compositing only.'),
+  prm('Plasma','plasmaAmount','Amount multiplier',1,-4,4,.001,'Multiplies every material plasma weight.'),
+  prm('Plasma','plasmaTimeSpeed','Time speed',1,-100,100,.001,'Render-clock speed for animated plasma waves.'),
+  prm('Plasma','plasmaFx','Horizontal frequency',.075,-50,50,.001,'Horizontal plasma wave frequency.'),
+  prm('Plasma','plasmaFy','Vertical frequency',.11,-50,50,.001,'Vertical plasma wave frequency.'),
+  prm('Plasma','plasmaFd','Diagonal frequency',.058,-50,50,.001,'Static diagonal plasma wave frequency.'),
+  prm('Plasma','plasmaFr','Radial frequency',.09,-50,50,.001,'Radial plasma wave frequency.'),
+  prm('Plasma','plasmaSx','Horizontal time rate',.9,-100,100,.001,'Horizontal wave time rate.'),
+  prm('Plasma','plasmaSy','Vertical time rate',.61,-100,100,.001,'Vertical wave time rate.'),
+  prm('Plasma','plasmaSr','Radial time rate',.72,-100,100,.001,'Radial wave time rate.'),
+  prm('Plasma','plasmaPaletteSize','Palette size',32,2,256,1,'Number of evenly sampled LUT colours used by plasma.'),
+  prm('Plasma','plasmaHueShiftSpeed','Hue-shift speed',2,-100,100,.001,'Palette-index phase speed in entries per second.'),
+
+  prm('Plasma palette','plasmaHueStart','Hue start',185,-1440,1440,.1,'Starting HSL hue for the cyclic plasma LUT.'),
+  prm('Plasma palette','plasmaHueEnd','Hue end',325,-1440,1440,.1,'Peak HSL hue before the LUT returns to its start.'),
+  prm('Plasma palette','plasmaSaturation','Saturation',78,-400,400,.1,'HSL saturation; values are clamped to valid colour space when built.'),
+  prm('Plasma palette','plasmaLightness','Lightness',53,-400,400,.1,'HSL lightness; values are clamped to valid colour space when built.'),
+
+  prm('Plasma mix','plasmaBlendMode','Blend mode',0,0,3,1,'0 mix, 1 add, 2 multiply, 3 screen.'),
+  prm('Plasma mix','plasmaVoidWeight','Void weight',.35,-4,4,.001,'Plasma weight for EMPTY cells.'),
+  prm('Plasma mix','plasmaSedimentWeight','Sediment weight',0,-4,4,.001,'Plasma weight for SOIL, SAND and ROCK.'),
+  prm('Plasma mix','plasmaCoolantWeight','Coolant weight',.5,-4,4,.001,'Plasma weight for WATER.'),
+  prm('Plasma mix','plasmaSeedsWeight','Seeds weight',0,-4,4,.001,'Plasma weight for SEED.'),
+  prm('Plasma mix','plasmaStructureWeight','Structure weight',0,-4,4,.001,'Plasma weight for structural plant materials.'),
+  prm('Plasma mix','plasmaFoliageWeight','Foliage weight',0,-4,4,.001,'Plasma weight for fronds, vines and petals.'),
+  prm('Plasma mix','plasmaEmittersWeight','Emitters weight',.6,-4,4,.001,'Plasma weight for blooms, glow cells, pods and coral.'),
+
+  prm('xhaos (LUT only)','xhaosOn','Enable xhaos',0,0,1,1,'Bit-corrupts only the working plasma LUT.'),
+  prm('xhaos (LUT only)','xhaosRatio','Bytes per flipped bit',8,1,4096,1,'One LUT bit is flipped for each N-byte window.'),
+  prm('xhaos (LUT only)','xhaosSampler','Sampler',0,0,1,1,'0 fixed stride, 1 seeded random byte and bit per window.'),
+  prm('xhaos (LUT only)','xhaosSeed','Seed',1337,-2147483648,2147483647,1,'Seed used by the deterministic random sampler.'),
+  prm('xhaos (LUT only)','xhaosPeriod','Period (seconds)',0,0,86400,.001,'0 applies only on changes; otherwise xhaos reapplies periodically.'),
+  prm('Currents','currentsOn','On',1,0,1,1,'Enable ocean-current acceleration for loose particles.'),
+  prm('Currents','currentStrength','Strength',.02,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
+  prm('Currents','currentUpwell','Upwell',0,-10,10,.001,'Optional divergent component along the plasma gradient.'),
+  prm('Currents','currentCoolantWeight','Coolant weight',1,-10,10,.01,'Current multiplier for coolant/water.'),
+  prm('Currents','currentSedimentWeight','Sediment weight',.15,-10,10,.01,'Current multiplier for soil and sand.'),
+  prm('Currents','currentSeedWeight','Seed weight',.4,-10,10,.01,'Current multiplier for seeds.'),
 ];
 const PARAM_BY_KEY=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
 const DEF=Object.fromEntries(PARAMS.map(p=>[p.k,p.d]));
@@ -255,6 +295,150 @@ function buildPalette(){
   TYPE_BASE.forEach((hb,t)=>{const a=hex(hb),b=hex(TYPE_SHADE[t]);for(let c=0;c<3;c++){palBase[t*3+c]=a[c];palStatic[t*3+c]=clamp(a[c]+(b[c]-a[c])*P.noiseContrast,0,255);}});
   genomeRGB=genome.map(g=>hex(g.seed));
 }
+
+// ---------- plasma (cosmetic only; never touches physics) ----------
+const plasmaLutPristine=new Uint8Array(256*3);
+const plasmaLutWorking=new Uint8Array(256*3);
+const plasmaPaletteSamples=new Uint8Array(256);
+const plasmaWeightByType=new Float32Array(21);
+
+let plasmaColWave,plasmaRowWave,plasmaDiagWave,plasmaRadWave,plasmaRadIndex;
+let currentColCos,currentRowCos,currentDiagCos,currentRadCos,currentRadUX,currentRadUY;
+let plasmaDiagFd=NaN,plasmaPaletteCount=2,plasmaHuePhase=0,plasmaBlendMode=0;
+let plasmaHasWeight=false,plasmaActive=false;
+let plasmaLutBitsFlipped=0,xhaosLastAt=-Infinity;
+
+const PLASMA_LUT_KEYS=new Set(['plasmaHueStart','plasmaHueEnd','plasmaSaturation','plasmaLightness']);
+const PLASMA_WEIGHT_KEYS=new Set([
+  'plasmaAmount','plasmaVoidWeight','plasmaSedimentWeight','plasmaCoolantWeight',
+  'plasmaSeedsWeight','plasmaStructureWeight','plasmaFoliageWeight','plasmaEmittersWeight'
+]);
+const XHAOS_KEYS=new Set(['xhaosOn','xhaosRatio','xhaosSampler','xhaosSeed','xhaosPeriod']);
+
+function plasmaHslToRgb(h,s,l){
+  h=(((h%360)+360)%360)/360;
+  s=clamp(s,0,100)/100;l=clamp(l,0,100)/100;
+  if(s===0){const v=Math.round(l*255);return [v,v,v];}
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+  const hue=(a,b,t)=>{
+    if(t<0)t+=1;
+    if(t>1)t-=1;
+    if(t<1/6)return a+(b-a)*6*t;
+    if(t<1/2)return b;
+    if(t<2/3)return a+(b-a)*(2/3-t)*6;
+    return a;
+  };
+  return [
+    Math.round(hue(p,q,h+1/3)*255),
+    Math.round(hue(p,q,h)*255),
+    Math.round(hue(p,q,h-1/3)*255)
+  ];
+}
+function buildPlasmaPalette(){
+  for(let i=0;i<256;i++){
+    const u=i/256,travel=u<=.5?u*2:(1-u)*2;
+    const rgb=plasmaHslToRgb(P.plasmaHueStart+(P.plasmaHueEnd-P.plasmaHueStart)*travel,P.plasmaSaturation,P.plasmaLightness);
+    const p=i*3;plasmaLutPristine[p]=rgb[0];plasmaLutPristine[p+1]=rgb[1];plasmaLutPristine[p+2]=rgb[2];
+  }
+}
+function buildPlasmaPaletteSamples(){
+  plasmaPaletteCount=Math.round(clamp(P.plasmaPaletteSize,2,256));
+  for(let i=0;i<plasmaPaletteCount;i++)plasmaPaletteSamples[i]=Math.round(i*255/(plasmaPaletteCount-1));
+}
+function buildPlasmaWeights(){
+  const a=P.plasmaAmount;
+  plasmaWeightByType.fill(0);
+  plasmaWeightByType[EMPTY]=a*P.plasmaVoidWeight;
+  plasmaWeightByType[SOIL]=a*P.plasmaSedimentWeight;
+  plasmaWeightByType[SAND]=a*P.plasmaSedimentWeight;
+  plasmaWeightByType[ROCK]=a*P.plasmaSedimentWeight;
+  plasmaWeightByType[WATER]=a*P.plasmaCoolantWeight;
+  plasmaWeightByType[SEED]=a*P.plasmaSeedsWeight;
+  plasmaWeightByType[STEM]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[REED]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[CACTUS]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[FUNGUS]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[CRYSTAL]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[THORN]=a*P.plasmaStructureWeight;
+  plasmaWeightByType[FROND]=a*P.plasmaFoliageWeight;
+  plasmaWeightByType[VINE]=a*P.plasmaFoliageWeight;
+  plasmaWeightByType[TENDRIL]=a*P.plasmaFoliageWeight;
+  plasmaWeightByType[LILY]=a*P.plasmaFoliageWeight;
+  plasmaWeightByType[PETAL]=a*P.plasmaFoliageWeight;
+  plasmaWeightByType[BLOOM]=a*P.plasmaEmittersWeight;
+  plasmaWeightByType[GLOW]=a*P.plasmaEmittersWeight;
+  plasmaWeightByType[POD]=a*P.plasmaEmittersWeight;
+  plasmaWeightByType[CORAL]=a*P.plasmaEmittersWeight;
+  plasmaHasWeight=false;
+  for(let t=0;t<plasmaWeightByType.length;t++)if(plasmaWeightByType[t]!==0){plasmaHasWeight=true;break;}
+}
+function plasmaMulberry32(seed){
+  let a=seed>>>0;
+  return ()=>{
+    a=(a+0x6D2B79F5)|0;
+    let t=Math.imul(a^(a>>>15),1|a);
+    t=(t+Math.imul(t^(t>>>7),61|t))^t;
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function applyXhaos(now=performance.now()){
+  // xhaos is intentionally restricted: the working LUT is its only allowed target.
+  plasmaLutWorking.set(plasmaLutPristine);
+  plasmaLutBitsFlipped=0;
+  xhaosLastAt=now;
+  if(Math.round(P.xhaosOn)!==1)return;
+
+  const ratio=Math.round(clamp(P.xhaosRatio,1,4096));
+  const random=Math.round(P.xhaosSampler)===1?plasmaMulberry32(Math.round(P.xhaosSeed)):null;
+  let flipped=0;
+  for(let start=0;start<plasmaLutWorking.length;start+=ratio){
+    let byteIndex,bitIndex;
+    if(random){
+      const width=Math.min(ratio,plasmaLutWorking.length-start);
+      byteIndex=start+Math.floor(random()*width);
+      bitIndex=Math.floor(random()*8);
+    }else{
+      byteIndex=start;
+      bitIndex=flipped&7;
+    }
+    plasmaLutWorking[byteIndex]^=1<<bitIndex;
+    flipped++;
+  }
+  plasmaLutBitsFlipped=flipped;
+}
+function updateXhaos(now){
+  const period=Math.max(0,P.xhaosPeriod)*1000;
+  if(Math.round(P.xhaosOn)===1&&period>0&&now-xhaosLastAt>=period)applyXhaos(now);
+}
+function refreshPlasmaSettings(keys,now=performance.now()){
+  const lutChanged=keys.some(k=>PLASMA_LUT_KEYS.has(k));
+  if(lutChanged)buildPlasmaPalette();
+  if(keys.includes('plasmaPaletteSize'))buildPlasmaPaletteSamples();
+  if(keys.some(k=>PLASMA_WEIGHT_KEYS.has(k)))buildPlasmaWeights();
+  if(lutChanged||keys.some(k=>XHAOS_KEYS.has(k)))applyXhaos(now);
+}
+function rebuildPlasmaDiagonal(){
+  const length=W+H-1;
+  if(!plasmaDiagWave||plasmaDiagWave.length!==length)plasmaDiagWave=new Float32Array(length);
+  for(let i=0;i<length;i++)plasmaDiagWave[i]=Math.sin(i*P.plasmaFd);
+  plasmaDiagFd=P.plasmaFd;
+}
+function preparePlasma(now){
+  updateXhaos(now);
+  plasmaActive=Math.round(P.plasmaOn)===1&&plasmaHasWeight;
+  if(!plasmaActive)return;
+
+  const t=now*.001*P.plasmaTimeSpeed;
+  for(let x=0;x<W;x++)plasmaColWave[x]=Math.sin(x*P.plasmaFx+t*P.plasmaSx);
+  for(let y=0;y<H;y++)plasmaRowWave[y]=Math.sin(y*P.plasmaFy+t*P.plasmaSy);
+  if(!plasmaDiagWave||plasmaDiagWave.length!==W+H-1||plasmaDiagFd!==P.plasmaFd)rebuildPlasmaDiagonal();
+  for(let k=0;k<plasmaRadWave.length;k++)plasmaRadWave[k]=Math.sin(k*.25*P.plasmaFr-t*P.plasmaSr);
+
+  let phase=Math.floor(now*.001*P.plasmaHueShiftSpeed)%plasmaPaletteCount;
+  if(phase<0)phase+=plasmaPaletteCount;
+  plasmaHuePhase=phase;
+  plasmaBlendMode=Math.round(clamp(P.plasmaBlendMode,0,3));
+}
 function toast(t){$('#msg').textContent=t;messageTimer=220;}
 
 // ---------- grid ----------
@@ -265,6 +449,33 @@ function allocate(w,h){
   gene=new Uint8Array(N);vx=new Float32Array(N);vy=new Float32Array(N);moved=new Uint32Array(N);
   cvs.width=W;cvs.height=H;ctx.imageSmoothingEnabled=false;
   img=ctx.createImageData(W,H);data=img.data;
+  plasmaColWave=new Float32Array(W);
+  plasmaRowWave=new Float32Array(H);
+  plasmaRadIndex=new Uint16Array(N);
+  const centreX=(W-1)*.5,centreY=(H-1)*.5;
+  let maxRadialIndex=0,i=0;
+  for(let y=0;y<H;y++){
+    const dy=y-centreY;
+    for(let x=0;x<W;x++,i++){
+      const radialIndex=Math.round(Math.hypot(x-centreX,dy)*4);
+      plasmaRadIndex[i]=radialIndex;
+      if(radialIndex>maxRadialIndex)maxRadialIndex=radialIndex;
+    }
+  }
+  plasmaRadWave=new Float32Array(maxRadialIndex+1);
+  plasmaDiagWave=new Float32Array(W+H-1);
+  currentColCos=new Float32Array(W);
+  currentRowCos=new Float32Array(H);
+  currentDiagCos=new Float32Array(W+H-1);
+  currentRadCos=new Float32Array(maxRadialIndex+1);
+  currentRadUX=new Float32Array(N);
+  currentRadUY=new Float32Array(N);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const k=x+y*W,dx=x-centreX,dy=y-centreY,r=Math.hypot(dx,dy);
+    if(r){currentRadUX[k]=dx/r;currentRadUY[k]=dy/r;}
+  }
+  plasmaDiagFd=NaN;
+  rebuildPlasmaDiagonal();
   fit();
 }
 function fit(){
@@ -318,11 +529,29 @@ function step(){
   if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);}
   const sd=Math.max(1,Math.round(P.sunDecay));
   if(frame%sd===0)for(let i=0;i<N;i++)if(sun[i])sun[i]--;
+  const currentStrength=P.currentStrength,currentUpwell=P.currentUpwell;
+  const currentsActive=P.currentsOn!==0&&(currentStrength!==0||currentUpwell!==0);
+  if(currentsActive){
+    const currentT=performance.now()*.001*P.plasmaTimeSpeed;
+    for(let x=0;x<W;x++)currentColCos[x]=Math.cos(x*P.plasmaFx+currentT*P.plasmaSx);
+    for(let y=0;y<H;y++)currentRowCos[y]=Math.cos(y*P.plasmaFy+currentT*P.plasmaSy);
+    for(let d=0;d<W+H-1;d++)currentDiagCos[d]=Math.cos(d*P.plasmaFd);
+    for(let k=0;k<currentRadCos.length;k++)currentRadCos[k]=Math.cos(k*.25*P.plasmaFr-currentT*P.plasmaSr);
+  }
   for(let y=H-2;y>=0;y--)for(let x=0;x<W;x++){
     const i=ix(x,y),t=world[i];
     if(!t||moved[i]===frame)continue;
     age[i]++;
     if(loose(t)){
+      if(currentsActive){
+        // Ocean currents: rotated gradient of the plasma field, so flow runs along the visible bands.
+        const currentWeight=t===WATER?P.currentCoolantWeight:t===SEED?P.currentSeedWeight:P.currentSedimentWeight;
+        const radCos=currentRadCos[plasmaRadIndex[i]];
+        const dFdx=(P.plasmaFx*currentColCos[x]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUX[i])*.25;
+        const dFdy=(P.plasmaFy*currentRowCos[y]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUY[i])*.25;
+        vx[i]+=currentWeight*(currentStrength*dFdy+currentUpwell*dFdx);
+        vy[i]+=currentWeight*(-currentStrength*dFdx+currentUpwell*dFdy);
+      }
       const water=t===WATER;
       vy[i]=clamp(vy[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
       vx[i]=clamp(vx[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
@@ -409,6 +638,7 @@ function blow(gx,gy,dx,dy,clicked=false){
 function render(){
   let cores=0,emitters=0,life=0;
   const ph=noisePhase*97,thr=Math.round(clamp(P.noiseDensity,0,1)*1000);
+  preparePlasma(performance.now());
   for(let i=0;i<N;i++){
     const t=world[i];
     let r,g,b;
@@ -418,6 +648,27 @@ function render(){
       const p=t*3;r=table[p];g=table[p+1];b=table[p+2];
     }
     if(sun[i]&&t===EMPTY){r=190;g=255;b=108;}
+    if(plasmaActive){
+      const w=plasmaWeightByType[t];
+      if(w!==0){
+        const x=i%W,y=(i-x)/W;
+        const field=(plasmaColWave[x]+plasmaRowWave[y]+plasmaDiagWave[x+y]+plasmaRadWave[plasmaRadIndex[i]])*.125+.5;
+        let paletteIndex=clamp(Math.floor(field*plasmaPaletteCount),0,plasmaPaletteCount-1)+plasmaHuePhase;
+        if(paletteIndex>=plasmaPaletteCount)paletteIndex-=plasmaPaletteCount;
+        const lutIndex=plasmaPaletteSamples[paletteIndex]*3;
+        const pr=plasmaLutWorking[lutIndex],pg=plasmaLutWorking[lutIndex+1],pb=plasmaLutWorking[lutIndex+2];
+        if(plasmaBlendMode===0){
+          r=r+(pr-r)*w;g=g+(pg-g)*w;b=b+(pb-b)*w;
+        }else if(plasmaBlendMode===1){
+          r=r+pr*w;g=g+pg*w;b=b+pb*w;
+        }else if(plasmaBlendMode===2){
+          r=r*(1-w+w*pr/255);g=g*(1-w+w*pg/255);b=b*(1-w+w*pb/255);
+        }else{
+          r=255-(255-r)*(255-pr*w)/255;g=255-(255-g)*(255-pg*w)/255;b=255-(255-b)*(255-pb*w)/255;
+        }
+        r=clamp(r,0,255);g=clamp(g,0,255);b=clamp(b,0,255);
+      }
+    }
     if(t>=STEM&&t!==ROCK)life++;
     if(t===STEM||t===CACTUS||t===REED||t===FUNGUS||t===CRYSTAL)cores++;
     if(t===BLOOM||t===GLOW||t===POD)emitters++;
@@ -427,6 +678,7 @@ function render(){
   $('#treeCount').textContent=Math.max(0,Math.round(cores/4));
   $('#bloomCount').textContent=emitters;
   $('#score').textContent=score;
+  $('#lutBitsFlipped').textContent=plasmaLutBitsFlipped;
   $('#mood').textContent=life<15?'dormant':life<70?'scanning':life<160?'networked':life<350?'symbiotic':'TRANSCENDENT';
   $('#life i').style.width=Math.min(100,life/4)+'%';
   if(messageTimer>0)messageTimer--;
@@ -473,6 +725,7 @@ function refreshLocks(){
 }
 function afterChange(k){
   if(k==='noiseContrast')buildPalette();
+  refreshPlasmaSettings([k]);
   if((k==='gridW'||k==='gridH')&&(P.gridW!==W||P.gridH!==H))applyGrid();
 }
 function setParam(k,v){
@@ -489,6 +742,7 @@ function applyValues(obj){
   }
   changed.forEach(refreshRow);
   if(changed.includes('noiseContrast'))buildPalette();
+  refreshPlasmaSettings(changed);
   if(P.gridW!==W||P.gridH!==H)applyGrid();
   return changed.length;
 }
@@ -615,6 +869,7 @@ listPresets($('#presetSel'));
 document.body.classList.add('tips');
 noiseHz=clamp(P.noiseBase,P.noiseMin,P.noiseMax);
 allocate(P.gridW,P.gridH);buildPalette();setup();
+buildPlasmaPalette();buildPlasmaPaletteSamples();buildPlasmaWeights();applyXhaos();
 requestAnimationFrame(loop);
 })();
 </script>
