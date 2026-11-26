@@ -132,6 +132,7 @@
             <div class="stat"><strong id="score">0</strong><span>bio-data</span></div>
             <div class="stat"><strong id="lutBitsFlipped">0</strong><span>lut bits flipped</span></div>
             <div class="stat"><strong id="critterCount">0</strong><span>critters</span></div>
+            <div class="stat"><strong id="crEra">Mixed · 3:00</strong><span>ecosystem era</span></div>
             <div class="stat"><strong id="coolantPct">0.0%</strong><span>coolant</span></div>
             <div class="stat"><strong id="coolantDrunk">0</strong><span>coolant drunk</span></div>
           </div>
@@ -195,7 +196,7 @@ const PARAMS=[
   prm('Physics','gravSolid','Gravity (solids)',.115,-5,5,.001,'Downward acceleration per tick for soil, sand and seeds.'),
   prm('Physics','gravWater','Gravity (coolant)',.055,-5,5,.001,'Downward acceleration per tick for coolant.'),
   prm('Physics','dragSolid','Air drag (solids)',.988,0,2,.001,'Velocity retained per tick while airborne.'),
-  prm('Physics','dragWater','Air drag (coolant)',.94,0,2,.001,'Sideways coolant velocity retained per physics tick.'),
+  prm('Physics','dragWater','Air drag (coolant)',.96,0,2,.001,'Sideways coolant velocity retained per physics tick.'),
   prm('Physics','vMaxDown','Terminal fall',2.25,0,200,.01,'Maximum downward speed, cells per tick.'),
   prm('Physics','vMaxUp','Terminal rise',3.8,0,200,.01,'Maximum upward speed.'),
   prm('Physics','vMaxSide','Side speed cap',3.8,0,200,.01,'Maximum sideways speed.'),
@@ -282,11 +283,11 @@ const PARAMS=[
   prm('Currents','currentsOn','On',1,0,1,1,'Enable ocean-current acceleration for loose particles.'),
   prm('Currents','currentStrength','Strength',3,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
   prm('Currents','currentUpwell','Upwell',0,-10,10,.001,'Optional divergent component along the plasma gradient.'),
-  prm('Currents','currentCoolantWeight','Coolant weight',.18,-10,10,.01,'Current multiplier for coolant/water.'),
+  prm('Currents','currentCoolantWeight','Coolant weight',.72,-10,10,.01,'Current multiplier for coolant/water.'),
   prm('Currents','currentSedimentWeight','Sediment weight',.04,-10,10,.01,'Current multiplier for soil and sand, strongest at the seafloor surface.'),
   prm('Currents','currentSeedWeight','Seed weight',.12,-10,10,.01,'Current multiplier for seeds.'),
-  prm('Coolant','coolantEntrainment','Gravity offset in flow',.12,-4,4,.01,'Fraction of coolant gravity cancelled at full entrainment. The former value was 0.96.'),
-  prm('Coolant','coolantMoveChance','Move chance per tick',.25,0,1,.01,'Chance to take a cell step. Forces and wetting still update every tick; 1 restores full-speed stepping.'),
+  prm('Coolant','coolantEntrainment','Gravity offset in flow',.92,-4,4,.01,'Fraction of coolant gravity cancelled at full entrainment. The former value was 0.96.'),
+  prm('Coolant','coolantMoveChance','Move chance per tick',.50,0,1,.01,'Chance to take a cell step. Forces and wetting still update every tick; 1 restores full-speed stepping.'),
   prm('Coolant','coolantTrickleOn','Trickle on',1,0,1,1,'Enable the top-edge source. Excess-coolant evaporation is controlled separately.'),
   prm('Coolant','coolantRate','Base trickle (drops/s)',2,0,10000,.1,'Entry attempts per simulated second just below target. Blocked entries are skipped.'),
   prm('Coolant','coolantDeficitBoost','Empty-tank rate boost',2,0,100,.1,'Extra multiple of the base rate at full deficit. A boost of 2 gives triple rate when empty.'),
@@ -296,7 +297,7 @@ const PARAMS=[
   prm('Coolant','coolantEvapRate','Evaporation fraction/s',.002,0,1,.0001,'Above the margin, fraction of coolant sampled for removal per simulated second, subject to the probe cap. Zero disables evaporation.'),
   prm('Coolant','coolantProbeCap','Max probes per tick',128,1,256,1,'Work limit for random entry or evaporation attempts. Unused or blocked attempts do not accumulate.'),
   prm('Critters','crOn','On',1,0,1,1,'Enable critter simulation and drawing.'),
-  prm('Critters','crSpawn','Spawn rate',.02,0,1,.001,'Chance of an entry attempt per physics tick.'),
+  prm('Critters','crSpawn','Spawn rate',.02,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',60,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
   prm('Critters','crGraze','Grazing multiplier',1,0,20,.05,'Scale grazing probability on contact.'),
@@ -310,6 +311,12 @@ const PARAMS=[
   prm('Critters','crExcavateMult','Excavator gust multiplier',1,0,10,.1,'Scales excavator gust impulses; zero disables gusts but not occasional digging.'),
   prm('Critters','crBloomBoost','Bloom boost',1,0,50,.05,'Extra spawn weighting from available food biomass.'),
   prm('Critters','crOutbreak','Outbreak threshold',.03,0,1,.001,'Plant fraction that triggers emergency grazer spawning.'),
+  prm('Eras','eraOn','Eras on',1,0,1,1,'Rotate creature blends. Off restores legacy entry and cancels retirements that have not started.'),
+  prm('Eras','eraDurationScale','Duration scale',1,.1,10,.1,'Multiply era lengths; sampled on entry to each era.'),
+  prm('Eras','eraTransitionSec','Transition (s)',10,0,60,1,'Blend settings and stagger retirement starts over this many simulated seconds, at most half the incoming era.'),
+  prm('Eras','eraWipeFraction','Retirement fraction',.40,0,.90,.01,'Fraction of live, non-fading actors selected at rotation. Zero keeps the cast; a sole survivor is never selected.'),
+  prm('Eras','eraBootSec','Startup window (s)',30,0,120,1,'Boost entry early in the initial Mixed era while below its startup target. Zero disables the boost.'),
+  prm('Eras','eraBootMult','Startup rate multiplier',4,1,12,.25,'Multiply normal entry attempts during the startup boost; placement and species limits still apply.'),
   prm('Underwater fire','fireOn','Underwater fire',1,0,1,1,'Enable cold fire after grazing. Turning it off extinguishes existing fires.'),
   prm('Underwater fire','fireChance','Ignition chance',.08,0,1,.01,'Chance of ignition per eaten vine cell.'),
   prm('Underwater fire','fireFuel','Cells per ignition',220,1,4096,1,'Maximum cells ignited by one fire, including its starting cell.'),
@@ -921,6 +928,22 @@ const crPlants=new Set(Object.values(crMaterials));
 const crOpen=t=>t===EMPTY||t===WATER;
 const crTau=2*Math.PI, crFadeSec=.75;
 const crActors=[], crSeen=new Set();
+// Ecosystem eras: role weights are selection odds, not quotas.
+const crEraRows=[
+  {id:'mixed',label:'Mixed',seconds:180,cap:.80,rate:1.25,
+    roles:{shoal:1,hunter:1,graze:1,dig:1,drift:1,other:1}},
+  {id:'shoal',label:'Shoal era',seconds:210,cap:.95,rate:1.50,
+    roles:{shoal:6,hunter:.35,graze:.8,dig:.45,drift:.7,other:.7}},
+  {id:'predator',label:'Predator era',seconds:180,cap:.70,rate:1.35,
+    roles:{shoal:1.4,hunter:16,graze:.8,dig:.45,drift:.5,other:.7}},
+  {id:'grazer',label:'Grazer bloom',seconds:200,cap:.90,rate:1.50,
+    roles:{shoal:.65,hunter:.4,graze:5,dig:.7,drift:.6,other:.7}},
+  {id:'burrower',label:'Burrower dig',seconds:190,cap:.80,rate:1.25,
+    roles:{shoal:.7,hunter:.4,graze:.8,dig:5,drift:.5,other:1}},
+  {id:'drifter',label:'Drifter calm',seconds:210,cap:.70,rate:1.00,
+    roles:{shoal:.65,hunter:.25,graze:.7,dig:.45,drift:9,other:.8}}
+];
+let crEra=null;
 const crSample=new Int32Array(6);
 let crHeads=new Int32Array(0), crCols=0;
 
@@ -951,6 +974,145 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
       Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k])),
     threats:new Set(s.fleesFrom)};
 }).filter(s=>s.pixels.length);
+
+const crEraRoles=new Map(crTypes.map(t=>{
+  let role='other';
+  if(t.id==='coilviper'||t.id==='glitchgator')role='hunter';
+  else if(t.id==='pixelfry'||t.id==='bloomboing')role='shoal';
+  else if(t.kind==='burrower')role='dig';
+  else if(t.kind==='drifter')role='drift';
+  else if(t.plantEffect==='graze')role='graze';
+  return [t,role];
+}));
+
+function crEraDisarm(){
+  if(!crEra)return;
+  const msg=$('#msg');
+  if(msg&&msg.textContent===crEra.lastNotice){
+    msg.textContent='';
+    messageTimer=0;
+  }
+  // Drop appointments and queued notices, not fade causes on the actors.
+  crEra=null;
+}
+
+function crEraPlan(d){
+  const pool=crActors.filter(c=>!c.dead&&!c.fade);
+  const n=pool.length;
+  const count=Math.min(Math.max(0,n-1),Math.round(n*P.eraWipeFraction));
+  if(!(count>0))return;
+
+  // Removal odds favour animals that suit the incoming era less.
+  const odds=c=>1/Math.max(1e-6,d.row.roles[crEraRoles.get(c.s)]||1);
+  let sum=pool.reduce((v,c)=>v+odds(c),0);
+  const picked=[];
+  while(picked.length<count){
+    let ticket=Math.random()*sum,i=0;
+    while(i+1<pool.length&&(ticket-=odds(pool[i]))>=0)i++;
+    const c=pool[i];
+    picked.push(c);
+    sum-=odds(c);
+    pool[i]=pool[pool.length-1];
+    pool.pop();
+  }
+
+  // Selection is biased; the order of appointments within that set is not.
+  for(let i=0;i<count;i++){
+    const j=rand(picked.length);
+    d.due.set(picked[j],count===1?0:d.transition*i/(count-1));
+    picked[j]=picked[picked.length-1];
+    picked.pop();
+  }
+}
+
+function crEraEnter(index){
+  const first=crEra===null;
+  if(first)crEra={notices:new Set(),noticeWait:0,lastNotice:null};
+  const d=crEra,row=crEraRows[index];
+  // At expiry the outgoing blend is complete (transition <= duration/2).
+  d.from=first?row:d.row;
+  d.row=row;
+  d.index=index;
+  d.initial=first;
+  d.duration=row.seconds*P.eraDurationScale;
+  d.transition=first?0:Math.max(0,Math.min(P.eraTransitionSec,d.duration/2));
+  d.elapsed=0;
+  d.age=0;
+  d.mix=d.transition?0:1;
+  d.due=new WeakMap();
+  d.announce=true;
+  if(!first)crEraPlan(d);
+}
+
+function crEraAdvance(dt){
+  if(!P.eraOn){crEraDisarm();return;}
+  if(!crEra)crEraEnter(0);
+  else if(crEra.elapsed+1e-9>=crEra.duration)
+    crEraEnter((crEra.index+1)%crEraRows.length);
+
+  const d=crEra;
+  // Sample at the start of this tick, then account for exactly its simulated dt.
+  d.age=d.elapsed;
+  d.mix=d.transition?Math.min(1,d.age/d.transition):1;
+  d.elapsed+=dt;
+  d.noticeWait=Math.max(0,d.noticeWait-dt);
+}
+
+function crEraBlend(a,b){
+  return crEra.mix===1?b:a+(b-a)*crEra.mix;
+}
+
+function crEraWeight(type){
+  if(!crEra)return 1;
+  const role=crEraRoles.get(type)||'other';
+  return crEraBlend(crEra.from.roles[role],crEra.row.roles[role]);
+}
+
+function crEraEntries(dt,cap){
+  if(crActors.length>=cap||P.crSpawn<=0)return;
+  const d=crEra,goal=Math.ceil(.67*cap);
+  const boost=d.initial&&d.age<P.eraBootSec&&crActors.length<goal&&P.eraBootMult>1;
+  const base=60*P.crSpawn*crEraBlend(d.from.rate,d.row.rate)*dt;
+  const u=Math.random();
+  const ordinary=Math.min(4,Math.floor(base+u));
+  const attempts=boost?Math.min(4,Math.floor(base*P.eraBootMult+u)):ordinary;
+  for(let i=0;i<attempts&&crActors.length<cap;i++){
+    // Bonus (boot) tickets stop at the boot goal; ordinary tickets run to the soft cap.
+    if(i>=ordinary&&crActors.length>=goal)break;
+    crSpawn();
+  }
+}
+
+function crEraNotice(text){
+  if(!crEra){toast(text);return;}
+  // FIFO by insertion order, bounded by distinct species and outbreak messages.
+  crEra.notices.add(text);
+}
+
+function crEraFinishTick(){
+  const d=crEra;
+  if(!d)return;
+  let text;
+  if(d.announce){
+    text='Era: '+d.row.label;
+    d.announce=false;
+  }else if(d.noticeWait<=0&&d.notices.size){
+    text=d.notices.values().next().value;
+    d.notices.delete(text);
+  }else return;
+  toast(text);
+  d.lastNotice=text;
+  d.noticeWait=1.5;
+}
+
+function crEraReadout(){
+  if(!P.crOn||!P.eraOn)return 'Off';
+  const d=crEra,row=d?d.row:crEraRows[0];
+  if(d&&d.mix<1)return row.label+' · shifting';
+  const remaining=d?d.duration-d.elapsed:row.seconds*P.eraDurationScale;
+  const left=Math.max(0,Math.ceil(remaining-1e-9));
+  return row.label+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
 
 let crCoolantDrunk=0;
 
@@ -993,9 +1155,27 @@ function crDrinkTick(dt){
 }
 
 function crReset(){
+  crEraDisarm();
   crSetCoolantDrunk(0);
   crActors.length=0;
   crSeen.clear();
+}
+// Handle the falling edge of the era/critter switches at assignment time, so a
+// toggle made while paused (no physics tick observes it) still restarts cleanly.
+for(const key of ['eraOn','crOn']){
+  let value=P[key];
+  Object.defineProperty(P,key,{
+    enumerable:true,configurable:true,
+    get(){return value;},
+    set(next){
+      const disabling=value&&!next;
+      value=next;
+      if(disabling){
+        crEraDisarm();
+        if(key==='crOn')crActors.length=0;
+      }
+    }
+  });
 }
 
 function crPixelIndex(s,x,y,left,p){
@@ -1091,7 +1271,8 @@ function crUpdateFace(c,wallFace){
 }
 
 function crSpawn(){
-  const counts=new Map();
+  const counts=(crSpawn.counts??=new Map());
+  for(const t of crTypes)counts.set(t,0);
   for(const c of crActors)counts.set(c.s,(counts.get(c.s)||0)+1);
   const filter=crSpawn.foodFilter;
   const census=globalThis.crCensus;
@@ -1102,7 +1283,7 @@ function crSpawn(){
     let food=0;
     if(census)for(const material of t.food)food+=census[material]||0;
     const abundance=Math.min(1+P.crBloomBoost*20,Math.max(1,1+P.crBloomBoost*(food/N)*100));
-    const weight=t.spawnWeight*abundance;
+    const weight=t.spawnWeight*abundance*crEraWeight(t);
     total+=weight;
     if(Math.random()*total<weight)s=t;
   }
@@ -1132,7 +1313,7 @@ function crSpawn(){
     wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,
     leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
     fade:0,dead:false,next:-1,prey:null,rolled:false});
-  if(!crSeen.has(s.id)){crSeen.add(s.id);toast(s.name+': '+s.blurb);}
+  if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}
 }
 
 function crBuckets(){
@@ -1580,10 +1761,15 @@ function crMove(c){
 }
 
 function crTick(currentsActive){
-  if(!P.crOn){crActors.length=0;return;}
-  const cap=Math.max(0,Math.floor(P.crCap));
-  if(crActors.length>cap)crActors.length=cap;
-  if(crActors.length<cap&&Math.random()<P.crSpawn)crSpawn();
+  if(!P.crOn){crEraDisarm();crActors.length=0;return;}
+  const hardCap=Math.max(0,Math.floor(P.crCap));
+  if(crActors.length>hardCap)crActors.length=hardCap;
+  const dt=1/Math.max(1,P.simHz);
+  crEraAdvance(dt);
+  // Both normal and outbreak loops use this admission limit; only hardCap truncates.
+  const cap=crEra?Math.min(hardCap,Math.ceil(hardCap*crEraBlend(crEra.from.cap,crEra.row.cap))):hardCap;
+  if(crEra)crEraEntries(dt,cap);
+  else if(crActors.length<cap&&Math.random()<P.crSpawn)crSpawn();
   crOutbreakTick();
 
   // Outbreak response (Terra): when one plant material overruns the tank, its eaters flood in.
@@ -1592,8 +1778,10 @@ function crTick(currentsActive){
     if(!census)return;
 
     const threshold=N*P.crOutbreak;
-    const plants=[BLOOM,FROND,VINE,TENDRIL,THORN];
-    const names={[BLOOM]:'Bloom',[FROND]:'Frond',[VINE]:'Vine',[TENDRIL]:'Tendril',[THORN]:'Thorn'};
+    const plants=(crTick.outbreakPlants??=[BLOOM,FROND,VINE,TENDRIL,THORN]);
+    const names=(crTick.outbreakNames??={
+      [BLOOM]:'Bloom',[FROND]:'Frond',[VINE]:'Vine',[TENDRIL]:'Tendril',[THORN]:'Thorn'
+    });
     let material=globalThis.crOutbreakMaterial;
     if(!Number.isInteger(material))material=-1;
 
@@ -1611,7 +1799,7 @@ function crTick(currentsActive){
       if(largest>=0){
         material=largest;
         globalThis.crOutbreakMaterial=material;
-        toast(material===VINE||material===TENDRIL
+        crEraNotice(material===VINE||material===TENDRIL
           ?names[material]+' outbreak! The Vinevac swarm is inbound.'
           :names[material]+' outbreak! Grazers are inbound.');
       }
@@ -1622,19 +1810,27 @@ function crTick(currentsActive){
     for(let attempt=0;attempt<2&&crActors.length<cap;attempt++)crSpawn();
     crSpawn.foodFilter=null;
   }
-  if(!crActors.length)return;
-  const dt=1/Math.max(1,P.simHz);
+  if(!crActors.length){crEraFinishTick();return;}
   for(const c of crActors){
     if(c.fade){
       c.fade-=dt;
       if(c.fade<=0){
         c.dead=true;
         const x=Math.floor(c.x),y=Math.floor(c.y);
-        if(inb(x,y)&&Math.random()<.22&&crOpen(world[ix(x,y)]))set(x,y,SEED,rand(genome.length));
+        // Era retirements change the cast; they do not sow a crop.
+        if(!c.eraRetired&&inb(x,y)&&Math.random()<.22&&crOpen(world[ix(x,y)]))set(x,y,SEED,rand(genome.length));
       }
-    }else{
+    }else if(!c.dead){
       c.age+=dt;c.energy-=P.crDrain*dt;
-      if(c.age>=c.s.lifespanSec||c.energy<=0)c.fade=crFadeSec;
+      const due=crEra?crEra.due.get(c):undefined;
+      if(c.age>=c.s.lifespanSec||c.energy<=0){
+        c.fade=crFadeSec;
+        if(due!==undefined)crEra.due.delete(c);
+      }else if(due!==undefined&&due<=crEra.age+1e-9){
+        crEra.due.delete(c);
+        c.eraRetired=true;
+        c.fade=crFadeSec;
+      }
     }
   }
   // All neighbour decisions see the same positions and previous velocities.
@@ -1646,6 +1842,7 @@ function crTick(currentsActive){
   let keep=0;
   for(const c of crActors)if(!c.dead)crActors[keep++]=c;
   crActors.length=keep;
+  crEraFinishTick();
 }
 
 function crDraw(){
@@ -1774,6 +1971,7 @@ function step(){
     if(!t||moved[i]===frame)continue;
     age[i]++;
     if(loose(t)){
+      let follow=0;
       if(currentsActive){
         // Ocean currents: rotated gradient of the plasma field, so flow runs along the visible bands.
         // Sediment is only stirred within 16 rows of the seafloor surface.
@@ -1786,7 +1984,7 @@ function step(){
         const ay=currentWeight*(-currentStrength*dFdx+currentUpwell*dFdy);
         if(t===WATER){
           // Entrainment: where the flow is strong, water rides the band instead of falling out of it.
-          const follow=Math.min(1,16*(Math.abs(ax)+Math.abs(ay)));
+          follow=Math.min(1,16*(Math.abs(ax)+Math.abs(ay)));
           const retain=1-.18*follow;
           vx[i]=retain*vx[i]+ax;
           // Gravity is added below; offset it only where the flow entrains water.
@@ -1803,12 +2001,24 @@ function step(){
       vy[i]=clamp(vy[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
       vx[i]=clamp(vx[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
       const tryMove=!water||P.coolantMoveChance>=1||Math.random()<P.coolantMoveChance;
-      const sx=tryMove&&Math.abs(vx[i])>EPS?(vx[i]<0?-1:1):0;
-      const sy=tryMove&&Math.abs(vy[i])>EPS?(vy[i]<0?-1:1):0;
+      // Entrained coolant rasterizes its post-drag velocity so sideways flow carries it sideways.
+      const entrained=water&&follow>=.5;
+      let sx=0,sy=0;
+      if(tryMove){
+        const mx=Math.abs(vx[i]),my=Math.abs(vy[i]);
+        let takeX=mx>EPS,takeY=my>EPS;
+        if(entrained){
+          const m=Math.max(.40,mx,my),u=Math.random();
+          takeX=takeX&&u<mx/m;
+          takeY=takeY&&u<my/m;
+        }
+        if(takeX)sx=vx[i]<0?-1:1;
+        if(takeY)sy=vy[i]<0?-1:1;
+      }
       // Pick one scalar destination (same route order as before), then swap once.
       let j=-1,landed=false,tx=x,ty=y;
       if(sy&&(sy<0||empty(x,y+sy))){
-        if(sx&&Math.abs(vx[i])>.18&&empty(x+sx,y+sy)){tx+=sx;ty+=sy;}
+        if(sx&&(entrained||Math.abs(vx[i])>.18)&&empty(x+sx,y+sy)){tx+=sx;ty+=sy;}
         else if(empty(x,y+sy))ty+=sy;
         else if(sx&&empty(x+sx,y))tx+=sx;
       }
@@ -1831,7 +2041,7 @@ function step(){
       if(tx!==x||ty!==y){j=ix(tx,ty);swap(i,j);moved[j]=frame;}
       const at=j>=0?j:i,ax=j>=0?j%W:x,ay=j>=0?Math.floor(j/W):y;
       if(j>=0){if(landed)vx[at]*=water?P.skidWater:P.skidSolid;vy[at]*=.985;}
-      else if(tryMove&&!landed){vx[at]*=.94;vy[at]*=.92;}
+      else if(tryMove&&!landed&&(!entrained||sx||sy)){vx[at]*=.94;vy[at]*=.92;}
       if(t===SOIL&&wet[at])wet[at]--;
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
       if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
@@ -1955,6 +2165,7 @@ function render(){
   if(P.pbrOn)pbrDraw();
   else if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
   $('#critterCount').textContent=liveCritters;
+  $('#crEra').textContent=crEraReadout();
   coolantStock=crCensus[WATER];
   $('#coolantPct').textContent=(100*coolantStock/N).toFixed(1)+'%';
   $('#treeCount').textContent=Math.max(0,Math.round(cores/4));
@@ -1981,7 +2192,7 @@ function loop(now){
   if(!lastLoopAt){lastLoopAt=now;}
   const elapsed=Math.min(now-lastLoopAt,250);lastLoopAt=now;
   updateNoise(now);
-  if(paused){simulationAccumulator=0;}
+  if(paused||P.speed<=0){simulationAccumulator=0;}
   else{
     const interval=1000/Math.max(1,P.simHz);
     simulationAccumulator+=elapsed*Math.max(0,P.speed);
