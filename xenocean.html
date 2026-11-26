@@ -177,6 +177,629 @@ const genome=[
   {name:'signal reed',seed:'#72b8c4'},{name:'glassroot',seed:'#a9d3da'},{name:'spore tower',seed:'#c59dbe'},{name:'coilvine',seed:'#ac8dca'},
   {name:'xenocoral',seed:'#d9907d'},{name:'moon lily',seed:'#c5d1df'},{name:'ironbloom',seed:'#c4c77a'},{name:'hex succulent',seed:'#9fbd79'}
 ];
+// ---------- programmed plants (space-filling curves, vines, patterns) ----------
+const PLANT_PROGRAMS=[];globalThis.PLANT_PROGRAMS=PLANT_PROGRAMS;
+// --- hilbert ---
+{
+// Two seed-relative growth scores. Each tick inks one cell; rests in the
+// score leave air, rather than filling in a rectangle around the curve.
+(() => {
+  function hilbert(size, index) {
+    let x = 0, y = 0;
+    for (let s = 1; s < size; s *= 2) {
+      const rx = (index >> 1) & 1, ry = (index ^ rx) & 1;
+      if (!ry) {
+        if (rx) { x = s - 1 - x; y = s - 1 - y; }
+        [x, y] = [y, x];
+      }
+      x += s * rx; y += s * ry; index >>= 2;
+    }
+    return [x, y];
+  }
+
+  // Follow every edge in order. ink may elide individual links or change
+  // tissue at a node without changing the orientation of the next quadrant.
+  function trace(mark, size, pitch, project, ink) {
+    let [x, y] = project(0, 0);
+    mark(x, y, ink(0, pitch));
+    for (let i = 1; i < size * size; i++) {
+      const [u, v] = hilbert(size, i), [nx, ny] = project(u * pitch, v * pitch);
+      for (let k = 1; k <= pitch; k++) {
+        mark(x + (nx - x) * k / pitch, y + (ny - y) * k / pitch, ink(i, k));
+      }
+      x = nx; y = ny;
+    }
+  }
+
+  function species(name, every, score) {
+    return { name, every, maxCells: 320,
+      init(p, a) {
+        const notes = [];
+        score((dx, dy, tissue) => {
+          const x = p.x + dx, y = p.y - dy;
+          if (tissue && x >= 0 && x < a.W && y >= 0 && y < a.H) notes.push([x, y, tissue]);
+        }, a.mats, a.rand(2) ? 1 : -1);
+        p.s.hilbert = { notes, cursor: 0 };
+      },
+      step(p, a) {
+        const s = p.s.hilbert;
+        if (s.cursor < s.notes.length) a.put(...s.notes[s.cursor++]);
+        return s.cursor < s.notes.length;
+      }
+    };
+  }
+
+  globalThis.PLANT_PROGRAMS.push(
+    species('Lace Spleenwort', 4, (mark, m, face) => {
+      // Alternating pinnae taper from open three-cell bays to two-cell bays.
+      for (let h = 0; h <= 45; h++) {
+        mark(0, h, h === 45 ? m.POD : m.STEM);
+        if (h % 7 !== 3) continue;
+        const tier = (h - 3) / 7, side = tier % 2 ? -face : face;
+        const pitch = tier < 3 ? 3 : 2;
+        mark(side, h + 1, m.STEM);
+        trace(mark, 4, pitch, (u, v) => [side * (2 + u), h + 2 + v],
+          (i, k) => i === 15 && k === pitch ? m.POD : i % 4 === 0 && k === 1 ? null : m.FROND);
+      }
+    }),
+    species('Firefly Crozier', 6, (mark, m, face) => {
+      // A bare crook suspends a single lantern. Dark breaks separate the
+      // four subcurves; luminous nodes remain at the ends of the filaments.
+      for (let h = 0; h <= 36; h++) mark(0, h, m.VINE);
+      for (let t = 1; t <= 5; t++) mark(face * t, 36 + Math.min(t, 5 - t), m.VINE);
+      trace(mark, 8, 3, (u, v) => [face * (5 + u), 35 - v],
+        (i, k) => i > 0 && i % 8 === 0 && k < 3 ? null :
+          k === 3 && (i % 4 === 3 || i % 8 === 0) ? m.GLOW : m.TENDRIL);
+    })
+  );
+})();
+
+}
+// --- peano ---
+{
+(() => {
+  // Rasterise into a sparse trellis. Only living cells release neighbouring buds;
+  // a blocked bud can't transmit growth across an obstacle or another plant.
+  function species(name, seed, every, draw) {
+    PLANT_PROGRAMS.push({name, seed, every, maxCells:780, init(p,a) {
+      const s=p.s, W=a.W, plan=s.plan=new Map(); s.queue=[]; s.head=s.dry=0;
+      const flip=a.rand(2)?1:-1;
+      function dot(x,h,m) {
+        x=p.x+flip*Math.round(x); const y=p.y-Math.round(h);
+        if(x>=0&&x<W&&y>=0&&y<a.H) plan.set(y*W+x,m);
+      }
+      function line(x,h,u,v,m) {
+        const n=Math.max(1,Math.ceil(Math.max(Math.abs(u-x),Math.abs(v-h))));
+        for(let j=0;j<=n;j++) dot(x+(u-x)*j/n,h+(v-h)*j/n,m);
+      }
+      draw(dot,line,a.mats,n=>a.rand(n)); s.queue.push(p.y*W+p.x);
+    }, step(p,a) {
+      const s=p.s,W=a.W; let grew=false;
+      for(let i=0;i<3&&s.head<s.queue.length;i++) {
+        const k=s.queue[s.head++], x=k%W,y=Math.floor(k/W),m=s.plan.get(k);
+        s.plan.delete(k);
+        if(!m||!a.put(x,y,Math.abs(m))) continue;
+        grew=true;
+        for(let v=-1;v<=1;v++) for(let u=-1;u<=1;u++) {
+          if(x+u<0||x+u>=W) continue;
+          const t=k+v*W+u;
+          if(s.plan.has(t)&&s.plan.get(t)>0) { s.plan.set(t,-s.plan.get(t)); s.queue.push(t); }
+        }
+      }
+      s.dry=grew?0:s.dry+1; return s.head<s.queue.length&&s.dry<10;
+    }});
+  }
+
+  species('peano tide loom','#80cdb1',4,(dot,line,m,r)=>{
+    // A ternary Peano traversal: reflect the inner switchback at each tile seam.
+    const dx=3+r(2),dy=5+r(2),foot=4+r(3),phase=r(7),pts=[];
+    function pos(x,y) {return [x*dx-1.5*y+2*Math.sin((y+phase)*.56),foot+y*dy];}
+    for(let i=0;i<3;i++) for(let j=0;j<3;j++) {
+      const X=i%2?2-j:j;
+      for(let k=0;k<3;k++) for(let l=0;l<3;l++) {
+        const x=(i+k)%2?2-l:l,y=X%2?2-k:k;
+        pts.push(pos(3*X+x,3*i+y));
+      }
+    }
+    line(0,0,...pts[0],m.STEM);
+    for(let i=1;i<pts.length;i++) {
+      line(...pts[i-1],...pts[i],Math.floor(i/9)%2?m.TENDRIL:m.VINE);
+      if(i%9===4) dot(pts[i][0],pts[i][1]+1,m.POD);
+    }
+  });
+
+  species('moore lantern','#ffba83',5,(dot,line,m,r)=>{
+    // Close a four-lobed Moore path, then stand the hollow lantern on one corner.
+    let x=0,y=0,d=0; const nodes=[[x,y]],dx=[1,0,-1,0],dy=[0,1,0,-1];
+    const word='LFL+F+LFL'.replace(/L/g,'-RF+LFL+FR-');
+    // Last-to-first seam is drawn explicitly below, not along the final heading.
+    for(const c of word) {
+      if(c==='+') d=(d+1)%4; if(c==='-') d=(d+3)%4;
+      if(c==='F') nodes.push([x+=dx[d],y+=dy[d]]);
+    }
+    const scale=5+r(3),lift=8+r(4),lean=r(3)-1;
+    const pts=nodes.map(([u,v])=>[(u-v)*scale+lean*v,(u+v)*scale]);
+    const low=pts.reduce((a,b)=>a[1]<b[1]?a:b);
+    const ring=pts.map(([u,v])=>[u-low[0],lift+v-low[1]]);
+    line(0,0,0,lift,m.REED);
+    for(let i=0;i<ring.length;i++) {
+      const [u,v]=ring[i];line(u,v,...ring[(i+1)%ring.length],i%4===3?m.CRYSTAL:m.CORAL);
+      if(v>lift&&i%3===1){line(u,v,u,v+2,m.CRYSTAL);dot(u,v+3,m.GLOW);}
+    }
+  });
+
+  species('gosper sporeveil','#cb9fe0',4,(dot,line,m,r)=>{
+    // A second-order flowsnake on a hexagonal lattice. Hang dust at the knees.
+    let word='A',x=0,y=0,d=0;const raw=[[x,y]],angle=(r(15)-7)*Math.PI/90;
+    for(let i=0;i<2;i++) word=word.replace(/[AB]/g,c=>c==='A'?'A-B--B+A++AA+B-':'+A-BB--B-A++A+B');
+    const stride=5+r(2);
+    for(const c of word){
+      if(c==='+') d++; else if(c==='-') d--; else {
+        x+=stride*Math.cos(d*Math.PI/3+angle);y+=stride*Math.sin(d*Math.PI/3+angle);
+        raw.push([Math.round(x),Math.round(y)]);
+      }
+    }
+    const low=raw.reduce((a,b)=>a[1]<b[1]?a:b),foot=8+r(5),offset=r(5)-2;
+    const pts=raw.map(([u,v])=>[u-low[0]+offset,v-low[1]+foot]);
+    line(0,0,offset,foot,m.STEM);
+    for(let i=1;i<pts.length;i++) line(...pts[i-1],...pts[i],i%7===0?m.STEM:m.TENDRIL);
+    for(let i=r(4);i<pts.length;i+=3+r(3)) {
+      const [u,v]=pts[i],s=r(2)?1:-1;line(u,v,u+s,v+2,m.TENDRIL);
+      dot(u+2*s,v+3,r(4)?m.PETAL:m.GLOW);
+    }
+  });
+})();
+
+}
+// --- dragon ---
+{
+(() => {
+  // Plan in root-relative coordinates (positive v is up). During growth only
+  // successful placements unlock neighbours; crossings can route around damage.
+  function species(name, seed, every, draw) {
+    PLANT_PROGRAMS.push({name, seed, every, maxCells:900,
+      init(p,a) {
+        const plan=new Map(), s=p.s, W=a.W;
+        function dot(u,v,m) {
+          const x=p.x+Math.round(u), y=p.y-Math.round(v);
+          if(x>=0 && x<W && y>=0 && y<a.H) plan.set(y*W+x,m);
+        }
+        function line(x,y,X,Y,m) {
+          const n=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))));
+          for(let i=0;i<=n;i++) dot(x+(X-x)*i/n,y+(Y-y)*i/n,m);
+        }
+        const side=p.x<22 ? 1 : W-p.x<22 ? -1 : a.rand(2)*2-1;
+        draw(a,side,line,dot);
+        s.q=[]; s.head=s.stall=0;
+        s.offer=k=>{if(plan.has(k)){s.q.push([k,plan.get(k)]);plan.delete(k);}};
+        s.offer(p.y*W+p.x);
+      },
+      step(p,a) {
+        const s=p.s; let grown=0;
+        for(let i=0;i<3 && s.head<s.q.length;i++) {
+          const [k,m]=s.q[s.head++], x=k%a.W, y=Math.floor(k/a.W);
+          if(!a.put(x,y,m)) continue;
+          grown++;
+          for(let j=-1;j<=1;j++) for(let h=-1;h<=1;h++)
+            if(x+h>=0 && x+h<a.W) s.offer(k+j*a.W+h);
+        }
+        s.stall=grown?0:s.stall+1;
+        return s.head<s.q.length && s.stall<10;
+      }
+    });
+  }
+
+  species('Dragonfold kelp','#47bd9e',4,(a,side,line,dot)=>{
+    const m=a.mats, h=32+a.rand(5), foot=16+a.rand(2), lean=side*(3+a.rand(6));
+    let leaf=a.rand(19);
+    line(0,0,0,foot,m.STEM);
+    function fold(x,y,X,Y,sign,d) {
+      if(!d) {
+        line(x,y,X,Y,leaf%16<4?m.TENDRIL:m.VINE);
+        if(leaf++%19===0) dot((x+X)/2,(y+Y)/2,m.GLOW);
+        return;
+      }
+      const u=(x+X+sign*(Y-y))/2, v=(y+Y-sign*(X-x))/2;
+      fold(x,y,u,v,side,d-1); fold(u,v,X,Y,-side,d-1);
+    }
+    fold(0,foot,lean,foot+h,side,7); dot(lean,foot+h,m.GLOW);
+  });
+
+  species('Lévy lyrebloom','#ef939e',5,(a,side,line,dot)=>{
+    const m=a.mats, h=17+a.rand(4);
+    // A one-sided Koch rib carries two opposed, unequal Lévy C croziers.
+    function rib(x,y,X,Y,d) {
+      if(!d){line(x,y,X,Y,m.REED);return;}
+      const u=(X-x)/3,v=(Y-y)/3,b=x+1.5*u+side*.866*v,c=y+1.5*v-side*.866*u;
+      rib(x,y,x+u,y+v,d-1);rib(x+u,y+v,b,c,d-1);
+      rib(b,c,x+2*u,y+2*v,d-1);rib(x+2*u,y+2*v,X,Y,d-1);
+    }
+    rib(0,0,0,h,2);
+    for(const hand of [side,-side]) {
+      const top=h+19+a.rand(6)+(hand===side?5:0), tip=hand*(4+a.rand(4));
+      let seg=0;
+      function curl(x,y,X,Y,d) {
+        if(!d){line(x,y,X,Y,seg++%8<2?m.TENDRIL:m.CORAL);return;}
+        const u=(x+X+hand*(Y-y))/2,v=(y+Y-hand*(X-x))/2;
+        curl(x,y,u,v,d-1);curl(u,v,X,Y,d-1);
+      }
+      curl(0,h,tip,top,5); dot(tip,top,m.PETAL);
+      line(tip,top,tip-hand,top+1,m.PETAL);
+    }
+  });
+
+  species('Gasket chalice','#aca3ff',5,(a,side,line,dot)=>{
+    const m=a.mats,r=25+a.rand(7),h=37+a.rand(7),foot=5+a.rand(4), tilt=side*(3+a.rand(5));
+    line(0,0,tilt,foot,m.STEM);
+    // Only ink the three surviving corner triangles. Each missing middle
+    // triangle stays empty at every scale, including the open central window.
+    function lace(x,y,span,rise,skew,d) {
+      if(!d){
+        const l=x+skew-span,rr=x+skew+span,t=y+rise;
+        line(x,y,l,t,m.VINE); line(x,y,rr,t,m.VINE); line(l,t,rr,t,m.CRYSTAL);
+        return;
+      }
+      const b=span/2,k=skew/2,v=rise/2;
+      lace(x,y,b,v,k,d-1);lace(x+k-b,y+v,b,v,k,d-1);lace(x+k+b,y+v,b,v,k,d-1);
+      if(d>=2) dot(x+k+side*b,y+v,m.GLOW);
+    }
+    lace(tilt,foot,r,h,tilt,3);
+  });
+})();
+
+}
+// --- vines ---
+{
+(() => {
+  // Schedule strokes in growth order. Only successful placements can anchor a later stroke.
+  function register(name, seed, every, draw) {
+    PLANT_PROGRAMS.push({name, seed, every, maxCells: 650,
+      init(p,a) {
+        const s=p.s, q=s.q=[], m=a.mats;
+        const dir=p.x<25 ? 1 : p.x>a.W-26 ? -1 : a.rand(2)*2-1;
+        s.i=0; s.dry=0; s.own=new Set();
+        function dot(x,h,t) { q.push([p.x+dir*Math.round(x),p.y-Math.round(h),t]); }
+        function line(x,h,u,v,t) {
+          const n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(h-v)));
+          for(let i=1;i<=n;i++) dot(x+(u-x)*i/n,h+(v-h)*i/n,t);
+        }
+        draw(a,m,dot,line,p,dir);
+      },
+      step(p,a) {
+        const s=p.s, own=s.own, start=s.i;
+        let placed=0;
+        while(s.i<s.q.length && s.i-start<12 && placed<3) {
+          const [x,y,t]=s.q[s.i++];
+          if(!a.empty(x,y)) continue;
+          let linked=Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=1;
+          // Padding keeps neighbours across opposite grid edges distinct.
+          const stride=a.W+2, k=y*stride+x;
+          for(let dy=-1;dy<=1 && !linked;dy++) for(let dx=-1;dx<=1;dx++)
+            if(own.has(k+dy*stride+dx)) {linked=true; break;}
+          if(linked && a.put(x,y,t)) {own.add(k); placed++;}
+        }
+        s.dry=placed?0:s.dry+1;
+        return s.i<s.q.length && s.dry<10;
+      }
+    });
+  }
+
+  register('gale pennant','#d9ac61',5,(a,m,dot,line,p) => {
+    const H=Math.min(p.y,37+a.rand(10)), sweep=29+a.rand(12), pitch=7+a.rand(3);
+    let x=0; dot(0,0,m.VINE);
+    for(let h=1;h<=H;h++) {
+      const u=Math.round(sweep*(h/H)**1.65);
+      line(x,h-1,u,h,m.VINE); x=u;
+      if(h%pitch===0 && h<H-3) { // swept, hollow lancelets all facing downwind
+        const len=5+Math.floor(5*h/H);
+        line(x,h,x+3,h+3,m.REED); line(x+3,h+3,x+len,h+4,m.REED);
+        line(x,h,x+len-1,h+3,m.TENDRIL); dot(x+len+1,h+4,m.PETAL);
+      }
+    }
+    dot(x+1,H,m.PETAL);
+  });
+
+  register('spindle braid','#ba87da',5,(a,m,dot,line,p) => {
+    const pitch=13+a.rand(4), r=5+a.rand(3), H=Math.min(p.y,pitch*3);
+    let l=0,b=0; dot(0,0,m.VINE);
+    for(let h=1;h<=H;h++) {
+      const wave=r*Math.sin(2*Math.PI*h/pitch), axis=h*0.14+(Math.min(p.x,a.W-1-p.x)<r ? Math.min(h,r) : 0);
+      const u=Math.round(axis+wave), v=Math.round(axis-wave);
+      const front=Math.cos(2*Math.PI*h/pitch)>0;
+      line(l,h-1,u,h,front?m.VINE:m.TENDRIL);
+      line(b,h-1,v,h,front?m.TENDRIL:m.VINE);
+      if(h%pitch===Math.round(pitch/4)) dot(u+1,h,m.GLOW);
+      l=u; b=v;
+    }
+  });
+
+  register('ratchet briar','#db7361',6,(a,m,dot,line,p) => {
+    const reach=11+a.rand(5), lift=6+a.rand(3), teeth=4+a.rand(2);
+    let x=0,h=0; dot(x,h,m.STEM);
+    for(let i=0;i<teeth && h+lift+3<=p.y;i++) {
+      line(x,h,x+reach,h+lift,m.VINE); x+=reach; h+=lift;
+      line(x,h,x+3,h+2,m.THORN); dot(x+4,h+2,m.POD);
+      line(x,h,x-reach+3,h+3,m.STEM); x=x-reach+3; h+=3;
+    }
+  });
+
+  register('tidal selvedge','#62cfc1',5,(a,m,dot,line,p) => {
+    const pitch=19+a.rand(5), amp=7+a.rand(3), H=Math.min(p.y,pitch*2+4);
+    let l=0,r=0; dot(0,0,m.REED);
+    for(let h=1;h<=H;h++) {
+      const tuck=Math.min(p.x,a.W-1-p.x)<amp+4 ? Math.min(h,amp+4) : 0;
+      const t=2*Math.PI*h/pitch, mid=tuck+amp*Math.sin(t);
+      // The ribbon turns edge-on twice per wave, reopening on the next bend.
+      const w=3.4*Math.sin(t)**2*Math.min(1,(H-h)/4);
+      const u=Math.round(mid-w),v=Math.round(mid+w);
+      line(l,h-1,u,h,m.REED); line(r,h-1,v,h,m.TENDRIL);
+      if(h%pitch===Math.round(pitch/4)) dot(v+1,h,m.GLOW);
+      l=u; r=v;
+    }
+    dot(l,H+1,m.LILY);
+  });
+
+  register('shoreline crozier','#97cb72',6,(a,m,dot,line,p,dir) => {
+    const length=46+a.rand(12), spacing=9+a.rand(3);
+    let h=0; dot(0,0,m.VINE);
+    for(let x=1;x<=length;x++) {
+      const wx=p.x+x*dir, y=p.y-h;
+      if(wx<0 || wx>=a.W) break;
+      if(!a.empty(wx,y)) { if(!a.empty(wx,y-1)) break; h++; }
+      else if(a.empty(wx,y+1)) { if(a.empty(wx,y+2)) break; h--; }
+      dot(x,h,m.VINE);
+      if(x%spacing===3) { // small upright scrolls on a much longer grounded runner
+        const k=4+a.rand(4);
+        line(x,h,x+1,h+k-2,m.REED); line(x+1,h+k-2,x+3,h+k,m.REED);
+        line(x+3,h+k,x+5,h+k-1,m.TENDRIL); dot(x+5,h+k-2,m.TENDRIL);
+        dot(x+4,h+k-3,m.POD);
+      }
+    }
+  });
+})();
+
+}
+// --- patterns ---
+{
+(() => {
+  // Sketch in root-relative coordinates (positive height), then grow only
+  // through successful placements. Obstacles can prune a limb, not detach it.
+  function register(name, seed, every, sketch) {
+    PLANT_PROGRAMS.push({name, seed, every, maxCells:1200,
+      init(p,a) {
+        const ink=new Map(), q=[], W=a.W;
+        const dot=(x,h,m)=>{
+          x=p.x+Math.round(x); const y=p.y-Math.round(h);
+          if(x>=0 && x<W && y>=0 && y<a.H) ink.set(y*W+x,m);
+        };
+        const line=(x,h,X,H,m)=>{
+          const n=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(H-h))));
+          for(let i=0;i<=n;i++) dot(x+(X-x)*i/n,h+(H-h)*i/n,m);
+        };
+        sketch(dot,line,a.mats,n=>a.rand(n));
+        function take(k){ if(ink.has(k)){q.push(k,ink.get(k)); ink.delete(k);} }
+        take(p.y*W+p.x);
+        Object.assign(p.s,{q,take,i:0,idle:0});
+      },
+      step(p,a){
+        const s=p.s, W=a.W; let grown=0;
+        for(let n=0;n<4 && s.i<s.q.length;n++){
+          const k=s.q[s.i++], m=s.q[s.i++], x=k%W,y=Math.floor(k/W);
+          if(!a.put(x,y,m)) continue;
+          grown++;
+          for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++)
+            if(x+i>=0 && x+i<W) s.take(k+j*W+i);
+        }
+        s.idle=grown?0:s.idle+1;
+        return s.i<s.q.length && s.idle<10;
+      }
+    });
+  }
+
+  register('Beacon ladder','#d1ab56',5,(dot,line,m,r)=>{
+    const w=5+r(3), gap=5+r(3), levels=gap===7?6:6+r(2), sign=r(2)?1:-1;
+    let l=0,b=0,h=0;
+    for(let j=0;j<=levels;j++){
+      const H=4+j*gap, mid=sign*Math.floor(j/2), L=mid-w,R=mid+w;
+      line(l,h,L,H,m.REED); line(b,h,R,H,m.REED);
+      line(L,H,R,H,m.VINE);
+      const dir=(j%2?1:-1)*sign, x=dir>0?R:L;
+      line(x,H,x+dir*3,H+2,m.REED); dot(x+dir*3,H+2,m.GLOW);
+      l=L;b=R;h=H;
+    }
+    const tip=(l+b)/2; line(l,h,tip,h+w,m.REED); line(b,h,tip,h+w,m.REED);
+    dot(tip,h+w,m.GLOW);
+  });
+
+  register('Heliac pinwheel','#ec8d75',5,(dot,line,m,r)=>{
+    const R=16+r(5), count=66+r(18), twist=r(2)?1:-1, phase=r(628)/100;
+    const cx=r(11)-5, ch=R+14+r(4), pts=[];
+    line(0,0,0,7,m.STEM); line(0,7,cx,ch,m.STEM);
+    // Equal-area seeds; a Fibonacci index stride links neighboring seeds
+    // along one family of parastichies without filling the disk.
+    for(let i=0;i<count;i++){
+      const t=phase+twist*i*2.39996323, d=R*Math.sqrt((i+.5)/count);
+      const x=Math.round(cx+d*Math.cos(t)), h=Math.round(ch+d*Math.sin(t));
+      const prev=i>=13?pts[i-13]:i>=5?pts[i-5]:[cx,ch];
+      line(...prev,x,h,m.TENDRIL); pts.push([x,h]);
+    }
+    pts.forEach(([x,h],i)=>dot(x,h,i%8===0?m.GLOW:m.CRYSTAL));
+  });
+
+  register('Quill candelabra','#a7cd9b',6,(dot,line,m,r)=>{
+    // Parametric rewriting: each shoot produces two unequal daughters;
+    // the continuation bends back while lateral quills open outward.
+    const mirror=r(2)?1:-1, angle=.55+r(18)/100;
+    function shoot(x,h,t,len,d,side){
+      const X=x+Math.sin(t)*len,H=h+Math.cos(t)*len;
+      line(x,h,X,H,d>=4?m.STEM:d>=2?m.VINE:m.TENDRIL);
+      if(!d){dot(X,H,m.PETAL);return;}
+      shoot(X,H,t*.89-side*.32,len*.8,d-1,-side);
+      shoot(X,H,t*.94+side*(angle+r(19)/100),len*.73,d-1,side);
+    }
+    shoot(0,0,.1*mirror,13+r(3),5,mirror);
+  });
+
+  register('Lozenge lantern','#81bbcb',5,(dot,line,m,r)=>{
+    const d=4+r(3), neck=3+r(4), sign=r(2)?1:-1, rows=6+r(2);
+    line(0,0,0,neck,m.STEM);
+    let n=0,c=0;
+    for(let j=0;j<rows;j++){
+      const N=Math.min(j+1,rows-j-1,3), C=c+(N===n?sign*d:0), h=neck+j*d;
+      for(let u=-n;u<=n;u+=2) for(const s of [-1,1]){
+        const x=c+u*d,X=x+s*d;
+        if(Math.abs(X-C)>N*d) continue;
+        line(x,h,X,h+d,s===sign?m.REED:m.VINE);
+      }
+      n=N;c=C;
+    }
+    for(let j=1;j<=rows;j++){
+      const N=Math.min(j,rows-j,3), shift=sign*d*Math.min(Math.max(j-3,0),rows-6);
+      dot(shift+N*d*(j%2?1:-1),neck+j*d,j===rows?m.BLOOM:m.CRYSTAL);
+    }
+  });
+
+  register('Tidal aster','#c18ddd',5,(dot,line,m,r)=>{
+    const arms=13+r(5), R=17+r(5), cx=r(9)-4,ch=R+7+r(5);
+    const phase=r(628)/100, curl=(r(2)?1:-1)*(.24+r(22)/100);
+    line(0,0,cx,ch,m.STEM);
+    for(let j=0;j<arms;j++){
+      const len=R+(j%2?2:-3)+r(3); let x=cx,h=ch;
+      for(let k=1;k<=len;k++){
+        const t=phase+j*2*Math.PI/arms+curl*(k/len)**2;
+        const X=cx+k*Math.cos(t),H=ch+k*Math.sin(t);
+        line(x,h,X,H,j%2?m.CORAL:m.TENDRIL); x=X;h=H;
+      }
+      dot(x,h,m.PETAL);
+    }
+  });
+})();
+
+}
+// --- hybrid ---
+{
+(() => {
+  // Draw in root-relative coordinates (h increases upwards). Keep the ink graph,
+  // not just a pen itinerary: a failed placement must never support a child.
+  function species(name,seed,every,draw) {
+    PLANT_PROGRAMS.push({name,seed,every,maxCells:1400,init(p,a) {
+      const ink=new Map(), cells=[], key=(x,y)=>y*a.W+x;
+      function dot(u,h,mat) {
+        const x=p.x+Math.round(u), y=p.y-Math.round(h);
+        if(x<0||x>=a.W||y<0||y>=a.H||ink.has(key(x,y))) return;
+        const c={x,y,mat:a.mats[mat],seen:false,next:[]}; ink.set(key(x,y),c); cells.push(c);
+      }
+      function line(A,B,mat) {
+        const [x,h]=A, dx=B[0]-x, dh=B[1]-h, n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dh)));
+        dot(x,h,mat); for(let i=1;i<=n;i++) dot(x+dx*i/n,h+dh*i/n,mat);
+      }
+      draw(a,p,line,dot);
+      function near(x,y) {
+        const r=[]; for(let j=-1;j<=1;j++) for(let i=-1;i<=1;i++) {
+          if(!(i||j)||x+i<0||x+i>=a.W) continue;
+          const c=ink.get(key(x+i,y+j)); if(c) r.push(c);
+        } return r;
+      }
+      for(const c of cells) c.next=near(c.x,c.y);
+      const q=p.s.q=near(p.x,p.y), root=ink.get(key(p.x,p.y)); if(root) q.push(root);
+      for(const c of q) c.seen=true; p.s.stall=0;
+    },step(p,a) {
+      const q=p.s.q; let grown=0;
+      for(let i=0;i<8&&grown<3&&q.length;i++) {
+        const c=q.pop(); if(!a.put(c.x,c.y,c.mat)) continue;
+        grown++; for(const n of c.next) if(!n.seen){n.seen=true;q.push(n);}
+      }
+      p.s.stall=grown?0:p.s.stall+1; return q.length>0&&p.s.stall<10;
+    }});
+  }
+  function hilbert(n,d) {
+    let x=0,y=0;
+    for(let s=1;s<n;s*=2,d>>=2) {
+      const rx=(d>>1)&1, ry=(d^rx)&1;
+      if(!ry){ if(rx){x=s-1-x;y=s-1-y;} [x,y]=[y,x]; }
+      x+=s*rx; y+=s*ry;
+    } return [x,y];
+  }
+  const facing=(p,a,span)=>p.x<span?1:p.x>=a.W-span?-1:a.rand(2)?1:-1;
+
+  species('Bitlace pinnae','#d8a365',5,(a,p,line,dot)=>{
+    // Read alternating bits as x/y. One leaflet reads the Morton counter
+    // directly; its opposite reads the same counter in reflected Gray code.
+    const flip=facing(p,a,19), tiers=3+a.rand(2), pitch=12+a.rand(3);
+    let base=[0,0];
+    for(let t=0;t<tiers;t++) {
+      const joint=[flip*(t%2),4+t*pitch]; line(base,joint,'STEM'); base=joint;
+      for(let k=0;k<2;k++) {
+        const dir=flip*(k?1:-1), gray=(k+t)%2, sx=3+a.rand(2); let prev=joint;
+        for(let i=0;i<16;i++) {
+          const b=gray?i^(i>>1):i, x=(b&1)+((b>>1)&2), y=((b>>1)&1)+((b>>2)&2);
+          const pt=[joint[0]+dir*(3+sx*x+y),joint[1]+2*y+x+k*2];
+          if(i===15) dot(...pt,'POD'); line(prev,pt,gray?'REED':'CORAL'); prev=pt;
+        }
+      }
+    }
+  });
+
+  species('Hilbert dust','#99c7d8',4,(a,p,line,dot)=>{
+    const sign=facing(p,a,51), sx=2+a.rand(2), sy=3, lift=4+a.rand(4), path=[];
+    // Erase whole U bays first, replacing each with its short closing edge.
+    for(let i=0;i<256;i+=4) {
+      const missing=a.rand(4)===0;
+      for(let j=0;j<4;j++){if(missing&&(j===1||j===2)) continue;
+        const [x,y]=hilbert(16,i+j), pt=[sign*(sx*x+Math.floor(y/3)),lift+sy*y];
+        const prev=path[path.length-1];
+        if(prev){const dx=pt[0]-prev[0],dy=pt[1]-prev[1],n=Math.max(Math.abs(dx),Math.abs(dy));
+          for(let k=1;k<n;k++) path.push([prev[0]+Math.round(dx*k/n),prev[1]+Math.round(dy*k/n)]);}
+        path.push(pt);
+      }
+    }
+    line([0,0],path[0],'STEM'); let last=path[0];
+    for(let i=0;i<path.length;i++) {
+      const pt=path[i], next=path[i+1]; // Only snip if last still touches next.
+      if(next&&a.rand(3)!==0&&Math.max(Math.abs(last[0]-next[0]),Math.abs(last[1]-next[1]))<=1) continue;
+      dot(...pt,i%47===0?'GLOW':Math.floor(i/39)%3?'TENDRIL':'CRYSTAL'); last=pt;
+    }
+  });
+
+  species('Vaulted reliquary','#c49ee5',5,(a,p,line,dot)=>{
+    const R=21+a.rand(5), H=29+a.rand(8), sign=facing(p,a,2*R+6);
+    let prev=[0,0]; // Tile Hilbert ribbons end-to-end in polar coordinates.
+    for(let tile=0;tile<5;tile++) for(let i=0;i<16;i++) {
+      const [u,v]=hilbert(4,i), angle=Math.PI*(4*tile+u)/19, depth=v*2.2;
+      const pt=[sign*(R-(R-depth)*Math.cos(angle)),2+(H-depth)*Math.sin(angle)];
+      if(v===3&&i%5===0) dot(...pt,'PETAL');
+      line(prev,pt,v>=2?'CRYSTAL':'VINE'); prev=pt;
+    }
+    line(prev,[2*R*sign,0],'VINE');
+  });
+
+  species('Seep colony','#7cc6a1',5,(a,p,line,dot)=>{
+    // Tilted bond lattice, with a guaranteed wet channel through the sample.
+    const rows=15+a.rand(4), wet=new Map(), bonds=[], pos=(x,r)=>wet.get(x+','+r);
+    let vein=0, prior=[0,0]; wet.set('0,0',prior);
+    for(let r=1;r<=rows;r++) {
+      const bank=p.x+2*vein;
+      vein+=bank<14?1:bank>=a.W-14?-1:a.rand(2)?1:-1;
+      const width=Math.min(r,2+Math.ceil(5*Math.sin(Math.PI*r/(rows+3))));
+      for(let x=vein-width;x<=vein+width;x++) {
+        if((x-r)%2) continue;
+        const pt=[2*x+a.rand(3)-1,3*r+a.rand(3)-1]; wet.set(x+','+r,pt);
+        for(const dx of [-1,1]){const from=pos(x+dx,r-1);
+          if(from&&(a.rand(100)<57||(x===vein&&from===prior))) bonds.push([from,pt]);}
+      } prior=pos(vein,r);
+    }
+    // Growth's root flood selects the reachable pores; no orphan islands.
+    const degree=new Map(); for(const edge of bonds) for(const v of edge) degree.set(v,(degree.get(v)||0)+1);
+    for(const [u,v] of bonds){if(degree.get(v)===1) dot(...v,'BLOOM');
+      line(u,v,degree.get(u)>=3?'FUNGUS':'CORAL');}
+  });
+})();
+
+}
+
+const PLANT_BASE_GENES=genome.length;
+PLANT_PROGRAMS.forEach(p=>{p.gid=genome.length;genome.push({name:p.name,seed:p.seed||({'Lace Spleenwort':'#9fd88a','Firefly Crozier':'#f2d27a'}[p.name])||'#c8d8e8',prog:p});});
+let plantInst=[],plantCur=null;
 
 // ---------- parameters ----------
 const prm=(g,k,l,d,min,max,step,tip='',commit=false)=>({g,k,l,d,min,max,step,tip,commit});
@@ -311,6 +934,7 @@ const PARAMS=[
   prm('Critters','crExcavateMult','Excavator gust multiplier',1,0,10,.1,'Scales excavator gust impulses; zero disables gusts but not occasional digging.'),
   prm('Critters','crBloomBoost','Bloom boost',1,0,50,.05,'Extra spawn weighting from available food biomass.'),
   prm('Critters','crOutbreak','Outbreak threshold',.03,0,1,.001,'Plant fraction that triggers emergency grazer spawning.'),
+  prm('Critters','crOutbreakShare','Outbreak attempt chance',.35,0,1,.01,'Chance per eligible tick to try one outbreak grazer. Attempts pause when outbreak grazers make up at least 35% of live critters.'),
   prm('Eras','eraOn','Eras on',1,0,1,1,'Rotate creature blends. Off restores legacy entry and cancels retirements that have not started.'),
   prm('Eras','eraDurationScale','Duration scale',1,.1,10,.1,'Multiply era lengths; sampled on entry to each era.'),
   prm('Eras','eraTransitionSec','Transition (s)',10,0,60,1,'Blend settings and stagger retirement starts over this many simulated seconds, at most half the incoming era.'),
@@ -999,11 +1623,16 @@ function crEraDisarm(){
 function crEraPlan(d){
   const pool=crActors.filter(c=>!c.dead&&!c.fade);
   const n=pool.length;
-  const count=Math.min(Math.max(0,n-1),Math.round(n*P.eraWipeFraction));
+  const incoming=d.row.roles;
+  const dropped=role=>incoming[role]<.6*d.from.roles[role];
+  const sharp=Object.keys(incoming).some(dropped);
+  const count=Math.min(n-1,Math.max(Math.round(n*P.eraWipeFraction),sharp?Math.ceil(n*.25):0));
   if(!(count>0))return;
 
-  // Removal odds favour animals that suit the incoming era less.
-  const odds=c=>1/Math.max(1e-6,d.row.roles[crEraRoles.get(c.s)]||1);
+  const odds=c=>{
+    const role=crEraRoles.get(c.s)||'other';
+    return (dropped(role)?3:1)/Math.max(1e-6,incoming[role]);
+  };
   let sum=pool.reduce((v,c)=>v+odds(c),0);
   const picked=[];
   while(picked.length<count){
@@ -1027,7 +1656,7 @@ function crEraPlan(d){
 
 function crEraEnter(index){
   const first=crEra===null;
-  if(first)crEra={notices:new Set(),noticeWait:0,lastNotice:null};
+  if(first)crEra={notices:[],noticeWait:0,lastNotice:null};
   const d=crEra,row=crEraRows[index];
   // At expiry the outgoing blend is complete (transition <= duration/2).
   d.from=first?row:d.row;
@@ -1041,6 +1670,7 @@ function crEraEnter(index){
   d.mix=d.transition?0:1;
   d.due=new WeakMap();
   d.announce=true;
+  d.announceHold=4;
   if(!first)crEraPlan(d);
 }
 
@@ -1055,6 +1685,7 @@ function crEraAdvance(dt){
   d.age=d.elapsed;
   d.mix=d.transition?Math.min(1,d.age/d.transition):1;
   d.elapsed+=dt;
+  d.announceHold=Math.max(0,d.announceHold-dt);
   d.noticeWait=Math.max(0,d.noticeWait-dt);
 }
 
@@ -1085,8 +1716,8 @@ function crEraEntries(dt,cap){
 
 function crEraNotice(text){
   if(!crEra){toast(text);return;}
-  // FIFO by insertion order, bounded by distinct species and outbreak messages.
-  crEra.notices.add(text);
+  if(crEra.notices.length>=4)crEra.notices.shift();
+  crEra.notices.push(text);
 }
 
 function crEraFinishTick(){
@@ -1096,9 +1727,8 @@ function crEraFinishTick(){
   if(d.announce){
     text='Era: '+d.row.label;
     d.announce=false;
-  }else if(d.noticeWait<=0&&d.notices.size){
-    text=d.notices.values().next().value;
-    d.notices.delete(text);
+  }else if(d.announceHold<=0&&d.noticeWait<=0&&d.notices.length){
+    text=d.notices.shift();
   }else return;
   toast(text);
   d.lastNotice=text;
@@ -1308,7 +1938,7 @@ function crSpawn(){
     if(!crOpen(t)&&!(s.kind==='burrower'&&(t===SOIL||t===SAND)))return;
   }
   const heading=leftEdge?0:Math.PI;
-  crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,
+  crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak:!!filter,
     facing:leftEdge?1:-1,reverseTicks:0,faceLock:0,speed:0,
     wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,
     leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
@@ -1805,9 +2435,12 @@ function crTick(currentsActive){
       }
     }
 
-    if(material<0||census[material]<=threshold)return;
+    if(material<0||census[material]<=threshold||crActors.length>=cap||Math.random()>=P.crOutbreakShare)return;
+    let live=0,tagged=0;
+    for(const c of crActors)if(!c.dead&&!c.fade){live++;if(c.outbreak)tagged++;}
+    if(live&&tagged*100>=live*35)return;
     crSpawn.foodFilter=type=>type.plantEffect==='graze'&&type.food.has(material);
-    for(let attempt=0;attempt<2&&crActors.length<cap;attempt++)crSpawn();
+    crSpawn();
     crSpawn.foodFilter=null;
   }
   if(!crActors.length){crEraFinishTick();return;}
@@ -1879,6 +2512,7 @@ function setup(){
   world.fill(0);age.fill(0);wet.fill(0);sun.fill(0);gene.fill(0);vx.fill(0);vy.fill(0);moved.fill(0);score=0;frame=0;
   crReset();
   burnReset();
+  plantInst.length=0;
   const depth=clamp(Math.round(P.seafloorDepth),1,H);
   const floorTop=H-depth, soilCut=floorTop+depth*.125;
   for(let y=floorTop;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);world[i]=(y>soilCut||Math.random()<P.soilFraction)?SOIL:SAND;if(Math.random()<P.rockChance)world[i]=ROCK;}
@@ -1891,6 +2525,7 @@ function setup(){
 // ---------- growth ----------
 function growPlant(x,y,g){
   set(x,y,EMPTY); // Consume the seed (g was captured by the caller) so the recipe can place its root.
+  if(genome[g]&&genome[g].prog){plantSpawn(x,y,g);score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');return;}
   const up=(n,t=STEM)=>{for(let k=0;k<n;k++)put(x,y-k,t,g);};
   const disk=(cx,cy,r,t)=>{for(let yy=cy-r;yy<=cy+r;yy++)for(let xx=cx-r;xx<=cx+r;xx++)if(Math.abs(xx-cx)+Math.abs(yy-cy)<=r+1)put(xx,yy,t,g);};
   // Accent cells are placed before any disk that covers them, since put() only fills EMPTY cells.
@@ -1907,6 +2542,43 @@ function growPlant(x,y,g){
   else if(g===10){up(6);put(x-2,y-4,THORN,g);put(x+2,y-4,THORN,g);put(x,y-7,BLOOM,g);disk(x,y-6,3,FROND);}
   else {up(3,CACTUS);put(x,y-5,GLOW,g);put(x+1,y-4,THORN,g);disk(x,y-3,2,CACTUS);}
   score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');
+}
+
+// ---------- programmed plant runtime ----------
+const plantA={
+  get W(){return W;},get H(){return H;},
+  mats:{STEM,FROND,VINE,TENDRIL,REED,CORAL,CRYSTAL,THORN,GLOW,PETAL,LILY,POD,BLOOM,CACTUS,FUNGUS},
+  empty:(x,y)=>empty(Math.round(x),Math.round(y)),
+  at:(x,y)=>{x=Math.round(x);y=Math.round(y);return inb(x,y)?world[ix(x,y)]:ROCK;},
+  put:(x,y,t)=>{
+    const c=plantCur;if(!c||c.cells>=c.max)return false;
+    x=Math.round(x);y=Math.round(y);
+    if(!inb(x,y)||world[ix(x,y)]!==EMPTY)return false;
+    set(x,y,t,c.g);c.cells++;c.idle=0;return true;
+  },
+  rand:n=>rand(n)
+};
+function plantSpawn(x,y,g){
+  const prog=genome[g].prog;
+  if(plantInst.length>=48)plantInst.shift();
+  const p={x,y,g,prog,s:{},cells:0,max:prog.maxCells||400,every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  plantCur=p;
+  try{if(prog.init)prog.init(p,plantA);}catch(e){return;}
+  plantInst.push(p);
+}
+function plantTick(){
+  for(let k=plantInst.length-1;k>=0;k--){
+    const p=plantInst[k];
+    p.acc+=P.growthMul;
+    let alive=true,guard=0;
+    while(alive&&p.acc>=p.every&&guard++<3){
+      p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
+      try{alive=p.prog.step(p,plantA)!==false;}catch(e){alive=false;}
+      if(p.cells>=p.max||p.idle>60)alive=false;
+    }
+    if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
+  }
+  plantCur=null;
 }
 
 // ---------- physics ----------
@@ -2046,12 +2718,17 @@ function step(){
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
       if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
     }
+    else if(gene[i]>=PLANT_BASE_GENES&&crPlants.has(t)){/* programmed plant cell: grows only via its program */}
     else if(t===STEM||t===REED||t===CACTUS||t===FUNGUS||t===CRYSTAL){
       if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&y>2&&empty(x,y-1)&&!empty(x,y+1)){set(x,y-1,t,gene[i]);age[i]=0;score++;}
-      if(age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,t===FUNGUS?POD:FROND,gene[i]);}
+      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,POD,gene[i]);}
     }
     else if(t===VINE||t===TENDRIL){
-      if(age[i]>65&&Math.random()<pr(P.vineRate*P.growthMul)){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,t,gene[i]);}
+      // Tip-only growth: a cell with a same-kind cell above it rarely branches, so vines wander instead of fanning into a cone.
+      if(age[i]>65&&Math.random()<pr(P.vineRate*P.growthMul)){
+        const tip=world[ix(x-1,y-1)]!==t&&world[ix(x,y-1)]!==t&&world[ix(x+1,y-1)]!==t;
+        if(tip||Math.random()<.03){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,t,gene[i]);}
+      }
     }
     else if(t===FROND||t===GLOW||t===CORAL||t===LILY||t===PETAL||t===POD){
       if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&empty(x,y-1)){set(x,y-1,t,gene[i]);score++;}
@@ -2060,6 +2737,7 @@ function step(){
     else if(t===BLOOM&&age[i]>800&&Math.random()<pr(.01*P.growthMul)){world[i]=FROND;age[i]=0;}
   }
   if(frame%50===0)for(let i=0;i<N;i++)if((world[i]===FROND||world[i]===GLOW)&&Math.random()<.025)score++;
+  plantTick();
   burnTick();
   crTick(currentsActive);
 }
