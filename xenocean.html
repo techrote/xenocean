@@ -840,8 +840,10 @@ const PARAMS=[
   prm('Simulation','speed','Time scale',1,0,50,.01,'Multiplies elapsed time. 0 freezes physics but keeps the UI live.'),
   prm('Simulation','renderFps','Render cap (FPS)',60,1,1000,1,'Maximum redraw rate. 60 and 120 are also in LAB.'),
   prm('Simulation','maxSteps','Max catch-up steps',5,1,1000,1,'Physics steps allowed per frame after a stall.'),
-  prm('Simulation','gridW','Grid width (cells)',384,32,2048,1,'Simulation resolution. Applied on release; rebuilds the biome.',true),
-  prm('Simulation','gridH','Grid height (cells)',240,32,2048,1,'Simulation resolution. Applied on release; rebuilds the biome.',true),
+  prm('Simulation','autoFit','Auto-fit window',1,0,1,1,'Match the stage aspect with square cells; manual dimensions are remembered.'),
+  prm('Simulation','targetCells','Target cells',92160,4096,1048576,1,'Approximate auto-fit cell budget. Dimensions snap to multiples of eight.',true),
+  prm('Simulation','gridW','Grid width (cells)',384,32,2048,8,'Manual resolution. Applied on release, preserving the centred, bottom-aligned overlap.',true),
+  prm('Simulation','gridH','Grid height (cells)',240,32,2048,8,'Manual resolution. Applied on release, preserving the centred, bottom-aligned overlap.',true),
   prm('Noise','noiseBase','Static rate (Hz)',1,.01,120,.01,'Centre of the texture-static update rate. Cosmetic only; physics is unaffected.'),
   prm('Noise','noiseMin','Walk floor (Hz)',.7,0,120,.01,'Lower bound of the static rate walk.'),
   prm('Noise','noiseMax','Walk ceiling (Hz)',1.3,0,120,.01,'Upper bound of the static rate walk.'),
@@ -1428,9 +1430,7 @@ function toast(t){$('#msg').textContent=t;messageTimer=220;}
 
 // ---------- grid ----------
 function allocate(w,h){
-  coolantStock=null;coolantDrinkPending=0;coolantDrinkRate=0;
   W=Math.max(8,Math.round(w));H=Math.max(8,Math.round(h));N=W*H;
-  P.gridW=W;P.gridH=H;refreshRow('gridW');refreshRow('gridH');
   world=new Uint8Array(N);age=new Uint32Array(N);wet=new Uint16Array(N);sun=new Uint16Array(N);
   gene=new Uint8Array(N);vx=new Float32Array(N);vy=new Float32Array(N);moved=new Uint32Array(N);
   cvs.width=W;cvs.height=H;ctx.imageSmoothingEnabled=false;
@@ -1438,7 +1438,6 @@ function allocate(w,h){
   // A same-size rebuild also replaces the ImageData backing store.
   if(pbrState)pbrState.bytes=null;
   if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
-  burnReset();
   burnTimer=new Uint8Array(N);
   plasmaColWave=new Float32Array(W);
   plasmaRowWave=new Float32Array(H);
@@ -1476,7 +1475,7 @@ function fit(){
   if(!W)return;
   const st=$('#stage'),aw=Math.max(1,st.clientWidth-2),ah=Math.max(1,st.clientHeight-2);
   const s=Math.max(.01,Math.min(aw/W,ah/H));
-  cvs.style.width=Math.floor(W*s)+'px';cvs.style.height=Math.floor(H*s)+'px';
+  cvs.style.width=(W*s)+'px';cvs.style.height=(H*s)+'px';
   pbrCanvas.style.width=cvs.style.width;pbrCanvas.style.height=cvs.style.height;
   syncCellDetail();
 }
@@ -1492,7 +1491,70 @@ function syncCellDetail(){
   mask.style.setProperty('--dx',(100/W)+'%');mask.style.setProperty('--dy',(100/H)+'%');
   mask.classList.toggle('lcd',lcd);mask.style.opacity=String(opacity);mask.hidden=false;
 }
-function applyGrid(){allocate(P.gridW,P.gridH);setup();toast('Grid rebuilt at '+W+' × '+H+'.');}
+const gridKey=k=>['autoFit','targetCells','gridW','gridH'].includes(k);
+const snapGrid=v=>clamp(8*Math.round(v/8),32,2048);
+function wantedGrid(settling=false){
+  if(!P.autoFit)return [snapGrid(P.gridW),snapGrid(P.gridH)];
+  const st=$('#stage'),w=st.clientWidth-2,h=st.clientHeight-2;
+  if(w<=0||h<=0)return [W||384,H||240]; // Minimized/hidden: wait for a real measurement.
+  const n=P.targetCells, ideal=clamp(Math.sqrt(n*w/h),Math.max(32,n/2048),Math.min(2048,n/32));
+  // A stage oscillating across a rounding midpoint must not repeatedly crop the banks.
+  if(settling&&Math.abs(ideal-W)<8&&Math.abs(n/ideal-H)<8)return [W,H];
+  return [snapGrid(ideal),snapGrid(n/ideal)];
+}
+function copyOverlap(src,dst,ow,oh,w,h,dx,dy){
+  const left=Math.max(0,-dx),right=Math.min(ow,w-dx);
+  for(let y=Math.max(0,-dy);y<oh;y++){
+    const start=y*ow+left;
+    dst.set(src.subarray(start,start+right-left),(y+dy)*w+left+dx);
+  }
+}
+function cellLayers(){return [world,age,wet,sun,gene,vx,vy,moved,burnTimer];}
+function remapGrid(w,h){
+  const ow=W,oh=H,dx=Math.trunc((w-ow)/2),dy=h-oh,old=cellLayers();
+  const index=i=>{
+    const x=i%ow+dx,y=Math.floor(i/ow)+dy;
+    return x<0||x>=w||y<0||y>=h?-1:y*w+x;
+  };
+  // Remove cropped embers using the OLD timer/stride; retain shared owners and fuel.
+  for(let k=burnActive.length-1;k>=0;k--)if(index(burnActive[k])<0)burnRemove(k);
+  allocate(w,h);
+  cellLayers().forEach((dst,j)=>copyOverlap(old[j],dst,ow,oh,w,h,dx,dy));
+  for(let k=0;k<burnActive.length;k++)burnActive[k]=index(burnActive[k]);
+  // Reflect the live, bottom-connected substrate at each bank. Never clone life or liquid.
+  for(let x=0;x<w;x++){
+    const local=x-dx;
+    if(local>=0&&local<ow)continue;
+    const phase=((local%(2*ow))+2*ow)%(2*ow),sx=Math.min(phase,2*ow-1-phase);
+    for(let y=oh-1;y>=Math.max(0,-dy);y--){
+      const t=old[0][y*ow+sx];
+      if(t!==SOIL&&t!==SAND&&t!==ROCK)break;
+      world[(y+dy)*w+x]=t;
+    }
+  }
+  const X=x=>clamp(x+dx,0,w-1),Y=y=>clamp(y+dy,0,h-1);
+  for(const c of crActors){
+    const s=c.s;
+    c.x=clamp(c.x+dx,s.ox,w-1-s.right);c.y=clamp(c.y+dy,s.oy,h-1-s.bottom);
+    c.goalX=clamp(c.goalX+dx,s.ox,w-1-s.right);c.goalY=clamp(c.goalY+dy,s.oy,h-1-s.bottom);
+    const sw=c.crSweep;
+    if(sw){sw.x=X(sw.x);sw.y=Y(sw.y);sw.seen=new Set([...sw.seen].map(index).filter(i=>i>=0));}
+  }
+  crViewedWorld=crGridView=null;crBuckets();
+  for(const p of plantInst){
+    p.dx+=dx;p.dy+=dy;
+    p.x=clamp(p.plan.x+p.dx,0,w-1);p.y=clamp(p.plan.y+p.dy,0,h-1);
+  }
+  if(down){lastGX=X(lastGX);lastGY=Y(lastGY);}
+  const census=globalThis.crCensus=new Uint32Array(21);
+  for(let i=0;i<N;i++)census[world[i]]++;
+  coolantStock=census[WATER];
+}
+function applyGrid(settling=false){
+  const [w,h]=wantedGrid(settling);
+  if(Math.abs(w-W)<8&&Math.abs(h-H)<8)return;
+  remapGrid(w,h);toast('Tank resized to '+w+' × '+h+'.');
+}
 
 const empty=(x,y)=>inb(x,y)&&world[ix(x,y)]===EMPTY;
 const loose=t=>t===WATER||t===SAND||t===SOIL||t===SEED;
@@ -2646,8 +2708,14 @@ function plantSpawn(x,y,g){
   const prog=genome[g].prog;
   if(plantInst.length>=48)plantInst.shift();
   const p={x,y,g,prog,s:{},cells:0,max:prog.maxCells||400,every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  // Plans may capture a stride, packed indices, or a graph of absolute buds.
+  // Keep that birth grid immutable and translate only at the live-world boundary.
+  p.dx=p.dy=0;p.plan={x,y,s:p.s};
+  p.view={W,H,mats:plantA.mats,rand:plantA.rand,
+    put:(x,y,t)=>plantA.put(x+p.dx,y+p.dy,t),at:(x,y)=>plantA.at(x+p.dx,y+p.dy),
+    empty:(x,y)=>plantA.empty(x+p.dx,y+p.dy)};
   plantCur=p;
-  try{if(prog.init)prog.init(p,plantA);}catch(e){return;}
+  try{if(prog.init)prog.init(p.plan,p.view);}catch(e){return;}
   plantInst.push(p);
 }
 function plantTick(){
@@ -2657,7 +2725,7 @@ function plantTick(){
     let alive=true,guard=0;
     while(alive&&p.acc>=p.every&&guard++<3){
       p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
-      try{alive=p.prog.step(p,plantA)!==false;}catch(e){alive=false;}
+      try{alive=p.prog.step(p.plan,p.view)!==false;}catch(e){alive=false;}
       if(p.cells>=p.max||p.idle>60)alive=false;
     }
     if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
@@ -2982,15 +3050,16 @@ function refreshLocks(){
   for(const el of $$('#pixelThemeRow select,#pixelThemeRow button'))el.disabled=!!groupLocks[PARAM_BY_KEY.pixelTheme.g];
   for(const el of $$('#plasmaThemeRow select,#plasmaThemeRow button'))el.disabled=!!groupLocks[PARAM_BY_KEY.plasmaTheme.g];
   for(const g in lockBtns){const on=!!groupLocks[g];lockBtns[g].textContent='LOCK '+(on?'ON':'OFF');lockBtns[g].classList.toggle('on',on);}
-  for(const k in rowRefs)for(const r of rowRefs[k]){const dis=!!groupLocks[r.p.g];r.range.disabled=dis;r.num.disabled=dis;r.rst.disabled=dis;}
+  for(const k in rowRefs)for(const r of rowRefs[k]){const dis=!!groupLocks[r.p.g]||((k==='gridW'||k==='gridH')&&!!P.autoFit)||(k==='targetCells'&&!P.autoFit);r.range.disabled=dis;r.num.disabled=dis;r.rst.disabled=dis;}
 }
 function afterChange(k){
   if(k.startsWith('detail'))syncCellDetail();
   if(k==='pixelTheme'||k==='noiseContrast')buildPalette();
   refreshPlasmaSettings([k]);
-  if((k==='gridW'||k==='gridH')&&(P.gridW!==W||P.gridH!==H))applyGrid();
+  if(gridKey(k)){refreshLocks();applyGrid();}
 }
 function boundedParam(p,v){
+  if(p.k==='gridW'||p.k==='gridH')return snapGrid(v);
   return clamp(p.step===1?Math.round(v):v,p.min,p.max);
 }
 function setParam(k,v){
@@ -3008,7 +3077,7 @@ function applyValues(obj){
   if(changed.some(k=>k.startsWith('detail')))syncCellDetail();
   if(changed.includes('pixelTheme')||changed.includes('noiseContrast'))buildPalette();
   refreshPlasmaSettings(changed);
-  if(P.gridW!==W||P.gridH!==H)applyGrid();
+  if(changed.some(gridKey)){refreshLocks();applyGrid();}
   return changed.length;
 }
 function makePlasmaThemeRow(p){
@@ -3056,7 +3125,7 @@ function buildUI(){
     const title=document.createElement('span');title.textContent=g;
     const right=document.createElement('span');right.className='r';
     const reset=document.createElement('button');reset.className='mini';reset.textContent='↺ group';
-    reset.onclick=()=>{if(groupLocks[g])return;PARAMS.filter(p=>p.g===g).forEach(p=>setParam(p.k,DEF[p.k]));};
+    reset.onclick=()=>applyValues(Object.fromEntries(PARAMS.filter(p=>p.g===g).map(p=>[p.k,p.d])));
     const lock=document.createElement('button');lock.className='lock';
     lock.onclick=()=>{groupLocks[g]=!groupLocks[g];refreshLocks();};
     lockBtns[g]=lock;
@@ -3096,7 +3165,13 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape')closeDrop();
   else if(e.key===' '&&!e.target.closest('input,select,textarea')){e.preventDefault();$('#pause').click();}
 });
-addEventListener('resize',fit);
+let resizeTimer;
+function stageResized(){
+  fit();clearTimeout(resizeTimer);
+  if(P.autoFit)resizeTimer=setTimeout(()=>{if(P.autoFit)applyGrid(true);},300);
+}
+addEventListener('resize',stageResized);
+if(window.ResizeObserver)new ResizeObserver(stageResized).observe($('#stage'));
 
 // ---------- tools, genes, lab ----------
 const TOOL_MSG={seed:()=>genome[activeGene].name+' genome armed.',water:()=>'Coolant is seeking a low point.',soil:()=>'Bio-soil is a living foundation.',sand:()=>'Silica has been introduced.',sun:()=>'Photon beam deployed.',wind:()=>'Wind field armed: drag a vector for a vortex, or click for an updraft launch.',eraser:()=>'Null field engaged.'};
@@ -3157,7 +3232,7 @@ buildUI();
 listPresets($('#presetSel'));
 document.body.classList.add('tips');
 noiseHz=clamp(P.noiseBase,P.noiseMin,P.noiseMax);
-allocate(P.gridW,P.gridH);buildPalette();setup();
+allocate(...wantedGrid());buildPalette();setup();
 buildPlasmaPalette();buildPlasmaPaletteSamples();buildPlasmaWeights();applyXhaos();
 requestAnimationFrame(loop);
 })();
