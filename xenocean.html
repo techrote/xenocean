@@ -837,6 +837,7 @@ const PIXEL_THEMES=[
 const PARAMS=[
   prm('Pixel colours','pixelTheme','Colourway',0,0,PIXEL_THEMES.length-1,1,'Material, seed, creature and light colours; independent of plasma.'),
   prm('Simulation','simHz','Physics tick (Hz)',60,1,1000,1,'Fixed physics rate. Gravity and drag are per tick, so changing this changes apparent speed.'),
+  prm('Simulation','gravityMode','Gravity mode',1,0,1,1,'0 = Down; 1 = Radial outward. Reboot to regenerate the banks.'),
   prm('Simulation','speed','Time scale',1,0,50,.01,'Multiplies elapsed time. 0 freezes physics but keeps the UI live.'),
   prm('Simulation','renderFps','Render cap (FPS)',60,1,1000,1,'Maximum redraw rate. 60 and 120 are also in LAB.'),
   prm('Simulation','maxSteps','Max catch-up steps',5,1,1000,1,'Physics steps allowed per frame after a stall.'),
@@ -1429,8 +1430,29 @@ function preparePlasma(now){
 function toast(t){$('#msg').textContent=t;messageTimer=220;}
 
 // ---------- grid ----------
+// Cached cardinal basis: gravity is the normal, (gy,-gx) the tangent.
+const gravityAxes=[{gx:0,gy:1},{gx:0,gy:-1},{gx:1,gy:0},{gx:-1,gy:0}];
+let gravityField=new Int8Array(0),gravityW=-1,gravityH=-1,gravityMode=-1;
+function syncGravity(){
+  if(gravityW===W&&gravityH===H&&gravityMode===P.gravityMode)return;
+  gravityW=W;gravityH=H;gravityMode=P.gravityMode;
+  if(gravityField.length!==N)gravityField=new Int8Array(N);
+  if(!gravityMode){gravityField.fill(0);return;}
+  for(let y=0,i=0;y<H;y++){
+    const dy=(2*y+1-H)*W;
+    for(let x=0;x<W;x++,i++){
+      const dx=(2*x+1-W)*H;
+      gravityField[i]=(Math.abs(dx)>Math.abs(dy)||dy<0)?(dx<0?3:2):0; // no ceiling: the upper tank drains to the side walls
+    }
+  }
+}
+function gravDir(x,y){
+  syncGravity();
+  return gravityAxes[gravityField[clamp(Math.round(y),0,H-1)*W+clamp(Math.round(x),0,W-1)]];
+}
 function allocate(w,h){
   W=Math.max(8,Math.round(w));H=Math.max(8,Math.round(h));N=W*H;
+  syncGravity();
   world=new Uint8Array(N);age=new Uint32Array(N);wet=new Uint16Array(N);sun=new Uint16Array(N);
   gene=new Uint8Array(N);vx=new Float32Array(N);vy=new Float32Array(N);moved=new Uint32Array(N);
   cvs.width=W;cvs.height=H;ctx.imageSmoothingEnabled=false;
@@ -1504,14 +1526,14 @@ function wantedGrid(settling=false){
 }
 function copyOverlap(src,dst,ow,oh,w,h,dx,dy){
   const left=Math.max(0,-dx),right=Math.min(ow,w-dx);
-  for(let y=Math.max(0,-dy);y<oh;y++){
+  for(let y=Math.max(0,-dy);y<Math.min(oh,h-dy);y++){
     const start=y*ow+left;
     dst.set(src.subarray(start,start+right-left),(y+dy)*w+left+dx);
   }
 }
 function cellLayers(){return [world,age,wet,sun,gene,vx,vy,moved,burnTimer];}
 function remapGrid(w,h){
-  const ow=W,oh=H,dx=Math.trunc((w-ow)/2),dy=h-oh,old=cellLayers();
+  const ow=W,oh=H,dx=Math.trunc((w-ow)/2),dy=P.gravityMode?Math.trunc((h-oh)/2):h-oh,old=cellLayers();
   const index=i=>{
     const x=i%ow+dx,y=Math.floor(i/ow)+dy;
     return x<0||x>=w||y<0||y>=h?-1:y*w+x;
@@ -1522,7 +1544,7 @@ function remapGrid(w,h){
   cellLayers().forEach((dst,j)=>copyOverlap(old[j],dst,ow,oh,w,h,dx,dy));
   for(let k=0;k<burnActive.length;k++)burnActive[k]=index(burnActive[k]);
   // Reflect the live, bottom-connected substrate at each bank. Never clone life or liquid.
-  for(let x=0;x<w;x++){
+  if(!P.gravityMode)for(let x=0;x<w;x++){
     const local=x-dx;
     if(local>=0&&local<ow)continue;
     const phase=((local%(2*ow))+2*ow)%(2*ow),sx=Math.min(phase,2*ow-1-phase);
@@ -2046,6 +2068,19 @@ function crUpdateFace(c,wallFace){
   }
 }
 
+// Radial gravity: walk from (x,y) along gravity until the next cell is solid; null if no wall surface is found.
+function crWallSurface(s,x,y){
+  const {gx,gy}=gravAt(x,y);
+  let cx=Math.round(x),cy=Math.round(y);
+  if(!inb(cx,cy)||!crOpen(world[ix(cx,cy)]))return null;
+  for(let k=0;k<Math.max(W,H);k++){
+    const nx=cx+gx,ny=cy+gy;
+    if(!inb(nx,ny))return null;
+    if(!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
+    cx=nx;cy=ny;
+  }
+  return null;
+}
 function crSpawn(){
   const counts=(crSpawn.counts??=new Map());
   for(const t of crTypes)counts.set(t,0);
@@ -2064,10 +2099,15 @@ function crSpawn(){
     if(Math.random()*total<weight)s=t;
   }
   if(!s)return;
-  const leftEdge=rand(2)===0, x=leftEdge?s.ox:W-1-s.right;
+  const leftEdge=rand(2)===0;
+  let x=leftEdge?s.ox:W-1-s.right;
   const floor=clamp(H-Math.max(1,Math.round(P.seafloorDepth)),0,H-1);
   let y;
-  if(s.kind==='crawler'||s.kind==='burrower'){
+  if(s.kind==='crawler'&&radialPlants()){
+    x=s.ox+rand(W-s.w+1);y=s.oy+rand(H-s.h+1);
+    const pos=crWallSurface(s,x,y);if(!pos)return;
+    ({x,y}=pos);
+  }else if(s.kind==='crawler'||s.kind==='burrower'){
     const base=clamp(floor-1-s.bottom,s.oy,H-1-s.bottom);
     y=crSurface(s,x,base,8);
     if(!Number.isFinite(y))return;
@@ -2154,6 +2194,8 @@ function crSteer(c,currentsActive){
   }
 
   const ground=s.kind==='crawler',urgent=!!(fx||fy||best<Infinity);
+  const wallFrame=ground&&radialPlants()?plantFrame(c.x,c.y):null;
+  const along=(x,y)=>wallFrame?x*wallFrame.sx+y*wallFrame.sy:x;
   const v=s.speed*P.crSpeed;
   const top=clamp(s.depth[0]*(H-1),s.oy,H-1-s.bottom);
   const bottom=clamp(s.depth[1]*(H-1),top,H-1-s.bottom);
@@ -2173,11 +2215,12 @@ function crSteer(c,currentsActive){
     const far=.65+.35*Math.random();
     c.goalX=s.ox+span*(c.x<s.ox+span*.5?far:1-far);
     c.goalY=top+Math.random()*(bottom-top);
-    const dist=Math.hypot(c.goalX-c.x,ground?0:c.goalY-c.y);
+    if(wallFrame&&wallFrame.sy){const spanY=H-1-s.bottom-s.oy;c.goalY=s.oy+spanY*(c.y<s.oy+spanY*.5?far:1-far);}
+    const dist=Math.hypot(along(c.goalX-c.x,c.goalY-c.y),ground?0:c.goalY-c.y);
     c.leg=120+Math.ceil(2*dist/Math.max(.02,v));
   }
   if(c.leg){
-    const gx=c.goalX-c.x,gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
+    const gx=along(c.goalX-c.x,c.goalY-c.y),gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
     if(--c.leg===0||d<2){
       c.leg=0;
       c.rest=180+rand(421);
@@ -2188,17 +2231,18 @@ function crSteer(c,currentsActive){
   }
   if(school){
     const k=s.schooling/school;
-    sx+=k*(1.4*ax+cx/7);sy+=k*(1.4*ay+cy/7);
+    sx+=k*along(1.4*ax+cx/7,1.4*ay+cy/7);sy+=k*(1.4*ay+cy/7);
   }
   if(best<Infinity){
     const k=2.6/Math.max(1,Math.sqrt(best));
-    sx+=tx*k;sy+=ty*k;
+    sx+=along(tx,ty)*k;sy+=ty*k;
   }
   if(fx||fy){
     const k=5/Math.hypot(fx,fy);
-    sx=fx*k;sy=fy*k;
+    sx=along(fx,fy)*k;sy=fy*k;
   }
-  sx+=.38*(Math.max(0,5-(c.x-s.ox))-Math.max(0,5-(W-1-s.right-c.x)));
+  const edgeX=Math.max(0,5-(c.x-s.ox))-Math.max(0,5-(W-1-s.right-c.x));
+  sx+=.38*along(edgeX,wallFrame?Math.max(0,5-(c.y-s.oy))-Math.max(0,5-(H-1-s.bottom-c.y)):0);
   if(ground){
     // Crawlers steer horizontally only, so their heading never tips toward vertical.
     sy=0;
@@ -2223,7 +2267,7 @@ function crSteer(c,currentsActive){
     const diag=P.plasmaFd*currentDiagCos[x+y];
     const rad=P.plasmaFr*currentRadCos[plasmaRadIndex[i]];
     const k=.25*P.currentStrength*s.currentFollow;
-    c.dx+=k*(P.plasmaFy*currentRowCos[y]+diag+rad*currentRadUY[i]);
+    c.dx+=k*along(P.plasmaFy*currentRowCos[y]+diag+rad*currentRadUY[i],-(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]));
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
@@ -2660,33 +2704,64 @@ function setup(){
   burnReset();
   plantInst.length=0;
   const depth=clamp(Math.round(P.seafloorDepth),1,H);
+  if(P.gravityMode){
+    // Trace parallel strips from each wall inward; cap banks on small grids to leave a habitat.
+    for(let wall=0;wall<4;wall++){
+      const {gx,gy}=gravityAxes[wall];if(gy<0)continue; // no ceiling bank
+      const span=gx?H:W,across=gx?W:H,cap=Math.max(1,Math.floor(across*.4));
+      const scale=wall===0?1:.5,base=Math.min(cap,Math.max(1,Math.round(depth*scale)));
+      for(let u=0;u<span;u++){
+        const phase=(gx<0||gy<0)?span-1-u:u;
+        const lip=Math.floor((2-(Math.sin(phase*.0575)+Math.sin(phase*.0185))*P.bankHeight)*scale);
+        const thickness=Math.min(cap,base+Math.max(0,lip));
+        const x=gx?(gx>0?W-1:0):u,y=gy?(gy>0?H-1:0):u;
+        for(let d=0;d<thickness;d++){
+          const i=ix(x-d*gx,y-d*gy);if(world[i]!==EMPTY)continue;
+          world[i]=d>=base?SOIL:Math.random()<P.rockChance?ROCK:(d+1<base*.875||Math.random()<P.soilFraction?SOIL:SAND);
+        }
+        if(u===Math.floor(span*.5)){
+          const sx=x-thickness*gx,sy=y-thickness*gy;
+          set(sx,sy,SEED,[0,0,5,2][wall]);wet[ix(sx,sy)]=35;
+        }
+      }
+    }
+  }else{
   const floorTop=H-depth, soilCut=floorTop+depth*.125;
   for(let y=floorTop;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);world[i]=(y>soilCut||Math.random()<P.soilFraction)?SOIL:SAND;if(Math.random()<P.rockChance)world[i]=ROCK;}
   const bankTop=floorTop-2,bankBottom=floorTop+4,A=P.bankHeight;
   for(let x=0;x<W;x++){const y0=bankTop+Math.floor(Math.sin(x*.0575)*A+Math.sin(x*.0185)*A);for(let yy=y0;yy<bankBottom;yy++)if(inb(x,yy)&&world[ix(x,yy)]===EMPTY)set(x,yy,SOIL);}
   [[76,-10,0],[190,-18,5],[300,-10,2]].forEach(([x,dy,g])=>{const sx=Math.round(x*W/384),sy=floorTop+dy;set(sx,sy,SEED,g);if(inb(sx,sy))wet[ix(sx,sy)]=35;});
+  }
   toast('Three xenogenomes are awaiting activation.');
 }
 
 // ---------- growth ----------
+const gravAt=(x,y)=>typeof gravDir==='function'?gravDir(x,y):{gx:0,gy:1};
+const radialPlants=()=>!!P.gravityMode&&typeof gravDir==='function';
+function plantFrame(x,y){
+  const {gx,gy}=gravAt(x,y);
+  return {ux:-gx,uy:-gy,sx:gy,sy:-gx};
+}
 function growPlant(x,y,g){
   set(x,y,EMPTY); // Consume the seed (g was captured by the caller) so the recipe can place its root.
   if(genome[g]&&genome[g].prog){plantSpawn(x,y,g);score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');return;}
-  const up=(n,t=STEM)=>{for(let k=0;k<n;k++)put(x,y-k,t,g);};
-  const disk=(cx,cy,r,t)=>{for(let yy=cy-r;yy<=cy+r;yy++)for(let xx=cx-r;xx<=cx+r;xx++)if(Math.abs(xx-cx)+Math.abs(yy-cy)<=r+1)put(xx,yy,t,g);};
-  // Accent cells are placed before any disk that covers them, since put() only fills EMPTY cells.
-  if(g===0){up(5);put(x-3,y-4,VINE,g);put(x+3,y-3,VINE,g);disk(x,y-5,3,FROND);}
-  else if(g===1){up(6,CACTUS);for(let k=2;k<6;k+=2){put(x-1,y-k,THORN,g);put(x+1,y-k,THORN,g);}put(x,y-6,BLOOM,g);}
-  else if(g===2){up(4);put(x,y-6,BLOOM,g);disk(x,y-5,2,PETAL);}
-  else if(g===3){put(x,y-1,POD,g);put(x+2,y-1,POD,g);disk(x,y,3,GLOW);}
-  else if(g===4){up(7,REED);put(x-1,y-5,FROND,g);put(x+1,y-3,FROND,g);put(x,y-8,GLOW,g);}
-  else if(g===5){up(4,CRYSTAL);put(x-1,y-3,CRYSTAL,g);put(x+1,y-2,CRYSTAL,g);put(x,y-5,GLOW,g);}
-  else if(g===6){up(4,FUNGUS);put(x,y-6,GLOW,g);disk(x,y-5,2,POD);}
-  else if(g===7){put(x,y,TENDRIL,g);put(x+1,y-1,TENDRIL,g);put(x+2,y-2,VINE,g);put(x+1,y-3,TENDRIL,g);put(x,y-4,BLOOM,g);}
-  else if(g===8){put(x,y-4,BLOOM,g);put(x-2,y-3,GLOW,g);disk(x,y-1,3,CORAL);}
-  else if(g===9){up(4);put(x,y-6,PETAL,g);disk(x,y-5,2,LILY);}
-  else if(g===10){up(6);put(x-2,y-4,THORN,g);put(x+2,y-4,THORN,g);put(x,y-7,BLOOM,g);disk(x,y-6,3,FROND);}
-  else {up(3,CACTUS);put(x,y-5,GLOW,g);put(x+1,y-4,THORN,g);disk(x,y-3,2,CACTUS);}
+  const {ux,uy,sx,sy}=plantFrame(x,y);
+  const loc=(du,dv,t)=>put(x+du*sx+dv*ux,y+du*sy+dv*uy,t,g);
+  const up=(n,t=STEM)=>{for(let k=0;k<n;k++)loc(0,k,t);};
+  const disk=(h,r,t)=>{for(let v=h+r;v>=h-r;v--)for(let u=-r;u<=r;u++)if(Math.abs(u)+Math.abs(v-h)<=r+1)loc(u,v,t);};
+  // Place accents first: disk writes only fill empty cells.
+  if(g===0){up(5);loc(-3,4,VINE);loc(3,3,VINE);disk(5,3,FROND);}
+  else if(g===1){up(6,CACTUS);for(let k=2;k<6;k+=2){loc(-1,k,THORN);loc(1,k,THORN);}loc(0,6,BLOOM);}
+  else if(g===2){up(4);loc(0,6,BLOOM);disk(5,2,PETAL);}
+  else if(g===3){loc(0,1,POD);loc(2,1,POD);disk(0,3,GLOW);}
+  else if(g===4){up(7,REED);loc(-1,5,FROND);loc(1,3,FROND);loc(0,8,GLOW);}
+  else if(g===5){up(4,CRYSTAL);loc(-1,3,CRYSTAL);loc(1,2,CRYSTAL);loc(0,5,GLOW);}
+  else if(g===6){up(4,FUNGUS);loc(0,6,GLOW);disk(5,2,POD);}
+  else if(g===7){loc(0,0,TENDRIL);loc(1,1,TENDRIL);loc(2,2,VINE);loc(1,3,TENDRIL);loc(0,4,BLOOM);}
+  else if(g===8){loc(0,4,BLOOM);loc(-2,3,GLOW);disk(1,3,CORAL);}
+  else if(g===9){up(4);loc(0,6,PETAL);disk(5,2,LILY);}
+  else if(g===10){up(6);loc(-2,4,THORN);loc(2,4,THORN);loc(0,7,BLOOM);disk(6,3,FROND);}
+  else {up(3,CACTUS);loc(0,5,GLOW);loc(1,4,THORN);disk(3,2,CACTUS);}
   score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');
 }
 
@@ -2711,11 +2786,19 @@ function plantSpawn(x,y,g){
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};
-  p.view={W,H,mats:plantA.mats,rand:plantA.rand,
-    put:(x,y,t)=>plantA.put(x+p.dx,y+p.dy,t),at:(x,y)=>plantA.at(x+p.dx,y+p.dy),
-    empty:(x,y)=>plantA.empty(x+p.dx,y+p.dy)};
+  // plan retains the world-space birth anchor for grid resize; programs see a rotated birth grid.
+  const {ux,uy,sx,sy}=p.frame=plantFrame(x,y);
+  const lx=sx>0?x:sx<0?W-1-x:sy>0?y:H-1-y;
+  const ly=ux<0?x:ux>0?W-1-x:uy<0?y:H-1-y;
+  p.localPlan={x:lx,y:ly,s:p.s};
+  const wx=(u,v)=>x+p.dx+(Math.round(u)-lx)*sx-(Math.round(v)-ly)*ux;
+  const wy=(u,v)=>y+p.dy+(Math.round(u)-lx)*sy-(Math.round(v)-ly)*uy;
+  p.view={W:sx?W:H,H:sx?H:W,mats:plantA.mats,rand:plantA.rand,
+    put:(u,v,t)=>plantA.put(wx(u,v),wy(u,v),t),at:(u,v)=>plantA.at(wx(u,v),wy(u,v)),
+    empty:(u,v)=>plantA.empty(wx(u,v),wy(u,v)),
+    ground(u){for(let v=0;v<this.H;v++)if(!crOpen(this.at(u,v)))return v;return this.H;}};
   plantCur=p;
-  try{if(prog.init)prog.init(p.plan,p.view);}catch(e){return;}
+  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){return;}
   plantInst.push(p);
 }
 function plantTick(){
@@ -2725,7 +2808,7 @@ function plantTick(){
     let alive=true,guard=0;
     while(alive&&p.acc>=p.every&&guard++<3){
       p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
-      try{alive=p.prog.step(p.plan,p.view)!==false;}catch(e){alive=false;}
+      try{alive=p.prog.step(p.localPlan,p.view)!==false;}catch(e){alive=false;}
       if(p.cells>=p.max||p.idle>60)alive=false;
     }
     if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
@@ -2739,6 +2822,7 @@ function coolantTrials(mean){
   return Math.min(Math.floor(P.coolantProbeCap),Math.floor(mean+Math.random()));
 }
 
+function centralInlet(size){const span=Math.max(2,Math.round(size*.2));return ((size-span)>>1)+rand(span);}
 function coolantTick(){
   const hz=Math.max(1,P.simHz);
   // Smooth the fish drinking rate (about a 4 s time constant) so the trickle can replace it.
@@ -2756,8 +2840,8 @@ function coolantTick(){
     if(!(rate>0))return;
     const tries=Math.min(deficit,coolantTrials(rate/hz));
     for(let k=0;k<tries;k++){
-      const x=rand(W);
-      if(empty(x,0)){set(x,0,WATER);coolantStock++;}
+      const x=P.gravityMode?centralInlet(W):rand(W),y=P.gravityMode?centralInlet(H):0;
+      if(empty(x,y)){set(x,y,WATER);coolantStock++;}
     }
     return;
   }
@@ -2776,8 +2860,11 @@ function coolantTick(){
 
 function step(){
   if(paused)return;frame++;
-  coolantTick();
-  if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);}
+  syncGravity();coolantTick();
+  if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++){
+    if(!gravityMode)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);
+    else{const x=centralInlet(W),y=centralInlet(H);if(empty(x,y))set(x,y,WATER);}
+  }}
   const sd=Math.max(1,Math.round(P.sunDecay));
   if(frame%sd===0)for(let i=0;i<N;i++)if(sun[i])sun[i]--;
   const currentStrength=P.currentStrength,currentUpwell=P.currentUpwell;
@@ -2795,12 +2882,15 @@ function step(){
     if(!t||moved[i]===frame)continue;
     age[i]++;
     if(loose(t)){
+      const {gx,gy}=gravityAxes[gravityField[i]],normal=gx?vx:vy,tangent=gx?vy:vx;
+      const ns=gx||gy,ts=gy||-gx; // component signs in the (tangent,normal) frame
       let follow=0;
       if(currentsActive){
         // Ocean currents: rotated gradient of the plasma field, so flow runs along the visible bands.
         // Sediment is only stirred within 16 rows of the seafloor surface.
+        const surfaceOffset=gy>0?currentFloorY-y:(gx?(gx>0?W-1-x:x):y)+1-Math.round(P.seafloorDepth*.5);
         const currentWeight=t===WATER?P.currentCoolantWeight:t===SEED?P.currentSeedWeight:
-          P.currentSedimentWeight*Math.max(0,1-Math.abs(y-currentFloorY)*.0625);
+          P.currentSedimentWeight*Math.max(0,1-Math.abs(surfaceOffset)*.0625);
         const radCos=currentRadCos[plasmaRadIndex[i]];
         const dFdx=(P.plasmaFx*currentColCos[x]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUX[i])*.25;
         const dFdy=(P.plasmaFy*currentRowCos[y]+P.plasmaFd*currentDiagCos[x+y]+P.plasmaFr*radCos*currentRadUY[i])*.25;
@@ -2810,80 +2900,85 @@ function step(){
           // Entrainment: where the flow is strong, water rides the band instead of falling out of it.
           follow=Math.min(1,16*(Math.abs(ax)+Math.abs(ay)));
           const retain=1-.18*follow;
-          vx[i]=retain*vx[i]+ax;
-          // Gravity is added below; offset it only where the flow entrains water.
-          vy[i]=retain*vy[i]+ay-P.coolantEntrainment*P.gravWater*follow;
+          const offset=P.coolantEntrainment*P.gravWater*follow;
+          vx[i]=retain*vx[i]+ax-gx*offset;
+          vy[i]=retain*vy[i]+ay-gy*offset;
         }else{
           // Steer toward a bounded drift so seeds can still settle and sediment is stirred, not blasted.
-          const drift=t===SEED?(y>=currentFloorY-1?.06:.12):.16;
-          const steer=Math.min(1,8*Math.abs(ax));
-          vx[i]+=steer*((ax<0?-drift:drift)-vx[i]);
-          vy[i]+=ay;
+          const drift=t===SEED?(surfaceOffset<=1?.06:.12):.16,sideForce=gx?ay:ax;
+          const steer=Math.min(1,8*Math.abs(sideForce));
+          tangent[i]+=steer*((sideForce<0?-drift:drift)-tangent[i]);
+          normal[i]+=gx?ax:ay;
         }
       }
       const water=t===WATER;
-      vy[i]=clamp(vy[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
-      vx[i]=clamp(vx[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
+      normal[i]=ns*clamp(ns*normal[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
+      tangent[i]=clamp(tangent[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
       const tryMove=!water||P.coolantMoveChance>=1||Math.random()<P.coolantMoveChance;
       // Entrained coolant rasterizes its post-drag velocity so sideways flow carries it sideways.
       const entrained=water&&follow>=.5;
       let sx=0,sy=0;
       if(tryMove){
-        const mx=Math.abs(vx[i]),my=Math.abs(vy[i]);
+        const mx=Math.abs(tangent[i]),my=Math.abs(normal[i]);
         let takeX=mx>EPS,takeY=my>EPS;
         if(entrained){
           const m=Math.max(.40,mx,my),u=Math.random();
           takeX=takeX&&u<mx/m;
           takeY=takeY&&u<my/m;
         }
-        if(takeX)sx=vx[i]<0?-1:1;
-        if(takeY)sy=vy[i]<0?-1:1;
+        if(takeX)sx=tangent[i]<0?-ts:ts;
+        if(takeY)sy=normal[i]<0?-ns:ns;
       }
       // Pick one scalar destination (same route order as before), then swap once.
       let j=-1,landed=false,tx=x,ty=y;
-      if(sy&&(sy<0||empty(x,y+sy))){
-        if(sx&&(entrained||Math.abs(vx[i])>.18)&&empty(x+sx,y+sy)){tx+=sx;ty+=sy;}
-        else if(empty(x,y+sy))ty+=sy;
-        else if(sx&&empty(x+sx,y))tx+=sx;
+      const dx=sx*gy,dy=-sx*gx,nx=sy*gx,ny=sy*gy;
+      if(sy&&(sy<0||empty(x+nx,y+ny))){
+        if(sx&&(entrained||Math.abs(tangent[i])>.18)&&empty(x+dx+nx,y+dy+ny)){tx+=dx+nx;ty+=dy+ny;}
+        else if(empty(x+nx,y+ny)){tx+=nx;ty+=ny;}
+        else if(sx&&empty(x+dx,y+dy)){tx+=dx;ty+=dy;}
       }
       if(tx===x&&ty===y){
         if(sy>0){
-          landed=true;vy[i]*=-P.bounce;
-          const slide=sx||(Math.random()<.5?-1:1);
-          if(empty(x+slide,y+1)){tx+=slide;ty++;}
-          else if(empty(x+slide,y))tx+=slide;
-          else if(empty(x-slide,y+1)){tx-=slide;ty++;}
-          else vx[i]*=water?P.frictionWater:(t===SAND?P.frictionSand:P.frictionSoil);
+          landed=true;normal[i]*=-P.bounce;
+          const slide=sx||(Math.random()<.5?-1:1),lx=slide*gy,ly=-slide*gx;
+          if(empty(x+lx+gx,y+ly+gy)){tx+=lx+gx;ty+=ly+gy;}
+          else if(empty(x+lx,y+ly)){tx+=lx;ty+=ly;}
+          else if(empty(x-lx+gx,y-ly+gy)){tx+=gx-lx;ty+=gy-ly;}
+          else if(water&&gravityMode&&empty(x-lx,y-ly)){tx-=lx;ty-=ly;}
+          else tangent[i]*=water?P.frictionWater:(t===SAND?P.frictionSand:P.frictionSoil);
         }else if(sy<0){
-          vy[i]*=-P.reboundUp;vx[i]*=.88;
+          normal[i]*=-P.reboundUp;tangent[i]*=.88;
         }else if(sx){
-          if(empty(x+sx,y))tx+=sx;
-          else if(empty(x+sx,y+1)){tx+=sx;ty++;}
-          else vx[i]*=-.24;
+          if(empty(x+dx,y+dy)){tx+=dx;ty+=dy;}
+          else if(empty(x+dx+gx,y+dy+gy)){tx+=dx+gx;ty+=dy+gy;}
+          else tangent[i]*=-.24;
         }
       }
       if(tx!==x||ty!==y){j=ix(tx,ty);swap(i,j);moved[j]=frame;}
       const at=j>=0?j:i,ax=j>=0?j%W:x,ay=j>=0?Math.floor(j/W):y;
-      if(j>=0){if(landed)vx[at]*=water?P.skidWater:P.skidSolid;vy[at]*=.985;}
-      else if(tryMove&&!landed&&(!entrained||sx||sy)){vx[at]*=.94;vy[at]*=.92;}
+      if(j>=0){if(landed)tangent[at]*=water?P.skidWater:P.skidSolid;normal[at]*=.985;}
+      else if(tryMove&&!landed&&(!entrained||sx||sy)){tangent[at]*=.94;normal[at]*=.92;}
       if(t===SOIL&&wet[at])wet[at]--;
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
       if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
     }
     else if(gene[i]>=PLANT_BASE_GENES&&crPlants.has(t)){/* programmed plant cell: grows only via its program */}
     else if(t===STEM||t===REED||t===CACTUS||t===FUNGUS||t===CRYSTAL){
-      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&y>2&&empty(x,y-1)&&!empty(x,y+1)){set(x,y-1,t,gene[i]);age[i]=0;score++;}
-      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,POD,gene[i]);}
+      const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
+      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&(radialPlants()||y>2&&!empty(x+gx,y+gy))&&empty(u,v)){set(u,v,t,gene[i]);age[i]=0;score++;}
+      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,POD,gene[i]);}
     }
     else if(t===VINE||t===TENDRIL){
       // Tip-only growth: a cell with a same-kind cell above it rarely branches, so vines wander instead of fanning into a cone.
       if(age[i]>65&&Math.random()<pr(P.vineRate*P.growthMul)){
-        const tip=world[ix(x-1,y-1)]!==t&&world[ix(x,y-1)]!==t&&world[ix(x+1,y-1)]!==t;
-        if(tip||Math.random()<.03){const d=Math.random()<.5?-1:1;if(empty(x+d,y-1))set(x+d,y-1,t,gene[i]);}
+        const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
+        // Preserve legacy Down-mode edge probes; a rotated probe must not wrap rows.
+        const occupied=d=>{const a=u+d*gy,b=v-d*gx;return (!radialPlants()||inb(a,b))&&world[ix(a,b)]===t;};
+        if(!(occupied(-1)||occupied(0)||occupied(1))||Math.random()<.03){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,t,gene[i]);}
       }
     }
     else if(t===FROND||t===GLOW||t===CORAL||t===LILY||t===PETAL||t===POD){
-      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&empty(x,y-1)){set(x,y-1,t,gene[i]);score++;}
+      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)){const {gx,gy}=gravAt(x,y);if(empty(x-gx,y-gy)){set(x-gx,y-gy,t,gene[i]);score++;}}
       if(age[i]>145&&Math.random()<pr(P.bloomRate*P.growthMul)&&t!==GLOW){world[i]=BLOOM;age[i]=0;score+=2;}
     }
     else if(t===BLOOM&&age[i]>800&&Math.random()<pr(.01*P.growthMul)){world[i]=FROND;age[i]=0;}
@@ -3792,7 +3887,10 @@ const PlayerAPI=(() => {
     if(!s)return false;
     x=clamp(X(x),s.ox,W-1-s.right);y=clamp(Y(y),s.oy,H-1-s.bottom);
     const facing=rand(2)?1:-1,heading=facing>0?0:Math.PI;
-    if(s.kind==='crawler'){
+    if(s.kind==='crawler'&&radialPlants()){
+      const pos=crWallSurface(s,x,y);if(!pos)return false;
+      ({x,y}=pos);
+    }else if(s.kind==='crawler'){
       let surface=crSurface(s,x,y,6);
       if(!Number.isFinite(surface))surface=crSurface(s,x,clamp(ground(x)-s.bottom,s.oy,H-1-s.bottom),6);
       if(!Number.isFinite(surface))return false;
