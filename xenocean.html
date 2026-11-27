@@ -118,6 +118,10 @@
             <button class="btn" id="pause">Ⅱ Pause</button>
           </div>
         </div>
+        <div class="card"><div class="card-h">Looks</div>
+          <div class="row"><label for="lookSelect">Look</label><select id="lookSelect"></select><button class="mini" id="nextLook">Next look →</button>
+            <div class="tip">Pair plasma and pixel colours. Locked groups keep their settings.</div></div>
+        </div>
         <div class="card"><div class="card-h">Render cap</div>
           <div class="toolgrid">
             <button class="btn fpsBtn" data-fps="60">60 FPS</button>
@@ -809,35 +813,59 @@ PLANT_PROGRAMS.forEach(p=>{p.gid=genome.length;genome.push({name:p.name,seed:p.s
 let plantInst=[],plantCur=null;
 
 // ---------- parameters ----------
-// Stable preset IDs: append new themes rather than reordering these entries.
-// HSL stops run from trough to crest, then retrace to close the LUT seamlessly.
+// Stable preset IDs: append rather than reorder. Eight sRGB knots per orbit;
+// the last is a return colour, not a duplicate of the first. Bank 0 is the default.
 const PLASMA_THEMES=[
-  ['Classic',null],
-  ['Abyssal bioluminescence',[[229,70,12],[212,84,28],[183,87,41],[160,88,73]]],
-  ['Aurora',[[254,54,24],[218,72,44],[172,76,51],[104,86,76]]],
-  ['Ember reef',[[335,64,16],[355,83,35],[18,94,53],[45,99,73]]],
-  ['Vaporwave',[[255,65,32],[285,84,55],[319,95,68],[338,98,84]]],
-  ['Toxic lagoon',[[172,83,13],[148,79,29],[102,89,49],[68,98,66]]],
-  ['Monochrome phosphor',[[141,70,10],[141,68,27],[141,70,51],[141,76,83]]],
-  ['Deep violet',[[244,55,13],[259,72,31],[274,69,48],[282,81,72]]],
-  ['Coral sunset',[[296,39,25],[336,64,47],[373,91,66],[398,92,79]]],
-  ['Infrared',null,['0B0105','320209','790B14','DE2528','FC8251','FFE6A8','873967','220C31']],
-  ['Monochrome',null,['010305','101A22','314452','708794','D4E5E9','FAFFFF','78939B','1D2E3C']]
+  ['Tidepool dusk',            ['111C30','152E40','20464F','396266','485C70','484666','2F304E','1D243D']],
+  ['Abyssal bioluminescence',  ['081528','10233E','15385A','175466','38767A','245862','18364F','101F34']],
+  ['Aurora',                   ['1E1835','32305A','354566','395F67','547966','36594F','233943','20273C']],
+  ['Ember reef',               ['261324','402033','633144','864A48','996448','724836','502C35','351D2D']],
+  ['Orchid haze',              ['211B38','323053','49436B','695579','87627D','704662','4C314C','30243D']],
+  ['Midnight kelp',            ['0D1C21','11302F','1F453B','375C45','556D4C','465741','2C3F35','192B2B']],
+  ['Monochrome phosphor',      ['10201B','193128','274637','365D48','507962','395E4D','29493C','1C322A']],
+  ['Nebula ink',               ['17152F','252047','383161','514278','665081','56385F','382543','251C37']],
+  ['Coral sunset',             ['291C35','44304B','654158','855661','9E6962','805451','5C3F49','3F2B40']],
+  ['Rust and teal',            ['231F2B','443039','71463D','875E4C','69635A','3F6162','294754','242F40']],
+  ['Glacier moonlight',        ['111E30','1C3045','30465D','465F75','637F91','466678','2A485A','1C3041']]
 ];
 const prm=(g,k,l,d,min,max,step,tip='',commit=false)=>({g,k,l,d,min,max,step,tip,commit});
 // Six hue anchors correspond to red, yellow, green, cyan, blue and magenta.
 const PIXEL_THEMES=[
   {name:'Default'},
-  {name:'Neon reef',h:[340,55,160,183,259,315],sat:1.5,lift:0},
-  {name:'Pastel dusk',h:[352,34,164,219,255,307],sat:.64,lift:.12},
-  {name:'Autumn kelp',h:[10,43,74,143,349,20],sat:1.09,lift:.01},
-  {name:'Glacier',h:[278,158,175,197,221,250],sat:.86,lift:.08},
-  {name:'Toxic',h:[288,65,99,151,254,307],sat:1.65,lift:-.02},
-  {name:'Mono phosphor',h:[124,124,124,124,124,124],sat:0,lift:.02},
-  {name:'Candy',h:[335,41,173,206,263,319],sat:1.3,lift:.11}
+  // sea sets the water family; earth tints the three mineral values independently of foliage.
+  {name:'Neon reef',       h:[351,49,151,177,234,318],sat:.91, sea:189, earth:19},
+  {name:'Pastel dusk',     h:[3,35,150,212,246,305],  sat:.48, sea:231, earth:14},
+  {name:'Autumn kelp',     h:[12,43,77,102,349,23],   sat:.70, sea:167, earth:25},
+  {name:'Glacier',         h:[259,155,168,190,216,243],sat:.57, sea:207, earth:32},
+  {name:'Toxic',           h:[282,68,92,147,258,298],  sat:.98, sea:154, earth:41},
+  {name:'Mono phosphor',   h:[143,143,143,143,143,143],sat:.61, sea:147, earth:48},
+  {name:'Candy',           h:[344,32,164,202,266,323], sat:.78, sea:213, earth:10},
+  {name:'Deep sea lantern',h:[20,51,172,193,217,39],   sat:.83, sea:214, earth:30},
+  {name:'Moss and amber',  h:[28,49,92,133,73,36],    sat:.60, sea:153, earth:36},
+  {name:'Orchid ink',      h:[336,19,267,234,273,310],sat:.70, sea:254, earth:9},
+  {name:'Bone and brass',  h:[25,47,57,39,213,18],    sat:.36, sea:201, earth:39}
 ];
+// Look names are preset identifiers; palette positions are not.
+function look(bank,pixels,hue,sat,light,amount,foliage,water,on,style,strength){
+  return {bank,pixels,values:{plasmaHueStart:185+hue,plasmaHueEnd:325+hue,plasmaSaturation:sat,
+    plasmaLightness:light,plasmaAmount:+(amount*1.6).toFixed(3),plasmaFoliageWeight:foliage,plasmaCoolantWeight:water,
+    detailOn:on,detailStyle:style,detailStrength:strength}};
+}
+const LOOKS=new Map([
+  ['Midnight reef', look('Abyssal bioluminescence','Deep sea lantern',0,78,53,.78,.08,.50,1,0,.35)],
+  ['Tidepool dusk', look('Tidepool dusk','Pastel dusk',-3,73,56,.84,.10,.42,0,0,.22)],
+  ['Nebula ink',    look('Nebula ink','Bone and brass',4,75,51,.90,.14,.48,0,0,.25)],
+  ['Glacier moon',  look('Glacier moonlight','Glacier',-5,69,58,.76,.06,.59,1,0,.28)],
+  ['Amber depths',  look('Ember reef','Moss and amber',6,76,54,.80,.12,.36,1,0,.32)],
+  ['Orchid ink',    look('Orchid haze','Orchid ink',2,80,54,.83,.16,.52,0,0,.24)],
+  ['Neon night',    look('Aurora','Neon reef',-4,86,57,.96,.18,.55,1,1,.27)],
+  ['Mono phosphor', look('Monochrome phosphor','Mono phosphor',0,72,55,.88,.20,.62,1,1,.32)]
+]);
+const defaultLookName='Midnight reef',defaultLook=LOOKS.get(defaultLookName);
+function lookBank(name){return Math.max(0,plasmaBankNames().indexOf(name));}
+function lookPixels(name){return Math.max(0,PIXEL_THEMES.findIndex(t=>t.name===name));}
 const PARAMS=[
-  prm('Pixel colours','pixelTheme','Colourway',0,0,PIXEL_THEMES.length-1,1,'Material, seed, creature and light colours; independent of plasma.'),
+  prm('Pixel colours','pixelTheme','Colourway',lookPixels(defaultLook.pixels),0,PIXEL_THEMES.length-1,1,'Material, seed, creature and light colours; independent of plasma.'),
   prm('Simulation','simHz','Physics tick (Hz)',60,1,1000,1,'Fixed physics rate. Gravity and drag are per tick, so changing this changes apparent speed.'),
   prm('Simulation','gravityMode','Gravity mode',1,0,1,1,'0 = Down; 1 = Radial outward. Reboot to regenerate the banks.'),
   prm('Simulation','speed','Time scale',1,0,50,.01,'Multiplies elapsed time. 0 freezes physics but keeps the UI live.'),
@@ -879,7 +907,7 @@ const PARAMS=[
   prm('Wind','windRise','Lift swirl',.28,-10,10,.01,'Lift that depends on position across the gust.'),
   prm('Wind','windVMax','Wind speed cap',4.4,0,500,.01,'Maximum speed a gust can impart.'),
   prm('Wind','windMinDrag','Min drag step',.025,0,50,.001,'Smallest mouse movement that counts as a drag.'),
-  prm('Brush','brush','Brush radius (cells)',3,1,500,1,'Size of the paint and eraser brush.'),
+  prm('Brush','brush','Brush radius (cells)',2,1,500,1,'Size of the paint and eraser brush.'),
   prm('Matter','soilFraction','Soil share of seafloor',.84,0,1,.001,'Fraction of the top eighth of the seafloor that is soil instead of sand; deeper rows are all soil.'),
   prm('Matter','seafloorDepth','Seafloor depth (rows)',16,1,2048,1,'Starting seafloor depth. Default 16 rows (one quarter of the original 64). Applies on reboot.'),
   prm('Matter','bankHeight','Bank wave amplitude',4,0,512,.5,'Height of the wavy soil lip above the seafloor.'),
@@ -900,8 +928,8 @@ const PARAMS=[
   prm('Life','vineRate','Vine rate',.035,0,1,.001,'Chance per tick a vine or tendril extends.'),
 
   prm('Plasma','plasmaOn','Master plasma',1,0,1,1,'Enables cosmetic plasma compositing only.'),
-  prm('Plasma','plasmaAmount','Amount multiplier',1,-4,4,.001,'Multiplies every material plasma weight.'),
-  prm('Plasma','plasmaTimeSpeed','Time speed',1,-100,100,.001,'Render-clock speed for animated plasma waves.'),
+  prm('Plasma','plasmaAmount','Amount multiplier',defaultLook.values.plasmaAmount,-4,4,.001,'Multiplies every material plasma weight.'),
+  prm('Plasma','plasmaTimeSpeed','Time speed',.65,-100,100,.001,'Render-clock speed for animated plasma waves.'),
   prm('Plasma','plasmaFx','Horizontal frequency',.075,-50,50,.001,'Horizontal plasma wave frequency.'),
   prm('Plasma','plasmaFy','Vertical frequency',.11,-50,50,.001,'Vertical plasma wave frequency.'),
   prm('Plasma','plasmaFd','Diagonal frequency',.058,-50,50,.001,'Static diagonal plasma wave frequency.'),
@@ -912,7 +940,7 @@ const PARAMS=[
   prm('Plasma','plasmaPaletteSize','Palette size',32,2,256,1,'Number of evenly sampled LUT colours used by plasma.'),
   prm('Plasma','plasmaHueShiftSpeed','Hue-shift speed',2,-100,100,.001,'Palette-index phase speed in entries per second.'),
 
-  prm('Plasma palette','plasmaTheme','Plasma theme',0,0,PLASMA_THEMES.length-1,1,'Choose a plasma colourway. In named themes, the HSL controls offset the theme colours relative to their factory settings.'),
+  prm('Plasma palette','plasmaTheme','Plasma theme',lookBank(defaultLook.bank),0,PLASMA_THEMES.length-1,1,'Choose a plasma colourway. In named themes, the HSL controls offset the theme colours relative to their factory settings.'),
   prm('Plasma palette','plasmaThemeFade','Theme blend (s)',2.5,0,60,.1,'Real seconds to cross-fade between LUT banks; zero switches immediately.'),
   prm('Plasma palette','plasmaHueStart','Hue start',185,-1440,1440,.1,'Starting HSL hue for the cyclic plasma LUT.'),
   prm('Plasma palette','plasmaHueEnd','Hue end',325,-1440,1440,.1,'Peak HSL hue before the LUT returns to its start.'),
@@ -925,11 +953,11 @@ const PARAMS=[
   prm('Plasma mix','plasmaCoolantWeight','Coolant weight',.5,-4,4,.001,'Plasma weight for WATER.'),
   prm('Plasma mix','plasmaSeedsWeight','Seeds weight',0,-4,4,.001,'Plasma weight for SEED.'),
   prm('Plasma mix','plasmaStructureWeight','Structure weight',0,-4,4,.001,'Plasma weight for structural plant materials.'),
-  prm('Plasma mix','plasmaFoliageWeight','Foliage weight',0,-4,4,.001,'Plasma weight for fronds, vines and petals.'),
+  prm('Plasma mix','plasmaFoliageWeight','Foliage weight',defaultLook.values.plasmaFoliageWeight,-4,4,.001,'Plasma weight for fronds, vines and petals.'),
   prm('Plasma mix','plasmaEmittersWeight','Emitters weight',.6,-4,4,.001,'Plasma weight for blooms, glow cells, pods and coral.'),
 
-  prm('Subpixel detail','detailOn','On',0,0,1,1,'Overlay a cell-aligned mask on the finished tank, with or without PBR.'),
-  prm('Subpixel detail','detailStrength','Strength',.55,0,1,.01,'Opacity of the display mask. Fades out when cells are too small to resolve.'),
+  prm('Subpixel detail','detailOn','On',defaultLook.values.detailOn,0,1,1,'Overlay a cell-aligned mask on the finished tank, with or without PBR.'),
+  prm('Subpixel detail','detailStrength','Strength',defaultLook.values.detailStrength,0,1,.01,'Opacity of the display mask. Fades out when cells are too small to resolve.'),
   prm('Subpixel detail','detailStyle','Style',0,0,1,1,'0: bevel (light from top left). 1: LCD (RGB stripes and faint scan lines).'),
 
   prm('PBR shading','pbrOn','On',0,0,1,1,'Shade the finished image using WebGL2. Cosmetic only.'),
@@ -947,7 +975,7 @@ const PARAMS=[
   prm('xhaos (LUT only)','xhaosSeed','Seed',1337,-2147483648,2147483647,1,'Seed used by the deterministic random sampler.'),
   prm('xhaos (LUT only)','xhaosPeriod','Period (seconds)',0,0,86400,.001,'0 applies only on changes; otherwise xhaos reapplies periodically.'),
   prm('Currents','currentsOn','On',1,0,1,1,'Enable ocean-current acceleration for loose particles.'),
-  prm('Currents','currentStrength','Strength',3,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
+  prm('Currents','currentStrength','Strength',2,-10,10,.001,'Rotational current strength; flow follows plasma bands.'),
   prm('Currents','currentUpwell','Upwell',0,-10,10,.001,'Optional divergent component along the plasma gradient.'),
   prm('Currents','currentCoolantWeight','Coolant weight',.72,-10,10,.01,'Current multiplier for coolant/water.'),
   prm('Currents','currentSedimentWeight','Sediment weight',.04,-10,10,.01,'Current multiplier for soil and sand, strongest at the seafloor surface.'),
@@ -955,15 +983,15 @@ const PARAMS=[
   prm('Coolant','coolantEntrainment','Gravity offset in flow',.92,-4,4,.01,'Fraction of coolant gravity cancelled at full entrainment. The former value was 0.96.'),
   prm('Coolant','coolantMoveChance','Move chance per tick',.50,0,1,.01,'Chance to take a cell step. Forces and wetting still update every tick; 1 restores full-speed stepping.'),
   prm('Coolant','coolantTrickleOn','Trickle on',1,0,1,1,'Enable the top-edge source. Excess-coolant evaporation is controlled separately.'),
-  prm('Coolant','coolantRate','Base trickle (drops/s)',2,0,10000,.1,'Entry attempts per simulated second just below target. Blocked entries are skipped.'),
+  prm('Coolant','coolantRate','Base trickle (drops/s)',8,0,10000,.1,'Entry attempts per simulated second just below target. Blocked entries are skipped.'),
   prm('Coolant','coolantDeficitBoost','Empty-tank rate boost',2,0,100,.1,'Extra multiple of the base rate at full deficit. A boost of 2 gives triple rate when empty.'),
   prm('Coolant','coolantDrinkMatch','Drink replacement',1,0,4,.05,'While below target, add this multiple of the recent fish drinking rate to the trickle. Zero lets drinking draw the tank down.'),
-  prm('Coolant','coolantTarget','Target tank fraction',.05,0,1,.001,'Share of all tank cells desired as coolant. The trickle stops at this level.'),
+  prm('Coolant','coolantTarget','Target tank fraction',.16,0,1,.001,'Share of all tank cells desired as coolant. The trickle stops at this level.'),
   prm('Coolant','coolantEvapBand','Evaporation margin',.01,0,1,.001,'Extra fraction of tank capacity tolerated above target before evaporation starts.'),
   prm('Coolant','coolantEvapRate','Evaporation fraction/s',.002,0,1,.0001,'Above the margin, fraction of coolant sampled for removal per simulated second, subject to the probe cap. Zero disables evaporation.'),
   prm('Coolant','coolantProbeCap','Max probes per tick',128,1,256,1,'Work limit for random entry or evaporation attempts. Unused or blocked attempts do not accumulate.'),
   prm('Critters','crOn','On',1,0,1,1,'Enable critter simulation and drawing.'),
-  prm('Critters','crSpawn','Spawn rate',.02,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
+  prm('Critters','crSpawn','Spawn rate',.015,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',60,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
   prm('Critters','crGraze','Grazing multiplier',1,0,20,.05,'Scale grazing probability on contact.'),
@@ -979,7 +1007,7 @@ const PARAMS=[
   prm('Critters','crOutbreak','Outbreak threshold',.03,0,1,.001,'Plant fraction that triggers emergency grazer spawning.'),
   prm('Critters','crOutbreakShare','Outbreak attempt chance',.35,0,1,.01,'Chance per eligible tick to try one outbreak grazer. Attempts pause when outbreak grazers make up at least 35% of live critters.'),
   prm('Eras','eraOn','Eras on',1,0,1,1,'Rotate creature blends. Off restores legacy entry and cancels retirements that have not started.'),
-  prm('Eras','eraDurationScale','Duration scale',1,.1,10,.1,'Multiply era lengths; sampled on entry to each era.'),
+  prm('Eras','eraDurationScale','Duration scale',1.3,.1,10,.1,'Multiply era lengths; sampled on entry to each era.'),
   prm('Eras','eraTransitionSec','Transition (s)',10,0,60,1,'Blend settings and stagger retirement starts over this many simulated seconds, at most half the incoming era.'),
   prm('Eras','eraWipeFraction','Retirement fraction',.40,0,.90,.01,'Fraction of live, non-fading actors selected at rotation. Zero keeps the cast; a sole survivor is never selected.'),
   prm('Eras','eraBootSec','Startup window (s)',30,0,120,1,'Boost entry early in the initial Mixed era while below its startup target. Zero disables the boost.'),
@@ -993,6 +1021,7 @@ const PARAMS=[
 ];
 const PARAM_BY_KEY=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
 const DEF=Object.fromEntries(PARAMS.map(p=>[p.k,p.d]));
+DEF.lookName=defaultLookName;
 const P={...DEF};
 const groupLocks={}, rowRefs={}, lockBtns={};
 
@@ -1237,16 +1266,35 @@ function pixelRGB(source,role='',species=0){
   const l=(hi+lo)/2,s=d?d/(1-Math.abs(2*l-1)):0;
   const sector=d?((hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d)+6)%6:0;
   const i=Math.floor(sector),start=theme.h[i],arc=(theme.h[(i+1)%6]-start+540)%360-180;
-  let h=start+arc*(sector-i),light=(theme.sat?l:.22*r+.68*g+.1*b)+theme.lift;
-  if(role==='void')light=.11;
-  if(role==='water')light=.27+(l-.5)*.5;
-  if(role==='a'||role==='b'||role==='c'){
-    // Stable species variation, including value-based identities in the monochrome set.
+  let h=start+arc*(sector-i),sat=theme.sat*(.54+.46*s),light=.34+.60*l;
+  const paint=()=>plasmaHslToRgb(h,100*sat,100*light);
+  if(role==='void'||role==='water'){
+    const wet=role==='water';
+    h=theme.sea+(wet?0:12);sat=wet?.48:.40;light=(wet?.17:.05)+.32*l;
+  }else if(role==='a'||role==='b'||role==='c'){
     const band=(species*.61803398875)%1;
-    if(theme.sat)h+=(band-.5)*36;
-    light=role==='a'?.50+.24*band:role==='b'?.80+.09*band:.15+.09*band;
+    h+=(band-.5)*(theme.h[0]===theme.h[1]?12:38);
+    sat=theme.sat;light=role==='a'?.58+.14*band:role==='b'?.90+.06*band:.13+.08*band;
+    if(role!=='c'){
+      // At background Y=.25 the body needs Y>=.70. Lift only as far as
+      // necessary along its hue, testing the actual rounded sRGB bytes.
+      const target=role==='a'?.706+.045*band:.86;
+      const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
+      let low=light,high=1,col=paint();
+      const y=()=>.2126*linear(col[0])+.7152*linear(col[1])+.0722*linear(col[2]);
+      if(y()<target){
+        for(let j=0;j<9;j++){light=(low+high)/2;col=paint();if(y()<target)low=light;else high=light;}
+        light=high;
+      }
+    }
+  }else{
+    // The palette builder supplies no material role for these swatches.
+    for(const t of [SOIL,SAND,ROCK])if(source===TYPE_BASE[t]||source===TYPE_SHADE[t]){
+      h=theme.earth+(t===SAND?9:0);sat=t===SAND?.34:t===SOIL?.23:.09;
+      light=(t===SOIL?.065:t===SAND?.39:.20)+.36*l;break;
+    }
   }
-  return plasmaHslToRgb(h,theme.sat?100*clamp(s*theme.sat,.18,.96):74,100*clamp(light,.06,.96));
+  return paint();
 }
 function buildPalette(){
   TYPE_BASE.forEach((hb,t)=>{const role=t===EMPTY?'void':t===WATER?'water':'';
@@ -1327,15 +1375,8 @@ function cyclicPalette(anchors,size=256){
     return plasmaRGBHex(...rgb[j].map((v,c)=>Math.round(255*(v+(rgb[(j+1)%rgb.length][c]-v)*u))));
   });
 }
-function themedPlasmaRgb(stops,t){
-  if(!stops)return plasmaHslToRgb(DEF.plasmaHueStart+(DEF.plasmaHueEnd-DEF.plasmaHueStart)*t,DEF.plasmaSaturation,DEF.plasmaLightness);
-  const pos=t*(stops.length-1),k=Math.min(Math.floor(pos),stops.length-2),f=pos-k;
-  const a=stops[k],b=stops[k+1];
-  return plasmaHslToRgb(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);
-}
 function plasmaBankNames(){return PLASMA_THEMES.map(([name])=>name);}
-const plasmaBanks=PLASMA_THEMES.map(([,stops,anchors])=>anchors?cyclicPalette(anchors):
-  Array.from({length:256},(_,i)=>plasmaRGBHex(...themedPlasmaRgb(stops,Math.min(i,256-i)/128))));
+const plasmaBanks=PLASMA_THEMES.map(([,anchors])=>cyclicPalette(anchors));
 try{
   const saved=JSON.parse(localStorage.getItem('xenoceanLutBanks'));
   if(Array.isArray(saved))saved.slice(0,plasmaBanks.length).forEach((v,i)=>{try{plasmaBanks[i]=validatePalette(v);}catch{}});
@@ -3255,7 +3296,21 @@ function setParam(k,v){
   const p=PARAM_BY_KEY[k];if(!p||!Number.isFinite(v))return;
   P[k]=boundedParam(p,v);refreshRow(k);afterChange(k);
 }
+function applyLook(name){
+  const chosen=LOOKS.get(name);if(!chosen)return false;
+  applyValues({...chosen.values,pixelTheme:lookPixels(chosen.pixels),lookName:name});
+  if(!groupLocks[PARAM_BY_KEY.plasmaTheme.g]){
+    const bank=lookBank(chosen.bank);
+    plasmaBlendTo(bank,P.plasmaThemeFade || DEF.plasmaThemeFade,'smooth');
+  }
+  return true;
+}
+window.applyLook=applyLook;
 function applyValues(obj){
+  if(Object.hasOwn(obj,'lookName')){
+    P.lookName=LOOKS.has(obj.lookName)?obj.lookName:'';
+    $('#lookSelect').value=P.lookName;
+  }
   const changed=[];
   for(const k in obj){
     const p=PARAM_BY_KEY[k];if(!p||groupLocks[p.g])continue;
@@ -3307,6 +3362,11 @@ function makeRow(p){
   return row;
 }
 function buildUI(){
+  const select=$('#lookSelect'),names=[...LOOKS.keys()];
+  const custom=new Option('No look saved','');custom.disabled=true;select.add(custom);
+  names.forEach(name=>select.add(new Option(name,name)));select.value=P.lookName;
+  select.onchange=()=>applyLook(select.value);
+  $('#nextLook').onclick=()=>applyLook(names[(names.indexOf(P.lookName)+1)%names.length]);
   const host=$('#paramHost');
   [...new Set(PARAMS.map(p=>p.g))].forEach(g=>{
     const card=document.createElement('div');card.className='card';
@@ -3538,11 +3598,14 @@ $('#presetLoad').onclick=()=>{
   const name=$('#presetSel').value,obj=name==='FACTORY'?DEF:readStore()[name];
   if(!obj){toast('No such preset.');return;}
   // Presets saved before themes used the classic HSL ramp.
-  const n=applyValues({plasmaTheme:DEF.plasmaTheme,...obj});toast('Loaded '+name+' ('+n+' values applied).');
+  const values={lookName:'',plasmaTheme:0,...obj};
+  if(obj.lookBankName)values.plasmaTheme=lookBank(obj.lookBankName);
+  if(obj.lookPixelName)values.pixelTheme=lookPixels(obj.lookPixelName);
+  const n=applyValues(values);toast('Loaded '+name+' ('+n+' values applied).');
 };
 $('#presetSave').onclick=()=>{
   const name=($('#presetName').value||'').trim()||('preset '+new Date().toLocaleTimeString());
-  const s=readStore();s[name]={...P};writeStore(s);listPresets($('#presetSel'));$('#presetSel').value=name;toast('Saved preset: '+name);
+  const s=readStore();s[name]={...P,lookBankName:plasmaBankNames()[P.plasmaTheme],lookPixelName:PIXEL_THEMES[P.pixelTheme]?.name};writeStore(s);listPresets($('#presetSel'));$('#presetSel').value=name;toast('Saved preset: '+name);
 };
 $('#presetDel').onclick=()=>{
   const name=$('#presetSel').value;if(name==='FACTORY'){toast('FACTORY cannot be deleted.');return;}
@@ -4266,7 +4329,7 @@ globalThis.PlayerAPI=PlayerAPI;
   let now=0, hand=null, equipped=null, autoRate=1;
   const noop=()=>{};
   const hooks={onEvent:noop,onCharge:noop,onEnd:noop,onChange:noop};
-  const store='xenoceanTools', ambient=new Set(['coolant-rain','photon-aurora','jelly-parade']);
+  const store='xenoceanTools2', ambient={has:()=>true}; // every event starts as an auto mod
   const validMode=m=>m==='equip'||m==='auto'||m==='off';
   const defs=new Map(SHOWCASE_EVENTS.map(d=>[d.id,d])), modes=new Map(), clocks=new Map();
   let saved;try{saved=JSON.parse(localStorage.getItem(store));}catch{}
@@ -4286,6 +4349,7 @@ globalThis.PlayerAPI=PlayerAPI;
   }
   function equip(id){
     if((id!==null&&!defs.has(id))||id===equipped)return;
+    if(equipped&&equipped!==id&&modes.get(equipped)==='equip'){modes.set(equipped,'auto');clocks.delete(equipped);}
     if(id!==null){modes.set(id,'equip');clocks.delete(id);}equipped=id;changed();
   }
   function notify(key,...args){try{hooks[key]?.(...args);}catch(e){console.warn('Player hook:',key,e);}}
@@ -4320,7 +4384,7 @@ globalThis.PlayerAPI=PlayerAPI;
   // energy each ambient mod averages one attempt per ~5 minutes of eligible time.
   function auto(dt){
     const a=api();if(!a||!autoRate||!dt)return;
-    const advance=dt*autoRate*(.0015+.005*vibe.energy);
+    const advance=dt*autoRate*(.003+.006*vibe.energy);
     for(const [id,mode] of modes){
       const d=defs.get(id);if(mode!=='auto'||!ready(d))continue;
       const left=(clocks.get(id)??-Math.log(Math.max(Number.EPSILON,1-Math.random())))-advance;
@@ -4578,6 +4642,69 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
 }
 buildUI();
 if(globalThis.PlayerUI&&globalThis.Player){PlayerUI.init(Player,PlayerAPI);if(PlayerUI.fit)PlayerUI.fit();}
+
+// ---------- calm layer: quiet defaults for player mode (popups, LAB, belt, vibe field) ----------
+(function(){
+  const KEY='xenoceanCalm',st={belt:0,beltMin:0,deckMin:0,popups:0};
+  try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+  const b=document.body,$q=q=>document.querySelector(q);
+  const css=document.createElement('style');
+  css.textContent=`
+    #xu-lab,#xu-log,#xu-guide,#msg{display:none!important}
+    body.lab-open #xu-lab{display:flex!important}
+    body.lab-open #msg,body.xc-popups #msg{display:block!important}
+    body.xc-popups #xu-log{display:block!important}
+    #xc-hot{position:fixed;z-index:23;top:0;left:0;width:26px;height:26px;cursor:default;opacity:0}
+    #xu-deck{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;width:112px!important;padding:0!important;right:6px!important;bottom:6px!important}
+    #xu-deck .xu-head,#xu-deck .xu-foot,#xu-deck .xu-axis{display:none!important}
+    #xu-deck .xu-pad{height:48px!important;margin:0!important;border:0!important;border-radius:8px;opacity:.82}
+    #xu-deck.xc-min .xu-pad{display:none!important}
+    #xu-belt{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;left:6px!important;bottom:6px!important;transform:scale(.8);transform-origin:left bottom}
+    #xu-belt header{display:none!important}
+    body:not(.xc-belt) #xu-belt{display:none!important}
+    #xu-belt.xc-min .xu-rail,#xu-belt.xc-min #xu-rate-box{display:none!important}
+    .xc-tgl{position:absolute;width:16px;height:16px;padding:0;border-radius:50%;border:0;background:#0d2326aa;color:var(--vibe,#8fe);font:700 10px/16px ui-monospace,monospace;cursor:pointer;opacity:.55}
+    .xc-tgl:hover{opacity:1}
+    #xu-deck .xc-tgl{top:-9px;left:-9px}
+    #xu-belt .xc-tgl{top:-9px;right:-9px}
+  `;
+  document.head.append(css);
+  const hot=document.createElement('div');hot.id='xc-hot';hot.title='LAB';hot.onclick=()=>$q('#xu-lab')&&$q('#xu-lab').click();b.append(hot);
+  function apply(){
+    b.classList.toggle('xc-belt',!!st.belt);b.classList.toggle('xc-popups',!!st.popups);
+    const d=$q('#xu-deck'),be=$q('#xu-belt');
+    if(d){d.classList.toggle('xc-min',!!st.deckMin);const t=d.querySelector('.xc-tgl');if(t)t.textContent=st.deckMin?'≋':'–';}
+    if(be){be.classList.toggle('xc-min',!!st.beltMin);const t=be.querySelector('.xc-tgl');if(t)t.textContent=st.beltMin?'+':'–';}
+  }
+  function tgl(host,key){
+    if(!host||host.querySelector('.xc-tgl'))return;
+    const t=document.createElement('button');t.className='xc-tgl';t.type='button';t.title='Minimise / restore';
+    t.onclick=e=>{e.stopPropagation();st[key]=st[key]?0:1;save();apply();};
+    t.onpointerdown=e=>e.stopPropagation();host.append(t);
+  }
+  tgl($q('#xu-deck'),'deckMin');tgl($q('#xu-belt'),'beltMin');apply();
+  addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+    const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+    const k=e.key.toLowerCase();
+    if(k==='l'){const l=$q('#xu-lab');if(l)l.click();}
+    else if(k==='t'){st.belt=st.belt?0:1;save();apply();}
+    else if(k==='v'){st.deckMin=st.deckMin?0:1;save();apply();}
+    else if(k==='p'){st.popups=st.popups?0:1;save();apply();}
+  });
+  // A better spread for keys 1-9 (0 stays vibe-pick): mixes click/drag, flora/fauna/elements/spectacle.
+  const order=['garden-bloom','coolant-rain','photon-aurora','great-migration','vortex','seed-constellation','colourway-sweep','jelly-parade','tidal-surge'];
+  try{
+    const tools=Player.tools;
+    if(Array.isArray(tools)){
+      const rank=id=>{const i=order.indexOf(id);return i<0?100:i;};
+      const sorted=tools.slice().sort((a,c)=>rank(a.id)-rank(c.id));
+      tools.splice(0,tools.length,...sorted);
+      if(Player.hooks&&typeof Player.hooks.onChange==='function')Player.hooks.onChange();
+    }
+  }catch(e){}
+})();
 listPresets($('#presetSel'));
 document.body.classList.add('tips');
 noiseHz=clamp(P.noiseBase,P.noiseMin,P.noiseMax);
