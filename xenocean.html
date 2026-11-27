@@ -812,7 +812,7 @@ let plantInst=[],plantCur=null;
 // Stable preset IDs: append new themes rather than reordering these entries.
 // HSL stops run from trough to crest, then retrace to close the LUT seamlessly.
 const PLASMA_THEMES=[
-  ['Classic (custom HSL)',null],
+  ['Classic',null],
   ['Abyssal bioluminescence',[[229,70,12],[212,84,28],[183,87,41],[160,88,73]]],
   ['Aurora',[[254,54,24],[218,72,44],[172,76,51],[104,86,76]]],
   ['Ember reef',[[335,64,16],[355,83,35],[18,94,53],[45,99,73]]],
@@ -820,7 +820,9 @@ const PLASMA_THEMES=[
   ['Toxic lagoon',[[172,83,13],[148,79,29],[102,89,49],[68,98,66]]],
   ['Monochrome phosphor',[[141,70,10],[141,68,27],[141,70,51],[141,76,83]]],
   ['Deep violet',[[244,55,13],[259,72,31],[274,69,48],[282,81,72]]],
-  ['Coral sunset',[[296,39,25],[336,64,47],[373,91,66],[398,92,79]]]
+  ['Coral sunset',[[296,39,25],[336,64,47],[373,91,66],[398,92,79]]],
+  ['Infrared',null,['0B0105','320209','790B14','DE2528','FC8251','FFE6A8','873967','220C31']],
+  ['Monochrome',null,['010305','101A22','314452','708794','D4E5E9','FAFFFF','78939B','1D2E3C']]
 ];
 const prm=(g,k,l,d,min,max,step,tip='',commit=false)=>({g,k,l,d,min,max,step,tip,commit});
 // Six hue anchors correspond to red, yellow, green, cyan, blue and magenta.
@@ -911,6 +913,7 @@ const PARAMS=[
   prm('Plasma','plasmaHueShiftSpeed','Hue-shift speed',2,-100,100,.001,'Palette-index phase speed in entries per second.'),
 
   prm('Plasma palette','plasmaTheme','Plasma theme',0,0,PLASMA_THEMES.length-1,1,'Choose a plasma colourway. In named themes, the HSL controls offset the theme colours relative to their factory settings.'),
+  prm('Plasma palette','plasmaThemeFade','Theme blend (s)',2.5,0,60,.1,'Real seconds to cross-fade between LUT banks; zero switches immediately.'),
   prm('Plasma palette','plasmaHueStart','Hue start',185,-1440,1440,.1,'Starting HSL hue for the cyclic plasma LUT.'),
   prm('Plasma palette','plasmaHueEnd','Hue end',325,-1440,1440,.1,'Peak HSL hue before the LUT returns to its start.'),
   prm('Plasma palette','plasmaSaturation','Saturation',78,-400,400,.1,'HSL saturation; values are clamped to valid colour space when built.'),
@@ -1298,21 +1301,109 @@ function plasmaHslToRgb(h,s,l){
     Math.round(hue(p,q,h-1/3)*255)
   ];
 }
+// Bank data and editor interchange use sRGB RRGGBB, without HSL or xhaos baked in.
+function plasmaRGBHex(r,g,b){return (0x1000000+(r<<16)+(g<<8)+b).toString(16).slice(1).toUpperCase();}
+function validatePalette(values){
+  if(!Array.isArray(values)||values.length!==256)throw new Error('A LUT must contain exactly 256 RRGGBB colours.');
+  return Array.from(values,v=>{
+    if(typeof v!=='string'||!/^#?[\da-f]{6}$/i.test(v))throw new Error('Invalid LUT value; nothing was changed.');
+    return v.replace(/^#/,'').toUpperCase();
+  });
+}
+function parsePalette(text){
+  if(typeof text!=='string')throw new Error('Paste palette text.');
+  return validatePalette(text.trim().replace(/[\[\]"']/g,'').split(/[\s,]+/).filter(Boolean));
+}
+function exportPalette(values){
+  const v=validatePalette(values);return Array.from({length:32},(_,i)=>v.slice(i*8,i*8+8).join(', ')).join('\n');
+}
+function cyclicPalette(anchors,size=256){
+  const rgb=anchors.map(h=>{
+    if(!/^#?[\da-f]{6}$/i.test(h))throw new Error('Invalid anchor colour.');
+    return hex('#'+h.replace(/^#/,'')).map(v=>v/255);
+  });
+  return Array.from({length:size},(_,i)=>{
+    const x=i*rgb.length/size,j=Math.floor(x),t=x-j,u=t*t*(3-2*t);
+    return plasmaRGBHex(...rgb[j].map((v,c)=>Math.round(255*(v+(rgb[(j+1)%rgb.length][c]-v)*u))));
+  });
+}
 function themedPlasmaRgb(stops,t){
-  if(!stops)return plasmaHslToRgb(P.plasmaHueStart+(P.plasmaHueEnd-P.plasmaHueStart)*t,P.plasmaSaturation,P.plasmaLightness);
+  if(!stops)return plasmaHslToRgb(DEF.plasmaHueStart+(DEF.plasmaHueEnd-DEF.plasmaHueStart)*t,DEF.plasmaSaturation,DEF.plasmaLightness);
   const pos=t*(stops.length-1),k=Math.min(Math.floor(pos),stops.length-2),f=pos-k;
   const a=stops[k],b=stops[k+1];
-  const hueOffset=(1-t)*(P.plasmaHueStart-DEF.plasmaHueStart)+t*(P.plasmaHueEnd-DEF.plasmaHueEnd);
-  return plasmaHslToRgb(a[0]+(b[0]-a[0])*f+hueOffset,
-    a[1]+(b[1]-a[1])*f+(P.plasmaSaturation-DEF.plasmaSaturation),
-    a[2]+(b[2]-a[2])*f+(P.plasmaLightness-DEF.plasmaLightness));
+  return plasmaHslToRgb(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f);
+}
+function plasmaBankNames(){return PLASMA_THEMES.map(([name])=>name);}
+const plasmaBanks=PLASMA_THEMES.map(([,stops,anchors])=>anchors?cyclicPalette(anchors):
+  Array.from({length:256},(_,i)=>plasmaRGBHex(...themedPlasmaRgb(stops,Math.min(i,256-i)/128))));
+try{
+  const saved=JSON.parse(localStorage.getItem('xenoceanLutBanks'));
+  if(Array.isArray(saved))saved.slice(0,plasmaBanks.length).forEach((v,i)=>{try{plasmaBanks[i]=validatePalette(v);}catch{}});
+}catch{} // Storage may be unavailable (including private/file URLs).
+function plasmaBankBytes(i){
+  if(!Number.isInteger(i)||!plasmaBanks[i])throw new RangeError('Invalid plasma bank index.');
+  const bytes=new Uint8Array(768);
+  plasmaBanks[i].forEach((h,j)=>{const n=parseInt(h,16);bytes[j*3]=n>>16;bytes[j*3+1]=n>>8;bytes[j*3+2]=n;});
+  return bytes;
+}
+const plasmaLive=plasmaBankBytes(P.plasmaTheme);
+const plasmaLinear=Float64Array.from({length:256},(_,i)=>{const s=i/255;return s<=.04045?s/12.92:((s+.055)/1.055)**2.4;});
+let plasmaFade=null;
+function plasmaLutCurrent(){return Array.from({length:256},(_,i)=>plasmaRGBHex(plasmaLive[i*3],plasmaLive[i*3+1],plasmaLive[i*3+2]));}
+function plasmaFadeBegin(i,seconds,ease,hold){
+  const target=plasmaBankBytes(i),now=performance.now();
+  plasmaFadeTick(now); // Sample the previous trajectory even between renders.
+  if(!Number.isFinite(seconds)||seconds<=0){
+    plasmaFade=null;
+    if(hold===null)plasmaLive.set(target);
+    buildPlasmaPalette();applyXhaos(now);return;
+  }
+  plasmaFade={i,start:now,duration:seconds*1000,from:plasmaLive.slice(),target,ease,hold};
+}
+function plasmaBlendTo(bankIndex,seconds,ease='smooth'){
+  plasmaFadeBegin(bankIndex,seconds,ease,null);
+  if(P.plasmaTheme!==bankIndex){P.plasmaTheme=bankIndex;refreshRow('plasmaTheme');}
+}
+function plasmaBlendPulse(bankIndex,seconds,holdFrac=.3){
+  plasmaFadeBegin(bankIndex,seconds,'smooth',clamp(Number.isFinite(holdFrac)?holdFrac:.3,0,1));
+}
+function plasmaFadeTick(now){
+  const f=plasmaFade;if(!f)return;
+  const t=clamp((now-f.start)/f.duration,0,1);
+  let u=t;
+  if(f.hold!==null){const ramp=(1-f.hold)/2;u=(t===0||t===1)?0:ramp===0?1:Math.min(1,t/ramp,(1-t)/ramp);}
+  if(u===0||u===1)plasmaLive.set(u===0?f.from:f.target);
+  else{
+    if(f.ease!=='linear')u=u*u*(3-2*u);
+    for(let j=0;j<768;j++){
+      const a=plasmaLinear[f.from[j]],v=a+(plasmaLinear[f.target[j]]-a)*u;
+      plasmaLive[j]=Math.round(255*(v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055));
+    }
+  }
+  if(t===1)plasmaFade=null;
+  buildPlasmaPalette();applyXhaos(now);
+}
+function plasmaBankSet(bankIndex,hex256){
+  if(!Number.isInteger(bankIndex)||!plasmaBanks[bankIndex])throw new RangeError('Invalid plasma bank index.');
+  plasmaBanks[bankIndex]=validatePalette(hex256);
+  if(bankIndex===P.plasmaTheme)plasmaBlendTo(bankIndex,0);
+  else if(plasmaFade?.i===bankIndex)plasmaFade.target=plasmaBankBytes(bankIndex);
+  try{localStorage.setItem('xenoceanLutBanks',JSON.stringify(plasmaBanks));}catch{}
+}
+function plasmaLutSet(i,hex){
+  if(!Number.isInteger(i)||i<0||i>=256)throw new RangeError('Invalid LUT entry index.');
+  const lut=plasmaBanks[P.plasmaTheme].slice();lut[i]=hex;plasmaBankSet(P.plasmaTheme,lut);
 }
 function buildPlasmaPalette(){
-  const stops=PLASMA_THEMES[P.plasmaTheme][1];
+  const h0=P.plasmaHueStart-DEF.plasmaHueStart,h1=P.plasmaHueEnd-DEF.plasmaHueEnd;
+  const ds=P.plasmaSaturation-DEF.plasmaSaturation,dl=P.plasmaLightness-DEF.plasmaLightness;
+  if(!(h0||h1||ds||dl)){plasmaLutPristine.set(plasmaLive);return;}
   for(let i=0;i<256;i++){
-    const u=i/256,travel=u<=.5?u*2:(1-u)*2;
-    const rgb=themedPlasmaRgb(stops,travel);
-    const p=i*3;plasmaLutPristine[p]=rgb[0];plasmaLutPristine[p+1]=rgb[1];plasmaLutPristine[p+2]=rgb[2];
+    const p=i*3,r=plasmaLive[p]/255,g=plasmaLive[p+1]/255,b=plasmaLive[p+2]/255;
+    const hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2;
+    const h=d?60*(hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d):0;
+    const s=d?d/(1-Math.abs(2*l-1)):0,t=Math.min(i,256-i)/128;
+    plasmaLutPristine.set(plasmaHslToRgb(h+(1-t)*h0+t*h1,s*100+ds,l*100+dl),p);
   }
 }
 function buildPlasmaPaletteSamples(){
@@ -1385,6 +1476,7 @@ function updateXhaos(now){
   if(Math.round(P.xhaosOn)===1&&period>0&&now-xhaosLastAt>=period)applyXhaos(now);
 }
 function refreshPlasmaSettings(keys,now=performance.now()){
+  if(keys.includes('plasmaTheme'))plasmaBlendTo(P.plasmaTheme,P.plasmaThemeFade,'smooth');
   const lutChanged=keys.some(k=>PLASMA_LUT_KEYS.has(k));
   if(lutChanged)buildPlasmaPalette();
   if(keys.includes('plasmaPaletteSize'))buildPlasmaPaletteSamples();
@@ -1398,6 +1490,7 @@ function rebuildPlasmaDiagonal(){
   plasmaDiagFd=P.plasmaFd;
 }
 function preparePlasma(now){
+  plasmaFadeTick(now);
   updateXhaos(now);
   plasmaActive=Math.round(P.plasmaOn)===1&&plasmaHasWeight;
   if(!plasmaActive)return;
@@ -3246,6 +3339,167 @@ function listPresets(select){
   if([...select.options].some(o=>o.value===cur))select.value=cur;
 }
 
+// ---------- PLASMA LUT: XenoField spatial bank editor (UI only) ----------
+(() => {
+  // Resolve the real model on opening, not at script load. No parallel bank store.
+  const banks=()=>typeof plasmaBanks!=='undefined' && Array.isArray(plasmaBanks)?plasmaBanks:[];
+  const menu=document.createElement('button');
+  menu.type='button';menu.className='menu-btn';menu.dataset.menu='plasma-lut';menu.textContent='PLASMA LUT ▾';
+  document.querySelector('#bar [data-menu="lab"]').after(menu);
+  const panel=document.createElement('section');panel.id='xf-lut';panel.className='panel';panel.dataset.panel='plasma-lut';
+  menu.setAttribute('aria-controls',panel.id);document.querySelector('#drop').append(panel);
+  const button=(id,label)=>`<button class="btn" type="button" id="xf-${id}">${label}</button>`;
+  const options=items=>items.map(v=>`<option>${v}</option>`).join('');
+  panel.innerHTML=`<style>
+    #xf-lut .xf-layout{display:grid;grid-template-columns:minmax(230px, min(44vh,430px)) minmax(260px,560px);gap:10px;align-items:start}
+    #xf-lut .xf-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0}
+    #xf-lut select{width:auto;max-width:100%} #xf-lut input[type=text]{width:8ch} #xf-lut input[type=color]{width:34px;height:24px;padding:0}
+    #xf-grid{display:grid;grid-template-columns:repeat(16,1fr);aspect-ratio:1;touch-action:none;user-select:none;cursor:crosshair}
+    #xf-grid span{min-width:0;border:1px solid #0002} #xf-grid span.sel{box-shadow:inset 0 0 0 1px white,inset 0 0 0 2px #202020}
+    #xf-grid span.cursor{outline:2px dashed white;outline-offset:-3px} #xf-lut input:focus-visible,#xf-grid:focus-visible{outline:2px solid var(--green)}
+    #xf-lut textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit} #xf-lut button:disabled{opacity:.45}
+    @media(max-width:620px){#xf-lut .xf-layout{grid-template-columns:1fr}#xf-grid{max-width:380px}}
+  </style><div class="xf-layout"><div class="card"><div class="card-h">Spatial LUT · 16 × 16</div>
+    <div id="xf-grid" tabindex="0" role="group" aria-label="Palette grid. Arrow keys move, Enter edits hex."></div>
+    <p id="xf-status" class="note"></p><label id="xf-edit-row" hidden>Cell hex <input id="xf-edit" type="text" maxlength="7" spellcheck="false"> · Enter to save, Esc to cancel</label>
+    <p class="note">Drag a rectangle. Shift adds, Ctrl/⌘ toggles, Alt subtracts. Double-click a cell to edit its hex.</p></div>
+    <div class="card"><div class="card-h">Plasma bank</div><div class="xf-row"><select id="xf-bank" aria-label="Plasma bank"></select>
+    <label><input id="xf-live" type="checkbox" checked> Preview live</label>${button('blend','Blend now')}</div>
+    <fieldset id="xf-tools" style="border:0;margin:0;padding:0;min-width:0"><div class="xf-row">${['a','b'].map(k=>`<label>${k.toUpperCase()} <input type="color" id="xf-${k}" aria-label="Colour ${k.toUpperCase()}"></label><input type="text" id="xf-${k}-hex" aria-label="Hex ${k.toUpperCase()}" maxlength="7" spellcheck="false">`).join('')}${button('swap','Swap A/B')}</div>
+    <div class="xf-row">${button('select','Select')}${button('pick','Eyedropper')}${button('brush','Brush')}<label>Shape <select id="xf-shape">${options(['pixel','round','square','diamond'])}</select></label><label>Size <select id="xf-size">${options([1,2,3,4,5])}</select></label></div>
+    <p class="note">Brush / eyedropper: left uses A, right uses B.</p>
+    <div class="xf-row">Selection ${button('all','All')}${button('none','None')}${button('invert','Invert')}</div>
+    <div class="xf-row">${button('fill','Fill with A')}<select id="xf-axis" aria-label="Gradient direction">${options(['horizontal','vertical','diagonal','radial'])}</select>${button('gradient','Gradient A → B')}</div>
+    <div class="xf-row">${button('fh','Flip H')}${button('fv','Flip V')}${button('rot','Rotate 180°')}</div>
+    <div class="xf-row">${button('copy','Copy')}${button('cut','Cut')}${button('paste','Paste')}${button('undo','Undo')}${button('redo','Redo')}</div>
+    <details><summary>Bank text import / export</summary><textarea id="xf-text" rows="4" aria-label="256 hex colours" placeholder="256 RRGGBB colours separated by commas or whitespace"></textarea><div class="xf-row">${button('import','Import text')}${button('export','Export text')}</div></details></fieldset></div></div>`;
+  const el=id=>panel.querySelector('#xf-'+id),grid=el('grid'),slot=el('bank');
+  const N=16,ids=Array.from({length:256},(_,i)=>i),x=i=>i%N,y=i=>i>>4,at=(u,v)=>v*N+u;
+  const cells=ids.map(i=>{const c=document.createElement('span');c.dataset.i=i;grid.append(c);return c});
+  const hex=v=>typeof v==='string'&&/^#?[a-f\d]{6}$/i.test(v)?v.replace(/^#/,'').toUpperCase():null;
+  function validatePalette(values){
+    if(values.length!==256||!values.every(v=>hex(v)))throw Error('Expected exactly 256 six-digit hex colours. Nothing changed.');
+    return values.map(hex);
+  }
+  function parsePalette(text){return validatePalette(text.trim().replace(/[\[\]"']/g,'').split(/[\s,]+/).filter(Boolean))}
+  function exportPalette(values){const v=validatePalette(values);return Array.from({length:32},(_,i)=>v.slice(i*8,i*8+8).join(', ')).join('\n')}
+  function bounds(s){const xs=s.map(x),ys=s.map(y);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+  function mix(a,b,t){return [0,2,4].map(i=>{const p=parseInt(a.slice(i,i+2),16),q=parseInt(b.slice(i,i+2),16);return Math.round(p+(q-p)*t).toString(16).padStart(2,'0')}).join('').toUpperCase()}
+  const ink={a:'ED57AE',b:'32A68F'},past=[],future=[];
+  let bank=null,active=0,sel=new Set(),tool='select',drag=null,clip=null,editing=null;
+  const current=()=>banks()[bank],ready=()=>current()?.length===256&&typeof plasmaBankSet==='function';
+  const targets=()=>sel.size?[...sel]:[active];
+  function message(s){el('status').textContent=s}
+  function render(){
+    const p=drag?.draft||current();
+    for(const i of ids){const c=cells[i],v=p?.[i];c.style.backgroundColor=v?'#'+v:'';c.title=v?`${i} · #${v}`:'';c.classList.toggle('sel',sel.has(i));c.classList.toggle('cursor',i===active)}
+    el('tools').disabled=!ready();el('blend').disabled=!p||typeof plasmaBlendTo!=='function';el('undo').disabled=!past.length;el('redo').disabled=!future.length;
+    message(ready()?`${sel.size} selected · Cell ${active} · #${p[active]}`:'Plasma bank editor unavailable: waiting for the bank API.');
+  }
+  function preview(seconds){if(current()&&typeof plasmaBlendTo==='function')plasmaBlendTo(bank,seconds)}
+  function refresh(){
+    const names=typeof plasmaBankNames==='function'?plasmaBankNames():[];slot.replaceChildren();
+    banks().forEach((_,i)=>slot.add(new Option(names[i]||`Bank ${i}`,String(i))));
+    if(!banks()[bank])bank=banks()[P.plasmaTheme]?+P.plasmaTheme:0;
+    slot.value=String(bank);render();
+  }
+  menu.addEventListener('click',()=>{if(!menu.classList.contains('open'))refresh()});
+  slot.onchange=()=>{bank=+slot.value;render();if(el('live').checked)preview(.6)};
+  el('live').onchange=()=>{if(el('live').checked)preview(.6)};el('blend').onclick=()=>preview(P.plasmaThemeFade??2.5);
+  function write(index,p){
+    if(typeof plasmaBankSet!=='function'||!banks()[index])return false;
+    try{return plasmaBankSet(index,p.slice())!==false}catch(e){message(e.message);return false}
+  }
+  function commit(next,label){
+    const before=current()?.slice();if(!before||before.every((v,i)=>v===next[i])){render();return}
+    if(!write(bank,next))return;
+    past.push({bank,before,after:next.slice(),label});if(past.length>64)past.shift();future.length=0;render();
+  }
+  function history(back){const src=back?past:future,dst=back?future:past,r=src[src.length-1];if(!r||!write(r.bank,back?r.before:r.after))return;
+    const changed=bank!==r.bank;bank=r.bank;slot.value=String(bank);dst.push(src.pop());render();if(changed&&el('live').checked)preview(.6);message(`${back?'Undo':'Redo'} · ${r.label}`)}
+  el('undo').onclick=()=>history(true);el('redo').onclick=()=>history(false);
+  function syncInk(){for(const k of ['a','b']){el(k).value='#'+ink[k];el(k+'-hex').value=ink[k]}}
+  for(const k of ['a','b']){el(k).oninput=()=>{ink[k]=hex(el(k).value);syncInk()};el(k+'-hex').onchange=()=>{const h=hex(el(k+'-hex').value.trim());if(h)ink[k]=h;else message('Use six hexadecimal digits.');syncInk()}}
+  el('swap').onclick=()=>{[ink.a,ink.b]=[ink.b,ink.a];syncInk()};syncInk();
+  function setTool(t){tool=t;for(const k of ['brush','pick','select']){el(k).classList.toggle('active',k===t);el(k).setAttribute('aria-pressed',String(k===t))}}
+  for(const t of ['brush','pick','select'])el(t).onclick=()=>setTool(t);setTool(tool);
+  function stamp(i){const r=+el('size').value-1,shape=el('shape').value;
+    for(let v=-r;v<=r;v++)for(let u=-r;u<=r;u++){
+      const xx=x(i)+u,yy=y(i)+v;if(xx<0||xx>=N||yy<0||yy>=N)continue;
+      if(shape==='pixel'&&(u||v)||shape==='round'&&u*u+v*v>r*r||shape==='diamond'&&Math.abs(u)+Math.abs(v)>r)continue;
+      const j=at(xx,yy);drag.draft[j]=drag.ink;drag.touched.add(j);
+    }
+  }
+  function move(i){active=i;
+    if(drag.draft){const last=drag.last,dx=x(i)-x(last),dy=y(i)-y(last),n=Math.max(1,Math.abs(dx),Math.abs(dy));
+      for(let s=1;s<=n;s++)stamp(at(Math.round(x(last)+dx*s/n),Math.round(y(last)+dy*s/n)));sel=drag.touched;
+    }else{const [l,t,r,b]=bounds([drag.start,i]);sel=new Set(drag.mode==='replace'?[]:drag.base);
+      for(let v=t;v<=b;v++)for(let u=l;u<=r;u++){const j=at(u,v);if(drag.mode==='subtract'||drag.mode==='toggle'&&drag.base.has(j))sel.delete(j);else sel.add(j)}
+    }drag.last=i;render();
+  }
+  grid.oncontextmenu=e=>e.preventDefault();
+  grid.onpointerdown=e=>{const c=e.target.closest('[data-i]');if(!c||drag||!ready()||![0,2].includes(e.button))return;
+    const i=+c.dataset.i;e.preventDefault();grid.focus({preventScroll:true});
+    if(tool==='pick'){ink[e.button===2?'b':'a']=hex(current()[i]);active=i;sel=new Set([i]);syncInk();render();return}
+    if(tool==='select'&&e.button!==0)return;
+    drag={id:e.pointerId,start:i,last:i,base:new Set(sel),oldActive:active,mode:e.altKey?'subtract':e.ctrlKey||e.metaKey?'toggle':e.shiftKey?'add':'replace'};
+    if(tool==='brush')Object.assign(drag,{draft:current().slice(),ink:e.button===2?ink.b:ink.a,touched:new Set()});
+    c.setPointerCapture(e.pointerId);move(i);
+  };
+  function cellAt(e){const c=document.elementFromPoint(e.clientX,e.clientY);return c?.parentElement===grid?+c.dataset.i:null}
+  grid.onpointermove=e=>{if(drag?.id!==e.pointerId)return;const i=cellAt(e);if(i!=null&&drag.last!==i)move(i)};
+  grid.onpointerup=e=>{if(drag?.id!==e.pointerId)return;const i=cellAt(e);if(i!=null&&i!==drag.last)move(i);const d=drag;drag=null;if(d.draft)commit(d.draft,'Brush stroke')};
+  grid.onpointercancel=grid.onlostpointercapture=e=>{if(drag?.id!==e.pointerId)return;sel=drag.base;active=drag.oldActive;drag=null;render()};
+  function editCell(i){if(!ready())return;active=i;editing={bank,i};render();el('edit-row').hidden=false;el('edit').value=current()[i];el('edit').focus();el('edit').select()}
+  grid.ondblclick=e=>{if(e.target.parentElement===grid)editCell(+e.target.dataset.i)};
+  function finishEdit(save){if(!editing)return;const rec=editing,h=hex(el('edit').value.trim());editing=null;el('edit-row').hidden=true;
+    if(save&&rec.bank===bank){if(!h){message('Invalid cell colour; nothing changed.');return}const p=current().slice();p[rec.i]=h;commit(p,'Cell edit')}}
+  el('edit').onblur=()=>finishEdit(true);el('edit').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();e.preventDefault();finishEdit(e.key==='Enter');grid.focus()}};
+  el('all').onclick=()=>{sel=new Set(ids);render()};el('none').onclick=()=>{sel.clear();render()};el('invert').onclick=()=>{sel=new Set(ids.filter(i=>!sel.has(i)));render()};
+  function fill(color,label){const p=current().slice();for(const i of targets())p[i]=color;commit(p,label)}
+  el('fill').onclick=()=>fill(ink.a,'Fill');
+  el('gradient').onclick=()=>{const s=sel.size?targets():ids,[l,t,r,b]=bounds(s),p=current().slice(),mode=el('axis').value;
+    const cx=(l+r)/2,cy=(t+b)/2;for(const i of s){const u=(x(i)-l)/Math.max(1,r-l),v=(y(i)-t)/Math.max(1,b-t);
+      const f=mode==='horizontal'?u:mode==='vertical'?v:mode==='diagonal'?(u+v)/Math.max(1,Number(r!==l)+Number(b!==t)):Math.hypot(x(i)-cx,y(i)-cy)/(Math.hypot(r-cx,b-cy)||1);p[i]=mix(ink.a,ink.b,f)}commit(p,'Gradient')};
+  for(const k of ['fh','fv','rot'])el(k).onclick=()=>{const s=targets(),[l,t,r,b]=bounds(s),src=current(),p=src.slice();
+    for(const i of s){const j=at(k==='fv'?x(i):l+r-x(i),k==='fh'?y(i):t+b-y(i));if(!sel.size||sel.has(j))p[i]=src[j]}commit(p,el(k).textContent)};
+  el('export').onclick=()=>{el('text').value=exportPalette(current());el('text').select()};
+  el('import').onclick=()=>{try{commit(parsePalette(el('text').value),'Import bank')}catch(e){message(e.message)}};
+  // Compatible with XenoField region clips, including holes in non-rectangular selections.
+  const prefix='XENOFIELD_LUT_REGION_V1\n';
+  function region(){const s=targets(),[l,t,r,b]=bounds(s),width=r-l+1,height=b-t+1,colors=Array(width*height).fill(null);
+    for(const i of s)colors[(y(i)-t)*width+x(i)-l]=current()[i];return {width,height,colors,mask:colors.map(Boolean)}}
+  function decode(text){const raw=text.trim().replace(/\r\n/g,'\n');if(raw.startsWith(prefix)){
+    try{const {width:w,height:h,colors,mask}=JSON.parse(raw.slice(prefix.length));if(![w,h].every(n=>Number.isInteger(n)&&n>=1&&n<=N)||!Array.isArray(colors)||colors.length!==w*h||!colors.every(v=>v===null||hex(v)))return null;
+      return {width:w,height:h,colors:colors.map((v,i)=>mask&&!mask[i]?null:hex(v))}}catch{return null}
+    }
+    const rows=raw.split('\n').map(line=>line.trim().split(/[\s,]+/).filter(Boolean)).filter(row=>row.length),colors=rows.flat().map(hex);
+    if(!colors.length||colors.length>256||colors.includes(null))return null;
+    const width=rows.length>1&&rows.length<=N&&rows[0].length<=N&&rows.every(r=>r.length===rows[0].length)?rows[0].length:Math.min(N,colors.length);
+    return {width,height:Math.ceil(colors.length/width),colors};
+  }
+  function paste(r){if(!r){message('No compatible LUT region to paste.');return}
+    const p=current().slice(),s=targets(),[l,t]=bounds(s);
+    // A single destination anchors the complete clip; a larger selection masks and tiles it.
+    if(s.length===1){r.colors.forEach((v,i)=>{const u=l+i%r.width,w=t+Math.floor(i/r.width);if(v&&u<N&&w<N)p[at(u,w)]=v})}
+    else for(const i of s){const v=r.colors[((y(i)-t)%r.height)*r.width+(x(i)-l)%r.width];if(v)p[i]=v}commit(p,'Paste');
+  }
+  function copy(cut,e){clip=region();const text=prefix+JSON.stringify(clip);if(e?.clipboardData){e.clipboardData.setData('text/plain',text);e.preventDefault()}
+    else navigator.clipboard?.writeText(text).catch(()=>{});if(cut)fill('000000','Cut');else message(`Copied ${targets().length} cell(s).`)}
+  el('copy').onclick=()=>copy(false);el('cut').onclick=()=>copy(true);el('paste').onclick=async()=>{const dest=bank;let text='';try{text=await navigator.clipboard.readText()}catch{}if(bank===dest)paste(decode(text)||clip)};
+  function nativeField(e){return e.target.closest('input,textarea,select')}
+  panel.oncopy=e=>{if(!nativeField(e)&&ready())copy(false,e)};panel.oncut=e=>{if(!nativeField(e)&&ready())copy(true,e)};
+  panel.onpaste=e=>{if(nativeField(e)||!ready())return;e.preventDefault();paste(decode(e.clipboardData?.getData('text/plain')||''))};
+  panel.addEventListener('keydown',e=>{if(e.key===' ')e.stopPropagation();if(!ready()||nativeField(e)||drag)return;
+    const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+    if(mod&&k==='a')el('all').click();else if(mod&&(k==='y'||k==='z'))history(k==='z'&&!e.shiftKey);
+    else if(e.target===grid&&k==='enter')editCell(active);
+    else if(e.target===grid&&k.startsWith('arrow')){const d={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];if(!d)return;active=at(Math.max(0,Math.min(15,x(active)+d[0])),Math.max(0,Math.min(15,y(active)+d[1])));sel=new Set([active]);render()}
+    else return;e.preventDefault();
+  });
+})();
+// ---------- END PLASMA LUT editor ----------
+
 // ---------- menus ----------
 const drop=$('#drop'),menuBtns=$$('.menu-btn');
 let openMenu=null;
@@ -3827,9 +4081,22 @@ globalThis.SHOWCASE_EVENTS=globalThis.SHOWCASE_EVENTS||[];
   }, {
     id:'glitch-bloom', name:'Glitch Bloom', glyph:'▦', trigger:'click',
     blurb:'Pixel afterimages alternate as a fractured garden breaks through the floor.', energy:[.4,1], weird:[.6,1], cooldown:30, duration:8,
-    start(ev,a) { ev.s = {next:0, step:0}; ring(ev,a,10,1); },
+    start(ev,a) {
+      ev.s = {next:0, step:0, nextBlend:0, mix:0, wave:a.plasmaWave?.()};
+      if (!ev.s.wave) a.plasmaTheme(7,8);
+      ring(ev,a,10,1);
+    },
     tick(ev,a) {
       if (ev.t >= 8) return false;
+      if (ev.s.wave && ev.t >= ev.s.nextBlend) {
+        // Sample a sine envelope. Travel only the required fraction of the
+        // remaining distance towards either bank over the next quarter-second.
+        ev.s.nextBlend = ev.t + .25;
+        const mix = .5 + .5*Math.sin(ev.s.nextBlend*Math.PI - Math.PI/2);
+        const delta = mix - ev.s.mix, up = delta > 0;
+        if (Math.abs(delta) > .0001) ev.s.wave.to(up,.25*(up ? 1-ev.s.mix : ev.s.mix)/Math.abs(delta));
+        ev.s.mix = mix;
+      }
       if (ev.t >= ev.s.next) {
         const step = ev.s.step++, e = ev.vibe.energy, side = step%2 ? -1 : 1;
         const gap = 1.8 - .55*e;
@@ -3839,7 +4106,8 @@ globalThis.SHOWCASE_EVENTS=globalThis.SHOWCASE_EVENTS||[];
         a.plant(x,y,pick(a,a.genes.curve)); a.glow(x,y,6 + 6*ev.vibe.weird,ink(ev),.7);
       }
       return true;
-    }
+    },
+    end(ev) { ev.s.wave?.end(); }
   });
 })();
 
@@ -3905,23 +4173,66 @@ const PlayerAPI=(() => {
   }
   // A permanent write starts a new baseline. Timed writes are leases in insertion order.
   const leases=new Map(),glows=[];
+  let clock=0,pixelAt=-Infinity,pendingPixel=null;
+  function applyEventParam(key,v){
+    if(key==='pixelTheme'){
+      pendingPixel=v;
+      if(clock-pixelAt<.5)return; // coalesce lease expiries and overlapping themes
+      pendingPixel=null;
+      if(P[key]===v)return;
+      pixelAt=clock;
+    }
+    setParam(key,v);
+  }
+  // A pulse normally restores its captured LUT. When one colour event interrupts
+  // another, that capture is transient: release to the original bank afterwards.
+  let colour=null;
+  function claimColour(sec){
+    const prev=colour?.selection===P.plasmaTheme?colour:null;
+    return colour={base:prev?.base??P.plasmaTheme,selection:P.plasmaTheme,until:clock+sec,restore:!!prev};
+  }
+  function plasmaTheme(i,sec){
+    i=clamp(Math.round(num(i)),0,(typeof plasmaBankNames==='function'?plasmaBankNames():PLASMA_THEMES).length-1);
+    if(sec>0&&typeof plasmaBlendPulse==='function'){claimColour(sec);plasmaBlendPulse(i,sec);}
+    else if(typeof plasmaBlendTo==='function'){
+      const lease=sec>0?claimColour(sec):null;colour=lease;
+      plasmaBlendTo(i,lease?Math.min(sec/2,2.5):2.5);
+      if(lease){lease.restore=true;lease.selection=P.plasmaTheme;}
+    }else leasedParam('plasmaTheme',i,sec);
+  }
+  function plasmaWave(){
+    if(typeof plasmaBlendTo!=='function')return null;
+    const lease=claimColour(Infinity),peak=lease.base===7?4:7;
+    const owns=()=>lease===colour&&lease.selection===P.plasmaTheme;
+    return {to(up,seconds){if(owns()){plasmaBlendTo(up?peak:lease.base,seconds,'linear');lease.selection=P.plasmaTheme;}},
+      end(){if(owns()){plasmaBlendTo(lease.base,.75);colour=null;}}};
+  }
   function param(key,value,sec=0){
+    if(key==='plasmaTheme')plasmaTheme(value,sec);else leasedParam(key,value,sec);
+  }
+  function leasedParam(key,value,sec=0){
     if(key==='plasmaSpeed')key='plasmaTimeSpeed';
     if(typeof key!=='string'||!Object.prototype.hasOwnProperty.call(PARAM_BY_KEY,key)||!Number.isFinite(value))return;
     const v=boundedParam(PARAM_BY_KEY[key],value);
     if(num(sec)>0){
-      let group=leases.get(key);if(!group)leases.set(key,group={base:P[key],holders:[]});
+      let group=leases.get(key);if(!group)leases.set(key,group={base:key==='pixelTheme'?(pendingPixel??P[key]):P[key],holders:[]});
       group.holders.push({v,left:sec});
     }else leases.delete(key);
-    setParam(key,v); // includes refreshRow and afterChange
+    applyEventParam(key,v);
   }
   function update(seconds){
-    const dt=Math.max(0,num(seconds));
+    const dt=Math.max(0,num(seconds));clock+=dt;
+    if(colour&&colour.selection!==P.plasmaTheme)colour=null;
+    if(colour&&clock>=colour.until){
+      if(colour.restore&&typeof plasmaBlendTo==='function')plasmaBlendTo(colour.base,.75);
+      colour=null;
+    }
     for(const [key,g] of leases){
       const prev=g.holders[g.holders.length-1];g.holders=g.holders.filter(h=>(h.left-=dt)>0);
       const top=g.holders[g.holders.length-1];if(!top)leases.delete(key);
-      if(prev!==top)setParam(key,top?top.v:g.base);
+      if(prev!==top)applyEventParam(key,top?top.v:g.base);
     }
+    if(pendingPixel!==null)applyEventParam('pixelTheme',pendingPixel);
     for(let i=glows.length-1;i>=0;i--)if((glows[i].t+=dt)>=glows[i].dur)glows.splice(i,1);
   }
   return {
@@ -3939,51 +4250,90 @@ const PlayerAPI=(() => {
     critter,era(i){if(!P.eraOn||!P.crOn)return;crEraEnter(i==='next'?((crEra?.index??-1)+1)%crEraRows.length:clamp(Math.round(num(i)),0,crEraRows.length-1));},
     fire(x,y){let best=Infinity,bx,by;disc(x,y,10,(xx,yy,i,dx,dy)=>{const d=dx*dx+dy*dy;
       if(d<best&&burnIsVine(world[i])&&!burnTimer[i]){best=d;bx=xx;by=yy;}});return best<Infinity&&burnIgnite(bx,by);},
-    param,plasmaTheme:(i,s)=>param('plasmaTheme',clamp(Math.round(num(i)),0,7),s),pixelTheme:(i,s)=>param('pixelTheme',clamp(Math.round(num(i)),0,7),s),
+    param,plasmaTheme,plasmaWave,pixelTheme:(i,s)=>param('pixelTheme',clamp(Math.round(num(i)),0,7),s),
     glows,glow(x,y,r,color,sec){if(num(sec)>0)glows.push({x:X(x),y:Y(y),r:R(r),color:typeof color==='string'?color:'#fff',t:0,dur:sec});},update
   };
 })();
 
 globalThis.PlayerAPI=PlayerAPI;
 {
-// No load-order dependency: the registry and game API are read at gesture time.
+// Director: mouse tools and independent ambient clocks share one admission gate.
 (() => {
   const vibe={energy:.35,weird:.35}, live=[], last=new Map(), recent=[];
   const unit=x=>Math.max(0,Math.min(1,x)), elapsed=x=>Number.isFinite(x)?Math.max(0,x):0;
   const api=()=>typeof PlayerAPI==='undefined'?null:PlayerAPI;
   const cell=(x,n)=>Math.min(n-1,Math.max(0,Math.round(x)));
-  let now=0, idleAt=0, hand=null;
+  let now=0, hand=null, equipped=null, autoRate=1;
   const noop=()=>{};
-  const hooks={onEvent:noop,onCharge:noop,onEnd:noop};
+  const hooks={onEvent:noop,onCharge:noop,onEnd:noop,onChange:noop};
+  const store='xenoceanTools', ambient=new Set(['coolant-rain','photon-aurora','jelly-parade']);
+  const validMode=m=>m==='equip'||m==='auto'||m==='off';
+  const defs=new Map(SHOWCASE_EVENTS.map(d=>[d.id,d])), modes=new Map(), clocks=new Map();
+  let saved;try{saved=JSON.parse(localStorage.getItem(store));}catch{}
+  const tools=Array.from(defs.values(),({id,name,glyph,blurb,trigger})=>{
+    const m=saved?.modes?.[id];modes.set(id,validMode(m)?m:ambient.has(id)?'auto':'equip');
+    return {id,name,glyph,blurb,trigger,get mode(){return modes.get(id);},set mode(v){setMode(id,v);}};
+  });
+  if(modes.get(saved?.equipped)==='equip')equipped=saved.equipped;
+  if(Number.isFinite(saved?.autoRate))autoRate=Math.max(0,Math.min(2,saved.autoRate));
+  function changed(){
+    try{localStorage.setItem(store,JSON.stringify({modes:Object.fromEntries(modes),equipped,autoRate}));}catch{}
+    notify('onChange');
+  }
+  function setMode(id,m){
+    if(!defs.has(id)||!validMode(m)||modes.get(id)===m)return;
+    modes.set(id,m);clocks.delete(id);if(equipped===id&&m!=='equip')equipped=null;changed();
+  }
+  function equip(id){
+    if((id!==null&&!defs.has(id))||id===equipped)return;
+    if(id!==null){modes.set(id,'equip');clocks.delete(id);}equipped=id;changed();
+  }
   function notify(key,...args){try{hooks[key]?.(...args);}catch(e){console.warn('Player hook:',key,e);}}
   function gap(x,range=[0,1]){return Math.max(0,range[0]-x,x-range[1]);}
   function finish(run){
     try{run.def.end?.(run.ev,run.api);}catch(e){console.warn('Player end:',run.ev.id,e);}
     live.splice(live.indexOf(run),1);notify('onEnd',run.ev);
   }
-  function fire(type,path,dir,power,muse=false){
-    const a=api();if(!a||live.length>=3||typeof SHOWCASE_EVENTS==='undefined')return;
+  function ready(d){return live.length<3&&!live.some(r=>r.ev.id===d.id)&&now-(last.get(d.id)??-Infinity)>=(d.cooldown||0);}
+  function fire(type,path,dir,power,autoId=null){
+    const a=api();if(!a||live.length>=3)return;
+    const id=autoId??equipped;
     let total=0,def;
-    for(const d of SHOWCASE_EVENTS){
-      if(!d||!d.id||(d.trigger!==type&&d.trigger!=='any')||live.some(r=>r.ev.id===d.id))continue;
-      if(now-(last.get(d.id)??-Infinity)<(d.cooldown||0))continue;
-      if(muse&&(d.energy?.[0]??0)>.25)continue;
-      const energy=muse ? .12 : vibe.energy;
-      const distance=gap(energy,d.energy)**2+gap(vibe.weird,d.weird)**2;
+    for(const d of id===null?defs.values():[defs.get(id)]){
+      if(modes.get(d.id)!==(autoId===null?'equip':'auto')||!ready(d))continue;
+      if(id===null&&d.trigger!==type&&d.trigger!=='any')continue;
+      const distance=gap(vibe.energy,d.energy)**2+gap(vibe.weird,d.weird)**2;
       const repeat=recent.indexOf(d.id);
       const weight=Math.exp(-8*distance)*(repeat<0?1:[.08,.25,.5][repeat]);
       total+=weight;if(Math.random()*total<weight)def=d;
     }
     if(!def)return;
     const ev={id:def.id,name:def.name,glyph:def.glyph,blurb:def.blurb,trigger:type,duration:def.duration??12,
-      ...path[0],path,dir,power,vibe,t:0,s:{},muse};
-    const run={def,ev,api:a};live.push(run);idleAt=now;last.set(def.id,now);
+      ...path[0],path,dir,power,vibe,t:0,s:{},muse:autoId!==null};
+    const run={def,ev,api:a};live.push(run);last.set(def.id,now);
     recent.unshift(def.id);recent.length=Math.min(3,recent.length);
     try{def.start?.(ev,a);}catch(e){console.warn('Player start:',ev.id,e);finish(run);return;}
     notify('onEvent',ev);
   }
   const charge=h=>unit(Math.max(h.held,(h.time-h.start)/1000)/1.5);
-  const player={vibe,hooks,muse:true,
+  // Independent exponential clocks, in units of integrated hazard. At default
+  // energy each ambient mod averages one attempt per ~5 minutes of eligible time.
+  function auto(dt){
+    const a=api();if(!a||!autoRate||!dt)return;
+    const advance=dt*autoRate*(.0015+.005*vibe.energy);
+    for(const [id,mode] of modes){
+      const d=defs.get(id);if(mode!=='auto'||!ready(d))continue;
+      const left=(clocks.get(id)??-Math.log(Math.max(Number.EPSILON,1-Math.random())))-advance;
+      if(left>0){clocks.set(id,left);continue;}
+      clocks.delete(id);
+      const p={x:a.rand(a.W),y:a.rand(a.H)},angle=a.rnd()*2*Math.PI;
+      const dir={x:Math.cos(angle),y:Math.sin(angle)},path=[p];
+      if(d.trigger==='drag')path.push({x:cell(p.x+32*dir.x,a.W),y:cell(p.y+32*dir.y,a.H)});
+      fire(d.trigger==='drag'?'drag':'click',path,dir,.15+.5*vibe.energy,id);
+    }
+  }
+  const player={vibe,hooks,muse:true,tools,setMode,equip,get equipped(){return equipped;},
+    get autoRate(){return autoRate;},set autoRate(v){if(!Number.isFinite(v))return;v=Math.min(2,Math.max(0,v));if(v!==autoRate){autoRate=v;changed();}},
     setVibe(e,w){if(Number.isFinite(e))vibe.energy=unit(e);if(Number.isFinite(w))vibe.weird=unit(w);},
     active:()=>live.map(r=>r.ev),
     cancel(){if(hand){const p=hand.path[0];hand=null;notify('onCharge',0,p.x,p.y);}},
@@ -4020,9 +4370,7 @@ globalThis.PlayerAPI=PlayerAPI;
         let keep=false;try{keep=def.tick?.(ev,run.api,step)!==false;}catch(e){console.warn('Player tick:',ev.id,e);}
         if(!keep||ev.t>=ev.duration)finish(run);
       }
-      if(player.muse&&!hand&&now-idleAt>=40){
-        idleAt=now;const a=api();if(a)fire('click',[{x:a.rand(a.W),y:a.rand(a.H)}],{x:0,y:-1},.12,true);
-      }
+      if(player.muse)auto(dt);
     }
   };
   (typeof window==='undefined'?globalThis:window).Player=player;
@@ -4054,6 +4402,13 @@ body.xu #bar{position:absolute;top:0;left:0;right:0;padding-left:90px}body.xu:no
 body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
 @media(max-width:860px){body.xu #bar{height:auto;min-height:36px;flex-wrap:wrap;padding-block:4px}body.xu #drop{top:100%}body.xu #bar .menu-btn{padding:4px}body.xu #bar #life{display:none}}
 @media(max-width:580px){#xu-deck{width:166px;padding:8px 10px}.xu-pad{height:61px;margin:7px 0 5px}#xu-guide{bottom:calc(var(--xu-bottom) + 125px);left:auto;right:var(--xu-edge);max-width:calc(100vw - 28px);font-size:10px}#xu-log{width:min(230px,calc(100vw - 92px))}.xu-entry{padding:8px;gap:7px}}
+#xu-belt{position:fixed;z-index:9;left:max(14px,env(safe-area-inset-left));bottom:var(--xu-bottom);width:max-content;max-width:min(660px,calc(100% - var(--xu-edge) - max(14px,env(safe-area-inset-left)) - 230px));padding:8px;border-radius:15px;user-select:none;-webkit-touch-callout:none}
+#xu-belt header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 2px 5px;color:#b7d2ce;font:700 9px/1.2 ui-monospace,monospace;letter-spacing:1.6px}#xu-belt header strong::before{content:'◉';color:var(--vibe);margin-right:6px}
+#xu-belt button{cursor:pointer;color:#c8e1dc;background:#152e30;border:1px solid #89d6bf36;border-radius:6px;font:inherit}#xu-belt button:hover{border-color:var(--vibe)}#xu-belt button:focus-visible{outline:2px solid var(--vibe);outline-offset:-2px}#xu-belt button[aria-pressed=true]{background:var(--vibe);color:#082421;border-color:var(--vibe)}
+.xu-rail{display:flex;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--vibe-line) transparent}.xu-slot{position:relative;display:grid;flex:0 0 42px;gap:2px}.xu-slot button:first-child{height:32px;font:19px/1 Georgia,serif!important}.xu-slot button:first-child::before{content:attr(data-key);position:absolute;top:3px;left:4px;font:8px/1 monospace;opacity:.72}.xu-slot button.xu-auto{height:20px;color:#a4c4bf;font:700 9px/1 monospace}.xu-slot:first-child button{height:100%}
+#xu-rate-box{position:absolute;right:0;bottom:calc(100% + 6px);padding:10px 12px;border-radius:10px;width:170px}#xu-rate-box output{float:right;color:var(--vibe)}#xu-rate-box input{width:100%;margin:8px 0 0;accent-color:var(--vibe)}
+#xu-belt:not([hidden])~#xu-guide{bottom:calc(var(--xu-bottom) + 106px)}body:not(.xu-playing) #xu-belt{display:none}body.xu-playing canvas#world{cursor:var(--xu-tool-cursor,crosshair)}
+@media(max-width:580px){#xu-belt{width:auto;max-width:none;right:var(--xu-edge);bottom:calc(var(--xu-bottom) + 122px)}#xu-belt:not([hidden])~#xu-guide{bottom:calc(var(--xu-bottom) + 226px)}}
 @media(prefers-reduced-motion:reduce){#xu-guide,.xu-entry,.xu-time{animation:none;transition:none}}
 `;
   const clamp = n => Math.max(0, Math.min(1,n));
@@ -4062,6 +4417,70 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
     if(text!=null) el.textContent=text;
     return el;
+  }
+  // Keep the controls mounted while modes change: a director update must not steal
+  // focus, interrupt a press, or send the scroll strip back to its first tool.
+  function installBelt(Player,world,guide,hooks){
+    const belt=node('section',{id:'xu-belt',class:'xu-glass','aria-label':'Tool belt',hidden:''});
+    const head=node('header'), rail=node('div',{class:'xu-rail'});
+    const button=(text,attrs={})=>node('button',{type:'button',...attrs},text);
+    const rateButton=button('AUTO ×1 ▴',{'aria-controls':'xu-rate-box','aria-expanded':'false',title:'Adjust the rate of all auto mods'});
+    head.append(node('strong',{},'TOOL BELT'),rateButton);
+    const box=node('div',{id:'xu-rate-box',class:'xu-glass',hidden:''});
+    const slider=node('input',{id:'xu-rate',type:'range',min:0,max:2,step:.05});
+    const number=node('output',{for:slider.id});
+    box.append(node('label',{for:slider.id},'Auto rate'),number,slider);
+    belt.append(head,rail,box);guide.before(belt);
+    const playing=()=>document.body.classList.contains('xu-playing');
+    function pop(open){box.hidden=!open;rateButton.setAttribute('aria-expanded',open);if(open)slider.focus()}
+    rateButton.onclick=()=>pop(box.hidden);
+    document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&!rateButton.contains(e.target))pop(false)},true);
+    belt.onkeydown=e=>{if(e.key===' ')e.stopPropagation();if(e.key==='Escape'&&!box.hidden){pop(false);rateButton.focus();e.stopPropagation()}};
+    let structure='', slots=[],cursorGlyph='';
+    const vibePick={id:null,glyph:'✦',name:'Vibe-pick',blurb:'Let the vibe choose each gesture.'};
+    function equip(id){if(playing()){Player.equip?.(Player.equipped===id?null:id);sync()}}
+    function toggle(id){const t=Player.tools?.find(t=>t.id===id);if(t&&playing()){Player.setMode?.(id,t.mode==='auto'?'equip':'auto');sync()}}
+    function makeSlot(t,index){
+      const key=index<10?String(index):'',group=node('div',{class:'xu-slot'});
+      const pick=button(t.glyph||'◇',{'data-key':key,'aria-label':t.name,title:t.name+' — '+t.blurb+(key?' ['+key+']':'')});
+      let held=false;pick.onclick=e=>{if(!held||e.detail===0)equip(t.id);held=false};group.append(pick);
+      let auto=null;
+      if(t.id!=null){
+        auto=button('A',{class:'xu-auto','aria-label':'Auto mod: '+t.name,title:'Toggle auto mod: '+t.name+' (also right-click or hold the glyph)'});
+        auto.onclick=()=>toggle(t.id);group.append(auto);
+        let timer,startX,startY;const cancel=()=>clearTimeout(timer);
+        pick.onpointerdown=e=>{cancel();held=false;if(e.button===0&&e.isPrimary){startX=e.clientX;startY=e.clientY;timer=setTimeout(()=>{held=true;toggle(t.id)},550)}};
+        pick.onpointermove=e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>7)cancel()};
+        pick.onpointerup=pick.onpointerleave=pick.onpointercancel=cancel;
+        pick.oncontextmenu=e=>{e.preventDefault();cancel();if(!held)toggle(t.id);held=true};
+      }
+      rail.append(group);return {pick,auto};
+    }
+    function cursor(glyph){
+      if(cursorGlyph===glyph)return;cursorGlyph=glyph;
+      if(!glyph){world.style.removeProperty('--xu-tool-cursor');return}
+      const text=glyph.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="8" cy="8" r="5.5" fill="#082421" fill-opacity=".35" stroke="#dcfff4"/><circle cx="8" cy="8" r="1" fill="white"/><text x="21" y="28" text-anchor="middle" font-size="17" fill="#dcfff4" stroke="#082421" stroke-width="2" paint-order="stroke">'+text+'</text></svg>';
+      world.style.setProperty('--xu-tool-cursor','url("data:image/svg+xml,'+encodeURIComponent(svg)+'") 8 8, crosshair');
+    }
+    function sync(){
+      const tools=Player.tools;belt.hidden=!Array.isArray(tools);
+      if(belt.hidden){cursor('');pop(false);return}
+      const entries=[vibePick,...tools], signature=JSON.stringify(entries.map(t=>[t.id,t.name,t.blurb,t.glyph]));
+      if(signature!==structure){structure=signature;rail.replaceChildren();slots=entries.map(makeSlot)}
+      let glyph='';entries.forEach((t,i)=>{const active=(Player.equipped??null)===t.id;
+        slots[i].pick.setAttribute('aria-pressed',active);slots[i].auto?.setAttribute('aria-pressed',t.mode==='auto');
+        if(active&&i)glyph=t.glyph||'◇';
+      });cursor(glyph);
+      const rate=Math.max(0,Math.min(2,Number(Player.autoRate??1)));slider.value=rate;number.value=rate+'×';rateButton.textContent='AUTO ×'+rate+' ▴';
+    }
+    slider.oninput=()=>{Player.autoRate=slider.valueAsNumber;sync()};
+    document.addEventListener('keydown',e=>{
+      if(!playing()||belt.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,select,textarea,[role="textbox"]')||!/^\d$/.test(e.key))return;
+      const i=Number(e.key),tool=Player.tools?.[i-1];if(i&&!tool)return;e.preventDefault();equip(i?tool.id:null);slots[i]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    const previous=hooks.onChange;hooks.onChange=function(...args){try{return previous?.apply(this,args)}finally{sync()}};
+    sync();setInterval(sync,1000);
   }
   let instance;
   function init(Player,api) {
@@ -4137,6 +4556,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     world.addEventListener('lostpointercapture',e=>{if(e.pointerId===id)end(at,performance.now(),true)});
     const hooks=Player.hooks||(Player.hooks={});hooks.onEvent=event;
     hooks.onCharge=power=>{charge=clamp(power)};
+    installBelt(Player,world,guide,hooks);
     function setEnabled(value){if(id!==null&&!value)end(at,performance.now(),true);enabled=!!value;body.classList.toggle('xu-playing',enabled);if(!enabled){trail.length=0;waves.length=0;ctx.clearRect(0,0,w,h);dirty=false}}
     function frame(){
       if(!enabled||!w||!h)return;
