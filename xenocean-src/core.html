@@ -1042,6 +1042,7 @@ let world,age,wet,sun,gene,vx,vy,moved,img,data;
 // ENV-HOOK(core): environment layers. envSub=substance variant, envProt=protected cell flag, envRegion=semantic region index.
 let envSub=new Uint8Array(0),envProt=new Uint8Array(0),envRegion=new Uint8Array(0);
 const envSubDef=new Uint8Array(32); // default substance per material type for the active scene
+let envEco=null; /*ENV-HOOK(ecology)*/ // Scene-only decisions inside closure-private loops.
 let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null;
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
@@ -2172,7 +2173,7 @@ function crDrinkTick(dt){
     for(let n=0;n<3;n++){
       const p=s.pixels[rand(s.pixels.length)];
       const i=crPixelIndex(s,c.x,c.y,left,p);
-      if(i<0||world[i]!==WATER)continue;
+      if(i<0||world[i]!==WATER||(envEco&&!envEco.canDrink(c,i)))continue; /*ENV-HOOK(ecology)*/
       set(i%W,Math.floor(i/W),EMPTY);
       c.energy=Math.min(36,c.energy+.125);
       drunk++;
@@ -2359,6 +2360,7 @@ function crSpawn(){
     const t=world[crPixelIndex(s,x,y,!leftEdge,p)];
     if(!crOpen(t)&&!(s.kind==='burrower'&&(t===SOIL||t===SAND)))return;
   }
+  if(envEco&&!envEco.birth(s,x,y,leftEdge?1:-1))return; /*ENV-HOOK(ecology)*/
   const heading=leftEdge?0:Math.PI;
   crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak:!!filter,
     facing:leftEdge?1:-1,reverseTicks:0,faceLock:0,speed:0,
@@ -3196,7 +3198,7 @@ function step(){
           else tangent[i]*=-.24;
         }
       }
-      if(tx!==x||ty!==y){j=ix(tx,ty);swap(i,j);moved[j]=frame;}
+      if((tx!==x||ty!==y)&&(!envEco||envEco.canMove(i,ix(tx,ty)))){j=ix(tx,ty);swap(i,j);moved[j]=frame;} /*ENV-HOOK(ecology)*/
       const at=j>=0?j:i,ax=j>=0?j%W:x,ay=j>=0?Math.floor(j/W):y;
       if(j>=0){if(landed)tangent[at]*=water?P.skidWater:P.skidSolid;normal[at]*=.985;}
       else if(tryMove&&!landed&&(!entrained||sx||sy)){tangent[at]*=.94;normal[at]*=.92;}
@@ -3262,7 +3264,7 @@ function blow(gx,gy,dx,dy,clicked=false){
   const x0=Math.max(0,x-r),x1=Math.min(W-1,x+r);
   const y0=Math.max(0,y-r),y1=Math.min(H-1,y+r);
   for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
-    const i=ix(xx,yy);if(!loose(world[i]))continue;
+    const i=ix(xx,yy);if(!loose(world[i])||(envEco&&!envEco.writeAllowed(i)))continue; /*ENV-HOOK(ecology)*/
     const dist=Math.hypot(xx-x,yy-y);if(dist>r)continue;
     const falloff=Math.pow(1-dist/(r+1),.7);
     const rx=(xx-x)/(r||1),ry=(yy-y)/(r||1),power=strength*falloff;
@@ -4317,7 +4319,7 @@ const PlayerAPI=(() => {
     x=X(x);y=Y(y);r=R(r);
     for(let yy=Math.max(0,Math.ceil(y-r));yy<=Math.min(H-1,y+r);yy++){
       const dy=yy-y,half=Math.floor(Math.sqrt(Math.max(0,r*r-dy*dy)));
-      for(let xx=Math.max(0,x-half);xx<=Math.min(W-1,x+half);xx++)visit(xx,yy,ix(xx,yy),xx-x,dy);
+      for(let xx=Math.max(0,x-half);xx<=Math.min(W-1,x+half);xx++){const i=ix(xx,yy);if(!envEco||envEco.writeAllowed(i))visit(xx,yy,i,xx-x,dy);} /*ENV-HOOK(ecology)*/
     }
   }
   // crSpawn only admits edge entrants. Use its actor schema and footprint test at the requested spot.
@@ -4343,6 +4345,7 @@ const PlayerAPI=(() => {
     }
     for(const p of s.pixels){const t=world[crPixelIndex(s,x,y,facing<0,p)];
       if(!crOpen(t)&&!(s.kind==='burrower'&&(t===SOIL||t===SAND)))return false;}
+    if(envEco&&!envEco.birth(s,x,y,facing))return false; /*ENV-HOOK(ecology)*/
     crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak:false,facing,reverseTicks:0,faceLock:0,speed:0,
       wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
       fade:0,dead:false,next:-1,prey:null,rolled:false});
