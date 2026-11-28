@@ -12,7 +12,7 @@ function mount(host) {
   }
   const label=(name,input)=>{const l=el('label',name);l.htmlFor=input.id;};
   const slider=document.createElement('input');slider.id='xo-env-intensity';slider.type='range';slider.min='0';slider.max='2';slider.step='.05';slider.value='1';label('MECHA era intensity',slider);card.append(slider);
-  const amount=el('output','1.00×');amount.htmlFor=slider.id;slider.oninput=()=>{intensity=slider.valueAsNumber;amount.value=intensity.toFixed(2)+'×';if(ENV.modules.eras)ENV.modules.eras.config.intensity=intensity;};
+  const amount=el('output','1.00×');amount.htmlFor=slider.id;slider.oninput=()=>{intensity=slider.valueAsNumber;amount.value=intensity.toFixed(2)+'×';if(ENV.modules.eras)ENV.modules.eras.config.intensity=intensity;refresh();};
   const kinds=document.createElement('select');kinds.id='xo-env-era';label('Spatial event',kinds);card.append(kinds);
   const trigger=el('button','Trigger event');trigger.type='button';trigger.className='btn';
   const cancel=el('button','Cancel active events');cancel.type='button';cancel.className='btn';
