@@ -175,6 +175,7 @@ function releaseCells(ev, pred) {
 }
 function decorate(ev) {
   const fp = ev.footprint, kindId = ev.kind;
+  const rand = n => ev.rng.int(n);
   ev.owns = i => owner[i] === ev.id;
   ev.weightAt = (x, y) => { x |= 0; y |= 0; if (!inb(x, y)) return 0; const i = ix(x, y); return owner[i] === ev.id ? ownW[i] : 0; };
   // Write a cell inside this footprint only (never protected/sanctuary; ecology's set() gate still applies).
@@ -189,7 +190,7 @@ function decorate(ev) {
   ev.retirePlant = (i, seedBank = ev.seedBank) => {
     const t = world[i]; if (!PLANT(t) || owner[i] !== ev.id || envProt[i] || sanct[i]) return false;
     const g = gene[i], x = i % W, y = (i / W) | 0;
-    if (Math.random() < seedBank && g < genome.length) {
+    if (ev.rng.float() < seedBank && g < genome.length) {
       if (ev.write(i, SEED, g)) { ENV.account('biomass', -1, 'era:' + kindId + ':to-seedbank'); ENV.account('seedbank', 1, 'era:' + kindId + ':to-seedbank'); ev.stats.seedBanked++; return true; }
       return false;
     }
@@ -204,8 +205,8 @@ function decorate(ev) {
   ev.loosen = (i, power = .6) => {
     const t = world[i]; if (owner[i] !== ev.id || envProt[i] || sanct[i] || (t !== SOIL && t !== SAND)) return false;
     const w = ownW[i];
-    vy[i] = clamp(vy[i] - power * w * (.5 + Math.random()), -P.vMaxUp, P.vMaxDown);
-    vx[i] = clamp(vx[i] + (Math.random() - .5) * power * w, -P.vMaxSide, P.vMaxSide);
+    vy[i] = clamp(vy[i] - power * w * (.5 + ev.rng.float()), -P.vMaxUp, P.vMaxDown);
+    vx[i] = clamp(vx[i] + (ev.rng.float() - .5) * power * w, -P.vMaxSide, P.vMaxSide);
     ev.stats.loosened++; return true;
   };
   // Process footprint cells in sweep order, paced by phase progress (centre-out for blobs, across for fronts).
@@ -291,7 +292,9 @@ function pickRegion(kind, opts) {
   }
   // preferred kinds first, then by size; random tie-break
   const pref = k => kind.prefer.includes(R[k].kind) ? 0 : 1;
-  return out.sort((a, b) => pref(a) - pref(b) || (Math.random() - .5));
+  const rng = ENV.rng(ENV.hashSeed(ENV.seed, 'era-region', kind.id, ENV.tick, nextId));
+  const priority = new Map(out.map(k => [k, rng.float()]));
+  return out.sort((a, b) => pref(a) - pref(b) || priority.get(a) - priority.get(b) || a - b);
 }
 function regionBusy(idx) { return events.some(e => e.region === idx); }
 eras.trigger = (kindId, opts = {}) => {
@@ -327,7 +330,7 @@ function start(kind, ctx, fp, opts) {
     id: nextId++, kind: kind.id, label: kind.label, region: ctx.regionIndex, regionId: ctx.region.id, regionKind: ctx.region.kind,
     phase: 'preview', phaseIndex: 0, t: 0, pt: 0, p: 0, dur, transition: T, recovery: Rc, total: T + Rc,
     intensity: clamp(opts.intensity ?? d.intensity ?? sc.intensity ?? cfg.intensity, 0, 2), seedBank: clamp(opts.seedBank ?? d.seedBank ?? cfg.seedBank, 0, 1),
-    auto: !!opts.auto, footprint: fp, cursor: 0, level: 0, s: {}, startedAt: ENV.simTime, startTick: ENV.tick,
+    rng, auto: !!opts.auto, footprint: fp, cursor: 0, level: 0, s: {}, startedAt: ENV.simTime, startTick: ENV.tick,
     stats: {writes: 0, retiredPlants: 0, seedBanked: 0, seeded: 0, recruited: 0, loosened: 0, retired: 0, migrated: 0, budgetUsed: 0, budgetPeak: 0, ticks: 0},
     pre: new Uint8Array(fp.n),
   };
@@ -421,7 +424,8 @@ function schedule() {
   const list = (sc.kinds || []).filter(k => kinds.has(k));
   if (!list.length) return;
   const rng = ENV.rng(ENV.hashSeed(ENV.seed, 'eras-auto', ENV.tick));
-  const order = list.slice().sort(() => rng.float() - .5);
+  const order = list.slice();
+  for (let i = order.length - 1; i > 0; i--) { const j = rng.int(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
   for (const k of order) if (eras.trigger(k, {auto: true})) return;
   lastAuto = ENV.simTime - (sc.cooldown ?? cfg.cooldown) * .5;  // nothing eligible: retry after half a cooldown
 }
@@ -434,7 +438,7 @@ const sweepActors = (ev, retireShare, intolerant) => {
   let budget = Math.floor(inside.length * clamp(retireShare, 0, .6));
   for (const c of inside) {
     const bad = intolerant ? intolerant(c) : true;
-    if (bad && budget > 0 && live - ev.stats.retired > 4 && Math.random() < ev.intensity * .8) { ev.retire(c); budget--; }
+    if (bad && budget > 0 && live - ev.stats.retired > 4 && ev.rng.float() < ev.intensity * .8) { ev.retire(c); budget--; }
     else ev.migrate(c);
   }
 };
@@ -445,14 +449,14 @@ eras.defineKind('thermal-front', {
   stages: {
     preview(ev) {
       if (ev.s.mods) return;
-      const E = eco(); ev.s.shift = (ev.s.sign ??= Math.random() < .5 ? 1 : -1) * .35 * ev.intensity;
+      const E = eco(); ev.s.shift = (ev.s.sign ??= ev.rng.float() < .5 ? 1 : -1) * .35 * ev.intensity;
       const wt = (x, y) => ev.weightAt(x, y) * ev.level;
       ev.s.mods = E ? [E.addModifier('temp', (x, y) => ev.s.shift * wt(x, y)), E.addModifier('light', (x, y) => -.25 * ev.intensity * wt(x, y))] : [];
       ev.cleanup = (ev.cleanup || []).concat(ev.s.mods);
     },
     ramp(ev, dt, budget) {
       // mobile actors start leaving the front; optional field coupling (temp source inside the strip)
-      for (const c of ev.actorsInside(.5)) if (Math.random() < .02) ev.migrate(c);
+      for (const c of ev.actorsInside(.5)) if (ev.rng.float() < .02) ev.migrate(c);
       const F = ENV.modules.fields;
       if (F?.add && ENV.tick % 10 === 0) ev.sweep(budget, (i, w, x, y) => { if ((x & 3) === 0 && (y & 3) === 0) try { F.add('temp', x, y, ev.s.shift * w * .02); } catch (e) { /* optional */ } }, 1);
     },
@@ -462,8 +466,8 @@ eras.defineKind('thermal-front', {
       return ev.sweep(budget, (i, w, x, y) => {
         if (!PLANT(world[i])) return;
         const prof = E?.profile(gene[i]);
-        const bad = E && prof ? !E.tolerates(prof, x, y) : Math.random() < .5;
-        if (bad && Math.random() < w * ev.intensity) ev.retirePlant(i);
+        const bad = E && prof ? !E.tolerates(prof, x, y) : ev.rng.float() < .5;
+        if (bad && ev.rng.float() < w * ev.intensity) ev.retirePlant(i);
       }) ? 'done' : undefined;
     },
     seed(ev) {
@@ -481,15 +485,15 @@ eras.defineKind('disturbance-patch', {
   select: ctx => eras.footprint.blob(ctx),
   stages: {
     ramp(ev, dt, budget) {
-      if (!ev.s.warned) { ev.s.warned = true; for (const c of ev.actorsInside(.5)) if (Math.random() < .6) ev.migrate(c); }
-      ev.sweep(budget, (i, w) => { if (Math.random() < .25 * ev.intensity) ev.loosen(i, .35); });
+      if (!ev.s.warned) { ev.s.warned = true; for (const c of ev.actorsInside(.5)) if (ev.rng.float() < .6) ev.migrate(c); }
+      ev.sweep(budget, (i, w) => { if (ev.rng.float() < .25 * ev.intensity) ev.loosen(i, .35); });
     },
     transform(ev, dt, budget) {
       sweepActors(ev, .3);
       return ev.sweep(budget, (i, w) => {
         const t = world[i];
-        if (PLANT(t)) { if (Math.random() < w * .9 * ev.intensity) ev.retirePlant(i); }
-        else if (t === SOIL || t === SAND) { if (Math.random() < .35 * ev.intensity) ev.loosen(i, .55); }
+        if (PLANT(t)) { if (ev.rng.float() < w * .9 * ev.intensity) ev.retirePlant(i); }
+        else if (t === SOIL || t === SAND) { if (ev.rng.float() < .35 * ev.intensity) ev.loosen(i, .55); }
       }) ? 'done' : undefined;
     },
     seed(ev) { if (!ev.s.seeded) { ev.s.seeded = true; ev.reseed(Math.max(3, Math.min(12, Math.ceil(ev.footprint.n / 700)))); } },
@@ -545,8 +549,8 @@ ENV.on('overlay', (ctx, scale) => {
 ENV.on('postStep', dt => { tick(dt); schedule(); }, 20);
 ENV.on('sceneUnload', () => eras.cancelAll('scene-switch'));
 ENV.on('alloc', () => { eras.cancelAll('resize'); owner = new Uint16Array(0); sanctRects.length = 0; ensure(); });
-ENV.on('sceneLoaded', () => { lastAuto = ENV.simTime; regionLast.clear(); });
-ENV.on('reset', () => { lastAuto = ENV.simTime; regionLast.clear(); });
+ENV.on('sceneLoaded', () => { lastAuto = ENV.simTime; regionLast.clear(); nextId = 1; autoCheck = 0; });
+ENV.on('reset', () => { lastAuto = ENV.simTime; regionLast.clear(); nextId = 1; autoCheck = 0; });
 
 // ---------- dev harness: regions on the legacy tank (scenes absent in this tree) ----------
 // eras.dev.legacyRegions({dryLeft, contain, wall, refuge, scene}) defines 'left'/'right' halves (+ optional central
