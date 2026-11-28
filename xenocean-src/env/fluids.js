@@ -90,7 +90,7 @@ function rebuildMeltTab() { meltTab.fill(0); for (const s of ENV.substances) { c
 rebuildMeltTab();
 
 function alloc() {
-  const saved = D.length > 1 ? D.map(d => d && d.cellsArr ? {gas: sumOver(d, gm), wat: sumOver(d, gw), sol: sumOver(d, sol), total: d.last?.total} : null) : null;
+  const saved = G.remap || (D.length > 1 ? D.map(d => d && d.cellsArr ? {gas: sumOver(d, gm), wat: sumOver(d, gw), sol: sumOver(d, sol), total: (d.liq || 0) + (d.ice || 0) + sumOver(d, gm) + d.lg.carried} : null) : null);
   fw = Math.ceil(W / CS); fh = Math.ceil(H / CS); NC = fw * fh;
   const U8 = () => new Uint8Array(NC), F64 = () => new Float64Array(NC), F32 = () => new Float32Array(NC);
   dom = U8(); open = U8(); liq = U8(); ice = U8(); surf = U8(); wall = U8(); sc = U8();
@@ -103,10 +103,17 @@ function alloc() {
 }
 // Mass-conserving remap of gas/solute after a resize; cropped liquid is reported as an external (resize) flux.
 function remapDomains() {
-  const saved = G.remap; G.remap = null; rebuildMask();
+  const saved = G.remap;
+  // A resize can put two formerly disjoint domains into one coarse cell.
+  // This representation cannot share coarse storage: release affected domains
+  // explicitly (including the saved gas/solute ledger) rather than drop cells.
+  const conflicts = mixedDomains();
+  for (const idx of conflicts) { console.warn('fluids: resize invalidated coarse domain ' + idx); release(idx); }
+  G.remap = null; rebuildMask();
   for (const d of D) if (d) {
     const s = saved[d.idx]; scanDomain(d, 0, true);
-    if (!s || !d.cellsArr.length) continue;
+    if (!s) continue;
+    if (!d.cellsArr.length) { accountRelease(d, s.gas, s.wat, s.sol, 'resize-empty'); release(d.idx); continue; }
     let vol = 0; for (const c of d.cellsArr) vol += gasVol(c);
     for (const c of d.cellsArr) { const f = vol > 0 ? gasVol(c) / vol : 1 / d.cellsArr.length; gm[c] = s.gas * f; gw[c] = s.wat * f; sol[c] = s.sol * f; T[c] = d.Tm || .5; sc[c] = T[c] > tce(d.p, s.gas > 0 ? s.wat / s.gas : d.x0) ? 1 : 0; }
     d.tracers = d.tracers === undefined ? undefined : null;
@@ -124,6 +131,21 @@ const gasVol = c => { const o = open[c] - liq[c]; return o > .5 ? o : .5; };
 function sumOver(d, arr) { let s = 0; for (const c of d.cellsArr) s += arr[c]; return s; }
 
 // ---------- domain membership ----------
+// Coarse storage has one owner. Reject intersecting domains before mutating any state.
+function mixedDomains(candidate = null, ignore = 0) {
+  const conflicts = new Set();
+  const selected = candidate && new Set(candidate);
+  for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
+    const owners = new Set();
+    for (let y = cy * CS; y < Math.min(H,(cy+1)*CS); y++) for (let x = cx * CS; x < Math.min(W,(cx+1)*CS); x++) {
+      const i = x + y * W; if (envProt[i]) continue;
+      const r = envRegion[i], k = selected?.has(r) ? -1 : regionDom[r];
+      if (k && k !== ignore) owners.add(k);
+    }
+    if (owners.size > 1) for (const k of owners) conflicts.add(k);
+  }
+  return conflicts;
+}
 function rebuildMask() {
   dom.fill(0);
   for (const d of D) if (d) d.cells = [];
@@ -172,7 +194,7 @@ function scanDomain(d, k, countOnly) {
           s++; if (ns < 6) sC[ns++] = i; else { const j = rint(s); if (j < 6) sC[j] = i; }
           // drainage/levelling: legacy water does not spread on flat ground in down-gravity, so free-surface cells in a
           // domain get a sideways push toward an open neighbour (hydrostatic levelling, mass-neutral)
-          if (!countOnly) { const a = x > x0 || x > 0 ? world[i - 1] === EMPTY : false, b = x < W - 1 ? world[i + 1] === EMPTY : false; if (a || b) vx[i] = (a && b ? (rnd() < .5 ? -1 : 1) : a ? -1 : 1) * .35; }
+          if (!countOnly) { const a = x > 0 && world[i - 1] === EMPTY && !envProt[i-1] && memberDom(i-1) === di, b = x < W - 1 && world[i + 1] === EMPTY && !envProt[i+1] && memberDom(i+1) === di; if (a || b) vx[i] = (a && b ? (rnd() < .5 ? -1 : 1) : a ? -1 : 1) * .35; }
         }
         if (wantFreeze && nw < 4) { const a = x > 0 ? world[i - 1] : ROCK, b = x < W - 1 ? world[i + 1] : ROCK, e = y < H - 1 ? world[i + W] : ROCK; if ((a !== EMPTY && a !== WATER) || (b !== EMPTY && b !== WATER) || (e !== EMPTY && e !== WATER)) wC[nw++] = i; }
         if (!countOnly) { vx[i] += ux; vy[i] += vy_; }
@@ -392,7 +414,7 @@ function columnRelax(d, k) {
 function stats(d) {
   const p = d.p, R = Rg(p); let gasSub = 0, gasSc = 0, gW = 0, Tm = 0, Tw = 0, Pm = 0, Pw = 0, scN = 0, solM = 0, bad = 0, Tmin = 9, Tmax = -9, Pmax = 0;
   for (const c of d.cellsArr) {
-    const g = gm[c], t = T[c]; if (!(g >= 0) || !(gw[c] >= 0) || t !== t) bad++;
+    const g = gm[c], t = T[c]; if (![g, gw[c], sol[c], t, psi[c], om[c], u[c], v[c]].every(Number.isFinite) || g < 0 || gw[c] < 0 || gw[c] > g + 1e-8 || sol[c] < 0) bad++;
     if (sc[c]) { gasSc += g; scN++; } else gasSub += g;
     gW += gw[c]; solM += sol[c];
     const wgt = open[c] + ice[c]; Tm += t * wgt; Tw += wgt; if (t < Tmin) Tmin = t; if (t > Tmax) Tmax = t;
@@ -484,14 +506,23 @@ function finishDomain(d) {
   for (const c of d.cellsArr) { const x = gm[c] > 1e-9 ? gw[c] / gm[c] : d.x0; sc[c] = T[c] > tce(d.p, x) ? 1 : 0; }
   return d;
 }
+function accountRelease(d, gas, water, dissolved, cause = 'release') {
+  if (gas) ENV.account('fluid', -gas, cause + ':' + d.id);
+  if (water) ENV.account('fluid:condensable', -water, cause + ':' + d.id);
+  if (dissolved) ENV.account('fluid:solute', -dissolved, cause + ':' + d.id);
+}
 function release(which = 'all') {
   for (const d of D) if (d && (which === 'all' || d.idx === which || d.id === which)) {
+    const pending = G.remap?.[d.idx];
+    accountRelease(d, pending?.gas ?? sumOver(d, gm), pending?.wat ?? sumOver(d, gw), pending?.sol ?? sumOver(d, sol));
+    if (pending) G.remap[d.idx] = null;
     for (const r of d.regions) { regionDom[r] = 0; if (typeof envNoCurrent !== 'undefined') envNoCurrent[r] = 0; }
-    for (const c of d.cellsArr || []) { dom[c] = 0; gm[c] = gw[c] = sol[c] = 0; sc[c] = 0; psi[c] = om[c] = u[c] = v[c] = 0; cmp[c] = 1; }
+    for (const c of (pending ? [] : d.cellsArr || [])) { dom[c] = 0; gm[c] = gw[c] = sol[c] = 0; sc[c] = 0; psi[c] = om[c] = u[c] = v[c] = 0; cmp[c] = 1; }
     D[d.idx] = null;
   }
   while (D.length > 1 && !D[D.length - 1]) D.pop();
   G.on = D.length > 1;
+  if (!G.on) G.remap = null;
 }
 // Fill a domain's gas field from fn(cx,cy,c) -> {rho, x} (rho per open gas cell, x = condensable fraction)
 function fillGas(d, fn) {
@@ -560,6 +591,9 @@ function initDomainMode(d, mode, o) {
 function adoptRegion(regionIdx, opts = {}) {
   const r = ENV.regions[regionIdx]; if (!r) throw new Error('fluids.adoptRegion: no region ' + regionIdx);
   const mode = opts.mode || 'sealed-subcritical';
+  const previous = regionDom[regionIdx];
+  if (G.remap) remapDomains();
+  if (mixedDomains([regionIdx], previous).size) throw new Error('fluids.adoptRegion: coarse cell overlaps another domain; align region boundaries to the coarse grid');
   for (const d of D) if (d && d.regions.includes(regionIdx)) release(d.idx);
   const d = newDomain(r.id || 'region' + regionIdx, [regionIdx], {profile: opts.profile || MODES[mode]?.profile, mode, closed: opts.closed, noCurrents: opts.legacyCurrents !== true});
   if (!d.cellsArr.length) { release(d.idx); return null; }
@@ -592,8 +626,11 @@ const PATHS = {
 };
 function setPath(d, name, o = {}) {
   if (typeof d === 'number') d = D[d]; if (!d) return null;
-  const path = typeof name === 'string' ? PATHS[name] : name; if (!path) return null;
+  const input = typeof name === 'string' ? PATHS[name] : name; if (!input) return null;
+  if (!Array.isArray(input.pts) || input.pts.length > 64 || input.pts.some(p => !p || !Number.isFinite(p.dur) || p.dur < .01 || !Number.isFinite(p.T) || (p.P != null && !Number.isFinite(p.P)))) throw new Error('fluids.setPath: finite T/P and duration >= .01 required (max 64 segments)');
+  const path = {...input, pts: input.pts.map(p => ({...p}))};
   const zone = o.zone || null;
+  if (zone && (![zone.cx, zone.cy, zone.r].every(Number.isFinite) || zone.r <= 0)) throw new Error('fluids.setPath: positive finite zone radius required');
   const inZone = (cx, cy) => { if (!zone) return 1; const dx = (cx + .5) * CS - zone.cx, dy = (cy + .5) * CS - zone.cy; return Math.exp(-(dx * dx + dy * dy) / (zone.r * zone.r)); };
   d.machine = {name: typeof name === 'string' ? name : 'custom', path, t: 0, seg: 0, T0: d.Tm ?? .5, P0: null, Tt: d.Tm ?? .5, Pt: null, c: 1,
     energyBudget: o.energyBudget ?? 6e5, compressBudget: o.compressBudget ?? 400, compressUsed: 0, zone, inZone, stage: 'start', reflux: !!path.reflux};
@@ -636,6 +673,7 @@ function machineInfo(d) {
 }
 // Paint a local thermal perturbation (budgeted). dT > 0 heats, < 0 cools.
 function perturb(x, y, r = 10, dT = .08) {
+  if (![x,y,r,dT].every(Number.isFinite) || r <= 0) return 0;
   const cx0 = Math.max(0, Math.floor((x - r) / CS)), cx1 = Math.min(fw - 1, Math.floor((x + r) / CS)), cy0 = Math.max(0, Math.floor((y - r) / CS)), cy1 = Math.min(fh - 1, Math.floor((y + r) / CS));
   let e = 0;
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
@@ -865,6 +903,19 @@ function drawPanel(ctx, dpr) {
 // ---------- legacy integration: closed-loop guards ----------
 // Closed domains refuse legacy trickle/rain/evaporation writes (counted as `refused`), and actor drinking inside them is
 // recorded as `carried` mass. Legacy behaviour is untouched when no domain is adopted.
+function permitsSwap(a, b) {
+  if (!G.on || (world[a] !== WATER && world[b] !== WATER)) return true;
+  if (envProt[a] || envProt[b]) return false;
+  const da = memberDom(a), db = memberDom(b);
+  if (da === db || !(D[da]?.closed || D[db]?.closed)) return true;
+  if (D[da]?.closed) D[da].lg.refused++;
+  if (D[db]?.closed) D[db].lg.refused++;
+  return false;
+}
+const baseSwap = swap;
+swap = function(a,b) { if (permitsSwap(a,b)) return baseSwap(a,b); };
+const baseCrSwap = crSwapGrain;
+crSwapGrain = function(a,b) { if (permitsSwap(a,b)) return baseCrSwap(a,b); };
 const baseSet = set;
 set = function (x, y, t, g) {
   if (G.on && G.inStep && x >= 0 && x < W && y >= 0 && y < H) {
@@ -874,7 +925,7 @@ set = function (x, y, t, g) {
       if (t === WATER && cur !== WATER) { d.lg.refused++; return; }
       if (cur === WATER && t !== WATER) {
         if (G.inDrink) { d.lg.carried++; d.drunk++; }
-        else if (t === EMPTY) { d.lg.refused++; return; }
+        else { d.lg.refused++; return; }
       }
     }
   }
