@@ -144,7 +144,7 @@ SC.define({
       c.tunnel([[nx, ny - ry], [nx - 2, bedTop]], 2);
       for (let k = 0; k < 5; k++) c.ellipse((C.x0 + (C.x1 - C.x0) * (.15 + .7 * rng.float())) / (W - 1), (bedTop + (C.y1 - bedTop) * (.3 + .6 * rng.float())) / (H - 1), .006, .006, ROCK, 'mineral', {feature: true, only: tt => tt === ROCK});
       C.nest = [nx, ny]; C.bedTop = bedTop;
-      if (ENV.modules.dry?.populate) { try { ENV.modules.dry.populate(c, C.idx, {mode: 'specimen-chamber', nest: C.nest}); } catch (e) { c.warn('dry.populate failed: ' + e.message); } }
+      // Stage only writes to c.layers. The dry solver is adopted after commit.
     }
     // D: sealed thermal/phase lab — water + headspace, heater plate, condenser coil
     const D = byId('chamber-d');
@@ -244,14 +244,11 @@ SC.define({
       {id: 'colony-2', u: .52, v: .72, crew: ['quasarmole', 'quasarmole', 'orbitgrub', 'quasarmole', 'orbitgrub']},
       {id: 'colony-3', u: .85, v: .62, crew: ['ionbadger', 'orbitgrub', 'ionbadger', 'orbitgrub', 'quasarmole']},
     ];
-    const dry = ENV.modules.dry;
     for (const col of colonies) {
       const nx = c.X(col.u), ny = c.Y(col.v), rx = Math.max(9, Math.round(W * .03)), ry = Math.max(6, Math.round(H * .028));
       const idx = c.region({id: col.id, name: 'Colony ' + col.id.slice(-1), kind: 'colony', bbox: [col.u - .09, col.v - .14, col.u + .09, col.v + .1], extra: {catchment: 'tunnel-catchment'}, policy: {dry: true, liquidAllowed: false}}, false);
       col.idx = idx; col.nest = [nx, ny];
-      let delegated = false;
-      if (dry?.populate) { try { delegated = !!dry.populate(c, idx, {nest: [nx, ny], radius: [rx, ry], species: col.crew}); } catch (e) { c.warn('dry.populate failed: ' + e.message); } }
-      if (!delegated) {
+      { // Authored geometry is staged independently of the live dry solver.
         c.ellipse(col.u, col.v, rx / W, ry / H, EMPTY, 0, {jag: .3, region: idx});
         // nest lining (fictional resin) — persistent architecture
         for (let y = ny - ry - 2; y <= ny + ry + 2; y++) for (let x = nx - rx - 2; x <= nx + rx + 2; x++) {

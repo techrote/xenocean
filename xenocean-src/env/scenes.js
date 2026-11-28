@@ -681,30 +681,53 @@ function clearLive() {
   ENV.modules.eras?.cancelAll?.();
 }
 function snapshot() {
-  if (!N || N > 600000) return null;
+  if (!N) return null;
   return {W, H, scene: ENV.scene, seed: ENV.seed, policy: {...ENV.policy}, regions: ENV.regions.map(r => ({...r, policy: {...r.policy}})),
-    layers: cellLayers().map(a => a.slice()), P: {...P}, subDef: envSubDef.slice(), actors: crActors.slice(), plants: plantInst.slice(), simTime: ENV.simTime, tick: ENV.tick, lastLoad};
+    layers: cellLayers().map(a => a.slice()), P: {...P}, subDef: envSubDef.slice(), actors: crActors.map(a => ({...a, ...(a.dr ? {dr: {...a.dr, inv: a.dr.inv?.slice() || []}} : {})})), plants: plantInst.slice(), simTime: ENV.simTime, tick: ENV.tick, lastLoad, lastOverride, backdrop: backdrop?.slice() || null, backdropCursor, ledger: [...ENV.ledger].map(([k,v]) => [k,{total:v.total,byCause:{...v.byCause}}]), frame, score, rainTicks, coolantStock, coolantDrinkPending, coolantDrinkRate, burnActive: burnActive.slice(), burnOwner: burnOwner.slice(), burnMaterial: burnMaterial.slice(), burnFireCount, seen: [...crSeen], crEra};
 }
+// Restore the core checkpoint without pretending that destroyed specialist state is restored.
+// Specialist systems do not yet implement transactional snapshot/restore; hold a restored
+// specialist scene paused and require an explicit rebuild before continuing its dynamics.
+function restoreCore(c) {
+  ENV.emit('sceneUnload', ENV.scene);
+  if (c.W !== W || c.H !== H) allocate(c.W, c.H);
+  clearLive();
+  applyResolved(Object.fromEntries(Object.entries(c.P).filter(([k]) => PARAM_BY_KEY[k])), c.P.lookName, 'override');
+  syncGravity();
+  cellLayers().forEach((dst, j) => dst.set(c.layers[j]));
+  envSubDef.set(c.subDef);
+  ENV.scene = c.scene; ENV.seed = c.seed; ENV.policy = c.policy; ENV.regions = c.regions;
+  ENV.simTime = c.simTime; ENV.tick = c.tick; ENV.ledger.clear();
+  for (const [k,v] of c.ledger) ENV.ledger.set(k,v);
+  crActors.push(...c.actors); plantInst.push(...c.plants); lastLoad = c.lastLoad; lastOverride = c.lastOverride;
+  backdrop = c.backdrop; backdropCursor = c.backdropCursor;
+  frame = c.frame; score = c.score; rainTicks = c.rainTicks; coolantStock = c.coolantStock;
+  coolantDrinkPending = c.coolantDrinkPending; coolantDrinkRate = c.coolantDrinkRate;
+  burnActive.push(...c.burnActive); burnOwner.push(...c.burnOwner); burnMaterial.push(...c.burnMaterial); burnFireCount = c.burnFireCount;
+  for (const k of c.seen) crSeen.add(k);
+  crEra = c.crEra;
+  const specialistStateLost = !!c.scene && ['fields','devices','ecology','eras','fluids','dry','aquatic','facility'].some(k => ENV.modules[k]);
+  if (specialistStateLost) {
+    // Old actor dry attachments reference a destroyed graph. Never resume them implicitly.
+    for (const actor of crActors) delete actor.dr;
+  }
+  ENV.modules.ecology?.refresh?.();
+  return !specialistStateLost;
+}
+function syncPauseButton() { const button = document.getElementById('pause'); if (button) button.textContent = paused ? '▶ Unpause' : 'Ⅱ Pause'; }
 function undo() {
-  const c = checkpoint; if (!c) return {ok: false, error: 'no checkpoint'};
+  const c = checkpoint; if (!c) return {ok:false,error:'no checkpoint'};
   const was = paused; paused = true;
   try {
-    ENV.emit('sceneUnload', ENV.scene);
-    if (c.W !== W || c.H !== H) allocate(c.W, c.H);
-    clearLive();
-    cellLayers().forEach((dst, j) => dst.set(c.layers[j]));
-    envSubDef.set(c.subDef);
-    applyResolved(Object.fromEntries(Object.entries(c.P).filter(([k]) => PARAM_BY_KEY[k] && !GRID_KEYS.has(k))), c.P.lookName, 'override');
-    syncGravity();
-    ENV.scene = c.scene; ENV.seed = c.seed; ENV.policy = c.policy; ENV.regions = c.regions; ENV.simTime = c.simTime; ENV.tick = c.tick;
-    crActors.push(...c.actors); plantInst.push(...c.plants); lastLoad = c.lastLoad;
+    const complete = restoreCore(c);
     checkpoint = null;
-    if (ENV.scene) ENV.emit('sceneLoaded', ENV.scene); else ENV.emit('reset');
-  } finally { paused = was; }
-  try { render(); } catch (e) {}
-  toast('Restored the world from before the last scene load.');
-  ui?.refresh?.();
-  return {ok: true};
+    paused = complete ? was : true;
+    syncPauseButton();
+    try { render(); } catch (e) {}
+    ui?.refresh?.();
+    toast(complete ? 'Restored the world from before the last scene load.' : 'Core world restored; specialist state needs scene rebuild.');
+    return {ok:complete,restoredCore:true,needsRebuild:!complete,error:complete ? undefined : 'Specialist state requires a scene rebuild'};
+  } catch (e) { paused = true; syncPauseButton(); return {ok:false,error:'restore failed: '+e.message}; }
 }
 
 // ---------- the loader ----------
@@ -747,11 +770,14 @@ function load(id, opts = {}) {
   try { ctx = stage(def, seed, grid); }
   catch (e) { console.error('scene stage failed', e); return {ok: false, error: 'build failed: ' + e.message}; }
   const tStage = performance.now();
-  // ---- commit (atomic from here; paused) ----
+  // A rollback checkpoint is mandatory even when the caller opts out of user Undo.
+  let rollback;
+  try { rollback = snapshot(); if (!rollback) throw new Error('checkpoint unavailable'); }
+  catch (e) { return {ok:false,error:'checkpoint failed: '+e.message}; }
+  const previousCheckpoint = checkpoint;
   const was = paused; paused = true;
   try {
-    if (opts.checkpoint !== false) checkpoint = snapshot();
-    ENV.emit('sceneUnload', ENV.scene);
+    ENV.emitStrict('sceneUnload', ENV.scene);
     applyResolved(res.values, keepParams ? P.lookName : def.look, locks);
     const [w, h] = ctx.W === W && ctx.H === H ? [W, H] : [ctx.W, ctx.H];
     if (w !== W || h !== H) allocate(w, h);
@@ -783,17 +809,24 @@ function load(id, opts = {}) {
       placedActors.push({id: d.id, ok});
     }
     ctx.live = true; ctx.liveLayers = {world, envSub, envProt, envRegion, wet, sun, gene};
-    for (const fn of ctx.afterFns) { try { fn(ctx); } catch (e) { console.error('scene after() failed', e); } }
-    ENV.emit('sceneBuild', ctx);
+    ENV.emitStrict('sceneBuild', ctx);
+    for (const fn of ctx.afterFns) fn(ctx);
     ENV.recountRegions();
     lastLoad = {id: def.id, seed, W, H, ms: 0, stageMs: tStage - t0, stats: ctx.stats, notices: ctx.notices, warnings: ctx.warnings, conflicts, actors: placedActors, feature: L.feature, override, layout: ctx.layout || null};
-    ENV.emit('sceneLoaded', def);
+    ENV.emitStrict('sceneLoaded', def);
   } catch (e) {
-    console.error('scene commit failed', e);
-    paused = was;
-    return {ok: false, error: 'commit failed: ' + e.message};
+    let restored = false, complete = false, rollbackError = null;
+    try { complete = restoreCore(rollback); restored = true; } catch (r) { rollbackError = r.message; }
+    checkpoint = restored ? previousCheckpoint : rollback;
+    paused = restored && complete ? was : true;
+    syncPauseButton();
+    try { render(); } catch (r) {}
+    ui?.refresh?.();
+    return {ok:false,error:'commit failed: '+e.message,restoredCore:restored,needsRebuild:!complete,rollbackError};
   }
+  checkpoint = opts.checkpoint === false ? previousCheckpoint : rollback;
   paused = was;
+  syncPauseButton();
   lastOverride = override;
   lastLoad.ms = performance.now() - t0;
   lastLoad.liveActors = crActors.filter(c => !c.dead).length;
@@ -917,7 +950,7 @@ setup = function () {
     const s = readStoreS();
     for (const raw of Object.values(plain(s.user) ? s.user : {})) importScene(raw, {save: false});
     const q = parseURL();
-    if (q && q.id !== 'factory') { const r = load(q.id, {seed: q.seed, checkpoint: false}); if (r.ok) return; }
+    if (q && q.id !== 'factory') { const r = load(q.id, {seed: q.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
   }
   return prevSetup();
 };

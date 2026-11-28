@@ -35,6 +35,8 @@ const ENV = (() => {
       try { fn(...args); } catch (e) { if (!E._warned?.has(fn)) { (E._warned ??= new Set()).add(fn); console.error('ENV ' + evt + ' handler failed', e); } }
     }
   };
+  // Transactional lifecycle callers need failures to propagate, unlike frame hooks.
+  E.emitStrict = (evt, ...args) => { for (const {fn} of [...(listeners.get(evt) || [])]) fn(...args); };
   E.register = (name, api) => { E.modules[name] = api; return api; };
 
   // ---------- seeded randomness ----------
@@ -71,7 +73,7 @@ const ENV = (() => {
       grain: desc.grain ?? .12, emissive: desc.emissive || 0, tags: new Set(desc.tags || []), ...desc});
     E.SUB[key.toUpperCase()] = id; return id;
   };
-  E.subHas = (id, tag) => !!E.substances[id]?.tags.has(tag);
+  E.subHas = (id, tag) => !!(E.substances[id]?.tags?.has?.(tag) ?? E.substances[id]?.tags?.includes?.(tag));
   // Shared baseline substances (modules may add more).
   const S = (k, d) => E.defineSubstance(k, d);
   S('ice', {name: 'water ice', type: ROCK, rgb: [168, 214, 232], tags: ['ice', 'solid', 'meltable'], grain: .08});
