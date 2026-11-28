@@ -730,14 +730,15 @@ function dryTick(c) {
     d.rescue = true;
     const soft = d.cap + s.area;
     d.work += d.power * DP.digRate * .07;
-    for (let y = y0; y < y0 + s.h && d.work > 0; y++) for (let x = x0; x < x0 + s.w && d.work > 0; x++) {
+    rescueScan: for (let y = y0; y < y0 + s.h && d.work > 0; y++) for (let x = x0; x < x0 + s.w && d.work > 0; x++) {
       if (!inb(x, y)) continue; const i = ix(x, y); if (!isSolid(world[i])) continue; const k = costOf(i);
       if (k < 0 || d.inv.length >= soft) {
         // hard material or full: bounded local repair (nearest free pose within 3 cells)
-        const p = findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.work = 0; return; }
-        d.work = 0; break;
+        const p = findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.rescueCount = 0; d.work = 0; return; }
+        d.work = 0; break rescueScan;
       }
-      if (d.work < k) { d.work = -0.0001; break; }
+      // Retain accumulated work until the next tick can afford this grain.
+      if (d.work < k) break rescueScan;
       d.work -= k; d.inv.push(excavateCell(i));
     }
     if (d.work < 0) d.work = 0;
