@@ -1044,6 +1044,7 @@ let envSub=new Uint8Array(0),envProt=new Uint8Array(0),envRegion=new Uint8Array(
 const envSubDef=new Uint8Array(32); // default substance per material type for the active scene
 let envEco=null; /*ENV-HOOK(ecology)*/ // Scene-only decisions inside closure-private loops.
 let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null;
+const envNoCurrent=new Uint8Array(256); /*ENV-HOOK(fluids): region index -> 1 = legacy plasma currents do not act on loose cells there (sealed fluid domains)*/
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
 let pbrGL=null,pbrState=null,pbrFailed=false,pbrLost=false,pbrNotified=false;
@@ -3129,7 +3130,7 @@ function step(){
       const {gx,gy}=gravityAxes[gravityField[i]],normal=gx?vx:vy,tangent=gx?vy:vx;
       const ns=gx||gy,ts=gy||-gx; // component signs in the (tangent,normal) frame
       let follow=0;
-      if(currentsActive){
+      if(currentsActive&&!envNoCurrent[envRegion[i]]){ /*ENV-HOOK(fluids)*/
         // Ocean currents: rotated gradient of the plasma field, so flow runs along the visible bands.
         // Sediment is only stirred within 16 rows of the seafloor surface.
         const surfaceOffset=gy>0?currentFloorY-y:(gx?(gx>0?W-1-x:x):y)+1-Math.round(P.seafloorDepth*.5);
