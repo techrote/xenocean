@@ -225,7 +225,9 @@ eco.dryCompile = i => {
   const prof = genomeProf[gene[i]];
   if (prof && !prof.dry) return false;   // wet-adapted genomes stay dormant (seed bank) in dry habitat
   const x = i % W, y = (i / W) | 0;
-  return ENV.hashSeed(ENV.seed, 'dry-compile', ENV.tick, i) / 4294967296 < .35 * eco.sample('resource', x, y);
+  let h = ENV.hashSeed(ENV.seed, ':dry-compile:', ENV.tick, ':', i);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296 < .35 * eco.sample('resource', x, y);
 };
 let compileCursor = 0;
 function dryCompileTick() {
