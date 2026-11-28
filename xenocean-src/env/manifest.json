@@ -1,0 +1,22 @@
+{
+  "comment": "Inline order matters: env-core first (bare). Owners in ARCHITECTURE.md. optional=true lets a module be absent during development.",
+  "modules": [
+    {"file": "env-core.js", "bare": true},
+    {"file": "render-base.js", "optional": true},
+    {"file": "fields.js", "optional": true},
+    {"file": "devices.js", "optional": true},
+    {"file": "ecology.js", "optional": true},
+    {"file": "eras.js", "optional": true},
+    {"file": "fluids.js", "optional": true},
+    {"file": "dry.js", "optional": true},
+    {"file": "aquatic.js", "optional": true},
+    {"file": "optics.js", "optional": true},
+    {"file": "facility.js", "optional": true},
+    {"file": "scenes.js", "optional": true},
+    {"file": "scenes-local.js", "optional": true},
+    {"file": "scenes-exo.js", "optional": true},
+    {"file": "scenes-lua.js", "optional": true},
+    {"file": "scene-ui.js", "optional": true},
+    {"file": "env-ui.js", "optional": true}
+  ]
+}
