@@ -139,7 +139,7 @@ const ENV = (() => {
   // step(): pre/post environment hooks with measured cost.
   const baseStep = step;
   step = function () {
-    if (paused) return;
+    if (paused || E.recoveryRequired) return;
     const t0 = performance.now(), dt = 1 / Math.max(1, P.simHz);
     E.simTime += dt; E.tick++;
     E.emit('preStep', dt);
@@ -157,7 +157,7 @@ const ENV = (() => {
   const baseSetup = setup;
   E.legacySetup = () => {
     E.emit('sceneUnload', E.scene);
-    E.scene = null; E.policy = {}; envSubDef.fill(0); envSub.fill(0); envProt.fill(0); envRegion.fill(0);
+    E.recoveryRequired = false; E.scene = null; E.policy = {}; envSubDef.fill(0); envSub.fill(0); envProt.fill(0); envRegion.fill(0);
     E.resetRegions(); E.ledger.clear(); E.simTime = 0; E.tick = 0;
     baseSetup();
     E.emit('reset');

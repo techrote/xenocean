@@ -712,6 +712,7 @@ function restoreCore(c) {
     for (const actor of crActors) delete actor.dr;
   }
   ENV.modules.ecology?.refresh?.();
+  ENV.recoveryRequired = specialistStateLost;
   return !specialistStateLost;
 }
 function syncPauseButton() { const button = document.getElementById('pause'); if (button) button.textContent = paused ? '▶ Unpause' : 'Ⅱ Pause'; }
@@ -727,7 +728,7 @@ function undo() {
     ui?.refresh?.();
     toast(complete ? 'Restored the world from before the last scene load.' : 'Core world restored; specialist state needs scene rebuild.');
     return {ok:complete,restoredCore:true,needsRebuild:!complete,error:complete ? undefined : 'Specialist state requires a scene rebuild'};
-  } catch (e) { paused = true; syncPauseButton(); return {ok:false,error:'restore failed: '+e.message}; }
+  } catch (e) { ENV.recoveryRequired = true; paused = true; syncPauseButton(); return {ok:false,error:'restore failed: '+e.message}; }
 }
 
 // ---------- the loader ----------
@@ -817,6 +818,7 @@ function load(id, opts = {}) {
   } catch (e) {
     let restored = false, complete = false, rollbackError = null;
     try { complete = restoreCore(rollback); restored = true; } catch (r) { rollbackError = r.message; }
+    ENV.recoveryRequired = !complete;
     checkpoint = restored ? previousCheckpoint : rollback;
     paused = restored && complete ? was : true;
     syncPauseButton();
@@ -824,6 +826,7 @@ function load(id, opts = {}) {
     ui?.refresh?.();
     return {ok:false,error:'commit failed: '+e.message,restoredCore:restored,needsRebuild:!complete,rollbackError};
   }
+  ENV.recoveryRequired = false;
   checkpoint = opts.checkpoint === false ? previousCheckpoint : rollback;
   paused = was;
   syncPauseButton();
