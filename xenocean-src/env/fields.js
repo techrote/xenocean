@@ -234,15 +234,15 @@ function elapsed(name, interval) {
 }
 
 // ---------- light ----------
-function lightRun() {
+function* lightJob() {
   const fw = F.fw, fh = F.fh, cs = F.cs, out = layers.get('light').arr, cfg = lightCfg, K = {...DEF_LIGHT.k, ...(cfg.k || {})};
   // occluders (shutters) → extra extinction per coarse cell
-  occl.fill(0);
+  for (let cy = 0; cy < fh; cy++) { yield fw; occl.fill(0, cy * fw, (cy + 1) * fw); }
   for (const e of emitters.values()) {
     if (e.kind !== 'occluder' || !(e.opacity > 0)) continue;
     const op = Math.min(.995, e.opacity), ext = -Math.log(1 - op);
     const x0 = Math.max(0, Math.floor(e.x0 / cs)), x1 = Math.min(fw - 1, Math.floor(e.x1 / cs)), y0 = Math.max(0, Math.floor(e.y0 / cs)), y1 = Math.min(fh - 1, Math.floor(e.y1 / cs));
-    for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) occl[cx + cy * fw] += ext;
+    for (let cy = y0; cy <= y1; cy++) { yield x1 - x0 + 1; for (let cx = x0; cx <= x1; cx++) occl[cx + cy * fw] += ext; }
   }
   const ext = c => ((1 - mSolid[c] - mLiq[c]) * K.empty + mLiq[c] * K.water + mIce[c] * K.ice + (mSolid[c] - mIce[c]) * K.solid) * cs + occl[c];
   const I0 = cfg.mode === 'none' ? 0 : (cfg.intensity ?? 1), amb = cfg.ambient ?? .02;
@@ -256,11 +256,13 @@ function lightRun() {
   if (cfg.mode === 'side') {
     const fromLeft = (cfg.dir || 'left') === 'left';
     for (let cy = 0; cy < fh; cy++) {
+      yield fw;
       let L = I0;
       for (let s = 0; s < fw; s++) { const cx = fromLeft ? s : fw - 1 - s, c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
     }
   } else {
     for (let cx = 0; cx < fw; cx++) {
+      yield fh;
       let L = I0 * gate(cx);
       for (let cy = 0; cy < fh; cy++) { const c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
     }
@@ -268,11 +270,13 @@ function lightRun() {
   // lamps: radial cone with straight-line occlusion through the coarse grid
   for (const e of emitters.values()) {
     if (e.kind !== 'light' || !e.on || !(e.intensity > 0)) continue;
-    const rr = e.r / cs, gx = (e.x + .5) / cs - .5, gy = (e.y + .5) / cs - .5;
+    const rr = Math.max(.01, finite(e.r / cs, .01)), gx = (e.x + .5) / cs - .5, gy = (e.y + .5) / cs - .5;
     const x0 = Math.max(0, Math.floor(gx - rr)), x1 = Math.min(fw - 1, Math.ceil(gx + rr)), y0 = Math.max(0, Math.floor(gy - rr)), y1 = Math.min(fh - 1, Math.ceil(gy + rr));
     const ca = Math.cos(e.angle ?? Math.PI / 2), sa = Math.sin(e.angle ?? Math.PI / 2), cosCone = Math.cos(e.cone ?? Math.PI);
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
-      const dx = cx - gx, dy = cy - gy, d = Math.hypot(dx, dy); if (d > rr) continue;
+      const dx = cx - gx, dy = cy - gy, d = Math.hypot(dx, dy);
+      yield 1 + (d <= rr ? Math.floor(d) : 0);
+      if (d > rr) continue;
       const c = cx + cy * fw;
       if (!regionAllowed(e.region ?? -1, false, mRegion[c])) continue;
       let w = 1 - d / rr;
@@ -286,12 +290,13 @@ function lightRun() {
 }
 
 // ---------- flow: buoyancy vorticity → stream function → divergence-free velocity ----------
-function flowRun() {
+function* flowJob() {
   const fw = F.fw, fh = F.fh, T = layers.get('temp').arr, U = layers.get('flowX').arr, V = layers.get('flowY').arr, cfg = flowCfg;
   const now = ENV.simTime, last = lastTick.__flow ?? (now - F.intervals.flow / Math.max(1, P.simHz)), dt = Math.min(.5, Math.max(0, now - last));
   lastTick.__flow = now;
   const damp = Math.exp(-cfg.damp * dt), beta = cfg.beta;
   for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
+    if (cx === 0) yield fw;
     const c = cx + cy * fw;
     if (mOpen[c] < .35 || mSolid[c] > .65) { omega[c] = 0; continue; }
     const tl = cx > 0 && mOpen[c - 1] >= .35 ? T[c - 1] : T[c], tr = cx < fw - 1 && mOpen[c + 1] >= .35 ? T[c + 1] : T[c];
@@ -307,26 +312,29 @@ function flowRun() {
   for (const v of vort) {
     const s = (v.strength ?? .5) * (v.period ? Math.sin(2 * Math.PI * (ENV.simTime / v.period + (v.phase || 0))) : 1) * (v.scale ?? 1);
     if (!s) continue;
-    const rr = v.r / F.cs, gx = (v.x + .5) / F.cs - .5, gy = (v.y + .5) / F.cs - .5;
+    const rr = Math.max(.01, finite(v.r / F.cs, .01)), gx = (v.x + .5) / F.cs - .5, gy = (v.y + .5) / F.cs - .5;
     for (let cy = Math.max(0, Math.floor(gy - rr)); cy <= Math.min(fh - 1, Math.ceil(gy + rr)); cy++)
       for (let cx = Math.max(0, Math.floor(gx - rr)); cx <= Math.min(fw - 1, Math.ceil(gx + rr)); cx++) {
+        yield 1;
         const d = Math.hypot(cx - gx, cy - gy); if (d > rr) continue;
         const c = cx + cy * fw; if (mOpen[c] < .35) continue;
         omega[c] += s * dt * (1 - d / rr) * .3;
       }
   }
-  for (let c = 0; c < omega.length; c++) { const o = omega[c]; omega[c] = o !== o ? 0 : o > 4 ? 4 : o < -4 ? -4 : o; }
+  for (let c = 0; c < omega.length; c++) { if (c % fw === 0) yield Math.min(fw, omega.length - c); const o = omega[c]; omega[c] = o !== o ? 0 : o > 4 ? 4 : o < -4 ? -4 : o; }
   // Gauss–Seidel relaxation of ∇²ψ = −ω, ψ = 0 on walls/solids (warm-started from previous solve)
   for (let it = 0; it < cfg.iters; it++) {
     for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
+    if (cx === 0) yield fw;
       const c = cx + cy * fw;
       if (cx === 0 || cy === 0 || cx === fw - 1 || cy === fh - 1 || mOpen[c] < .35) { psi[c] = 0; continue; }
       psi[c] = .25 * (psi[c - 1] + psi[c + 1] + psi[c - fw] + psi[c + fw] + omega[c]);
     }
   }
   const g = cfg.gain, vmax = cfg.vmax; let maxS = 0;
-  for (let c = 0; c < U.length; c++) { U[c] = 0; V[c] = 0; }
+  for (let c = 0; c < U.length; c++) { if (c % fw === 0) yield Math.min(fw, U.length - c); U[c] = 0; V[c] = 0; }
   for (let cy = 1; cy < fh - 1; cy++) for (let cx = 1; cx < fw - 1; cx++) {
+    if (cx === 1) yield fw;
     const c = cx + cy * fw; if (mOpen[c] < .35) continue;
     let u = g * .5 * (psi[c + fw] - psi[c - fw]), v = -g * .5 * (psi[c + 1] - psi[c - 1]);
     U[c] = u; V[c] = v;
@@ -334,9 +342,10 @@ function flowRun() {
   // jets (vents, pump outlets): direct, bounded forcing
   for (const e of emitters.values()) {
     if (e.kind !== 'jet' || !e.on || !(e.scale > 0)) continue;
-    const rr = e.r / F.cs, gx = (e.x + .5) / F.cs - .5, gy = (e.y + .5) / F.cs - .5;
+    const rr = Math.max(.01, finite(e.r / F.cs, .01)), gx = (e.x + .5) / F.cs - .5, gy = (e.y + .5) / F.cs - .5;
     for (let cy = Math.max(0, Math.floor(gy - rr)); cy <= Math.min(fh - 1, Math.ceil(gy + rr)); cy++)
       for (let cx = Math.max(0, Math.floor(gx - rr)); cx <= Math.min(fw - 1, Math.ceil(gx + rr)); cx++) {
+        yield 1;
         const d = Math.hypot(cx - gx, cy - gy); if (d > rr) continue;
         const c = cx + cy * fw; if (mOpen[c] < .35) continue;
         if (!regionAllowed(e.region ?? -1, false, mRegion[c])) continue;
@@ -344,12 +353,17 @@ function flowRun() {
       }
   }
   for (let c = 0; c < U.length; c++) {
+    if (c % fw === 0) yield Math.min(fw, U.length - c);
     let u = U[c], v = V[c]; if (u !== u || v !== v) { u = v = 0; }
     const s = Math.hypot(u, v); if (s > vmax) { u *= vmax / s; v *= vmax / s; }
     U[c] = u; V[c] = v; if (s > maxS) maxS = s;
   }
   F.stats.maxSpeed = Math.min(vmax, maxS); F.stats.flowRuns++;
 }
+
+// Scene initialization is synchronous; steady-state work uses the budgeted generators.
+function lightRun() { for (const cost of lightJob()) {} }
+function flowRun() { for (const cost of flowJob()) {} }
 
 // ---------- scheduler (postStep) ----------
 function jobList() { return [...order, 'light', 'flow']; }
@@ -364,11 +378,8 @@ function tickFields() {
       const iv = name === 'light' ? F.intervals.light : name === 'flow' ? F.intervals.flow : F.intervals.field;
       const key = '__t_' + name;
       if (lastTick[key] !== undefined && tick - lastTick[key] < iv) { jobIdx++; continue; }
-      if ((name === 'light' || name === 'flow') && budget < F.workCap && budget < n * (name === 'flow' ? 4 : 2)) break;
       lastTick[key] = tick;
-      if (name === 'light') { lightRun(); budget -= n * 2; jobIdx++; F.stats.jobs++; continue; }
-      if (name === 'flow') { flowRun(); budget -= n * (2 + flowCfg.iters); jobIdx++; F.stats.jobs++; continue; }
-      const iter = fieldJob(name);
+      const iter = name === 'light' ? lightJob() : name === 'flow' ? flowJob() : fieldJob(name);
       job = {iter, next: iter.next()}; F.stats.jobs++;
     }
     // The generator yields the cost BEFORE touching a row. Retain the pending
@@ -484,10 +495,13 @@ function resetState() {
 function configure(env = {}) {
   resetState();
   if (env.fields) for (const [k, d] of Object.entries(env.fields)) define(k, d);
-  if (env.ambient) for (const [k, v] of Object.entries(env.ambient)) { const L = layers.get(k); if (L) { L.def.ambient = v; L.def.init = v; L.arr.fill(v); } }
+  if (env.ambient) for (const [k, v] of Object.entries(env.ambient)) { const L = layers.get(k); if (L) { const safe = bound(v, L.def.min, L.def.max, L.def.ambient); L.def.ambient = safe; L.def.init = safe; L.arr.fill(safe); } }
   if (env.light) lightCfg = {...DEF_LIGHT, ...env.light, k: {...DEF_LIGHT.k, ...(env.light.k || {})}};
   if (env.flowParams) Object.assign(flowCfg, env.flowParams);
-  if (env.circulation) flowCfg.circulation = env.circulation;
+  for (const [k, lo, hi] of [['beta',0,10],['damp',0,10],['iters',1,24],['gain',0,4],['vmax',0,1],['critter',0,4],['speedK',0,8],['follow',0,60]]) flowCfg[k] = bound(flowCfg[k], lo, hi, DEF_FLOW[k]);
+  flowCfg.iters = Math.round(flowCfg.iters);
+  const circ = env.circulation ?? flowCfg.circulation;
+  flowCfg.circulation = Array.isArray(circ) ? circ.slice(0,32).filter(v => v && Number.isFinite(v.x) && Number.isFinite(v.y)).map(v => ({x:bound(v.x,0,1),y:bound(v.y,0,1),r:bound(v.r,.001,2,.2),strength:bound(v.strength,-4,4,.5),period:bound(v.period,0,10000,0),phase:bound(v.phase,-100,100,0)})) : [];
   F.physical = env.flow === 'physical';
   for (const s of env.sources || []) addSource(s);
 }

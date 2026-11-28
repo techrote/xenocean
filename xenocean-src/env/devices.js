@@ -176,8 +176,8 @@ const types = {
   sluice: {
     defaults: {len: .2, orient: 'v', travel: .08, sub: 'metal'},
     init(d) {
-      d.cells = []; const x0 = cxOf(d), y0 = cyOf(d), n = Math.max(2, Math.round(d.len * (d.orient === 'v' ? H : W)));
-      for (let k = 0; k < n; k++) { const x = d.orient === 'v' ? x0 : x0 + k, y = d.orient === 'v' ? y0 + k : y0; if (x < W && y < H) d.cells.push(x + y * W); }
+      d.cells = []; d.owned = new Set(); const x0 = cxOf(d), y0 = cyOf(d), n = Math.max(2, Math.round(d.len * (d.orient === 'v' ? H : W)));
+      for (let k = 0; k < n; k++) { const x = d.orient === 'v' ? x0 : x0 + k, y = d.orient === 'v' ? y0 + k : y0; if (x >= 0 && y >= 0 && x < W && y < H && !envProt[x+y*W] && world[x+y*W] === EMPTY) d.cells.push(x + y * W); }
       d.cells.reverse(); // bottom/far end first: the gate lifts from its bottom edge
       d.present = 0; d.stock = 0; d.pos = 1; d.jam = 0; d.tAcc = 0;
       for (const i of d.cells) if (world[i] === EMPTY && allowedGate(d, i)) { gateSet(d, i, true); d.present++; ENV.account('structure', 1, 'sluice build:' + d.id); }
@@ -187,13 +187,13 @@ const types = {
       if (d.tAcc < d.travel) return; d.tAcc = 0;
       const n = d.cells.length;
       if (want === 0 && d.present > 0) { // open: retract lowest present cell into the housing
-        const i = d.cells.find(c => world[c] === ROCK && envSub[c] === ENV.SUB[d.sub.toUpperCase()]);
+        const i = d.cells.find(c => d.owned.has(c) && envProt[c] && world[c] === ROCK && envSub[c] === ENV.SUB[d.sub.toUpperCase()]);
         if (i !== undefined) { gateSet(d, i, false); d.present--; d.stock++; }
         d.state = 'opening';
       } else if (want === 1 && d.stock > 0) { // close: extend the gate downward; waits if a cell is occupied
         let k = n - 1; while (k >= 0 && world[d.cells[k]] === ROCK) k--;
         const i = d.cells[k];
-        if (i !== undefined && world[i] === EMPTY) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
+        if (i !== undefined && world[i] === EMPTY && !envProt[i]) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
         else { d.jam++; d.state = 'jammed'; }
       } else d.state = want ? 'closed' : 'open';
       d.pos = n ? d.present / n : 0;
@@ -234,10 +234,10 @@ function shutterRect(d) {
   const cx = cxOf(d), cy = cyOf(d), hw = Math.max(1, d.w * W / 2), hh = Math.max(1, d.h * H / 2);
   return {x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh};
 }
-function allowedGate(d, i) { return !envProt[i] || (world[i] === ROCK && envSub[i] === ENV.SUB[d.sub.toUpperCase()]); }
+function allowedGate(d, i) { return !envProt[i] && world[i] === EMPTY; }
 function gateSet(d, i, solid) {
-  if (solid) { envProt[i] = 0; set(i % W, (i / W) | 0, ROCK); envSub[i] = ENV.SUB[d.sub.toUpperCase()] || 0; envProt[i] = 1; }
-  else { envProt[i] = 0; set(i % W, (i / W) | 0, EMPTY); }
+  if (solid) { envProt[i] = 0; set(i % W, (i / W) | 0, ROCK); envSub[i] = ENV.SUB[d.sub.toUpperCase()] || 0; envProt[i] = 1; d.owned.add(i); }
+  else if (d.owned.has(i) && envProt[i] && world[i] === ROCK && envSub[i] === ENV.SUB[d.sub.toUpperCase()]) { envProt[i] = 0; set(i % W, (i / W) | 0, EMPTY); d.owned.delete(i); }
 }
 function scaffoldPlan(d) {
   // ring + four spokes + hub; deterministic order (hub outward) so growth reads as a lattice
@@ -298,7 +298,7 @@ function lampSun(d) {
 // ---------- registry ----------
 function place(type, o = {}) {
   const T = types[type]; if (!T) throw new Error('unknown device type ' + type);
-  const f = FLD(); if (f && !f.active) f.activate(true, ENV.scene?.env || {});
+  const f = FLD(); if (f && !f.active) { if (!ENV.scene) throw new Error('Place devices only in an active scene or explicit fields dev world'); f.activate(true, ENV.scene.env || {}); }
   const id = o.id || (type + '-' + seq++);
   if (devs.has(id)) remove(id);
   const regionIdx = f ? f.resolveRegion(o.region) : -1;
@@ -320,7 +320,7 @@ function remove(id) {
   const f = FLD();
   for (const k of ['src', 'srcT', 'srcC']) if (d[k]) f?.removeSource(d[k]);
   if (d.em) f?.removeEmitter(d.em);
-  if (d.type === 'sluice') for (const i of d.cells) if (world[i] === ROCK && envProt[i]) { gateSet(d, i, false); ENV.account('structure', -1, 'sluice removed:' + d.id); }
+  if (d.type === 'sluice') for (const i of d.owned) if (world[i] === ROCK && envProt[i] && envSub[i] === ENV.SUB[d.sub.toUpperCase()]) { gateSet(d, i, false); ENV.account('structure', -1, 'sluice removed:' + d.id); }
   devs.delete(id); if (D.selected === id) D.selected = null; return true;
 }
 function clear() { for (const id of [...devs.keys()]) remove(id); }
@@ -359,7 +359,7 @@ ENV.on('postStep', tick, 5);
 ENV.on('sceneBuild', ctx => { clear(); for (const o of ctx?.scene?.env?.devices || []) { try { place(o.type, o); } catch (e) { console.warn('device', o, e); } } }, 10);
 ENV.on('sceneUnload', clear);
 ENV.on('reset', clear);
-ENV.on('alloc', () => { for (const d of devs.values()) { if (d.type === 'sluice') d.cells = d.cells.filter(i => i < N); if (d.chimney) { d.chimney = []; d.top = null; } if (d.type === 'scaffold') d.plan = scaffoldPlan(d); } });
+ENV.on('alloc', () => { for (const d of devs.values()) { if (d.type === 'sluice') { /* Coordinates may have changed; never erase a remapped authored cell. */ d.cells = []; d.owned.clear(); d.present = d.stock = 0; d.on = false; d.state = 'resize: rebuild gate'; } if (d.chimney) { d.chimney = []; d.top = null; } if (d.type === 'scaffold') d.plan = scaffoldPlan(d); } });
 
 // ---------- overlay art (state-driven) ----------
 const COL = {body: '#262c33', body2: '#38414b', rim: '#c2a06a', rimDim: '#7d6a4c', ok: '#62e6b4', idle: '#e8bb52', warn: '#ff9440', off: '#5d646c', bad: '#e2565a', pipe: '#4a535d', water: '#6cc6ff', heat: '#ff8a3c', cold: '#7cc8ff', chem: '#b6f07a'};
