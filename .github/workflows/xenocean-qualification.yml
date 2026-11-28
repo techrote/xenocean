@@ -1,0 +1,73 @@
+name: Xenocean qualification
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches:
+      - main
+      - 'feature/xenocean-environments-*'
+      - 'integration/xenocean-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xenocean-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-focused:
+    name: Build and focused regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build standalone HTML and run isolated assertions
+        run: node xenocean-src/tests/ci-run.mjs --static
+      - name: Retain build and assertion logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xenocean-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
+  browser:
+    name: Browser qualification (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright and browser
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - name: Execute browser suites and endurance checks
+        run: node xenocean-src/tests/ci-run.mjs --browser ${{ matrix.engine }}
+      - name: Retain screenshots, metrics and test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xenocean-${{ matrix.engine }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+          retention-days: 14
