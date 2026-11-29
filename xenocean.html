@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Xenoflora Lab — a pixel falling-sand alien fish tank. Layer bio-soil, plant genomes, coolant and light, then watch a cybernetic ecosystem grow." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#050806" />
 <title>Xenoflora Lab</title>
 <style>
   :root{--bg:#050806;--panel:#0a120d;--panel2:#07100b;--line:#1f4a2c;--green:#6dff7a;--green2:#b8ff9c;--dim:#6f9a78;--red:#ff4d5e;--ink:#d4f7d9;}
@@ -17,7 +20,7 @@
   #msg{margin-left:auto;color:var(--dim);overflow:hidden;text-overflow:ellipsis;max-width:34vw}
   #life{width:110px;height:8px;border:1px solid var(--line);flex:0 0 auto}
   #life i{display:block;height:100%;width:0;background:linear-gradient(90deg,#28c76f,var(--green),var(--green2));transition:width .25s}
-  #drop{position:absolute;top:36px;left:0;right:0;max-height:72vh;overflow:auto;background:var(--panel);border-bottom:2px solid var(--green);box-shadow:0 14px 34px #000d;padding:10px;display:none;z-index:19;white-space:normal}
+  #drop{position:absolute;top:100%;left:0;right:0;max-height:72vh;overflow:auto;background:var(--panel);border-bottom:2px solid var(--green);box-shadow:0 14px 34px #000d;padding:10px;display:none;z-index:19;white-space:normal;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   #drop.open{display:block}
   .panel{display:none}
   .panel.on{display:block}
@@ -37,6 +40,7 @@
   body.tips .tip{display:block}
   .btn{background:#0b1a10;color:var(--ink);border:1px solid var(--line);padding:6px 9px;font:inherit;cursor:pointer;text-align:left}
   .btn:hover{background:#15301d}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
   .btn.active,.btn.on{background:var(--green);color:#041007;border-color:var(--green)}
   .btn.danger{border-color:var(--red);color:#ffb3bc}
   .toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -50,13 +54,34 @@
   canvas#world{image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:crosshair;touch-action:none;box-shadow:0 0 0 1px var(--line)}
   #pbrWorld{position:absolute;inset:auto;align-self:center;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
   #pbrWorld[hidden]{display:none}
+  #waterOverlay{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated}
+  #waterOverlay[hidden]{display:none}
   /* One cached, cell-aligned display mask above either renderer; no world-pixel writes. */
-  #cellDetail{position:absolute;align-self:center;pointer-events:none;will-change:opacity;
+  #cellDetail{position:absolute;align-self:center;pointer-events:none;will-change:opacity;z-index:4;
     background-image:repeating-linear-gradient(to right,rgba(255,255,255,.14) 0,transparent calc(var(--dx)*.42),rgba(0,0,0,.19) var(--dx)),
       repeating-linear-gradient(to bottom,rgba(255,255,255,.17) 0,transparent calc(var(--dy)*.42),rgba(0,0,0,.22) var(--dy))}
   #cellDetail.lcd{background-image:repeating-linear-gradient(to right,rgba(255,45,45,.23) 0 calc(var(--dx)/3),rgba(45,255,45,.20) calc(var(--dx)/3) calc(var(--dx)*2/3),rgba(55,75,255,.24) calc(var(--dx)*2/3) var(--dx)),
       repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--dy)*.55),rgba(0,0,0,.24) var(--dy))}
-  #hint{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:11px;pointer-events:none}
+  #hint{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:11px;pointer-events:none;z-index:4;text-shadow:0 1px 2px #000,0 0 6px #000;max-width:calc(100% - 20px)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* Keyboard focus stays visible on every dark surface. */
+  :focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+  .btn:focus-visible,.menu-btn:focus-visible,.mini:focus-visible,.lock:focus-visible,.rst:focus-visible{outline-offset:1px}
+  .mini:hover,.lock:hover,.rst:hover{border-color:var(--green);color:var(--green2)}
+  option{background:#07100b;color:var(--ink)}
+  @media (max-width:820px){
+    #bar{height:auto;min-height:36px;flex:0 0 auto;flex-wrap:wrap;padding-block:3px}
+    #bar #life{display:none}
+    #msg{order:10;flex:1 1 100%;max-width:none;margin-left:0;padding:2px 0 3px;font-size:11px}
+    .brand{margin-right:4px}
+    .menu-btn{padding:5px 6px;letter-spacing:.4px}
+  }
+  @media (max-width:560px){
+    .row{grid-template-columns:minmax(90px,1fr) 1.5fr 84px auto;gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #life i{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -70,7 +95,7 @@
   <button class="menu-btn" data-menu="telemetry">TELEMETRY ▾</button>
   <button class="menu-btn" data-menu="presets">PRESETS ▾</button>
   <div id="msg">Xenoflora substrate online.</div>
-  <div id="life"><i></i></div>
+  <div id="life" role="progressbar" aria-label="Biome vitality" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   <div id="drop">
     <section class="panel" data-panel="matter">
       <div class="grid-cards">
@@ -115,7 +140,7 @@
             <button class="btn" id="rain">☂ Coolant storm</button>
             <button class="btn" id="surprise">✦ Gene surge</button>
             <button class="btn danger" id="clear">↺ Reboot biome</button>
-            <button class="btn" id="pause">Ⅱ Pause</button>
+            <button class="btn" id="pause" aria-pressed="false">Ⅱ Pause</button>
           </div>
         </div>
         <div class="card"><div class="card-h">Looks</div>
@@ -124,8 +149,8 @@
         </div>
         <div class="card"><div class="card-h">Render cap</div>
           <div class="toolgrid">
-            <button class="btn fpsBtn" data-fps="60">60 FPS</button>
-            <button class="btn fpsBtn" data-fps="120">120 FPS</button>
+            <button class="btn fpsBtn" data-fps="60" aria-pressed="false">60 FPS</button>
+            <button class="btn fpsBtn" data-fps="120" aria-pressed="false">120 FPS</button>
           </div>
           <p class="note">Physics runs on its own tick (see PARAMS › Simulation). The cap only limits redraws.</p>
         </div>
@@ -142,6 +167,7 @@
             <div class="stat"><strong id="score">0</strong><span>bio-data</span></div>
             <div class="stat"><strong id="lutBitsFlipped">0</strong><span>lut bits flipped</span></div>
             <div class="stat"><strong id="critterCount">0</strong><span>critters</span></div>
+            <div class="stat"><strong id="crKills">0</strong><span>prey caught</span></div>
             <div class="stat"><strong id="crEra">Mixed · 3:00</strong><span>ecosystem era</span></div>
             <div class="stat"><strong id="coolantPct">0.0%</strong><span>coolant</span></div>
             <div class="stat"><strong id="coolantDrunk">0</strong><span>coolant drunk</span></div>
@@ -153,12 +179,14 @@
       <div class="grid-cards">
         <div class="card"><div class="card-h">Preset</div>
           <div class="prow">
-            <select id="presetSel" aria-label="Preset"></select>
+            <select id="presetSel" aria-label="Preset" aria-describedby="presetDescription"></select>
             <input id="presetName" type="text" placeholder="name…" aria-label="Preset name" />
             <button class="btn" id="presetLoad">LOAD</button>
             <button class="btn" id="presetSave">SAVE</button>
             <button class="btn danger" id="presetDel">DEL</button>
           </div>
+          <p class="note" id="presetDescription" aria-live="polite"></p>
+          <p class="note" style="margin-top:6px">Loading never reboots the biome. Reboot manually to rebuild the banks after terrain changes. Built-ins preserve grid size, the critter switch and population cap; locked groups are skipped.</p>
           <div class="card-h" style="margin-top:8px"><span>Display</span>
             <span class="r"><label style="color:var(--ink)"><input type="checkbox" id="tipsToggle" checked /> TOOLTIPS</label></span></div>
           <button class="btn danger" id="resetAll">↺ Reset all to FACTORY (locked groups skipped)</button>
@@ -170,6 +198,7 @@
     </section>
   </div>
 </header>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
 <main id="stage">
   <canvas id="world" aria-label="Pixel cybernetic plant and sand simulation"></canvas>
   <canvas id="pbrWorld" aria-hidden="true" hidden></canvas>
@@ -177,6 +206,7 @@
   <div id="hint">DRAG TO SEED • WIND: DRAG VECTOR / CLICK UPDRAFT • SPACE PAUSE</div>
 </main>
 </div>
+<canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -917,7 +947,7 @@ const PARAMS=[
   prm('Matter','rainPerTick','Coolant per tick',850,0,1000000,1,'Coolant droplets spawned per tick during a storm.'),
   prm('Matter','rainTicks','Storm length (ticks)',3,0,100000,1,'Ticks a coolant storm lasts.'),
   prm('Matter','surpriseCount','Gene surge count',160,0,1000000,1,'Seeds and droplets dropped by a gene surge.'),
-  prm('Life','growthMul','Growth multiplier',1,0,1000,.01,'Scales every growth and spread probability.'),
+  prm('Life','growthMul','Growth multiplier',1.5,0,1000,.01,'Scales every growth and spread probability.'),
   prm('Life','compileWet','Seed wetness needed',11,0,65535,1,'Moisture a seed needs before it can compile.'),
   prm('Life','compileAge','Seed settle age (ticks)',35,0,100000,1,'Minimum settle time before a seed compiles.'),
   prm('Life','compileAgeRand','Seed settle jitter',45,0,100000,1,'Random extra settle time.'),
@@ -975,6 +1005,22 @@ const PARAMS=[
   prm('PBR shading','pbrEmit','Emissive strength',1,0,8,.01,'Self-light from blooms, glow cells, pods, coral and cold fire.'),
   prm('PBR shading','pbrAmbient','Ambient light',.42,0,4,.01,'Fill light tinted by the working plasma palette while plasma is active.'),
 
+  prm('Water overlay','surfaceFX','SurfaceFX master',1,0,1,1,'Enable Relay Moth WaterField; off uses its legacy water fallback.'),
+  prm('Water overlay','waterFX','Water material',1,0,1,1,'Enable the full-screen water overlay. Cosmetic only; never changes the simulation.'),
+  prm('Water overlay','waterQuality','Water quality · 0 legacy / 1–4',3,0,4,1,'0 uses Relay Moth’s legacy water; 1–4 increase WaterField detail.'),
+  prm('Water overlay','waterStrength','Water strength',1.05,0,3.5,.02,'Water material strength. Use Water material to turn the overlay off.'),
+  prm('Water overlay','waterWaveScale','Wave scale',1,.2,6,.05,'Scale of the WaterField wave spectrum.'),
+  prm('Water overlay','waterWaveSpeed','Wave speed',.9,0,5,.05,'Speed of WaterField waves. The legacy renderer uses its own wave clock.'),
+  prm('Water overlay','shoreFoamStrength','Shore foam',1.08,0,4,.02,'Foam at the viewport shore and on interactive ripples.'),
+  prm('Water overlay','waterRippleStrength','Ripple strength',1.18,0,4,.02,'Strength of WaterField ripple displacement.'),
+  prm('Water overlay','waterRippleBudget','Ripple budget',10,1,12,1,'Maximum number of active WaterField ripples.'),
+  prm('Water overlay','waterNormalStrength','Water normal strength',1.34,0,5,.02,'Strength of surface normals and refraction slopes.'),
+  prm('Water overlay','waterDetailStrength','Water detail strength',1.12,0,5,.02,'Strength of fine WaterField surface detail.'),
+  prm('Water overlay','waterHighlightStrength','Water highlights',1.42,0,5,.02,'Strength of water reflections and highlights.'),
+  prm('Water overlay','waterEdgeStrength','Water edge response',1.18,0,5,.02,'Strength of highlights at the viewport shore.'),
+  prm('Water overlay','waterRefractionStrength','Water refraction',1.05,0,4,.02,'Strength of scene refraction under WaterField waves.'),
+  prm('Water overlay','waterRipples','Interactive ripples',1,0,1,1,'Clicks and drags create WaterField ripples.'),
+
   prm('xhaos (LUT only)','xhaosOn','Enable xhaos',0,0,1,1,'Bit-corrupts only the working plasma LUT.'),
   prm('xhaos (LUT only)','xhaosRatio','Bytes per flipped bit',8,1,4096,1,'One LUT bit is flipped for each N-byte window.'),
   prm('xhaos (LUT only)','xhaosSampler','Sampler',0,0,1,1,'0 fixed stride, 1 seeded random byte and bit per window.'),
@@ -997,13 +1043,14 @@ const PARAMS=[
   prm('Coolant','coolantEvapRate','Evaporation fraction/s',.002,0,1,.0001,'Above the margin, fraction of coolant sampled for removal per simulated second, subject to the probe cap. Zero disables evaporation.'),
   prm('Coolant','coolantProbeCap','Max probes per tick',128,1,256,1,'Work limit for random entry or evaporation attempts. Unused or blocked attempts do not accumulate.'),
   prm('Critters','crOn','On',1,0,1,1,'Enable critter simulation and drawing.'),
-  prm('Critters','crSpawn','Spawn rate',.015,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
-  prm('Critters','crCap','Population cap',60,0,500,1,'Maximum entities, including fading critters.'),
+  prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
+  prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
-  prm('Critters','crGraze','Grazing multiplier',1,0,20,.05,'Scale grazing probability on contact.'),
+  prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
   prm('Critters','crPoll','Pollination multiplier',1,0,20,.05,'Scale pollination probability on contact.'),
   prm('Critters','crHunt','Hunting on',1,0,1,1,'Allow targeting and eating smaller critters.'),
+  prm('Critters','crFerocity','Predator ferocity',1,.25,3,.05,'Controls lunge speed and recovery time. Hunting on/off still takes priority.'),
   prm('Critters','crDrain','Energy drain',.35,0,50,.05,'Energy used per simulated second.'),
   prm('Critters','crShoalSize','Sweep shoal size',6,1,128,1,'Same-species neighbours within 12 cells needed to start a sweep; excludes self.'),
   prm('Critters','crSweepChance','Sweep chance per tick',.004,0,1,.001,'Sweep-start probability per tick in a qualifying shoal; nearby sweeps multiply it by five.'),
@@ -1025,6 +1072,11 @@ const PARAMS=[
   prm('Underwater fire','fireDuration','Burn duration',40,1,255,1,'Physics ticks before a burning cell is consumed.'),
   prm('Underwater fire','fireMaxActive','Simultaneous fires',6,0,64,1,'Maximum number of separate ignitions still burning.'),
 ];
+// Earlier local water-overlay presets used these keys. Prefer canonical Relay
+// Moth names without losing those saved values or existing PlayerAPI calls.
+const PARAM_ALIASES={waterOn:'waterFX',waterScale:'waterWaveScale',
+  waterSpeed:'waterWaveSpeed',waterRefraction:'waterRefractionStrength'};
+const canonicalParam=k=>Object.prototype.hasOwnProperty.call(PARAM_ALIASES,k)?PARAM_ALIASES[k]:k;
 const PARAM_BY_KEY=Object.fromEntries(PARAMS.map(p=>[p.k,p]));
 const DEF=Object.fromEntries(PARAMS.map(p=>[p.k,p.d]));
 DEF.lookName=defaultLookName;
@@ -1217,11 +1269,15 @@ function pbrDraw(){
     if(P.crOn)for(const c of crActors){
       const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
       for(const p of c.s.pixels){
-        const i=crPixelIndex(c.s,c.x,c.y,c.facing<0,p);
+        const i=crVisualIndex(c,p);
         if(i<0||(c.terrainClip&&(crCellFlags[world[i]]&2)))continue;
         const a=4*i+3;
         s.bytes[a]=Math.round(s.bytes[a]*weight/255);
       }
+    }
+    if(P.crOn)for(const p of crEffects){
+      const x=Math.round(p.x),y=Math.round(p.y);
+      if(inb(x,y))s.bytes[4*ix(x,y)+3]=0;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,s.bytes);
@@ -1254,6 +1310,274 @@ function pbrDraw(){
     pbrFallback();
   }
 }
+
+// ---------- full-screen water ----------
+// Relay Moth Forest's SurfaceFX WaterField shader and legacy fallback, adapted
+// to a full-viewport canvas. The viewport is the water mask; its outer edge is
+// treated as shoreline. Only the tank canvas is sampled for refraction.
+// https://github.com/techrote/Relay-Moth-Forest/blob/f61a49d6ba09d17a4b7b04328a76056a89f84118/surfacefx.js
+// https://github.com/techrote/Relay-Moth-Forest/blob/f61a49d6ba09d17a4b7b04328a76056a89f84118/game.js
+const waterCanvas=$('#waterOverlay'),waterReduced=matchMedia('(prefers-reduced-motion: reduce)');
+const WATER_RIPPLE_CAP=12,waterRipples=[];
+const waterPos=new Float32Array(WATER_RIPPLE_CAP*2),waterAge=new Float32Array(WATER_RIPPLE_CAP);
+const waterRadius=new Float32Array(WATER_RIPPLE_CAP),waterAmp=new Float32Array(WATER_RIPPLE_CAP);
+const waterFoam=new Float32Array(WATER_RIPPLE_CAP);
+let waterGL=null,waterState=null,waterLost=false,waterFailed=false,waterNotified=false;
+let waterClock=0,waterLast=0,waterPointerTime=-Infinity,waterPointerX=0,waterPointerY=0;
+
+const waterFS=`#version 300 es
+precision highp float;
+const int MAX_RIPPLES=12;
+uniform sampler2D uField,uScene;
+uniform vec2 uBuffer,uView,uLogicalSize;
+uniform vec4 uTank;
+uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength;
+uniform float uNormalStrength,uDetailStrength,uHighlightStrength,uEdgeStrength,uRefractionStrength;
+uniform int uQuality,uRippleCount,uLegacy;
+uniform vec2 uRipplePos[MAX_RIPPLES];
+uniform float uRippleAge[MAX_RIPPLES],uRippleRadius[MAX_RIPPLES],uRippleAmp[MAX_RIPPLES],uRippleFoam[MAX_RIPPLES];
+uniform vec3 uBaseColor,uFoamColor,uHighlightColor,uLegacyColor;
+out vec4 outColor;
+
+// Wave, ripple and spectrum below are the WaterField functions from
+// Relay Moth Forest's surfacefx.js; only the viewport/scene adapter differs.
+const float G=9.81;
+void wave(in vec2 p,in vec2 dir,in float k0,in float amp,in float phase,in float sharp,inout float h,inout vec2 grad,inout float crest){float k=k0*max(.35,uWaveScale);float w=sqrt(G*k);float th=dot(p,dir)*k+uTime*uWaveSpeed*w+phase;float sn=sin(th),cs=cos(th),sn2=sin(th*2.0+phase*.31),cs2=cos(th*2.0+phase*.31);h+=amp*(sn+sharp*.12*sn2);float dh=amp*k*(cs+sharp*.24*cs2);grad+=dir*dh;crest+=amp*pow(max(0.0,.5+.5*sn),10.0);}
+void ripple(in vec2 p,inout float h,inout vec2 grad,inout float foam){for(int i=0;i<MAX_RIPPLES;i++){if(i>=uRippleCount)break;vec2 qv=p-uRipplePos[i];float d=max(length(qv),.001),rr=max(6.0,uRippleRadius[i]),q=d/rr,a=clamp(uRippleAge[i],0.0,1.0),alive=(1.0-a)*(1.0-a),env=exp(-q*2.25)*alive,ph=q*18.0-a*22.0,sa=sin(ph),ca=cos(ph),amp=uRippleAmp[i]*uRippleStrength;h+=sa*env*amp;float dh=(ca*18.0-sa*2.25)*env*amp/rr;grad+=qv/d*dh;float front=rr*(.12+.88*a);foam+=exp(-abs(d-front)/max(2.0,rr*.05))*(1.0-a)*uRippleFoam[i];}}
+void spectrum(in vec2 p,out float h,out vec2 grad,out float crest,out float rfoam){h=0.0;grad=vec2(0);crest=0.0;rfoam=0.0;
+  wave(p,normalize(vec2(.96,.28)),.020,.58,.3,.48,h,grad,crest);wave(p,normalize(vec2(.82,.57)),.029,.43,2.1,.42,h,grad,crest);wave(p,normalize(vec2(.99,-.11)),.041,.31,4.4,.38,h,grad,crest);wave(p,normalize(vec2(.63,.78)),.061,.23,1.3,.32,h,grad,crest);
+  if(uQuality>=2){wave(p,normalize(vec2(.91,.42)),.086,.17,5.2,.28,h,grad,crest);wave(p,normalize(vec2(-.18,.98)),.118,.13,3.5,.24,h,grad,crest);wave(p,normalize(vec2(.75,-.66)),.162,.09,.8,.20,h,grad,crest);}
+  if(uQuality>=3){wave(p,normalize(vec2(.98,.18)),.224,.062,2.8,.15,h,grad,crest);wave(p,normalize(vec2(.31,.95)),.308,.045,4.9,.12,h,grad,crest);wave(p,normalize(vec2(-.52,.85)),.410,.032,1.7,.10,h,grad,crest);}
+  if(uQuality>=4){wave(p,normalize(vec2(.87,-.49)),.515,.024,3.3,.09,h,grad,crest);wave(p,normalize(vec2(-.09,.99)),.660,.018,5.4,.08,h,grad,crest);}
+  ripple(p,h,grad,rfoam);}
+
+// Relay Moth's pre-WaterField fallback, used for quality 0 or SurfaceFX off.
+float legacyWave(vec2 p,float t){return sin(p.x*.18+t*1.7)+sin(p.y*.29-t*1.21)+sin((p.x+p.y)*.105+t*.73)+.55*sin((p.x-p.y)*.15-t*.93);}
+float legacyRidge(float x){return pow(.5+.5*sin(x),12.0);}
+vec3 sceneAt(vec2 screenUV){
+  screenUV=clamp(screenUV,vec2(0.0),vec2(1.0));
+  vec2 screenPx=vec2(screenUV.x,1.0-screenUV.y)*uView;
+  vec2 local=(screenPx-uTank.xy)/max(uTank.zw,vec2(1.0));
+  if(any(lessThan(local,vec2(0.0)))||any(greaterThan(local,vec2(1.0))))return vec3(0.0);
+  return texture(uScene,vec2(local.x,1.0-local.y)).rgb;
+}
+void main(){
+  vec2 vUV=gl_FragCoord.xy/uBuffer;
+  vec4 fld=texture(uField,vUV);
+  float mask=fld.r;if(mask<.015){outColor=vec4(0);return;}
+  vec2 p=vec2(vUV.x*uLogicalSize.x,(1.0-vUV.y)*uLogicalSize.y);
+  if(uLegacy!=0){
+    float e=.65;
+    float h=legacyWave(p,uTime),hx=legacyWave(p+vec2(e,0),uTime)-legacyWave(p-vec2(e,0),uTime),hy=legacyWave(p+vec2(0,e),uTime)-legacyWave(p-vec2(0,e),uTime);
+    vec3 n=normalize(vec3(-hx*1.6,-hy*1.6,2.2)),L=normalize(vec3(-.38,-.52,.77));
+    float diff=.42+.58*max(dot(n,L),0.0),fres=pow(1.0-max(n.z,0.0),2.0),spec=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.0),42.0);
+    float c=legacyRidge(p.x*.14+p.y*.095+uTime*1.55)+legacyRidge(p.x*.065-p.y*.18-uTime*1.07),depth=.50+.50*sin(p.x*.025+p.y*.033);
+    vec3 col=uLegacyColor*(.07+.16*diff+.08*depth)+vec3(.28,.75,1.0)*c*.09*uStrength+vec3(1.0)*spec*.34*uStrength+uLegacyColor*fres*.16;
+    float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres);
+    // Relay Moth blends the legacy pass additively over its scene framebuffer.
+    outColor=vec4(clamp(sceneAt(vUV)+col*a,0.0,1.0),1.0);return;
+  }
+  float h,crest,rfoam;vec2 grad;spectrum(p,h,grad,crest,rfoam);
+  grad*=uNormalStrength*(1.0+.16*uDetailStrength);
+  vec3 n=normalize(vec3(-grad.x,-grad.y,1.34)),L=normalize(vec3(-.38,-.52,.77)),V=vec3(0,0,1);
+  float ndl=max(dot(n,L),0.0),diff=.38+.62*ndl,fres=pow(1.0-max(n.z,0.0),3.0),spec=pow(max(dot(reflect(-L,n),V),0.0),42.0);
+  float shore=1.0-smoothstep(.02,.23,fld.g),edgeGlow=pow(shore,1.45)*uEdgeStrength;
+  float slope=clamp(length(grad)*3.0,0.0,1.0),micro=pow(clamp(slope*.76+crest*.16,0.0,1.0),2.2);
+  float foam=clamp((shore*(.30+.24*micro)+rfoam)*uFoamStrength,0.0,1.15);
+  vec2 refractUV=vUV+vec2(grad.x,-grad.y)*(0.0014+0.0011*uStrength)*uRefractionStrength;
+  vec3 under=sceneAt(clamp(refractUV,vec2(0),vec2(1)));
+  vec3 water=uBaseColor*(.34+.42*diff);
+  vec3 col=mix(under,under*(.74+.16*diff)+water,.40+.12*uStrength);
+  col+=uHighlightColor*(spec*.72*uHighlightStrength+fres*.18*uHighlightStrength+micro*.055*uDetailStrength);
+  col+=uFoamColor*foam*.62+uHighlightColor*edgeGlow*.075;
+  float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72);
+  // The separate browser canvas needs premultiplied pixels to match the
+  // original SRC_ALPHA / ONE_MINUS_SRC_ALPHA blend over the tank.
+  outColor=vec4(clamp(col,vec3(0),vec3(1))*a,a);
+}`;
+
+waterCanvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();waterLost=true;waterState=null;waterLast=0;waterCanvas.hidden=true;
+});
+waterCanvas.addEventListener('webglcontextrestored',()=>{
+  waterLost=false;waterFailed=false;waterState=null;waterLast=0;
+});
+waterReduced.addEventListener?.('change',()=>{waterRipples.length=0;waterLast=0;});
+
+function waterInit(gl){
+  const program=gl.createProgram();let scene=null,field=null;
+  if(!program)throw Error('Water program creation failed');
+  try{
+    for(const [kind,source] of [[gl.VERTEX_SHADER,pbrVS],[gl.FRAGMENT_SHADER,waterFS]]){
+      const shader=gl.createShader(kind);
+      if(!shader)throw Error('Water shader creation failed');
+      try{
+        gl.shaderSource(shader,source);gl.compileShader(shader);
+        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(program,shader);
+      }finally{gl.deleteShader(shader);}
+    }
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    field=gl.createTexture();scene=gl.createTexture();
+    if(!field||!scene)throw Error('Water texture creation failed');
+    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST]]){
+      gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,texture);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    }
+    gl.useProgram(program);
+    gl.uniform1i(gl.getUniformLocation(program,'uField'),0);
+    gl.uniform1i(gl.getUniformLocation(program,'uScene'),1);
+    const u={};
+    for(const name of ['uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
+      'uWaveSpeed','uFoamStrength','uRippleStrength','uNormalStrength','uDetailStrength',
+      'uHighlightStrength','uEdgeStrength','uRefractionStrength','uQuality','uLegacy',
+      'uRippleCount','uRipplePos[0]','uRippleAge[0]','uRippleRadius[0]','uRippleAmp[0]',
+      'uRippleFoam[0]','uBaseColor','uFoamColor','uHighlightColor','uLegacyColor'])
+      u[name]=gl.getUniformLocation(program,name);
+    const maxView=gl.getParameter(gl.MAX_VIEWPORT_DIMS),maxBuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+    gl.disable(gl.BLEND);gl.disable(gl.DITHER);
+    return {program,scene,field,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
+      maxW:Math.min(maxView[0],maxBuffer),maxH:Math.min(maxView[1],maxBuffer),
+      maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE)};
+  }catch(e){
+    if(scene)gl.deleteTexture(scene);
+    if(field)gl.deleteTexture(field);
+    gl.deleteProgram(program);throw e;
+  }
+}
+
+// The reference WaterField uses a cached wet/shore-distance texture. Every
+// screen pixel is wet here; the virtual dry border is just outside the view.
+function waterField(gl,s,quality,viewW,viewH){
+  const q=Math.max(1,Math.min(4,quality)),base=[0,128,224,320,416][q];
+  const targetH=Math.max(2,Math.round(base*viewH/viewW));
+  const factor=Math.min(1,s.maxTexture/base,s.maxTexture/targetH,Math.sqrt(1048576/(base*targetH)));
+  const w=Math.max(2,Math.floor(base*factor)),h=Math.max(2,Math.floor(targetH*factor));
+  if(s.fieldW===w&&s.fieldH===h&&s.fieldQuality===q)return;
+  const maxDistance=q===1?10:q===2?16:22,rgba=new Uint8Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const d=Math.min(maxDistance,x+1,y+1,w-x,h-y),i=4*(x+y*w);
+    rgba[i]=255;rgba[i+1]=Math.round(d/maxDistance*255);
+    rgba[i+2]=Math.round((1-d/maxDistance)*255);rgba[i+3]=255;
+  }
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,s.field);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,rgba);
+  if(gl.getError()!==gl.NO_ERROR)throw Error('Water field texture upload failed');
+  s.fieldW=w;s.fieldH=h;s.fieldQuality=q;
+}
+
+function waterDraw(now){
+  if(!P.waterFX){
+    waterCanvas.hidden=true;waterLast=0;waterRipples.length=0;return;
+  }
+  if(waterLost||waterFailed){waterCanvas.hidden=true;return;}
+  try{
+    const viewW=window.innerWidth,viewH=window.innerHeight,rect=cvs.getBoundingClientRect();
+    if(!viewW||!viewH||!rect.width||!rect.height){waterCanvas.hidden=true;return;}
+    const gl=waterGL||(waterGL=waterCanvas.getContext('webgl2',{
+      alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true
+    }));
+    if(!gl)throw Error('WebGL2 unavailable');
+    const s=waterState||(waterState=waterInit(gl));
+    // Bound full-screen shader work on large and high-DPI displays.
+    const quality=Math.round(P.waterQuality),cap=[700000,500000,1200000,2200000,3000000][quality];
+    const scale=Math.min(window.devicePixelRatio||1,Math.sqrt(cap/(viewW*viewH)),s.maxW/viewW,s.maxH/viewH);
+    const w=Math.max(1,Math.round(viewW*scale)),h=Math.max(1,Math.round(viewH*scale));
+    if(waterCanvas.width!==w||waterCanvas.height!==h){waterCanvas.width=w;waterCanvas.height=h;}
+    gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    waterField(gl,s,quality,viewW,viewH);
+    const source=P.pbrOn&&!pbrCanvas.hidden?pbrCanvas:cvs;
+    const changed=s.texW!==source.width||s.texH!==source.height||s.source!==source;
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,s.scene);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    if(changed){
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+      if(gl.getError()!==gl.NO_ERROR)throw Error('Water scene texture upload failed');
+      s.texW=source.width;s.texH=source.height;s.source=source;
+    }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,source);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    const dt=waterLast?Math.max(0,(now-waterLast)/1000):0;waterLast=now;
+    if(!waterReduced.matches)waterClock+=dt;
+    if(!P.waterRipples||waterReduced.matches)waterRipples.length=0;
+    for(let i=waterRipples.length-1;i>=0;i--)if(waterClock-waterRipples[i].start>=waterRipples[i].life)waterRipples.splice(i,1);
+    const budget=Math.max(1,Math.min(WATER_RIPPLE_CAP,Math.round(P.waterRippleBudget)));
+    while(waterRipples.length>budget)waterRipples.shift();
+    const logicalW=640,logicalH=640*viewH/viewW;
+    waterPos.fill(0);waterAge.fill(0);waterRadius.fill(0);waterAmp.fill(0);waterFoam.fill(0);
+    for(let i=0;i<waterRipples.length;i++){
+      const r=waterRipples[i];
+      waterPos[i*2]=r.x*logicalW;waterPos[i*2+1]=r.y*logicalH;
+      waterAge[i]=(waterClock-r.start)/r.life;waterRadius[i]=r.radius;
+      waterAmp[i]=r.amp;waterFoam[i]=r.foam;
+    }
+    gl.useProgram(s.program);
+    gl.uniform2f(s.u.uBuffer,gl.drawingBufferWidth,gl.drawingBufferHeight);
+    gl.uniform2f(s.u.uView,viewW,viewH);
+    gl.uniform4f(s.u.uTank,rect.left,rect.top,rect.width,rect.height);
+    gl.uniform2f(s.u.uLogicalSize,logicalW,logicalH);
+    gl.uniform1f(s.u.uTime,waterClock);
+    gl.uniform1f(s.u.uStrength,P.waterStrength);
+    gl.uniform1f(s.u.uWaveScale,P.waterWaveScale);
+    gl.uniform1f(s.u.uWaveSpeed,P.waterWaveSpeed);
+    gl.uniform1f(s.u.uFoamStrength,P.shoreFoamStrength);
+    gl.uniform1f(s.u.uRippleStrength,P.waterRippleStrength);
+    gl.uniform1f(s.u.uNormalStrength,P.waterNormalStrength);
+    gl.uniform1f(s.u.uDetailStrength,P.waterDetailStrength);
+    gl.uniform1f(s.u.uHighlightStrength,P.waterHighlightStrength);
+    gl.uniform1f(s.u.uEdgeStrength,P.waterEdgeStrength);
+    gl.uniform1f(s.u.uRefractionStrength,P.waterRefractionStrength);
+    gl.uniform1i(s.u.uQuality,quality);
+    gl.uniform1i(s.u.uLegacy,!P.surfaceFX||quality===0?1:0);
+    gl.uniform1i(s.u.uRippleCount,waterRipples.length);
+    gl.uniform2fv(s.u['uRipplePos[0]'],waterPos);
+    gl.uniform1fv(s.u['uRippleAge[0]'],waterAge);
+    gl.uniform1fv(s.u['uRippleRadius[0]'],waterRadius);
+    gl.uniform1fv(s.u['uRippleAmp[0]'],waterAmp);
+    gl.uniform1fv(s.u['uRippleFoam[0]'],waterFoam);
+    // Relay Moth's default Moonlit Copper fx_water LUT at indices 148/232/252.
+    gl.uniform3f(s.u.uBaseColor,8/255,114/255,140/255);
+    gl.uniform3f(s.u.uFoamColor,64/255,224/255,236/255);
+    gl.uniform3f(s.u.uHighlightColor,116/255,247/255,253/255);
+    gl.uniform3f(s.u.uLegacyColor,14/255,154/255,176/255);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    waterCanvas.hidden=false;
+  }catch(err){
+    waterFailed=true;waterCanvas.hidden=true;waterLast=0;
+    if(waterGL&&waterState&&!waterGL.isContextLost()){
+      waterGL.deleteTexture(waterState.scene);waterGL.deleteTexture(waterState.field);
+      waterGL.deleteProgram(waterState.program);
+    }
+    waterState=null;
+    if(!waterNotified){waterNotified=true;toast('Water overlay unavailable. Using the normal tank.');}
+    console.warn('Water overlay disabled:',err);
+  }
+}
+
+// Observe gestures in capture phase without consuming them: player tools and
+// ordinary painting still receive the original pointer events.
+function waterPointer(e){
+  if(e.target!==cvs||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
+  if(e.type==='pointerdown'&&(e.button!==0||!e.isPrimary))return;
+  if(e.type==='pointermove'&&!(e.buttons&1))return;
+  const now=performance.now();
+  if(e.type==='pointermove'&&(now-waterPointerTime<120||
+      Math.hypot(e.clientX-waterPointerX,e.clientY-waterPointerY)<16))return;
+  waterPointerTime=now;waterPointerX=e.clientX;waterPointerY=e.clientY;
+  const budget=Math.max(1,Math.min(WATER_RIPPLE_CAP,Math.round(P.waterRippleBudget)));
+  while(waterRipples.length>=budget)waterRipples.shift();
+  const down=e.type==='pointerdown';
+  waterRipples.push({x:e.clientX/window.innerWidth,y:e.clientY/window.innerHeight,
+    start:waterClock,life:down?1.25:1.07,radius:down?92:57,
+    amp:down?.92:.68,foam:down?.55:1.09});
+}
+document.addEventListener('pointerdown',waterPointer,{capture:true,passive:true});
+document.addEventListener('pointermove',waterPointer,{capture:true,passive:true});
+
 let selected='seed',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
 let simulationAccumulator=0,lastLoopAt=0,lastRenderAt=0;
 let noiseHz=1,noisePhase=0,nextNoiseAt=0;
@@ -1567,7 +1891,11 @@ function preparePlasma(now){
   plasmaPaletteRgb.copyWithin(plasmaPaletteCount*3,0,3);
   plasmaBlendMode=Math.round(clamp(P.plasmaBlendMode,0,3));
 }
-function toast(t){$('#msg').textContent=t;messageTimer=220;}
+function toast(t,announce=true){
+  $('#msg').textContent=t;messageTimer=220;
+  // Ambient chatter stays visual; only user-triggered messages reach the live region.
+  if(announce)$('#live').textContent=t;
+}
 
 // ---------- grid ----------
 // Cached cardinal basis: gravity is the normal, (gy,-gx) the tangent.
@@ -1898,25 +2226,36 @@ function burnTick(){
 // ---------- critters (entities, not grid cells) ----------
 // Species catalogue designed by Luna.
 const CRITTER_SPECIES=[
-  {id: "mossmunch", name: "Nibblebyte", kind: "swimmer", sprite: ["..b..", ".aba.", "abacb", ".aaa."], palette: {a: "#77e36f", b: "#d5ff75", c: "#185b6a"}, speed: 0.34, turnRate: 0.18, spawnWeight: 3, maxCount: 12, lifespanSec: 210, schooling: 0.4, currentFollow: 0.25, depth: [0.5, 0.9], eats: ["FROND", "PETAL", "VINE"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "graze", effectRate: 0.42, blurb: "Vacuum-mops kelp, then flees anything with more teeth than pixels."},
-  {id: "bloomboing", name: "Bloomboing", kind: "swimmer", sprite: ["..b..", ".bcb.", "abacb", ".aaa."], palette: {a: "#f75fba", b: "#b679ff", c: "#fff27a"}, speed: 0.42, turnRate: 0.24, spawnWeight: 3, maxCount: 10, lifespanSec: 180, schooling: 0.65, currentFollow: 0.35, depth: [0.15, 0.65], eats: ["SEED", "POD"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "pollinate", effectRate: 0.58, blurb: "Pollinates at speed; considers every seed a tiny dance partner."},
-  {id: "driftjelly", name: "Driftjelly", kind: "drifter", sprite: ["..bbb..", ".baaab.", "baaaacb", ".a.a.a.", "..b.b.."], palette: {a: "#58e6dd", b: "#9b67ff", c: "#f7e879"}, speed: 0.08, turnRate: 0.04, spawnWeight: 3, maxCount: 6, lifespanSec: 300, schooling: 0.08, currentFollow: 0.9, depth: [0.1, 0.8], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A slow-motion snack sieve with excellent tentacle posture."},
-  {id: "scuttlebot", name: "Scuttlebot", kind: "crawler", sprite: ["..ab.", ".abca", "abcbc", ".a.a."], palette: {a: "#32f4d0", b: "#c8ff5e", c: "#ff62d5"}, speed: 0.17, turnRate: 0.14, spawnWeight: 1.0, maxCount: 8, lifespanSec: 180, schooling: 0.12, currentFollow: 0.18, depth: [0.86, 1.0], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "Its legs are mostly decorative; the crumbs aren't."},
-  {id: "coilviper", name: "Coilviper", kind: "swimmer", sprite: ["...ab..", "..abcac", "abcabca", ".a...a."], palette: {a: "#45d5ff", b: "#9374ff", c: "#ff4fa3"}, speed: 0.38, turnRate: 0.2, spawnWeight: 0.8, maxCount: 3, lifespanSec: 220, schooling: 0.1, currentFollow: 0.32, depth: [0.22, 0.72], eats: ["mossmunch", "bloomboing", "pixelfry", "sparkshrimp"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A spring-loaded noodle with snack-sized ambitions."},
-  {id: "glitchgator", name: "Glitchgator", kind: "swimmer", sprite: ["..a.a....", "abcabcab.", ".abcabcab", "..bcbcbca", "..a...a.."], palette: {a: "#6eff9f", b: "#7b58ff", c: "#ff6bdb"}, speed: 0.12, turnRate: 0.07, spawnWeight: 0.35, maxCount: 1, lifespanSec: 300, schooling: 0, currentFollow: 0.24, depth: [0.16, 0.9], eats: ["coilviper", "mossmunch", "scuttlebot"], fleesFrom: [], plantEffect: "none", effectRate: 0, blurb: "Slow as kelp, relentless as a pop-up."},
-  { id: "pixelfry", name: "Pixelfry", kind: "swimmer", sprite: ["..b..", "abacc", "..b.."], palette: { a: "#59f2d0", b: "#ff5aa8", c: "#fff09c" }, speed: 0.62, turnRate: 0.34, spawnWeight: 3, maxCount: 24, lifespanSec: 360, schooling: 0.85, currentFollow: 0.28, depth: [0.12, 0.62], eats: ["BLOOM", "PETAL"], fleesFrom: ["coilviper"], plantEffect: "pollinate", effectRate: 0.58, blurb: "A school of neon commas, all fleeing the same typo." },
-  { id: "grubzilla", name: "Grubzilla", kind: "burrower", sprite: ["...b...", "abaccc.", "aabcccc", "..abcc."], palette: { a: "#80ff6b", b: "#974cff", c: "#ffc857" }, speed: 0.13, turnRate: 0.08, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.92, 1], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.22, blurb: "Digs for SEED and occasionally unearths an ancient patch note." },
-  { id: "lanternsnail", name: "Lanternsnail", kind: "crawler", sprite: ["..b.c..", ".abca..", "abbbccc", "..aaaa."], palette: { a: "#ffb66e", b: "#bd7dff", c: "#8dfcf2" }, speed: 0.07, turnRate: 0.035, spawnWeight: 3, maxCount: 10, lifespanSec: 2600, schooling: 0, currentFollow: 0.05, depth: [0.87, 1], eats: ["CORAL", "FUNGUS"], fleesFrom: [], plantEffect: "graze", effectRate: 0.22, blurb: "Grazes CORAL one pixel at a time; calls it fine dining." },
-  { id: "voidwhale", name: "Voidwhale", kind: "drifter", sprite: ["b........", ".abbbcc..", ".abbbccc.", "abbbcccac", "b........"], palette: { a: "#74f8ff", b: "#8b5dff", c: "#ffd36f" }, speed: 0.06, turnRate: 0.025, spawnWeight: 0.2, maxCount: 1, lifespanSec: 7200, schooling: 0, currentFollow: 0.86, depth: [0.04, 0.56], eats: ["BLOOM"], fleesFrom: [], plantEffect: "pollinate", effectRate: 0.72, blurb: "Rare as a clean server log; politely pollinates the neighborhood." },
-  { id: "sparkshrimp", name: "Sparkshrimp", kind: "swimmer", sprite: ["....c.", "..abcc", "ababc.", ".abc.."], palette: { a: "#8dff68", b: "#ff64c7", c: "#fff27a" }, speed: 0.46, turnRate: 0.27, spawnWeight: 3, maxCount: 14, lifespanSec: 540, schooling: 0.25, currentFollow: 0.38, depth: [0.3, 0.84], eats: ["GLOW"], fleesFrom: ["coilviper"], plantEffect: "graze", effectRate: 0.32, blurb: "Steals GLOW and leaves tiny neon footprints, never receipts." },
-  { id: "crystalcrab", name: "Crystalcrab", kind: "crawler", sprite: ["..b.c..", ".abccc.", "aabbccc", "b.b.bcc"], palette: { a: "#68e8ff", b: "#a96dff", c: "#f7fbff" }, speed: 0.16, turnRate: 0.12, spawnWeight: 3, maxCount: 8, lifespanSec: 1600, schooling: 0, currentFollow: 0.05, depth: [0.86, 1], eats: ["CRYSTAL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.28, blurb: "Polishes CRYSTAL with its claws, then invoices the moon." },
+  {id: "mossmunch", name: "Nibblebyte", kind: "swimmer", sprite: ["....bb.....", "..aaaaaa...", ".aaaaaaaa..", "baaaaaaaaca", ".aaaaaaaa..", "..aaaaaa...", "....bb....."], palette: {a: "#77e36f", b: "#d5ff75", c: "#185b6a"}, speed: 0.34, turnRate: 0.18, spawnWeight: 3, maxCount: 12, lifespanSec: 210, schooling: 0.4, currentFollow: 0.25, depth: [0.5, 0.9], eats: ["FROND", "PETAL", "VINE"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "graze", effectRate: 0.42, blurb: "Vacuum-mops kelp, then flees anything with more teeth than pixels."},
+  {id: "bloomboing", name: "Bloomboing", kind: "swimmer", sprite: ["..b.....b..", "...b...b...", "...aaaaa...", "..aabbbaa..", ".aabacbbaa.", "..aabbbaa..", "...aaaaa...", "..b..b..b.."], palette: {a: "#f75fba", b: "#b679ff", c: "#fff27a"}, speed: 0.42, turnRate: 0.24, spawnWeight: 3, maxCount: 10, lifespanSec: 180, schooling: 0.65, currentFollow: 0.35, depth: [0.15, 0.65], eats: ["SEED", "POD"], fleesFrom: ["coilviper", "glitchgator"], plantEffect: "pollinate", effectRate: 0.58, blurb: "Pollinates at speed; considers every seed a tiny dance partner."},
+  {id: "driftjelly", name: "Driftjelly", kind: "drifter", sprite: ["....bbbbb....", "..bbaaaaabb..", ".baaaaaaaaab.", "baaaaaaaaaaab", "baaaaaaaaaaab", ".baaaaaaaaab.", "..b.b.b.b.b..", "...b.b.b.b...", "....b.b.b....", ".....b.b....."], palette: {a: "#58e6dd", b: "#9b67ff", c: "#f7e879"}, speed: 0.08, turnRate: 0.04, spawnWeight: 3, maxCount: 6, lifespanSec: 300, schooling: 0.08, currentFollow: 0.9, depth: [0.1, 0.8], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A slow-motion snack sieve with excellent tentacle posture."},
+  {id: "scuttlebot", name: "Scuttlebot", kind: "crawler", sprite: ["..b.....b..", "..b.aaa.b..", ".aabacabaa.", "aaaaaaaaaaa", "a.a.aaa.a.a", "..a.....a..", ".b.......b."], palette: {a: "#32f4d0", b: "#c8ff5e", c: "#ff62d5"}, speed: 0.17, turnRate: 0.14, spawnWeight: 1.0, maxCount: 8, lifespanSec: 180, schooling: 0.12, currentFollow: 0.18, depth: [0.86, 1.0], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "Its legs are mostly decorative; the crumbs aren't."},
+  {id: "coilviper", name: "Coilviper", kind: "swimmer", sprite: ["..........bb...", ".........baab..", "........baaab..", "..bb...baaa....", "...aabbaaa.....", "....aaaa.......", "...aac.........", "..aa..........."], palette: {a: "#45d5ff", b: "#9374ff", c: "#ff4fa3"}, speed: 0.38, turnRate: 0.2, spawnWeight: 0.8, maxCount: 3, lifespanSec: 220, schooling: 0.1, currentFollow: 0.32, depth: [0.22, 0.72], eats: ["mossmunch", "bloomboing", "pixelfry", "sparkshrimp"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A spring-loaded noodle with snack-sized ambitions."},
+  {id: "glitchgator", name: "Glitchgator", kind: "swimmer", sprite: ["..............bbb", "...........bbbaa.", "..b.....bbbaaaa..", ".aaabbbbaaaaaa...", "aaaaaaaaaaaaac...", "aaaaaaaaaaaaaa...", ".a.a.a....a.a....", "..a...a....a....."], palette: {a: "#6eff9f", b: "#7b58ff", c: "#ff6bdb"}, speed: 0.12, turnRate: 0.07, spawnWeight: 0.35, maxCount: 1, lifespanSec: 300, schooling: 0, currentFollow: 0.24, depth: [0.16, 0.9], eats: ["coilviper", "mossmunch", "scuttlebot"], fleesFrom: [], plantEffect: "none", effectRate: 0, blurb: "Slow as kelp, relentless as a pop-up."},
+  { id: "pixelfry", name: "Pixelfry", kind: "swimmer", sprite: ["...b.....", "..aaaa...", ".baaaaca.", "..aaaa...", "...b....."], palette: { a: "#59f2d0", b: "#ff5aa8", c: "#fff09c" }, speed: 0.62, turnRate: 0.34, spawnWeight: 3, maxCount: 24, lifespanSec: 360, schooling: 0.85, currentFollow: 0.28, depth: [0.12, 0.62], eats: ["BLOOM", "PETAL"], fleesFrom: ["coilviper"], plantEffect: "pollinate", effectRate: 0.58, blurb: "A school of neon commas, all fleeing the same typo." },
+  { id: "grubzilla", name: "Grubzilla", kind: "burrower", sprite: ["...bb..bb....", "..aaaaaaaa...", ".aaaaaaaaaa..", "aabaaabaaabaa", ".aaaaaaaaaa..", "..a.a.a.a.a..", "...b.b.b.b..."], palette: { a: "#80ff6b", b: "#974cff", c: "#ffc857" }, speed: 0.13, turnRate: 0.08, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.92, 1], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.22, blurb: "Digs for SEED and occasionally unearths an ancient patch note." },
+  { id: "lanternsnail", name: "Lanternsnail", kind: "crawler", sprite: ["....bbbb...", "...baaaab..", "..baacaab..", "..baaaaab..", "...bbbbb...", ".aaaaaaaa..", "aaaaaaaaaaa"], palette: { a: "#ffb66e", b: "#bd7dff", c: "#8dfcf2" }, speed: 0.07, turnRate: 0.035, spawnWeight: 3, maxCount: 10, lifespanSec: 2600, schooling: 0, currentFollow: 0.05, depth: [0.87, 1], eats: ["CORAL", "FUNGUS"], fleesFrom: [], plantEffect: "graze", effectRate: 0.22, blurb: "Grazes CORAL one pixel at a time; calls it fine dining." },
+  { id: "voidwhale", name: "Voidwhale", kind: "drifter", sprite: [".............bbbb..", "...........bbaaaab.", "..b......bbaaaaaab.", ".aaab..bbaaaaaaaab.", "aaaaaaaaaaaaaaaaab.", "aaaaaaaaaaaaaaaab..", ".aa.aa..aa.aa......", "..a...a..a..a......", "..................."], palette: { a: "#74f8ff", b: "#8b5dff", c: "#ffd36f" }, speed: 0.06, turnRate: 0.025, spawnWeight: 0.55, maxCount: 1, lifespanSec: 7200, schooling: 0, currentFollow: 0.86, depth: [0.04, 0.56], eats: ["BLOOM"], fleesFrom: [], plantEffect: "pollinate", effectRate: 0.72, blurb: "Rare as a clean server log; politely pollinates the neighborhood." },
+  {id: "moonmanta", name: "Moon Manta", kind: "swimmer", sprite: ["...........bb............", ".........bbbbbb..........", ".......bbbbbbbbbb........", ".....bbbbaaaaaaabbbb.....", "....bbbaaaaaaaaaaabb.....", "....bbaaaaaaaaaaaaab.....", "....baaaaaaaacaaaaaab....", "....bbaaaaaaaaaaaaab.....", "....bbbaaaaaaaaaaabb.....", ".....bbbbaaaaaaabbbb.....", ".......bbbbbbbbbb........", ".........bbbbbb..........", "...........bb............"], palette: {a: "#5be1df", b: "#bd86ff", c: "#fff0a8"}, speed: 0.24, turnRate: 0.13, spawnWeight: 1.2, maxCount: 5, lifespanSec: 2600, schooling: 0.12, currentFollow: 0.28, depth: [0.18, 0.82], eats: ["FROND", "PETAL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.16, blurb: "A broad-winged glider that combs the kelp for soft leaves."},
+  {id: "reefback", name: "Reefback", kind: "swimmer", sprite: [".......bb....bb........", ".....bbbbaaaabbbb......", ".....bbbaaaaaaaabb.....", "....baaaaaaaaaaaab.....", "....baabbbbbbbbaab.....", "....baaaaaaaaaaaab.....", "....baaaaaacaaaaaab....", "....baaaaaaaaaaaab.....", ".....bbbaaaaaaaabb.....", "......bba..a..ab.......", "..........b.....b......"], palette: {a: "#69d7b4", b: "#f5b960", c: "#fff7dd"}, speed: 0.14, turnRate: 0.10, spawnWeight: 1.2, maxCount: 4, lifespanSec: 3600, schooling: 0.04, currentFollow: 0.16, depth: [0.34, 0.94], eats: ["CORAL", "FUNGUS", "FROND"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.18, blurb: "A patient reef-carrier with a shell like a little travelling garden."},
+  {id: "auroraeel", name: "Aurora Eel", kind: "swimmer", sprite: ["........................bbb..", ".................bbbbaaaab...", "......bbbbaaaaaaaaaaaaaaab...", "..bbbaaaaaaaabbbbbbaaaaaacb..", "..a.a.a.a.a.a.a.a.a.aaaaaab..", ".....bbbbaaaaaaaaaaaaaaaab...", "...........bbbaaaaaaaaaab....", "..................bbbbbb....."], palette: {a: "#7aa9ff", b: "#ff72d5", c: "#ffe79a"}, speed: 0.28, turnRate: 0.15, spawnWeight: 0.9, maxCount: 3, lifespanSec: 1300, schooling: 0.08, currentFollow: 0.30, depth: [0.12, 0.78], eats: ["mossmunch", "bloomboing", "pixelfry", "sparkshrimp"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A long, ribbon-bodied hunter with bioluminescent dorsal fins."},
+  {id: "belljelly", name: "Bell Jelly", kind: "drifter", sprite: [".......bbbbbbb...","....bbbaaaaabbb..","...bbaaaaaaaaabb.",".bbaaaaaaaaaaabb.","bbaaaaacaaaaaaab.",".bbaaaaaaaaaaabb.","...bbaaaaaaaaabb.","....bbbaaaaabbb..",".......bbbbbbb...",".....b.b.b.b.....","....b..b.b..b....","...b...b.b...b...","..b....b.b....b..",".......b.b.......","......b...b......",".....b.....b....."], palette: {a: "#57d5e6", b: "#bb82ff", c: "#e7ff9d"}, speed: 0.07, turnRate: 0.035, spawnWeight: 1.25, maxCount: 4, lifespanSec: 3600, schooling: 0.04, currentFollow: 0.94, depth: [0.04, 0.82], eats: ["SEED"], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, blurb: "A lantern bell with a trailing fringe of slow, violet tendrils."},
+  {id: "trenchleviathan", name: "Trench Leviathan", kind: "drifter", sprite: ["..........................bbbbbb.....",".......................bbbbaaaabb....","..............bbb......bbbaaaaaab....","..bbbaab...bbbaaaaaaaaaaaaaab........",".bbbbaabbaaaaaaaaaaaaaaaaaab.........","...bbbaaaaaaaaaaaaaaaaaaaaaaaab......","..baaaaaaaaaaaaaaaacaaaaaaaaaaaaaaab.","...bbbaaaaaaaaaaaaaaaaaaaaaaaab......","......bbbaaaaaaaaaaaaaaaaaaaaabb.....",".........bbbbaaaaaaaaaaaaaaaaabbb....",".............bbbaaabb..bbbaaaabb.....","...............b..b........b..b......",".............b....b......b....b......"], palette: {a: "#83a8c8", b: "#745ed8", c: "#f6c978"}, speed: 0.045, turnRate: 0.02, spawnWeight: 0.5, maxCount: 1, lifespanSec: 9000, schooling: 0, currentFollow: 0.9, depth: [0.04, 0.68], eats: ["BLOOM"], fleesFrom: [], plantEffect: "pollinate", effectRate: 0.86, blurb: "A trench-sized gentle giant that drifts through the bloom like a moving reef."},
+  { id: "sparkshrimp", name: "Sparkshrimp", kind: "swimmer", sprite: ["........bb...", "......bbaaa..", "..b..baaaac..", ".aaabaaaa....", "..aaaaaaaa...", "...a.a.a.a..."], palette: { a: "#8dff68", b: "#ff64c7", c: "#fff27a" }, speed: 0.46, turnRate: 0.27, spawnWeight: 3, maxCount: 14, lifespanSec: 540, schooling: 0.25, currentFollow: 0.38, depth: [0.3, 0.84], eats: ["GLOW"], fleesFrom: ["coilviper"], plantEffect: "graze", effectRate: 0.32, blurb: "Steals GLOW and leaves tiny neon footprints, never receipts." },
+  { id: "crystalcrab", name: "Crystalcrab", kind: "crawler", sprite: ["..b.......b..", ".bab.....bab.", "..a..aaa..a..", ".aaaaaaaaaa..", "aacaaaaaacaa.", ".a.a...a.a...", "..b.....b...."], palette: { a: "#68e8ff", b: "#a96dff", c: "#f7fbff" }, speed: 0.16, turnRate: 0.12, spawnWeight: 3, maxCount: 8, lifespanSec: 1600, schooling: 0, currentFollow: 0.05, depth: [0.86, 1], eats: ["CRYSTAL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.28, blurb: "Polishes CRYSTAL with its claws, then invoices the moon." },
+  {id:"razorfin", name:"Razorfin", kind:"swimmer",
+    sprite:["..........bbbb.............",".........bbaaab............","..bb....bbaaaaabbbb........",".baabbbbaaaaaaaaaaabbbb....","bbaaaaaaaaabaaaaaaaaaaacb..",".baabbbbaaaaaaaaaaabbbb....","..bb....bbbaaaaaaab........","...........bbaabb..........",".............bb............"],
+    palette:{a:"#eb607b",b:"#ffb573",c:"#fff5c6"}, speed:.31,turnRate:.14,spawnWeight:1.2,maxCount:3,
+    lifespanSec:900,schooling:.06,currentFollow:.2,depth:[.14,.86],
+    eats:["mossmunch","bloomboing","pixelfry","sparkshrimp","vinevac"],fleesFrom:["glitchgator"],
+    plantEffect:"none",effectRate:0,blurb:"A patient, serrated hunter that explodes into a short, brutal sprint."},
   // Excavators (Sol flex): burrowers that fling loose material in gusts.
-  { id: "quasarmole", name: "Quasarmole", kind: "burrower", sprite: ["..bb...", ".abbcc.", "aabbccc", ".b.b.b."], palette: { a: "#ffc477", b: "#fa83bc", c: "#e5ffff" }, speed: 0.12, turnRate: 0.14, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 3, force: 2.4, period: 2.8 }, blurb: "Excavates tiny wormholes. Mostly finds sand." },
-  { id: "ionbadger", name: "Ionbadger", kind: "burrower", sprite: ["...bb....", "..aabbc..", ".aaabbccc", "aabbbbbc.", "..b...b.."], palette: { a: "#9ef5d0", b: "#b5a0ff", c: "#fff2a1" }, speed: 0.10, turnRate: 0.10, spawnWeight: 2, maxCount: 4, lifespanSec: 1800, schooling: 0, currentFollow: 0, depth: [0.88, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 4, force: 3.2, period: 4.0 }, blurb: "Runs a particle accelerator with absolutely no planning permission." },
-  { id: "orbitgrub", name: "Orbitgrub", kind: "burrower", sprite: ["..bc.", "aabcc", ".b.b."], palette: { a: "#ffd98a", b: "#74ddff", c: "#fff7ed" }, speed: 0.17, turnRate: 0.18, spawnWeight: 4, maxCount: 8, lifespanSec: 1100, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 2, force: 1.8, period: 1.9 }, blurb: "Believes every pebble deserves a brief space programme." },
+  { id: "quasarmole", name: "Quasarmole", kind: "burrower", sprite: ["...bb..bb....", "..aaaaaaa....", ".aaaaaaaaa...", "aabaaaaaaac..", ".aaaaaaaaa...", "..a.a.a.a....", ".b..b..b....."], palette: { a: "#ffc477", b: "#fa83bc", c: "#e5ffff" }, speed: 0.12, turnRate: 0.14, spawnWeight: 3, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 3, force: 2.4, period: 2.8 }, blurb: "Excavates tiny wormholes. Mostly finds sand." },
+  { id: "ionbadger", name: "Ionbadger", kind: "burrower", sprite: ["...bb.....bb...", "..aaaaaaaaaaa..", ".aaaaaaaaaaaaa.", "aabaaaaaaaacaa.", ".aaaaaaaaaaaaa.", "..a.a.a.a.a.a..", ".b..b..b..b...."], palette: { a: "#9ef5d0", b: "#b5a0ff", c: "#fff2a1" }, speed: 0.10, turnRate: 0.10, spawnWeight: 2, maxCount: 4, lifespanSec: 1800, schooling: 0, currentFollow: 0, depth: [0.88, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 4, force: 3.2, period: 4.0 }, blurb: "Runs a particle accelerator with absolutely no planning permission." },
+  { id: "orbitgrub", name: "Orbitgrub", kind: "burrower", sprite: ["..bbbbb..", ".aaaaaaa.", "aabaaabaa", ".aaaaaaa.", "..b.b.b.."], palette: { a: "#ffd98a", b: "#74ddff", c: "#fff7ed" }, speed: 0.17, turnRate: 0.18, spawnWeight: 4, maxCount: 8, lifespanSec: 1100, schooling: 0, currentFollow: 0, depth: [0.85, 1], eats: [], fleesFrom: ["glitchgator"], plantEffect: "none", effectRate: 0, excavate: { radius: 2, force: 1.8, period: 1.9 }, blurb: "Believes every pebble deserves a brief space programme." },
   // Vine clearers (Terra): mostly outbreak-driven.
-  { id: "vinevac", name: "Vinevac Swarm", kind: "swimmer", sprite: [".ab..", "abcca", ".ab.."], palette: { a: "#71fff0", b: "#b78cff", c: "#f6d9ff" }, speed: 0.42, turnRate: 0.22, spawnWeight: 0.6, maxCount: 30, lifespanSec: 1000, schooling: 0.9, currentFollow: 0.3, depth: [0.05, 0.9], eats: ["VINE", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.9, blurb: "Tiny vacuum drones that turn runaway vines into tasteful negative space." },
-  { id: "thornmower", name: "Thornmower Mk. II", kind: "crawler", sprite: [".ab...", "abcca.", "a...c."], palette: { a: "#d8ff75", b: "#ffb85c", c: "#f7edff" }, speed: 0.12, turnRate: 0.16, spawnWeight: 0.35, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.85, 1], eats: ["VINE", "THORN", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.8, blurb: "A cheerful hedge-trimmer rover with a plasma mower deck and no reverse gear." },
+  { id: "vinevac", name: "Vinevac Swarm", kind: "swimmer", sprite: ["..b...b..", ".aaaaaaa.", "baaacaaab", ".aaaaaaa.", "..b...b.."], palette: { a: "#71fff0", b: "#b78cff", c: "#f6d9ff" }, speed: 0.42, turnRate: 0.22, spawnWeight: 0.6, maxCount: 30, lifespanSec: 1000, schooling: 0.9, currentFollow: 0.3, depth: [0.05, 0.9], eats: ["VINE", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.9, blurb: "Tiny vacuum drones that turn runaway vines into tasteful negative space." },
+  { id: "thornmower", name: "Thornmower Mk. II", kind: "crawler", sprite: ["...bbbbb...", "..aaaaaaa..", ".aacaaaaaa.", "aaaaaaaaaaa", ".a.a.a.a.a.", "..b.....b.."], palette: { a: "#d8ff75", b: "#ffb85c", c: "#f7edff" }, speed: 0.12, turnRate: 0.16, spawnWeight: 0.35, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.85, 1], eats: ["VINE", "THORN", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.8, blurb: "A cheerful hedge-trimmer rover with a plasma mower deck and no reverse gear." },
 ];
 const CRITTER_SPECIES_EXAMPLE=[
   {
@@ -1943,7 +2282,7 @@ const crMaterials={SEED,STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,CACTUS,REED,
 const crPlants=new Set(Object.values(crMaterials));
 const crOpen=t=>t===EMPTY||t===WATER;
 const crTau=2*Math.PI, crFadeSec=.75;
-const crActors=[], crSeen=new Set();
+const crActors=[], crSeen=new Set(), crEffects=[], CR_BITE_FLASH=[255,190,154];
 // Ecosystem eras: role weights are selection odds, not quotas.
 const crEraRows=[
   {id:'mixed',label:'Mixed',seconds:180,cap:.80,rate:1.25,
@@ -1960,11 +2299,29 @@ const crEraRows=[
     roles:{shoal:.65,hunter:.25,graze:.7,dig:.45,drift:9,other:.8}}
 ];
 let crEra=null;
-const crSample=new Int32Array(6);
 let crHeads=new Int32Array(0), crCols=0;
+
+// Motion is a temperament, not a different physics system: all styles still
+// use the same terrain probes, current flow and preferred depth band.
+const CR_MOTION={
+  mossmunch:'dart',bloomboing:'dart',pixelfry:'dart',sparkshrimp:'dart',vinevac:'dart',
+  coilviper:'serpentine',auroraeel:'serpentine',razorfin:'surge',glitchgator:'prowl',
+  driftjelly:'pulse',belljelly:'pulse',moonmanta:'ray',
+  reefback:'glide',voidwhale:'glide',trenchleviathan:'glide'
+};
+// A small cast of hunters gets individual ranges, wind-ups, lunges and rests.
+// Rest after each attempt prevents one predator from vacuuming the whole shoal.
+const CR_HUNTS={
+  coilviper:{range:43,windup:.24,strike:.68,boost:3.4,minSpeed:.90,recovery:3.6},
+  auroraeel:{range:46,windup:.34,strike:.85,boost:3.3,minSpeed:.85,recovery:4.1},
+  razorfin:{range:52,windup:.18,strike:.72,boost:4.0,minSpeed:1.05,recovery:4.3},
+  glitchgator:{range:38,windup:.48,strike:.85,boost:4.3,minSpeed:.95,recovery:5.4}
+};
+const CR_HUNT_DEFAULT={range:38,windup:.3,strike:.7,boost:3,minSpeed:.8,recovery:4};
 
 // Compile once: opaque pixels serve both as drawing instructions and as a
 // contact sampler. Each octant also gets a leading opaque collision pixel.
+const CR_ABUNDANCE=1.5;
 const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
   const h=s.sprite.length,w=s.sprite[0].length,ox=w>>1,oy=h>>1;
   const rgb={a:hex(s.palette.a),b:hex(s.palette.b),c:hex(s.palette.c)};
@@ -1983,17 +2340,21 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
     }
     return best;
   });
-  return {...s,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,
+  const diet=new Set(s.eats),food=new Set(s.eats.filter(k=>
+    Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k]));
+  const hunt=s.eats.some(k=>!Object.prototype.hasOwnProperty.call(crMaterials,k))
+    ?(CR_HUNTS[s.id]||CR_HUNT_DEFAULT):null;
+  return {...s,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,hunt,
+    motion:CR_MOTION[s.id]||(s.kind==='crawler'?'crawl':s.kind==='burrower'?'dig':'cruise'),
+    maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),
     drinkPerSec:.1*pixels.length*Math.max(0,
       s.drinks??(s.kind==='swimmer'||s.kind==='drifter'?1:0)),
-    diet:new Set(s.eats),food:new Set(s.eats.filter(k=>
-      Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k])),
-    threats:new Set(s.fleesFrom)};
+    diet,food,threats:new Set(s.fleesFrom)};
 }).filter(s=>s.pixels.length);
 
 const crEraRoles=new Map(crTypes.map(t=>{
   let role='other';
-  if(t.id==='coilviper'||t.id==='glitchgator')role='hunter';
+  if(t.hunt)role='hunter';
   else if(t.id==='pixelfry'||t.id==='bloomboing')role='shoal';
   else if(t.kind==='burrower')role='dig';
   else if(t.kind==='drifter')role='drift';
@@ -2136,7 +2497,7 @@ function crEraReadout(){
   return row.label+' · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 }
 
-let crCoolantDrunk=0;
+let crCoolantDrunk=0,crKills=0;
 
 function crSetCoolantDrunk(total){
   if(total===crCoolantDrunk)return;
@@ -2179,7 +2540,9 @@ function crDrinkTick(dt){
 function crReset(){
   crEraDisarm();
   crSetCoolantDrunk(0);
+  crKills=0;
   crActors.length=0;
+  crEffects.length=0;
   crSeen.clear();
 }
 // Handle the falling edge of the era/critter switches at assignment time, so a
@@ -2194,7 +2557,7 @@ for(const key of ['eraOn','crOn']){
       value=next;
       if(disabling){
         crEraDisarm();
-        if(key==='crOn')crActors.length=0;
+        if(key==='crOn'){crActors.length=0;crEffects.length=0;}
       }
     }
   });
@@ -2204,6 +2567,15 @@ function crPixelIndex(s,x,y,left,p){
   const px=Math.floor(x)-s.ox+(left?s.w-1-p.x:p.x);
   const py=Math.floor(y)-s.oy+p.y;
   return inb(px,py)?ix(px,py):-1;
+}
+
+function crMakeActor(s,x,y,heading,facing,outbreak=false){
+  return {s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak,facing,
+    reverseTicks:0,faceLock:0,speed:0,wander:heading,bend:0,bendGoal:0,
+    bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,
+    terrainClip:false,fade:0,dead:false,next:-1,prey:null,rolled:false,
+    motionPhase:Math.random()*crTau,huntPhase:'',huntTime:0,huntCooldown:0,
+    huntTarget:null,trailWait:0,biteFlash:0};
 }
 
 // Return the supported anchor row or NaN. Probe only the two feet and
@@ -2323,14 +2695,29 @@ function crSpawn(){
     if(Math.random()*total<weight)s=t;
   }
   if(!s)return;
-  const leftEdge=rand(2)===0;
+  const leftEdge=rand(2)===0,radial=radialPlants();
   let x=leftEdge?s.ox:W-1-s.right;
   const floor=clamp(H-Math.max(1,Math.round(P.seafloorDepth)),0,H-1);
   let y;
-  if(s.kind==='crawler'&&radialPlants()){
+  if(s.kind==='crawler'&&radial){
     x=s.ox+rand(W-s.w+1);y=s.oy+rand(H-s.h+1);
     const pos=crWallSurface(s,x,y);if(!pos)return;
     ({x,y}=pos);
+  }else if(radial){
+    // Side-entry is usually blocked by the solid banks in radial tanks.
+    // Find a clear footprint in the species' preferred depth band instead.
+    const lo=Math.max(s.oy,Math.ceil(s.depth[0]*(H-1)));
+    const hi=Math.min(H-1-s.bottom,Math.floor(s.depth[1]*(H-1)));
+    if(hi<lo)return;
+    let found=false;
+    for(let tries=0;tries<32;tries++){
+      x=s.ox+rand(W-s.w+1);y=lo+rand(hi-lo+1);
+      if(s.pixels.every(p=>{
+        const t=world[crPixelIndex(s,x,y,!leftEdge,p)];
+        return crOpen(t)||(s.kind==='burrower'&&(t===SOIL||t===SAND));
+      })){found=true;break;}
+    }
+    if(!found)return;
   }else if(s.kind==='crawler'||s.kind==='burrower'){
     const base=clamp(floor-1-s.bottom,s.oy,H-1-s.bottom);
     y=crSurface(s,x,base,8);
@@ -2348,11 +2735,7 @@ function crSpawn(){
     if(!crOpen(t)&&!(s.kind==='burrower'&&(t===SOIL||t===SAND)))return;
   }
   const heading=leftEdge?0:Math.PI;
-  crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak:!!filter,
-    facing:leftEdge?1:-1,reverseTicks:0,faceLock:0,speed:0,
-    wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,
-    leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
-    fade:0,dead:false,next:-1,prey:null,rolled:false});
+  crActors.push(crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter));
   if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}
 }
 
@@ -2369,45 +2752,80 @@ function crBuckets(){
   }
 }
 
+function crRecover(c,part=1){
+  c.huntPhase='';c.huntTime=0;c.huntTarget=null;
+  c.huntCooldown=c.s.hunt.recovery*part/Math.sqrt(Math.max(.25,P.crFerocity));
+}
+
 function crSteer(c,currentsActive){
-  const s=c.s;
+  const s=c.s,dt=1/Math.max(1,P.simHz);
   c.prey=null;c.rolled=false;
-  let ax=0,ay=0,cx=0,cy=0,school=0,fx=0,fy=0,seen=0;
-  const hunt=P.crHunt&&s.diet.size>s.food.size;
-  const x0=Math.max(0,Math.floor((c.x-20)/16));
-  const x1=Math.min(crCols-1,Math.floor((c.x+20)/16));
-  const y0=Math.max(0,Math.floor((c.y-20)/16));
-  const y1=Math.min(Math.ceil(H/16)-1,Math.floor((c.y+20)/16));
+  const hunt=!!(P.crHunt&&s.hunt);
+  if(!hunt){c.huntPhase='';c.huntTarget=null;c.huntTime=0;c.huntCooldown=0;}
+  else c.huntCooldown=Math.max(0,c.huntCooldown-dt);
+  let ax=0,ay=0,cx=0,cy=0,sepX=0,sepY=0,school=0,fx=0,fy=0;
+  let nearest=null,preyDist=Infinity;
+  const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:24;
+  const x0=Math.max(0,Math.floor((c.x-range)/16));
+  const x1=Math.min(crCols-1,Math.floor((c.x+range)/16));
+  const y0=Math.max(0,Math.floor((c.y-range)/16));
+  const y1=Math.min(Math.ceil(H/16)-1,Math.floor((c.y+range)/16));
   for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
     for(let j=crHeads[bx+by*crCols];j!==-1;j=crActors[j].next){
       const o=crActors[j];
-      if(o===c)continue;
+      if(o===c||o.dead||o.fade)continue;
       const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;
-      if(d2>400)continue;
+      if(d2>range*range)continue;
       if(s.schooling&&o.s===s&&d2<=144){
         const v=Math.hypot(o.vx,o.vy)||1;
         ax+=o.vx/v;ay+=o.vy/v;cx+=dx;cy+=dy;school++;
+        if(d2>.01&&d2<16){const k=(4-Math.sqrt(d2))/d2;sepX-=dx*k;sepY-=dy*k;}
       }
-      if(s.threats.has(o.s.id)){
+      // Species also recognise any actual hunter that can eat them, so newly
+      // added carnivores do not need hand-maintained flee lists on every prey.
+      if(d2<=576&&(s.threats.has(o.s.id)||
+          (P.crHunt&&o.s.hunt&&o.s.area>s.area&&o.s.diet.has(s.id)))){
         if(d2<.0001){fx+=Math.random()-.5;fy+=Math.random()-.5;}
-        else{const k=(21-Math.sqrt(d2))/Math.max(1,d2);fx-=dx*k;fy-=dy*k;}
+        else{const k=(25-Math.sqrt(d2))/Math.max(1,d2);fx-=dx*k;fy-=dy*k;}
       }
-      if(hunt){
-        // Uniform reservoir: inspect at most six neighbours as possible meals.
-        seen++;
-        const slot=seen<=6?seen-1:rand(seen);
-        if(slot<6)crSample[slot]=j;
+      if(hunt&&!c.huntCooldown&&o.s.area<s.area&&s.diet.has(o.s.id)&&d2<preyDist){
+        nearest=o;preyDist=d2;
       }
     }
   }
 
-  let best=Infinity,tx=0,ty=0,preyDist=Infinity;
-  for(let n=0;n<Math.min(6,seen);n++){
-    const o=crActors[crSample[n]];
-    if(o.s.area>=s.area||!s.diet.has(o.s.id))continue;
-    const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;
-    if(d2<preyDist){preyDist=d2;c.prey=o;}
-    if(d2<best){best=d2;tx=dx;ty=dy;}
+  const fleeing=!!(fx||fy);
+  if(c.huntPhase){
+    const target=c.huntTarget;
+    const d=target?Math.hypot(target.x-c.x,target.y-c.y):Infinity;
+    if(!hunt||!target||target.dead||target.fade||d>s.hunt.range+18||fleeing){
+      if(hunt)crRecover(c,.35);
+    }else if((c.huntTime-=dt)<=0){
+      if(c.huntPhase==='windup'){
+        c.huntPhase='strike';c.huntTime=s.hunt.strike;c.trailWait=0;
+        // The bite should face its target immediately, not spend the first
+        // half of a short lunge waiting for the normal reversal hysteresis.
+        const face=Math.sign(target.x-c.x);
+        if(face){c.facing=face;c.reverseTicks=0;c.faceLock=18;}
+      }else crRecover(c,.7);
+    }
+  }
+  if(hunt&&!fleeing&&!c.huntPhase&&!c.huntCooldown&&nearest){
+    const start=Math.min(32,(s.w+nearest.s.w)*.55+6);
+    if(preyDist<=start*start){
+      c.huntTarget=nearest;c.huntPhase='windup';c.huntTime=s.hunt.windup;
+    }
+  }
+  // Wind-up locks a particular target. During a lunge, lead its last velocity
+  // rather than snapping to a different nearby animal every frame.
+  const chase=hunt&&!fleeing&&!c.huntCooldown
+    ?(c.huntPhase?c.huntTarget:nearest):null;
+  let best=Infinity,tx=0,ty=0;
+  if(chase){
+    const lead=c.huntPhase==='strike'?5:2;
+    tx=chase.x-c.x+clamp(chase.vx*lead,-5,5);
+    ty=chase.y-c.y+clamp(chase.vy*lead,-5,5);
+    best=tx*tx+ty*ty;c.prey=chase;
   }
   if(s.food.size)for(let n=0;n<(hunt?6:12);n++){
     const a=Math.random()*crTau,r=20*Math.sqrt(Math.random());
@@ -2417,12 +2835,34 @@ function crSteer(c,currentsActive){
     if(d2<best){best=d2;tx=dx;ty=dy;}
   }
 
-  const ground=s.kind==='crawler',urgent=!!(fx||fy||best<Infinity);
+  const ground=s.kind==='crawler',urgent=fleeing||best<Infinity;
   const wallFrame=ground&&radialPlants()?plantFrame(c.x,c.y):null;
   const along=(x,y)=>wallFrame?x*wallFrame.sx+y*wallFrame.sy:x;
   const v=s.speed*P.crSpeed;
   const top=clamp(s.depth[0]*(H-1),s.oy,H-1-s.bottom);
   const bottom=clamp(s.depth[1]*(H-1),top,H-1-s.bottom);
+
+  // Each temperament has its own rhythm and vertical phrasing; age is in
+  // simulated seconds and the per-animal phase keeps the tank from marching.
+  const t=c.age+c.motionPhase;
+  let pace=1,sway=0;
+  if(s.motion==='dart'){
+    pace=.6+1.05*Math.max(0,Math.sin(t*4.4))**4;sway=.45*Math.sin(t*3.1);
+  }else if(s.motion==='pulse'){
+    pace=.28+1.45*Math.max(0,Math.sin(t*2.4))**3;sway=.85*Math.sin(t*1.2);
+  }else if(s.motion==='serpentine'){
+    pace=.9+.2*Math.sin(t*3.1);sway=.65*Math.sin(t*3.1);
+  }else if(s.motion==='ray'){
+    pace=.8+.28*Math.sin(t*1.7);sway=.75*Math.sin(t*1.25);
+  }else if(s.motion==='glide'){
+    pace=.85+.18*Math.sin(t*1.15);sway=.45*Math.sin(t*.8);
+  }else if(s.motion==='prowl'){
+    pace=.65+.28*Math.sin(t*1.35);sway=.2*Math.sin(t*.9);
+  }else if(s.motion==='surge'){
+    pace=.75+.25*Math.sin(t*2.3);sway=.35*Math.sin(t*1.7);
+  }else if(s.motion==='crawl'||s.motion==='dig'){
+    pace=.5+.55*Math.max(0,Math.sin(t*(s.motion==='dig'?2.4:3)))**2;
+  }
 
   // Slow, low-frequency wander: the heading bend drifts toward a new goal every few seconds.
   if(--c.bendTicks<=0){
@@ -2431,7 +2871,7 @@ function crSteer(c,currentsActive){
   }
   c.bend+=.025*(c.bendGoal-c.bend);
   c.wander=(c.wander+c.bend)%crTau;
-  let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander);
+  let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander)+(urgent?0:sway);
 
   // Occasional long roaming legs toward a waypoint across the tank.
   if(!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
@@ -2455,13 +2895,14 @@ function crSteer(c,currentsActive){
   }
   if(school){
     const k=s.schooling/school;
-    sx+=k*along(1.4*ax+cx/7,1.4*ay+cy/7);sy+=k*(1.4*ay+cy/7);
+    sx+=k*along(1.4*ax+cx/7+1.8*sepX,1.4*ay+cy/7+1.8*sepY);
+    sy+=k*(1.4*ay+cy/7+1.8*sepY);
   }
   if(best<Infinity){
     const k=2.6/Math.max(1,Math.sqrt(best));
     sx+=along(tx,ty)*k;sy+=ty*k;
   }
-  if(fx||fy){
+  if(fleeing){
     const k=5/Math.hypot(fx,fy);
     sx=along(fx,fy)*k;sy=fy*k;
   }
@@ -2480,17 +2921,22 @@ function crSteer(c,currentsActive){
   if(c.avoid>0){c.avoid--;target=c.wander;}
   const delta=target-c.heading;
   const err=Math.atan2(Math.sin(delta),Math.cos(delta));
-  c.heading+=clamp(err*(urgent?.7:.14),-s.turnRate,s.turnRate);
-  // Ease speed toward the desired cruise; fleeing and hunting respond faster.
-  const cruise=v*(urgent?1:1-.25*Math.abs(err)/Math.PI);
-  c.speed+=(cruise-c.speed)*(urgent?.4:.08);
+  const turn=s.turnRate*(c.huntPhase==='strike'?1.7:1);
+  c.heading+=clamp(err*(urgent?.7:.14),-turn,turn);
+  let cruise=v*pace*(urgent?1:1-.25*Math.abs(err)/Math.PI);
+  if(fleeing)cruise=Math.max(cruise,v*1.45);
+  else if(chase&&c.huntPhase==='windup')cruise=v*.3;
+  else if(chase&&c.huntPhase==='strike')
+    cruise=Math.max(v*s.hunt.boost,P.crSpeed*s.hunt.minSpeed)*(.7+.3*P.crFerocity);
+  else if(chase)cruise=Math.max(cruise,v*1.2);
+  c.speed+=(cruise-c.speed)*(c.huntPhase==='strike'?.7:urgent?.4:.08);
   c.dx=c.speed*Math.cos(c.heading);
   c.dy=ground?0:c.speed*Math.sin(c.heading);
   if(currentsActive&&s.currentFollow){
     const x=Math.floor(c.x),y=Math.floor(c.y),i=ix(x,y);
     const diag=P.plasmaFd*currentDiagCos[x+y];
     const rad=P.plasmaFr*currentRadCos[plasmaRadIndex[i]];
-    const k=.25*P.currentStrength*s.currentFollow;
+    const k=.25*P.currentStrength*s.currentFollow*(c.huntPhase==='strike'?.25:1);
     c.dx+=k*along(P.plasmaFy*currentRowCos[y]+diag+rad*currentRadUY[i],-(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]));
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
@@ -2792,23 +3238,59 @@ function crMove(c){
   if(s.plantEffect!=='none')for(let k=0;k<3&&!c.rolled;k++){
     crTouch(c,crPixelIndex(s,c.x,c.y,faceLeft,s.pixels[rand(s.pixels.length)]));
   }
-  const o=c.prey;
-  c.prey=null;
-  if(o&&!o.dead&&!o.fade){
-    const x=Math.floor(c.x)-s.ox,y=Math.floor(c.y)-s.oy;
-    const u=Math.floor(o.x)-o.s.ox,v=Math.floor(o.y)-o.s.oy;
-    if(x<u+o.s.w&&u<x+s.w&&y<v+o.s.h&&v<y+s.h){
-      o.dead=true;c.energy=Math.min(36,c.energy+8);
-      toast(s.name+' ate '+o.s.name+'.');
-    }
+}
+
+// Effects are render-only particles: bites never paint permanent cells into
+// the biome, and both the particle count and their lifetimes are bounded.
+function crEffect(x,y,vx,vy,life,col){
+  if(crEffects.length<180)crEffects.push({x,y,vx,vy,life,total:life,col});
+}
+function crEffectsTick(dt){
+  for(let k=crEffects.length-1;k>=0;k--){
+    const p=crEffects[k];p.life-=dt;
+    if(p.life<=0){crEffects[k]=crEffects[crEffects.length-1];crEffects.pop();continue;}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const drag=Math.max(0,1-1.8*dt);p.vx*=drag;p.vy*=drag;
   }
+}
+function crWake(c,dt){
+  if(c.huntPhase!=='strike'||Math.hypot(c.vx,c.vy)<.05)return;
+  c.trailWait-=dt;if(c.trailWait>0)return;
+  c.trailWait=.1;
+  const ux=Math.cos(c.heading),uy=Math.sin(c.heading),r=Math.min(8,c.s.w*.35);
+  crEffect(c.x-ux*r,c.y-uy*r,-ux*5+(Math.random()-.5)*4,
+    -uy*5+(Math.random()-.5)*4,.26,[164,228,255]);
+}
+function crAttack(c){
+  if(!P.crHunt||c.huntPhase!=='strike')return;
+  const s=c.s,o=c.huntTarget;
+  if(!o||o.dead||o.fade||o.s.area>=s.area||!s.diet.has(o.s.id))return;
+  const x=Math.floor(c.x)-s.ox,y=Math.floor(c.y)-s.oy;
+  const u=Math.floor(o.x)-o.s.ox,v=Math.floor(o.y)-o.s.oy;
+  if(!(x<u+o.s.w&&u<x+s.w&&y<v+o.s.h&&v<y+s.h))return;
+  // Hard terrain cannot be bitten through even if two large boxes overlap.
+  const dx=o.x-c.x,dy=o.y-c.y,steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy)));
+  for(let n=1;n<steps;n++){
+    const px=Math.round(c.x+dx*n/steps),py=Math.round(c.y+dy*n/steps);
+    if(inb(px,py)&&(crCellFlags[world[ix(px,py)]]&2))return;
+  }
+  o.dead=true;c.energy=Math.min(36,c.energy+8);c.biteFlash=.18;crKills++;
+  const colors=[[255,87,112],[255,150,128],[255,222,167]];
+  for(let n=0;n<10;n++){
+    const angle=Math.random()*crTau,speed=7+Math.random()*18;
+    crEffect((c.x+o.x)*.5,(c.y+o.y)*.5,Math.cos(angle)*speed,
+      Math.sin(angle)*speed,.35+Math.random()*.45,colors[n%colors.length]);
+  }
+  crRecover(c);
+  if(Math.random()<.25)toast(s.name+' ambushed '+o.s.name+'.');
 }
 
 function crTick(currentsActive){
-  if(!P.crOn){crEraDisarm();crActors.length=0;return;}
+  if(!P.crOn){crEraDisarm();crActors.length=0;crEffects.length=0;return;}
   const hardCap=Math.max(0,Math.floor(P.crCap));
   if(crActors.length>hardCap)crActors.length=hardCap;
   const dt=1/Math.max(1,P.simHz);
+  crEffectsTick(dt);
   crEraAdvance(dt);
   // Both normal and outbreak loops use this admission limit; only hardCap truncates.
   const cap=crEra?Math.min(hardCap,Math.ceil(hardCap*crEraBlend(crEra.from.cap,crEra.row.cap))):hardCap;
@@ -2859,6 +3341,7 @@ function crTick(currentsActive){
   }
   if(!crActors.length){crEraFinishTick();return;}
   for(const c of crActors){
+    c.biteFlash=Math.max(0,c.biteFlash-dt);
     if(c.fade){
       c.fade-=dt;
       if(c.fade<=0){
@@ -2884,6 +3367,9 @@ function crTick(currentsActive){
   crBuckets();
   for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,currentsActive);
   for(const c of crActors)if(!c.dead&&!c.fade)crMove(c);
+  // Both animals finish moving before any bites are resolved.
+  for(const c of crActors)if(!c.dead&&!c.fade)crAttack(c);
+  for(const c of crActors)if(!c.dead&&!c.fade)crWake(c,dt);
   for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
   crDrinkTick(dt);
   let keep=0;
@@ -2892,25 +3378,59 @@ function crTick(currentsActive){
   crEraFinishTick();
 }
 
+// Only the drawing is flexed; the stable authored silhouette remains the
+// collision footprint. The PBR mask uses the same pose as the 2D renderer.
+function crPreparePose(c){
+  const s=c.s,t=c.age+c.motionPhase;
+  if(s.motion==='serpentine'){
+    const wave=c.poseWave||(c.poseWave=new Int8Array(s.w));
+    for(let x=0;x<s.w;x++)
+      wave[x]=Math.round(Math.sin(t*5.2-x*.48)*(1-x/Math.max(1,s.w-1))*1.8);
+  }else if(s.motion==='pulse'){
+    c.poseSway=t*3;
+  }else if(s.motion==='ray'){
+    c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
+  }
+}
+function crVisualIndex(c,p){
+  const s=c.s;
+  let x=Math.floor(c.x)-s.ox+(c.facing<0?s.w-1-p.x:p.x);
+  let y=Math.floor(c.y)-s.oy+p.y;
+  if(s.motion==='serpentine')y+=c.poseWave[p.x];
+  else if(s.motion==='pulse'&&p.y>s.h*.6)x+=Math.round(Math.sin(c.poseSway-p.y*.65));
+  else if(s.motion==='ray'){
+    const wing=p.y-s.oy;
+    y-=Math.sign(wing)*Math.round(Math.abs(wing)/Math.max(1,s.oy)*c.poseFlap);
+  }
+  return inb(x,y)?ix(x,y):-1;
+}
+
 function crDraw(){
   if(!P.crOn)return 0;
   let live=0;
   for(const c of crActors){
-    const s=c.s,left=c.facing<0;
-    const x=Math.floor(c.x)-s.ox,y=Math.floor(c.y)-s.oy;
+    const s=c.s;crPreparePose(c);
     const a=c.fade?clamp(c.fade/crFadeSec,0,1):1;
+    const flash=clamp(c.biteFlash/.18,0,1)*.7;
     if(!c.fade)live++;
     for(const p of s.pixels){
-      const px=x+(left?s.w-1-p.x:p.x),py=y+p.y;
-      if(!inb(px,py))continue;
-      const i=ix(px,py);
+      const i=crVisualIndex(c,p);if(i<0)continue;
       // Only needed if external terrain encased an actor and there
       // wasn't a free local pose. Ordinary drawing has no world probe.
       if(c.terrainClip&&(crCellFlags[world[i]]&2))continue;
       const k=4*i,rgb=p.col;
-      if(a===1){data[k]=rgb[0];data[k+1]=rgb[1];data[k+2]=rgb[2];}
-      else for(let j=0;j<3;j++)data[k+j]+=(rgb[j]-data[k+j])*a;
+      for(let j=0;j<3;j++){
+        const ink=rgb[j]+(CR_BITE_FLASH[j]-rgb[j])*flash;
+        if(a===1)data[k+j]=ink;
+        else data[k+j]+=(ink-data[k+j])*a;
+      }
     }
+  }
+  for(const p of crEffects){
+    const x=Math.round(p.x),y=Math.round(p.y);
+    if(!inb(x,y))continue;
+    const k=4*ix(x,y),a=Math.min(1,p.life/.18);
+    for(let j=0;j<3;j++)data[k+j]+=(p.col[j]-data[k+j])*a;
   }
   return live;
 }
@@ -2943,9 +3463,14 @@ function setup(){
           const i=ix(x-d*gx,y-d*gy);if(world[i]!==EMPTY)continue;
           world[i]=d>=base?SOIL:Math.random()<P.rockChance?ROCK:(d+1<base*.875||Math.random()<P.soilFraction?SOIL:SAND);
         }
-        if(u===Math.floor(span*.5)){
+        // Several specimens per wall so a radial tank reads as a garden, not a bare border.
+        const stride=Math.max(1,Math.floor(span/6));
+        if(u%stride===Math.floor(stride*.5)){
           const sx=x-thickness*gx,sy=y-thickness*gy;
-          set(sx,sy,SEED,[0,0,5,2][wall]);wet[ix(sx,sy)]=35;
+          if(inb(sx,sy)){
+            const gi=[0,2,5,8,10,12,17,18][rand(8)];
+            set(sx,sy,SEED,gi);wet[ix(sx,sy)]=35;
+          }
         }
       }
     }
@@ -2954,7 +3479,13 @@ function setup(){
   for(let y=floorTop;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);world[i]=(y>soilCut||Math.random()<P.soilFraction)?SOIL:SAND;if(Math.random()<P.rockChance)world[i]=ROCK;}
   const bankTop=floorTop-2,bankBottom=floorTop+4,A=P.bankHeight;
   for(let x=0;x<W;x++){const y0=bankTop+Math.floor(Math.sin(x*.0575)*A+Math.sin(x*.0185)*A);for(let yy=y0;yy<bankBottom;yy++)if(inb(x,yy)&&world[ix(x,yy)]===EMPTY)set(x,yy,SOIL);}
-  [[76,-10,0],[190,-18,5],[300,-10,2]].forEach(([x,dy,g])=>{const sx=Math.round(x*W/384),sy=floorTop+dy;set(sx,sy,SEED,g);if(inb(sx,sy))wet[ix(sx,sy)]=35;});
+  // A fuller starter garden: a dozen hand-shaped genomes spread along the
+  // shelf, plus three programmed specimens for height and variety.
+  const baseGenes=[0,2,5,8,10,1,6,9,4,7,3,11];
+  const starters=[];
+  for(let k=0;k<12;k++)starters.push([Math.round((k+.5)*384/12),-5-Math.round(Math.random()*9),baseGenes[k]]);
+  starters.push([80,-30,12],[190,-34,17],[300,-30,23]);
+  starters.forEach(([x,dy,g])=>{const sx=Math.round(x*W/384),sy=floorTop+dy;if(inb(sx,sy)){set(sx,sy,SEED,g);wet[ix(sx,sy)]=35;}});
   }
   toast('Three xenogenomes are awaiting activation.');
 }
@@ -2973,21 +3504,111 @@ function growPlant(x,y,g){
   if(genome[g]&&genome[g].prog){plantSpawn(x,y,g);score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');return;}
   const {ux,uy,sx,sy}=plantFrame(x,y);
   const loc=(du,dv,t)=>put(x+du*sx+dv*ux,y+du*sy+dv*uy,t,g);
-  const up=(n,t=STEM)=>{for(let k=0;k<n;k++)loc(0,k,t);};
-  const disk=(h,r,t)=>{for(let v=h+r;v>=h-r;v--)for(let u=-r;u<=r;u++)if(Math.abs(u)+Math.abs(v-h)<=r+1)loc(u,v,t);};
-  // Place accents first: disk writes only fill empty cells.
-  if(g===0){up(5);loc(-3,4,VINE);loc(3,3,VINE);disk(5,3,FROND);}
-  else if(g===1){up(6,CACTUS);for(let k=2;k<6;k+=2){loc(-1,k,THORN);loc(1,k,THORN);}loc(0,6,BLOOM);}
-  else if(g===2){up(4);loc(0,6,BLOOM);disk(5,2,PETAL);}
-  else if(g===3){loc(0,1,POD);loc(2,1,POD);disk(0,3,GLOW);}
-  else if(g===4){up(7,REED);loc(-1,5,FROND);loc(1,3,FROND);loc(0,8,GLOW);}
-  else if(g===5){up(4,CRYSTAL);loc(-1,3,CRYSTAL);loc(1,2,CRYSTAL);loc(0,5,GLOW);}
-  else if(g===6){up(4,FUNGUS);loc(0,6,GLOW);disk(5,2,POD);}
-  else if(g===7){loc(0,0,TENDRIL);loc(1,1,TENDRIL);loc(2,2,VINE);loc(1,3,TENDRIL);loc(0,4,BLOOM);}
-  else if(g===8){loc(0,4,BLOOM);loc(-2,3,GLOW);disk(1,3,CORAL);}
-  else if(g===9){up(4);loc(0,6,PETAL);disk(5,2,LILY);}
-  else if(g===10){up(6);loc(-2,4,THORN);loc(2,4,THORN);loc(0,7,BLOOM);disk(6,3,FROND);}
-  else {up(3,CACTUS);loc(0,5,GLOW);loc(1,4,THORN);disk(3,2,CACTUS);}
+  // Hand-shaped genomes: each draws a recognisable silhouette (tapered stem,
+  // filled pinnae, blade clusters, cap, rosette) at a size that fills the tank.
+  const taper=(h,w0,w1,t=STEM)=>{for(let k=0;k<h;k++){const w=w0+(w1-w0)*(k/Math.max(1,h-1));const r=Math.max(0,Math.round(w/2));for(let u=-r;u<=r;u++)loc(u,k,t);}};
+  const blade=(h,dir,len,rise,t=FROND,base=0)=>{for(let i=0;i<=len;i++){const f=i/len,v=h+Math.round(rise*Math.sin(f*Math.PI/2));const th=Math.max(1,Math.round((1-f)*2.5)+1);for(let j=0;j<th;j++)loc(base+dir*i,v+j,t);}};
+  const pinna=(h,dir,len,t=FROND)=>{for(let i=1;i<=len;i++){const v=h+Math.round(i*.5),th=Math.max(1,Math.round((1-i/len)*2.2));for(let j=0;j<th;j++)loc(dir*i,v+j,t);}};
+  if(g===0){ // fern: tall rachis, twelve filled pinna pairs, curled tip
+    taper(46,4,1,STEM);
+    for(let k=0;k<12;k++){const h=8+k*3,len=14-k;pinna(h,-1,len);pinna(h,1,len);}
+    for(let i=0;i<8;i++)loc(-1-i,46+Math.round(Math.sin(i*.9)*2),TENDRIL);
+    loc(-8,49,POD);
+  }
+  else if(g===1){ // saguaro: ribbed column, raised arms, flower crowns
+    taper(36,6,3,CACTUS);
+    for(let k=4;k<35;k+=5){loc(-4,k,THORN);loc(4,k,THORN);}
+    for(let i=0;i<=8;i++){
+      const v=14+Math.floor(i*.5),u=-3-i;
+      loc(u,v,CACTUS);loc(u,v+1,CACTUS);
+    }
+    for(let i=0;i<10;i++){loc(-11,18+i,CACTUS);loc(-10,18+i,CACTUS);}
+    for(let i=0;i<=6;i++){
+      const v=20+Math.floor(i*.5),u=3+i;
+      loc(u,v,CACTUS);loc(u,v+1,CACTUS);
+    }
+    for(let i=0;i<8;i++){loc(9,23+i,CACTUS);loc(8,23+i,CACTUS);}
+    loc(-6,17,THORN);loc(7,23,THORN);
+    loc(0,36,BLOOM);loc(-1,37,BLOOM);loc(1,37,BLOOM);loc(0,38,GLOW);
+    loc(-11,28,BLOOM);loc(9,31,BLOOM);
+  }
+  else if(g===2){ // lily: stem and a ten-petal flower
+    taper(16,2,1,STEM);
+    for(let a=0;a<10;a++){const ang=a*Math.PI/5;loc(Math.round(Math.cos(ang)*5),17+Math.round(Math.sin(ang)*3),PETAL);}
+    loc(0,17,BLOOM);loc(0,19,GLOW);
+  }
+  else if(g===3){ // glow pod cluster
+    taper(10,2,1,VINE);
+    for(let k=0;k<7;k++){const ang=k*Math.PI*2/7;loc(Math.round(Math.cos(ang)*5),11+Math.round(Math.sin(ang)*4),POD);loc(Math.round(Math.cos(ang)*4),10+Math.round(Math.sin(ang)*3),GLOW);}
+  }
+  else if(g===4){ // kelp: three wavy stipes with alternating, curved blades
+    const stems=[{x:-6,h:49,phase:1.1},{x:0,h:60,phase:0},{x:6,h:52,phase:2.0}];
+    for(const s of stems){
+      for(let k=0;k<s.h;k++){
+        const u=s.x+Math.round(Math.sin(k*.32+s.phase)*2);
+        loc(u,k,REED);
+        if(k>5&&k<s.h-2&&k%6===0){
+          const dir=((k/6|0)+(s.x>0?1:0))%2?1:-1;
+          blade(k,dir,7,5,FROND,u);
+        }
+      }
+      loc(s.x,s.h,GLOW);
+    }
+  }
+  else if(g===5){ // crystal: leaning faceted shards
+    for(let k=0;k<8;k++){const dir=k%2?1:-1,h=6+k*3;
+      for(let i=0;i<h;i++)loc(dir*Math.round(i*.4),i,CRYSTAL);
+      loc(dir*Math.round(h*.4),h,GLOW);}
+  }
+  else if(g===6){ // mushroom: stalk, wide gilled cap, glowing gills
+    taper(18,4,2,FUNGUS);
+    for(let u=-9;u<=9;u++){const v=19-Math.round(Math.abs(u)*.45);loc(u,v,FUNGUS);loc(u,v+1,FUNGUS);}
+    loc(0,21,GLOW);loc(-4,21,POD);loc(4,21,POD);
+  }
+  else if(g===7){ // vine: curling tendril with paired leaves
+    for(let k=0;k<32;k++){const u=Math.round(Math.sin(k*.4)*5);loc(u,k,VINE);if(k%5===1){loc(u-2,k+1,PETAL);loc(u+2,k,PETAL);}}
+    loc(Math.round(Math.sin(32*.4)*5),32,BLOOM);
+  }
+  else if(g===8){ // coral: a branching fan with secondary twigs and polyps
+    taper(30,4,2,CORAL);
+    const arms=[[6,-1,11],[9,1,10],[13,-1,9],[17,1,8],[21,-1,7],[25,1,6]];
+    for(const [h,dir,len] of arms){
+      for(let i=1;i<=len;i++){
+        const u=dir*(2+i),v=h+Math.round(i*.42);
+        loc(u,v,CORAL);
+        if(i<len-1&&i%3===0)loc(u,v+1,CORAL);
+        if(i%3===2){loc(u+dir,v+1,CORAL);loc(u+dir*2,v+2,CORAL);}
+      }
+      const u=dir*(2+len),v=h+Math.round(len*.42);
+      loc(u,v+1,GLOW);loc(u,v+2,PETAL);
+    }
+  }
+  else if(g===9){ // lily pad: round pad and flower
+    taper(10,2,1,STEM);
+    for(let u=-7;u<=7;u++)for(let v=-2;v<=2;v++)if(u*u+v*v*2<=49)loc(u,12+v,LILY);
+    loc(0,14,PETAL);loc(0,16,BLOOM);
+  }
+  else if(g===10){ // ironbloom: open, pinnate branches with scattered blossoms
+    taper(26,4,2,STEM);
+    const branches=[[7,-1,10],[10,1,9],[14,-1,8],[17,1,7],[21,-1,5]];
+    for(const [h,dir,len] of branches){
+      for(let i=1;i<=len;i++){
+        const u=dir*(2+i),v=h+Math.floor(i*.55);
+        loc(u,v,STEM);
+        if(i%2===0){
+          loc(u+dir,v+1,FROND);loc(u+dir*2,v+2,FROND);loc(u+dir*3,v+1,FROND);
+          if(i%4===0)loc(u+dir*2,v-1,PETAL);
+        }
+      }
+      loc(dir*(2+len),h+Math.floor(len*.55),BLOOM);
+    }
+    loc(-5,15,THORN);loc(5,19,THORN);loc(0,27,GLOW);
+  }
+  else{ // anemone: tentacle rosette
+    taper(6,4,4,CACTUS);
+    for(let a=0;a<16;a++){const ang=a*Math.PI/8;for(let r=1;r<=8;r++)loc(Math.round(Math.cos(ang)*r),6+Math.round(Math.sin(ang)*r*.7),CACTUS);}
+    loc(0,7,GLOW);loc(0,9,PETAL);
+  }
   score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');
 }
 
@@ -3008,10 +3629,10 @@ const plantA={
 function plantSpawn(x,y,g){
   const prog=genome[g].prog;
   // Restraint: keep programmed plants sparse and small so the tank never becomes one giant mass.
-  if(plantInst.some(q=>Math.abs(q.x-x)<14&&Math.abs(q.y-y)<14))return;
+  if(plantInst.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11))return;
   {const c=globalThis.crCensus;if(c){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
-  if(plantInst.length>=20)plantInst.shift();
-  const p={x,y,g,prog,s:{},cells:0,max:Math.floor((prog.maxCells||400)*.6),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  if(plantInst.length>=28)plantInst.shift();
+  const p={x,y,g,prog,s:{},cells:0,max:Math.min(420,Math.floor((prog.maxCells||400)*.7)),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};
@@ -3322,7 +3943,9 @@ function render(){
   ctx.putImageData(img,0,0);
   if(P.pbrOn)pbrDraw();
   else if(!pbrCanvas.hidden)pbrCanvas.hidden=true;
+  waterDraw(performance.now());
   $('#critterCount').textContent=liveCritters;
+  $('#crKills').textContent=crKills;
   $('#crEra').textContent=crEraReadout();
   coolantStock=crCensus[WATER];
   $('#coolantPct').textContent=(100*coolantStock/N).toFixed(1)+'%';
@@ -3331,9 +3954,11 @@ function render(){
   $('#score').textContent=score;
   $('#lutBitsFlipped').textContent=plasmaLutBitsFlipped;
   $('#mood').textContent=life<15?'dormant':life<70?'scanning':life<160?'networked':life<350?'symbiotic':'TRANSCENDENT';
-  $('#life i').style.width=Math.min(100,life/4)+'%';
+  const vitality=Math.round(Math.min(100,life/4));
+  $('#life i').style.width=vitality+'%';
+  $('#life').setAttribute('aria-valuenow',String(vitality));
   if(messageTimer>0)messageTimer--;
-  else if(frame%240===0)toast(['Root mesh reports favorable conditions.','A distant moon approves your irrigation.','The biome is exchanging encrypted pollen.','Photosynthesis protocol: successful.'][rand(4)]);
+  else if(frame%240===0)toast(['Root mesh reports favorable conditions.','A distant moon approves your irrigation.','The biome is exchanging encrypted pollen.','Photosynthesis protocol: successful.'][rand(4)],false);
 }
 
 // ---------- noise (cosmetic static only) ----------
@@ -3378,13 +4003,14 @@ function refreshRow(k){
 function refreshLocks(){
   for(const el of $$('#pixelThemeRow select,#pixelThemeRow button'))el.disabled=!!groupLocks[PARAM_BY_KEY.pixelTheme.g];
   for(const el of $$('#plasmaThemeRow select,#plasmaThemeRow button'))el.disabled=!!groupLocks[PARAM_BY_KEY.plasmaTheme.g];
-  for(const g in lockBtns){const on=!!groupLocks[g];lockBtns[g].textContent='LOCK '+(on?'ON':'OFF');lockBtns[g].classList.toggle('on',on);}
+  for(const g in lockBtns){const on=!!groupLocks[g];lockBtns[g].textContent='LOCK '+(on?'ON':'OFF');lockBtns[g].classList.toggle('on',on);lockBtns[g].setAttribute('aria-pressed',String(on));}
   for(const k in rowRefs)for(const r of rowRefs[k]){const dis=!!groupLocks[r.p.g]||((k==='gridW'||k==='gridH')&&!!P.autoFit)||(k==='targetCells'&&!P.autoFit);r.range.disabled=dis;r.num.disabled=dis;r.rst.disabled=dis;}
 }
 function afterChange(k){
   if(k.startsWith('detail'))syncCellDetail();
   if(k==='pixelTheme'||k==='noiseContrast')buildPalette();
   refreshPlasmaSettings([k]);
+  if(k==='renderFps')syncFps();
   if(gridKey(k)){refreshLocks();applyGrid();}
 }
 function boundedParam(p,v){
@@ -3392,6 +4018,7 @@ function boundedParam(p,v){
   return clamp(p.step===1?Math.round(v):v,p.min,p.max);
 }
 function setParam(k,v){
+  k=canonicalParam(k);
   const p=PARAM_BY_KEY[k];if(!p||!Number.isFinite(v))return;
   P[k]=boundedParam(p,v);refreshRow(k);afterChange(k);
 }
@@ -3411,9 +4038,11 @@ function applyValues(obj){
     $('#lookSelect').value=P.lookName;
   }
   const changed=[];
-  for(const k in obj){
+  for(const original in obj){
+    const k=canonicalParam(original);
+    if(k!==original&&Object.hasOwn(obj,k))continue;
     const p=PARAM_BY_KEY[k];if(!p||groupLocks[p.g])continue;
-    const v=Number(obj[k]);if(!Number.isFinite(v))continue;
+    const v=Number(obj[original]);if(!Number.isFinite(v))continue;
     P[k]=boundedParam(p,v);changed.push(k);
   }
   changed.forEach(refreshRow);
@@ -3428,6 +4057,7 @@ function makePlasmaThemeRow(p){
   row.innerHTML='<label for="plasmaTheme">Plasma theme</label><select id="plasmaTheme"></select><button class="mini">Next theme →</button><button class="rst" title="Reset to Classic">↺</button><div class="tip"></div>';
   const select=row.querySelector('select'),[next,reset]=row.querySelectorAll('button');
   PLASMA_THEMES.forEach(([name],i)=>select.add(new Option(name,String(i))));
+  next.setAttribute('aria-label','Next plasma theme');reset.setAttribute('aria-label','Reset plasma theme');
   select.value=String(P[p.k]);select.onchange=()=>setParam(p.k,+select.value);
   next.onclick=()=>setParam(p.k,(P[p.k]+1)%PLASMA_THEMES.length);
   reset.onclick=()=>setParam(p.k,p.d);row.querySelector('.tip').textContent=p.tip;
@@ -3438,6 +4068,7 @@ function makePixelThemeRow(p){
   row.innerHTML='<label for="pixelTheme">Colourway</label><select id="pixelTheme"></select><button class="mini">Next theme →</button><button class="rst" title="Reset to Default">↺</button><div class="tip"></div>';
   const select=row.querySelector('select'),[next,reset]=row.querySelectorAll('button');
   PIXEL_THEMES.forEach(({name},i)=>select.add(new Option(name,String(i))));
+  next.setAttribute('aria-label','Next colourway');reset.setAttribute('aria-label','Reset colourway');
   select.value=String(P[p.k]);select.onchange=()=>setParam(p.k,+select.value);
   next.onclick=()=>setParam(p.k,(P[p.k]+1)%PIXEL_THEMES.length);
   reset.onclick=()=>setParam(p.k,p.d);row.querySelector('.tip').textContent=p.tip;
@@ -3448,9 +4079,9 @@ function makeRow(p){
   if(p.k==='plasmaTheme')return makePlasmaThemeRow(p);
   const row=document.createElement('div');row.className='row';
   const lab=document.createElement('label');lab.textContent=p.l;lab.title=p.tip||p.l;
-  const range=document.createElement('input');range.type='range';range.min=p.min;range.max=p.max;range.step=p.step;
-  const num=document.createElement('input');num.type='number';num.step='any';
-  const rst=document.createElement('button');rst.className='rst';rst.textContent='↺';rst.title='Reset to default ('+p.d+')';
+  const range=document.createElement('input');range.type='range';range.min=p.min;range.max=p.max;range.step=p.step;range.setAttribute('aria-label',p.g+': '+p.l);
+  const num=document.createElement('input');num.type='number';num.step='any';num.setAttribute('aria-label',p.g+': '+p.l+' value');
+  const rst=document.createElement('button');rst.className='rst';rst.textContent='↺';rst.title='Reset to default ('+p.d+')';rst.setAttribute('aria-label','Reset '+p.l+' to default ('+p.d+')');
   const tip=document.createElement('div');tip.className='tip';tip.textContent=p.tip||'';
   range.addEventListener('input',()=>{if(p.commit)num.value=range.value;else setParam(p.k,+range.value);});
   range.addEventListener('change',()=>setParam(p.k,+range.value));
@@ -3472,9 +4103,9 @@ function buildUI(){
     const h=document.createElement('div');h.className='card-h';
     const title=document.createElement('span');title.textContent=g;
     const right=document.createElement('span');right.className='r';
-    const reset=document.createElement('button');reset.className='mini';reset.textContent='↺ group';
+    const reset=document.createElement('button');reset.className='mini';reset.textContent='↺ group';reset.setAttribute('aria-label','Reset '+g+' group to defaults');
     reset.onclick=()=>applyValues(Object.fromEntries(PARAMS.filter(p=>p.g===g).map(p=>[p.k,p.d])));
-    const lock=document.createElement('button');lock.className='lock';
+    const lock=document.createElement('button');lock.className='lock';lock.setAttribute('aria-label','Lock '+g+' group');
     lock.onclick=()=>{groupLocks[g]=!groupLocks[g];refreshLocks();};
     lockBtns[g]=lock;
     right.append(reset,lock);h.append(title,right);card.append(h);
@@ -3487,15 +4118,143 @@ function buildUI(){
 }
 
 // ---------- presets ----------
+// Curated settings, not saved worlds: changing a preset never calls setup().
+// The grid and hard population limit stay untouched so loading cannot crop
+// the tank or immediately discard animals.
+const BIOME_GROUPS=new Set(['Pixel colours','Noise','Life','Plasma','Plasma palette','Plasma mix',
+  'Surface texture','Subpixel detail','PBR shading','Water overlay','xhaos (LUT only)',
+  'Currents','Coolant','Critters','Eras','Underwater fire']);
+const BIOME_PROTECTED=new Set(['crOn','crCap']);
+const BIOME_BASE=Object.fromEntries(PARAMS.filter(p=>BIOME_GROUPS.has(p.g)&&!BIOME_PROTECTED.has(p.k)).map(p=>[p.k,p.d]));
+for(const k of ['gravityMode','speed','seafloorDepth','bankHeight','soilFraction','rockChance'])BIOME_BASE[k]=DEF[k];
+function biomePreset(id,name,description,lookName,options={}){
+  const look=LOOKS.get(lookName),{bank=look.bank,pixels=look.pixels,...changes}=options;
+  return {id,name,description,values:{...BIOME_BASE,...look.values,...changes,
+    lookName:'',lookBankName:bank,lookPixelName:pixels}};
+}
+const BIOME_PRESETS=[
+  biomePreset('moonlit-sanctuary','Moonlit Sanctuary',
+    'A quiet, predator-free nursery with slow waves and gentle currents.','Midnight reef',{
+      gravityMode:0,speed:.8,seafloorDepth:18,bankHeight:2,growthMul:1.15,
+      crHunt:0,crSpeed:.65,crSpawn:.03,crDrain:.15,eraOn:0,fireOn:0,
+      currentStrength:.65,waterStrength:.76,waterWaveScale:.7,waterWaveSpeed:.55,
+      shoreFoamStrength:.44,waterHighlightStrength:.86,plasmaTimeSpeed:.35,plasmaHueShiftSpeed:.3
+    }),
+  biomePreset('kelp-cathedral','Kelp Cathedral',
+    'A lush green garden with vigorous vines, tall growth and restrained grazing.','Midnight reef',{
+      bank:'Midnight kelp',pixels:'Autumn kelp',gravityMode:0,seafloorDepth:22,bankHeight:5,
+      growthMul:2.1,stemRate:.035,frondRate:.018,emitRate:.04,vineRate:.052,
+      crGraze:.35,crHunt:0,crSpawn:.028,fireOn:0,currentStrength:.85,
+      waterWaveScale:.7,waterWaveSpeed:.6,waterStrength:.8
+    }),
+  biomePreset('lantern-bloom','Lantern Bloom',
+    'Bright emitters, prolific flowers and energetic pollination under glittering water.','Neon night',{
+      bank:'Abyssal bioluminescence',pixels:'Neon reef',growthMul:1.8,bloomRate:.035,crPoll:1.8,
+      crHunt:0,crSpawn:.055,plasmaEmittersWeight:1.3,pbrOn:1,pbrEmit:1.8,
+      waterStrength:1.1,waterHighlightStrength:2,shoreFoamStrength:.9,currentStrength:1.3
+    }),
+  biomePreset('abyssal-hunt','Abyssal Hunt',
+    'Dark water and faster, more ferocious hunters; the ecosystem keeps cycling.','Midnight reef',{
+      bank:'Nebula ink',pixels:'Deep sea lantern',growthMul:1.2,crHunt:1,crFerocity:2.25,
+      crSpawn:.07,crGraze:.5,crSpeed:1.25,eraDurationScale:.7,eraWipeFraction:.3,
+      currentStrength:.9,waterStrength:1.3,waterRefractionStrength:1.4,
+      plasmaAmount:.9,plasmaVoidWeight:.28,fireOn:0
+    }),
+  biomePreset('drifters-lullaby','Drifter’s Lullaby',
+    'Slow-breathing water and gentle, predator-free movement.','Tidepool dusk',{
+      speed:.8,crSpeed:.45,crHunt:0,crDrain:.1,crSpawn:.022,eraOn:0,fireOn:0,
+      currentStrength:.75,currentUpwell:.05,waterWaveScale:.55,waterWaveSpeed:.35,
+      waterStrength:.7,waterHighlightStrength:.9,plasmaTimeSpeed:.35
+    }),
+  biomePreset('glacier-grotto','Glacier Grotto',
+    'Frosty colours, faceted terrain and slow, bright reflections.','Glacier moon',{
+      gravityMode:1,seafloorDepth:22,rockChance:.07,growthMul:1.05,crHunt:0,crSpawn:.035,
+      pbrOn:1,pbrSpec:1.7,pbrRough:.6,pbrNormal:1.9,waterStrength:.9,
+      waterWaveScale:.75,waterWaveSpeed:.5,waterHighlightStrength:2,
+      waterRefractionStrength:1.3,currentStrength:.9,fireOn:0
+    }),
+  biomePreset('emberfire-reef','Emberfire Reef',
+    'Warm amber water, vigorous vines and more grazing-sparked cold fire.','Amber depths',{
+      gravityMode:0,growthMul:1.9,vineRate:.055,crGraze:1,crSpawn:.045,
+      fireOn:1,fireChance:.26,fireSpread:.52,fireFuel:180,fireDuration:32,fireMaxActive:4,
+      waterStrength:.7,shoreFoamStrength:.36,waterWaveScale:1.2,waterWaveSpeed:1.05,
+      plasmaEmittersWeight:.9
+    }),
+  biomePreset('toxic-tangle','Toxic Tangle',
+    'Acid-green foliage, fast growth and a lively, competitive biome.','Neon night',{
+      bank:'Midnight kelp',pixels:'Toxic',growthMul:2,vineRate:.055,crGraze:.5,
+      crHunt:1,crFerocity:1.35,crSpawn:.06,fireOn:0,plasmaAmount:1.35,
+      plasmaFoliageWeight:.22,plasmaPaletteSize:64,waterWaveSpeed:1.15,waterStrength:.9
+    }),
+  biomePreset('orchid-reverie','Orchid Reverie',
+    'Soft violet light, slow currents and a peaceful flowering garden.','Orchid ink',{
+      speed:.85,growthMul:1.3,bloomRate:.023,crHunt:0,crSpawn:.03,eraOn:0,fireOn:0,
+      currentStrength:.6,plasmaTimeSpeed:.25,plasmaVoidWeight:.25,
+      waterStrength:.86,waterWaveScale:.8,waterWaveSpeed:.4
+    }),
+  biomePreset('candy-lagoon','Candy Lagoon',
+    'Pastel coral colours, playful swimmers and abundant pollination.','Tidepool dusk',{
+      bank:'Coral sunset',pixels:'Candy',growthMul:1.6,bloomRate:.025,crPoll:1.6,
+      crHunt:0,crSpawn:.055,crSpeed:1.05,currentStrength:1.4,
+      waterStrength:1.16,waterHighlightStrength:1.9,shoreFoamStrength:1.3,
+      plasmaTimeSpeed:.8,fireOn:0
+    }),
+  biomePreset('stormglass','Stormglass',
+    'Fast currents, choppy refraction and a restless, high-energy tank.','Glacier moon',{
+      bank:'Aurora',pixels:'Glacier',speed:1.15,currentStrength:4.25,currentUpwell:.3,
+      currentCoolantWeight:1.1,crSpeed:1.4,crFerocity:1.35,pbrOn:1,pbrSpec:1.3,
+      waterWaveSpeed:2.3,waterWaveScale:1.7,waterNormalStrength:2,
+      waterDetailStrength:2,waterHighlightStrength:2.4,waterRefractionStrength:2,
+      waterRippleStrength:1.8,waterRippleBudget:12,fireOn:0
+    }),
+  biomePreset('fossil-archive','Fossil Archive',
+    'A muted, rocky seafloor with sparse growth and the legacy water shader.','Nebula ink',{
+      bank:'Rust and teal',pixels:'Bone and brass',gravityMode:0,speed:.75,seafloorDepth:26,
+      bankHeight:6,rockChance:.1,growthMul:.6,crHunt:0,crSpawn:.015,crSpeed:.55,eraOn:0,
+      currentStrength:.4,surfaceScale:1.6,surfaceStrength:.9,surfaceGrain:.8,
+      pbrOn:1,pbrSpec:.7,pbrRough:1.2,pbrAmbient:.5,waterQuality:0,waterStrength:.66,fireOn:0
+    }),
+  biomePreset('phosphor-terminal','Phosphor Terminal',
+    'A green monochrome aquarium with an LCD mask and no water overlay.','Mono phosphor',{
+      detailOn:1,detailStyle:1,detailStrength:.65,waterFX:0,pbrOn:0,fireOn:0,
+      plasmaAmount:.95,plasmaVoidWeight:.18,plasmaTimeSpeed:.45,plasmaHueShiftSpeed:.2,
+      crHunt:1,crSpawn:.045,crSpeed:1.15,eraOn:0,currentStrength:1
+    }),
+  biomePreset('glitch-bloom','Glitch Bloom',
+    'A fractured neon colour field with blooming life and lively water.','Neon night',{
+      bank:'Nebula ink',pixels:'Neon reef',growthMul:1.7,crSpeed:1.15,crFerocity:1.3,
+      plasmaAmount:1.5,plasmaVoidWeight:.45,plasmaFoliageWeight:.28,
+      plasmaTimeSpeed:1.25,plasmaHueShiftSpeed:4,xhaosOn:1,xhaosSampler:1,
+      xhaosRatio:24,xhaosSeed:404,xhaosPeriod:0,
+      waterNormalStrength:1.6,waterHighlightStrength:1.8,fireChance:.12
+    })
+];
+const BIOME_BY_ID=new Map(BIOME_PRESETS.map(p=>[p.id,p]));
 const STORE_KEY='xenoflora.presets.v1';
 function readStore(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{};}catch(e){return {};}}
-function writeStore(s){try{localStorage.setItem(STORE_KEY,JSON.stringify(s));}catch(e){toast('Preset storage is unavailable in this window.');}}
+function writeStore(s){try{localStorage.setItem(STORE_KEY,JSON.stringify(s));return true;}catch(e){toast('Preset storage is unavailable in this window.');return false;}}
+function presetDescription(){
+  const value=$('#presetSel').value,entry=value.startsWith('builtin:')?BIOME_BY_ID.get(value.slice(8)):null;
+  $('#presetDescription').textContent=entry?entry.description:
+    value.startsWith('saved:')?'Your saved settings.':'Factory defaults for the lab.';
+  $('#presetDel').disabled=!value.startsWith('saved:');
+}
 function listPresets(select){
   const cur=select.value,store=readStore();
-  select.innerHTML='';
-  const add=n=>{const o=document.createElement('option');o.value=n;o.textContent=n;select.append(o);};
-  add('FACTORY');Object.keys(store).sort().forEach(add);
+  select.replaceChildren();
+  select.append(new Option('FACTORY','FACTORY'));
+  const built=document.createElement('optgroup');built.label='Built-in biomes';
+  for(const p of BIOME_PRESETS){const o=new Option(p.name,'builtin:'+p.id);o.title=p.description;built.append(o);}
+  select.append(built);
+  const names=Object.keys(store).sort((a,b)=>a.localeCompare(b));
+  if(names.length){
+    const saved=document.createElement('optgroup');saved.label='Your saved presets';
+    for(const name of names)saved.append(new Option(name,'saved:'+name));
+    select.append(saved);
+  }
   if([...select.options].some(o=>o.value===cur))select.value=cur;
+  else select.value='FACTORY';
+  presetDescription();
 }
 
 // ---------- PLASMA LUT: XenoField spatial bank editor (UI only) ----------
@@ -3665,14 +4424,30 @@ let openMenu=null;
 function openDrop(name){
   openMenu=name;drop.classList.add('open');
   $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===name));
-  menuBtns.forEach(b=>b.classList.toggle('open',b.dataset.menu===name));
+  menuBtns.forEach(b=>{
+    const on=b.dataset.menu===name;
+    b.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));
+  });
 }
-function closeDrop(){openMenu=null;drop.classList.remove('open');menuBtns.forEach(b=>b.classList.remove('open'));}
-menuBtns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);}));
+function closeDrop(){
+  openMenu=null;drop.classList.remove('open');
+  menuBtns.forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
+}
+menuBtns.forEach(b=>{
+  const panel=$$('.panel').find(p=>p.dataset.panel===b.dataset.menu);
+  if(panel){if(!panel.id)panel.id='panel-'+b.dataset.menu;b.setAttribute('aria-controls',panel.id);}
+  b.setAttribute('aria-expanded','false');
+  b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);});
+});
 document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn'))closeDrop();});
 addEventListener('keydown',e=>{
-  if(e.key==='Escape')closeDrop();
-  else if(e.key===' '&&!e.target.closest('input,select,textarea')){e.preventDefault();$('#pause').click();}
+  if(e.key==='Escape'&&openMenu){
+    const b=menuBtns.find(b=>b.dataset.menu===openMenu);
+    closeDrop();b?.focus();
+  }else if(e.key===' '&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
+    // Space is a global pause shortcut, but never hijack it from a focused control.
+    e.preventDefault();$('#pause').click();
+  }
 });
 let resizeTimer;
 function stageResized(){
@@ -3684,31 +4459,59 @@ if(window.ResizeObserver)new ResizeObserver(stageResized).observe($('#stage'));
 
 // ---------- tools, genes, lab ----------
 const TOOL_MSG={seed:()=>genome[activeGene].name+' genome armed.',water:()=>'Coolant is seeking a low point.',soil:()=>'Bio-soil is a living foundation.',sand:()=>'Silica has been introduced.',sun:()=>'Photon beam deployed.',wind:()=>'Wind field armed: drag a vector for a vortex, or click for an updraft launch.',eraser:()=>'Null field engaged.'};
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selected=b.dataset.m;$$('.tool').forEach(x=>x.classList.toggle('active',x===b));toast(TOOL_MSG[selected]());});
-$('#genes').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;activeGene=+b.dataset.g;$$('.gene').forEach(x=>x.classList.toggle('active',x===b));toast(genome[activeGene].name+' genome selected; deploy nodules.');});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selected=b.dataset.m;$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
+$('#genes').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;activeGene=+b.dataset.g;$$('.gene').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(genome[activeGene].name+' genome selected; deploy nodules.');});
+$$('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===selected)));
+$$('.gene').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===activeGene)));
 $('#rain').onclick=()=>{rainTicks=Math.round(P.rainTicks);toast('Coolant storm released from orbital tanks.');};
 $('#surprise').onclick=()=>{const n=Math.round(P.surpriseCount),hy=Math.max(1,Math.floor(H*.4));for(let k=0;k<n;k++)set(rand(W),rand(hy),Math.random()<.6?SEED:WATER,rand(genome.length));toast('Uncatalogued gene surge detected!');};
 $('#clear').onclick=()=>setup();
-$('#pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Unpause':'Ⅱ Pause';toast(paused?'Biome clock suspended.':'Biome clock resumed.');};
+$('#pause').onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?'▶ Unpause':'Ⅱ Pause';e.currentTarget.setAttribute('aria-pressed',String(paused));toast(paused?'Biome clock suspended.':'Biome clock resumed.');};
+function syncFps(){
+  const cap=Math.round(P.renderFps);
+  $$('.fpsBtn').forEach(b=>{const on=+b.dataset.fps===cap;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+}
 $$('.fpsBtn').forEach(b=>b.addEventListener('click',()=>{setParam('renderFps',+b.dataset.fps);toast('Render cap set to '+P.renderFps+' FPS.');}));
+syncFps();
 
 // ---------- presets panel ----------
+$('#presetSel').addEventListener('change',presetDescription);
 $('#presetLoad').onclick=()=>{
-  const name=$('#presetSel').value,obj=name==='FACTORY'?DEF:readStore()[name];
-  if(!obj){toast('No such preset.');return;}
+  const selected=$('#presetSel').value;
+  let name,obj;
+  if(selected==='FACTORY'){name='FACTORY';obj=DEF;}
+  else if(selected.startsWith('builtin:')){
+    const p=BIOME_BY_ID.get(selected.slice(8));if(p){name=p.name;obj=p.values;}
+  }else if(selected.startsWith('saved:')){
+    name=selected.slice(6);const store=readStore();
+    if(Object.hasOwn(store,name))obj=store[name];
+  }
+  if(!obj||typeof obj!=='object'){toast('No such preset.');return;}
   // Presets saved before themes used the classic HSL ramp.
   const values={lookName:'',plasmaTheme:0,...obj};
   if(obj.lookBankName)values.plasmaTheme=lookBank(obj.lookBankName);
   if(obj.lookPixelName)values.pixelTheme=lookPixels(obj.lookPixelName);
-  const n=applyValues(values);toast('Loaded '+name+' ('+n+' values applied).');
+  const terrain=['gravityMode','seafloorDepth','bankHeight','soilFraction','rockChance'];
+  const before=terrain.map(k=>P[k]),n=applyValues(values);
+  const rebuild=terrain.some((k,i)=>P[k]!==before[i]);
+  toast('Loaded '+name+' ('+n+' values applied).'+(rebuild?' Reboot biome to rebuild the banks.':''));
 };
 $('#presetSave').onclick=()=>{
   const name=($('#presetName').value||'').trim()||('preset '+new Date().toLocaleTimeString());
-  const s=readStore();s[name]={...P,lookBankName:plasmaBankNames()[P.plasmaTheme],lookPixelName:PIXEL_THEMES[P.pixelTheme]?.name};writeStore(s);listPresets($('#presetSel'));$('#presetSel').value=name;toast('Saved preset: '+name);
+  const s=readStore();
+  if(!s||typeof s!=='object'||Array.isArray(s)){toast('Preset storage format is invalid; existing data was not changed.');return;}
+  Object.defineProperty(s,name,{value:{...P,lookBankName:plasmaBankNames()[P.plasmaTheme],
+    lookPixelName:PIXEL_THEMES[P.pixelTheme]?.name},enumerable:true,writable:true,configurable:true});
+  if(!writeStore(s))return;
+  listPresets($('#presetSel'));$('#presetSel').value='saved:'+name;presetDescription();toast('Saved preset: '+name);
 };
 $('#presetDel').onclick=()=>{
-  const name=$('#presetSel').value;if(name==='FACTORY'){toast('FACTORY cannot be deleted.');return;}
-  const s=readStore();delete s[name];writeStore(s);listPresets($('#presetSel'));toast('Deleted preset: '+name);
+  const selected=$('#presetSel').value;
+  if(!selected.startsWith('saved:')){toast('Built-in presets cannot be deleted.');return;}
+  const name=selected.slice(6),s=readStore();
+  if(!Object.hasOwn(s,name)){toast('No such saved preset.');return;}
+  delete s[name];if(!writeStore(s))return;
+  listPresets($('#presetSel'));toast('Deleted preset: '+name);
 };
 $('#resetAll').onclick=()=>{const n=applyValues(DEF);toast('Reset applied ('+n+' values; locked groups skipped).');};
 $('#tipsToggle').addEventListener('change',e=>document.body.classList.toggle('tips',e.target.checked));
@@ -4328,9 +5131,7 @@ const PlayerAPI=(() => {
     }
     for(const p of s.pixels){const t=world[crPixelIndex(s,x,y,facing<0,p)];
       if(!crOpen(t)&&!(s.kind==='burrower'&&(t===SOIL||t===SAND)))return false;}
-    crActors.push({s,x,y,heading,vx:0,vy:0,age:0,energy:18,outbreak:false,facing,reverseTicks:0,faceLock:0,speed:0,
-      wander:heading,bend:0,bendGoal:0,bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,terrainClip:false,
-      fade:0,dead:false,next:-1,prey:null,rolled:false});
+    crActors.push(crMakeActor(s,x,y,heading,facing));
     if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}return true;
   }
   // A permanent write starts a new baseline. Timed writes are leases in insertion order.
@@ -4374,6 +5175,7 @@ const PlayerAPI=(() => {
   }
   function leasedParam(key,value,sec=0){
     if(key==='plasmaSpeed')key='plasmaTimeSpeed';
+    key=canonicalParam(key);
     if(typeof key!=='string'||!Object.prototype.hasOwnProperty.call(PARAM_BY_KEY,key)||!Number.isFinite(value))return;
     const v=boundedParam(PARAM_BY_KEY[key],value);
     if(num(sec)>0){
@@ -4558,7 +5360,7 @@ body.xu #bar{position:absolute;top:0;left:0;right:0;padding-left:90px}body.xu:no
 .xu-map{position:absolute;inset:0;width:100%;height:100%;opacity:.26;overflow:hidden;border-radius:inherit}.xu-dot{position:absolute;left:var(--x);top:var(--y);width:9px;height:9px;transform:translate(-50%,-50%);border:2px solid #eafff8;border-radius:50%;background:var(--vibe);box-shadow:0 0 0 4px hsl(var(--vibe-h) 70% 60% / .2),0 0 12px var(--vibe);pointer-events:none}
 .xu-axis,.xu-foot{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#a8c7c3}.xu-axis{position:absolute;right:4px;font-size:8px;line-height:12px;background:#091b1cda;padding:0 3px;border-radius:2px;pointer-events:none}.xu-axis.a{top:3px}.xu-axis.o{bottom:3px}.xu-foot i{height:1px;flex:1;margin:0 8px;background:linear-gradient(90deg,transparent,var(--vibe-line))}
 .xu-sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;padding:0;border:0}
-#xu-film{position:absolute;align-self:center;pointer-events:none;z-index:2}
+#xu-film{position:absolute;align-self:center;pointer-events:none;z-index:4}
 #xu-guide{position:fixed;pointer-events:none;bottom:var(--xu-bottom);left:14px;border-radius:18px;padding:7px 12px;color:#c0d9d5;z-index:8;font-size:11px;transition:opacity .6s}#xu-guide::before{content:'✧';margin-right:7px;color:var(--vibe)}#xu-guide.read{opacity:0}
 #xu-log{position:fixed;z-index:10;right:var(--xu-edge);top:max(14px,env(safe-area-inset-top));width:min(270px,calc(100vw - 100px));display:grid;gap:6px;pointer-events:none}body.lab-open #xu-log{top:50px}.xu-entry{border-radius:11px;position:relative;overflow:hidden;padding:10px 11px;display:grid;align-items:center;grid-template-columns:31px 1fr;gap:10px;transition:opacity .32s;animation:xu-in .22s ease-out}.xu-entry.out{opacity:0}.xu-entry b{width:31px;height:31px;border-radius:50%;border:1px solid var(--vibe-line);display:grid;place-items:center;color:var(--vibe);font:19px Georgia,serif}.xu-entry strong{display:block;font:600 15px/1.15 Georgia,serif;letter-spacing:.3px}.xu-entry small{display:block;margin-top:3px;color:#b3cbc6;font-size:10px;line-height:1.4}.xu-time{position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--vibe);opacity:.75;transform-origin:left;animation:xu-time var(--life) linear forwards}
 @keyframes xu-time{to{transform:scaleX(0)}}@keyframes xu-in{from{opacity:0;transform:translateY(-4px)}}

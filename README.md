@@ -9,6 +9,11 @@ A pixel falling-sand "alien fish tank" in a single HTML file. Open `xenocean.htm
 - `tools/player/` — Player Mode modules (events, director, adapter, UI) with a mock API and tests
 - `tools/calm_patch.js` — quiet-UI layer
 
+## Biome presets
+Press `L`, open **PRESETS**, choose a built-in biome and press **LOAD**. The collection ranges from Moonlit Sanctuary and Kelp Cathedral to Abyssal Hunt, Stormglass and Glitch Bloom.
+
+Loading changes settings without rebooting the tank; use **LAB → Reboot biome** only if you want new banks. Built-ins preserve the grid, critter switch and population cap, respect group locks, and remain separate from your saved presets.
+
 ## Milestones (git tags)
 | Tag | Snapshot | What it marks |
 |---|---|---|
