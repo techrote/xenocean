@@ -45,6 +45,17 @@ const {page} = s;
     return {missing, n: E.speciesProfiles.size, sample};
   });
   check('profiles: every critter type and genome has a species profile', r.missing.length === 0, {count: r.n, missing: r.missing});
+  const dry=await page.evaluate(()=>{
+    const E=XO.ENV,ids=['dustmule','pillarpede'];
+    const types=()=>ids.map(id=>({id,weight:XO.crTypes.find(t=>t.id===id)?.spawnWeight,profile:E.speciesProfiles.get(id)}));
+    const before=types();
+    E.modules.eras.dev.legacyRegions({scene:true,wall:true});
+    PlayerAPI.critter(20,20);const after=types();
+    E.legacySetup();
+    return {before,after,reset:types()};
+  });
+  check('late dry species have dry-only profiles and keep zero finite legacy spawn weights through admission/reset',
+    [dry.before,dry.after,dry.reset].every(a=>a.every(t=>t.weight===0&&t.profile?.dry&&t.profile.aquatic===false&&t.profile.needsLiquid===false)),dry);
 }
 
 // shared in-page driver: runs ticks with rain, surprise, director auto and PlayerAPI.water pressure

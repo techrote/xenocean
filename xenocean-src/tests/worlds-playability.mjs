@@ -50,6 +50,9 @@ try{
  });
  assert.equal(dry.load.ok,true,JSON.stringify(dry.load));assert.equal(dry.maxWater,0);assert.equal(dry.waterVisible,false);assert.equal(dry.setting,1);
  evidence.cases.push({name:'dry world rendering policy and progression',...dry});await page.screenshot({path:path.join(out,engine+'-'+mode+'-dry.png')});
+ const rebuilt=await page.evaluate(()=>{const r=XO.setup();XO.render();return {ok:r?.ok,scene:XO.ENV.scene?.id,tick:XO.ENV.tick,water:XO.ENV.census()[XO.T.WATER]};});
+ assert.equal(rebuilt.ok,true);assert.equal(rebuilt.scene,'lua-crustdust');assert.equal(rebuilt.tick,0);assert.equal(rebuilt.water,0);
+ evidence.cases.push({name:'authored scene rebuild, not legacy exit',...rebuilt});
  const legacy=await page.evaluate(()=>{XO.ENV.legacySetup();XO.render();return{scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden,devices:XO.ENV.modules.devices.list().length,fields:XO.ENV.modules.fields.active,grid:[XO.W,XO.H]};});
  assert.equal(legacy.scene,null);assert.equal(legacy.devices,0);assert.equal(legacy.fields,false);assert.equal(legacy.waterVisible,mode==='webgl');evidence.cases.push({name:'return to legacy',...legacy});
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;

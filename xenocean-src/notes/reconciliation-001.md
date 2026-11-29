@@ -17,3 +17,14 @@ Historical branch reviews and requirements in notes/ are retained unchanged. Ind
 Build: node xenocean-src/build.mjs. Open generated xenocean-v3.html directly. Existing v2 qualification remains mandatory. Integrated test runner retains all inherited focused and browser test scripts. Planned follow-up: actual generated-artifact legacy regression, joint playability witnesses, full endurance, review and fixes, physical GPU deferred.
 
 Source provenance: unmodified files imported as exact original Git blobs; changed files are explicit reconciliation adaptations, not old core wholesale. Old foundation c4def53cc6f1cb72849d2b41f124cd4caba86215; historical reviews remain verbatim.
+
+## Closure corrective candidate — XW-R01–R05
+
+Baseline b04380fa: run 46291965058, 5 short/static PASS, 2 full browser FAIL; recovery 46291965073 5/5 PASS. Both browsers failed vent contrast, missing late species profiles, thermal-front proxy cleanup, dev-world reset, and physical-current repeatability. Full strict scene/fluid/dry endurance and field processing budget passed.
+
+- R01: vent outlet displaced against gravity within half radius, bounded by protection and containment; preserve source budgets and original temperature/chemistry thresholds.
+- R02: immediate dry catalogue registration; preserve finite spawn weights of late species and restore habitat overrides when dry adoption ends. Initialize recovered lifecycle fields for directly constructed dry actors.
+- R03: active-field sampling only; inactive arrays are storage, not live fields. Temporary era modifiers remain relative to active base and do not inject into inactive arrays.
+- R04: explicitly identify synthetic dev worlds and route their reboot through complete unload/reset. Authored recipe reboot still rebuilds the scene.
+- R05: reset source/emitter/device identity, standard field definitions and ambient values, scene seed, work counters and prior-state residue. Strengthen the fixed-seed control-repeat and both-component flow comparison, preserving 1e-6 tolerance. 
+No physical GPU tests. These are candidate corrections, not qualification claims; exact-head hosted evidence required.

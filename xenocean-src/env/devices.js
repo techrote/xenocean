@@ -41,6 +41,28 @@ function spend(d, e) { if (!(d.energyMax > 0)) return true; if (d.energy <= 0) r
 function moveToward(d, target, travel, dt) { const s = dt / Math.max(.05, travel); d.pos += Math.max(-s, Math.min(s, target - d.pos)); return d.pos; }
 function valveFactor(d) { let k = 1; for (const vid of d.valves || []) { const v = devs.get(vid); if (v) k *= v.pos; } return k; }
 const upDir = (x, y) => { const g = gravAt(x, y); return {ux: -g.gx, uy: -g.gy}; };
+// Heat and dissolved load enter at the outlet, not the buried device base.
+// Move at most half the source radius against local gravity, stopping at
+// protected/contained cells. Recalculate when grid dimensions change.
+function ventOutlet(d) {
+  let x=cxOf(d),y=cyOf(d);
+  const {ux,uy}=upDir(x,y),reach=Math.min(32,Math.max(1,Math.round(rCells(d)*.5)));
+  for(let n=0;n<reach;n++){
+    const xx=x+ux,yy=y+uy;
+    if(!inb(xx,yy)||!allowed(d,ix(xx,yy)))break;
+    x=xx;y=yy;
+  }
+  return {x:x/Math.max(1,W-1),y:y/Math.max(1,H-1),px:x,py:y,ux,uy};
+}
+function refreshVentOutlet(d) {
+  const f=FLD(),p=ventOutlet(d);
+  for(const id of [d.srcT,d.srcC]){
+    const s=id&&sourceLive(id);
+    if(s){s.x=p.x;s.y=p.y;s.region=d.region;}
+  }
+  if(d.em)f?.updateEmitter(d.em,{x:p.px,y:p.py,r:rCells(d)*1.6,ux:p.ux*d.jet,uy:p.uy*d.jet});
+  d.outletW=W;d.outletH=H;
+}
 
 // ---------- type table ----------
 // Each type: {defaults, init(d), tick(d,dt), describe(d) → lines}. Drawing in DRAW below.
@@ -104,15 +126,16 @@ const types = {
   vent: {
     defaults: {r: .045, heat: .8, chem: 1, jet: .25, budget: 6000, energy: 100, power: 7, recharge: 5, cycle: null, valve: null, precipEvery: 1.4, maxChimney: 70},
     init(d) {
-      const f = FLD(), cause = 'vent:' + d.id;
-      d.srcT = f?.addSource({field: 'temp', x: d.x, y: d.y, r: d.r, rate: d.heat, budget: d.budget, region: d.regionId, cause});
-      d.srcC = f?.addSource({field: 'chem', x: d.x, y: d.y, r: d.r, rate: d.chem, budget: d.budget, region: d.regionId, cause});
-      const u = upDir(cxOf(d), cyOf(d));
-      d.em = f?.addEmitter('jet', {x: cxOf(d), y: cyOf(d) + u.uy * 3, r: rCells(d) * 1.6, ux: u.ux * d.jet, uy: u.uy * d.jet, region: d.region, scale: 0});
+      const f = FLD(), cause = 'vent:' + d.id, p=ventOutlet(d);
+      d.srcT = f?.addSource({field: 'temp', x: p.x, y: p.y, r: d.r, rate: d.heat, budget: d.budget, region: d.regionId, cause});
+      d.srcC = f?.addSource({field: 'chem', x: p.x, y: p.y, r: d.r, rate: d.chem, budget: d.budget, region: d.regionId, cause});
+      d.em = f?.addEmitter('jet', {x:p.px,y:p.py,r:rCells(d)*1.6,ux:p.ux*d.jet,uy:p.uy*d.jet,region:d.region,scale:0});
+      refreshVentOutlet(d);
       d.chimney = []; d.deposited = 0; d.precAcc = 0; d.pos = 0; d.top = null;
     },
     tick(d, dt) {
       const f = FLD();
+      if(d.outletW!==W||d.outletH!==H)refreshVentOutlet(d);
       const ext = d.valve ? (devs.get(d.valve)?.pos ?? 1) : 1;
       const want = d.on && cycleOpen(d.cycle) ? 1 : 0;
       moveToward(d, want, 2, dt);
@@ -324,7 +347,7 @@ function remove(id) {
   if (d.type === 'sluice') for (const i of d.owned) if (world[i] === ROCK && envProt[i] && envSub[i] === ENV.SUB[d.sub.toUpperCase()]) { gateSet(d, i, false); ENV.account('structure', -1, 'sluice removed:' + d.id); }
   devs.delete(id); if (D.selected === id) D.selected = null; return true;
 }
-function clear() { for (const id of [...devs.keys()]) remove(id); }
+function clear() { for (const id of [...devs.keys()]) remove(id); seq=1; D.selected=null; }
 function toggle(id, on) { const d = devs.get(id); if (!d) return null; d.on = on === undefined ? !d.on : !!on; return d.on; }
 function setRate(id, rate) {
   const d = devs.get(id); if (!d || !Number.isFinite(rate)) return null;

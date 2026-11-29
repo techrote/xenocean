@@ -110,9 +110,18 @@ function compileType(s) {
     return best;
   });
   return {...s, rgb, w, h, ox, oy, right: w - 1 - ox, bottom: h - 1 - oy, area: w * h, pixels, tips, drinkPerSec: 0,
-    diet: new Set(s.eats), food: new Set(), threats: new Set(s.fleesFrom)};
+    diet: new Set(s.eats), food: new Set(), threats: new Set(s.fleesFrom), hunt:null, motion:'dig'};
 }
-for (const s of NEW_SPECIES) if (!crTypes.some(t => t.id === s.id)) { const t = compileType(s); crTypes.push(t); crEraRoles.set(t, 'dig'); }
+const priorDryProfiles=new Map();
+function dryProfile(t){
+  return {...ENV.speciesProfiles.get(t.id),energy:'dry',aquatic:false,needsLiquid:false,dry:true,temp:PROF[t.id].temp,substrate:'regolith',role:PROF[t.id].role,kind:t.kind,habitat:'substrate'};
+}
+for (const s of NEW_SPECIES) {
+  let t=crTypes.find(t=>t.id===s.id);
+  if(!t){t=compileType(s);crTypes.push(t);crEraRoles.set(t,'dig');}
+  // Publish the catalogue entry at registration, even before any dry scene is adopted.
+  if(!ENV.speciesProfiles.has(t.id))ENV.setSpeciesProfile(t.id,dryProfile(t));
+}
 const typeById = id => crTypes.find(t => t.id === id);
 
 // ---------- state ----------
@@ -187,11 +196,18 @@ function adopt(idx, opts = {}) {
   if (r) { r.policy = {...r.policy, dry: true, liquidAllowed: false, aquaticSpawn: false, burrowSpawn: true, energy: 'dry'}; r.local = {...r.local, dry: {adopted: true}}; }
   if (idx === 0) ENV.policy = {...ENV.policy, dry: true, liquidAllowed: false, aquaticSpawn: false, energy: 'dry'};
   st.built = true;
-  for (const t of crTypes) if (PROF[t.id]) ENV.setSpeciesProfile(t.id, {energy: 'dry', aquatic: false, dry: true, temp: PROF[t.id].temp, substrate: 'regolith', role: PROF[t.id].role});
+  for(const t of crTypes)if(PROF[t.id]){
+    if(!priorDryProfiles.has(t.id))priorDryProfiles.set(t.id,ENV.speciesProfiles.get(t.id));
+    ENV.setSpeciesProfile(t.id,dryProfile(t));
+  }
   ENV.modules.ecology?.registerDryHook?.(api.energyHook);
   return reg;
 }
 function unadoptAll() {
+  for(const [id,profile] of priorDryProfiles){
+    if(profile)ENV.speciesProfiles.set(id,profile);else ENV.speciesProfiles.delete(id);
+  }
+  priorDryProfiles.clear();
   regionFlag.fill(0); adoptedCount = 0; worldDry = false;
   for (const c of crActors) if (c.dr) delete c.dr;
   freshState();
@@ -329,7 +345,8 @@ function initActor(c, colId) {
 function makeActor(s, x, y, energy, colId) {
   const facing = R() < .5 ? 1 : -1, heading = facing > 0 ? 0 : Math.PI;
   const c = {s, x: Math.floor(x) + .5, y: Math.floor(y) + .5, heading, vx: 0, vy: 0, age: 0, energy, outbreak: false, facing, reverseTicks: 0, faceLock: 0, speed: 0,
-    wander: heading, bend: 0, bendGoal: 0, bendTicks: 0, avoid: 0, leg: 0, rest: 60, goalX: x, goalY: y, terrainClip: false, fade: 0, dead: false, next: -1, prey: null, rolled: false};
+    wander: heading, bend: 0, bendGoal: 0, bendTicks: 0, avoid: 0, leg: 0, rest: 60, goalX: x, goalY: y, terrainClip: false, fade: 0, dead: false, next: -1, prey: null, rolled: false,
+    motionPhase:0,huntPhase:'',huntTime:0,huntCooldown:0,huntTarget:null,trailWait:0,biteFlash:0};
   crActors.push(c); initActor(c, colId);
   if (!crSeen.has(s.id)) { crSeen.add(s.id); crEraNotice(s.name + ': ' + s.blurb); }
   return c;

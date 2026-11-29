@@ -165,13 +165,15 @@ const ENV = (() => {
   const baseSetup = setup;
   E.legacySetup = () => {
     E.emit('sceneUnload', E.scene);
-    E.recoveryRequired = false; E.scene = null; E.policy = {}; envSubDef.fill(0); envSub.fill(0); envProt.fill(0); envRegion.fill(0);
+    E.recoveryRequired = false; E.scene = null; E.seed=0; E.policy = {}; envSubDef.fill(0); envSub.fill(0); envProt.fill(0); envRegion.fill(0);
     E.resetRegions(); E.ledger.clear(); E.simTime = 0; E.tick = 0; envNoCurrent.fill(0); E.syncWaterComposition();
     baseSetup();
     E.emit('reset');
   };
   setup = function () {
-    if (E.scene && E.modules.scenes) return E.modules.scenes.rebuild();
+    // Synthetic harness worlds have no catalogue recipe to rebuild.
+    // Exit them through the full unload/reset lifecycle, while authored scenes replay.
+    if (E.scene && !E.scene.dev && E.modules.scenes) return E.modules.scenes.rebuild();
     return E.legacySetup();
   };
 

@@ -486,11 +486,18 @@ function removeEmitter(id) { return emitters.delete(id); }
 
 // ---------- lifecycle ----------
 function resetState() {
-  sources.length = 0; emitters.clear(); job = null; jobIdx = 0; lastTick = {}; scanRow = 0;
+  sources.length = 0; emitters.clear(); srcSeq=1; emSeq=1; job = null; jobIdx = 0; lastTick = {}; scanRow = 0;
   nudgeSeed = (ENV.hashSeed(ENV.seed, 'fields-nudge') | 1) >>> 0;
   lightCfg = {...DEF_LIGHT}; flowCfg = {...DEF_FLOW}; F.physical = false;
+  // Definitions and ambient values are owned by the departing scene, too.
+  // Reinstall defaults while retaining the standard array identities.
+  const standard=new Set(['temp','nutrient','chem','density','light','flowX','flowY']);
+  for(const key of layers.keys())if(!standard.has(key))layers.delete(key);
+  order.length=0;stdFields();
   for (const L of layers.values()) L.arr.fill(L.def.init);
   if (psi) { psi.fill(0); omega.fill(0); }
+  if(occl)occl.fill(0);
+  Object.assign(F.stats,{jobs:0,work:0,scans:0,lightRuns:0,flowRuns:0,nudged:0,maxSpeed:0});
 }
 function configure(env = {}) {
   resetState();
@@ -589,6 +596,7 @@ function devScene(kind = 'all', opts = {}) {
   const grav = opts.gravity ?? 0;
   if (P.gravityMode !== grav) P.gravityMode = grav;
   ENV.legacySetup();
+  ENV.seed=opts.seed??ENV.hashSeed('dev-fields',kind);
   const box = (x0, y0, x1, y1, t, sub, prot = true) => {
     for (let y = Math.max(0, Math.round(y0 * (H - 1))); y <= Math.min(H - 1, Math.round(y1 * (H - 1))); y++)
       for (let x = Math.max(0, Math.round(x0 * (W - 1))); x <= Math.min(W - 1, Math.round(x1 * (W - 1))); x++) {

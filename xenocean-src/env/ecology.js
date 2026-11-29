@@ -105,7 +105,7 @@ eco.addModifier = (name, fn) => { const m = {name, fn}; modifiers.push(m); retur
 eco.sample = (name, x, y) => {
   const F = fieldsApi();
   let v;
-  if (F?.has?.(name)) v = F.at(name, x, y);
+  if (F?.active && F.has?.(name)) v = F.at(name, x, y);
   else if (name === 'light') v = clamp(1 - y / Math.max(1, H), 0, 1);           // proxy: brighter near the top
   else if (name === 'chem') v = clamp(y / Math.max(1, H) - .2, 0, 1);            // proxy: richer near the floor
   else if (name === 'resource') v = Math.max(eco.sample('chem', x, y), .6 * eco.sample('light', x, y));
@@ -113,7 +113,7 @@ eco.sample = (name, x, y) => {
   for (const m of modifiers) if (m.name === name) v += m.fn(x, y) || 0;
   return Number.isFinite(v) ? clamp(v, 0, 1) : .5;
 };
-eco.hasFields = () => !!fieldsApi()?.has?.('temp') || !!fieldsApi()?.has?.('light') || !!fieldsApi()?.has?.('chem');
+eco.hasFields = () => {const F=fieldsApi();return !!F?.active&&['temp','light','chem'].some(k=>F.has?.(k));};
 // 0 (starved) .. 1.25 (rich). 'any' species are unaffected (fantasy mode).
 eco.energyFactor = (prof, x, y) => {
   if (!prof || prof.energy === 'any') return 1;
@@ -299,8 +299,12 @@ function sceneWeight(t, extra) {
   return w;
 }
 function withWeights(extra, fn) {
-  for (const t of crTypes) t.spawnWeight = sceneWeight(t, extra);
-  try { return fn(); } finally { for (const t of crTypes) t.spawnWeight = baseWeight.get(t); }
+  // Dry adds species after this module is evaluated. Preserve their authored
+  // zero legacy weight and support nested admission calls without leaks.
+  const saved=crTypes.map(t=>[t,t.spawnWeight]);
+  for(const [t,weight] of saved)if(!baseWeight.has(t))baseWeight.set(t,Number.isFinite(weight)?weight:0);
+  try {for(const [t] of saved)t.spawnWeight=sceneWeight(t,extra);return fn();}
+  finally {for(const [t,weight] of saved)t.spawnWeight=weight;}
 }
 {
   const baseSpawn = crSpawn;

@@ -116,16 +116,29 @@ const {browser, page, errs} = await open();
   const lut = await page.evaluate(() => {
     // Two identical deterministic flow states, one after drastic palette/plasma edits: compare the flow field.
     const f = XO.ENV.modules.fields;
-    const solve = () => { f.devScene('convection'); for (let i = 0; i < 300; i++) XO.step(); return f.get('flowY').slice(); };
-    const P = XO.P, saved = {a: P.plasmaFx, b: P.plasmaTimeSpeed};
-    const keepRandom = Math.random; let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    const A = solve(); s = 7;
-    XO.setParam('plasmaFx', 7.1); XO.setParam('plasmaTimeSpeed', -60);
-    const B = solve(); Math.random = keepRandom; XO.setParam('plasmaFx', saved.a); XO.setParam('plasmaTimeSpeed', saved.b);
-    let d = 0; for (let i = 0; i < A.length; i++) d = Math.max(d, Math.abs(A[i] - B[i]));
-    return {maxDiff: d};
+    const E=XO.ENV,P=XO.P,saved={a:P.plasmaFx,b:P.plasmaTimeSpeed,h:P.plasmaHueStart};
+    const keepRandom=Math.random;let s=7;
+    Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+    const solve=()=>{
+      s=7;f.devScene('convection',{seed:20261129});
+      const initial=E.hashWorld(),ids=E.modules.devices.list().map(d=>d.id);
+      for(let i=0;i<300;i++)XO.step();
+      return {initial,final:E.hashWorld(),ids,x:f.get('flowX').slice(),y:f.get('flowY').slice()};
+    };
+    const diff=(a,b)=>{let d=0;for(const k of ['x','y'])for(let i=0;i<a[k].length;i++)d=Math.max(d,Math.abs(a[k][i]-b[k][i]));return d;};
+    try{
+      const A=solve();
+      // A repeat without visual changes is a necessary negative control.
+      f.define('closure-custom',{init:.7});f.configure({ambient:{temp:.81}});E.seed=888;
+      const control=solve();
+      XO.setParam('plasmaFx',7.1);XO.setParam('plasmaTimeSpeed',-60);XO.setParam('plasmaHueStart',180);
+      const B=solve();
+      return {maxDiff:diff(A,B),repeatDiff:diff(A,control),initial:[A.initial,control.initial,B.initial],
+        final:[A.final,control.final,B.final],ids:[A.ids,control.ids,B.ids],customGone:!f.has('closure-custom'),ambient:f.def('temp').ambient};
+    }finally{Math.random=keepRandom;XO.setParam('plasmaFx',saved.a);XO.setParam('plasmaTimeSpeed',saved.b);XO.setParam('plasmaHueStart',saved.h);}
   });
-  check('plasma/LUT edits do not change the physical current', lut.maxDiff < 1e-6, lut);
+  check('fresh field scene repeatability after dirty prior definitions/seed/device state',lut.repeatDiff<1e-6&&new Set(lut.initial).size===1&&JSON.stringify(lut.ids[0])===JSON.stringify(lut.ids[1])&&lut.customGone&&Math.abs(lut.ambient-.4)<1e-9,lut);
+  check('plasma/LUT edits do not change the physical current', lut.maxDiff < 1e-6&&new Set(lut.initial).size===1, lut);
 }
 check('no page errors', !errs.length, errs);
 await browser.close();

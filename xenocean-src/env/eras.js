@@ -458,7 +458,7 @@ eras.defineKind('thermal-front', {
       // mobile actors start leaving the front; optional field coupling (temp source inside the strip)
       for (const c of ev.actorsInside(.5)) if (ev.rng.float() < .02) ev.migrate(c);
       const F = ENV.modules.fields;
-      if (F?.add && ENV.tick % 10 === 0) ev.sweep(budget, (i, w, x, y) => { if ((x & 3) === 0 && (y & 3) === 0) try { F.add('temp', x, y, ev.s.shift * w * .02); } catch (e) { /* optional */ } }, 1);
+      if (F?.active && F.add && ENV.tick % 10 === 0) ev.sweep(budget, (i, w, x, y) => { if ((x & 3) === 0 && (y & 3) === 0) try { F.add('temp', x, y, ev.s.shift * w * .02); } catch (e) { /* optional */ } }, 1);
     },
     transform(ev, dt, budget) {
       const E = eco();
@@ -558,7 +558,7 @@ ENV.on('reset', () => { lastAuto = ENV.simTime; regionLast.clear(); nextId = 1; 
 eras.dev = {
   legacyRegions(o = {}) {
     ensure();
-    if (o.scene) { ENV.scene = {id: 'dev-harness', name: 'Dev harness (legacy tank)', policy: o.scenePolicy || {}, env: {eras: o.eras || {kinds: ['thermal-front', 'disturbance-patch', 'recolonise'], cooldown: 20}}, spawn: o.spawn || {}}; ENV.policy = {...(o.scenePolicy || {})}; }
+    if (o.scene) { ENV.scene = {id: 'dev-harness', dev:true, name: 'Dev harness (legacy tank)', policy: o.scenePolicy || {}, env: {eras: o.eras || {kinds: ['thermal-front', 'disturbance-patch', 'recolonise'], cooldown: 20}}, spawn: o.spawn || {}}; ENV.policy = {...(o.scenePolicy || {})}; }
     ENV.resetRegions();
     const mid = W >> 1;
     const L = ENV.defineRegion({id: 'left', name: 'Left basin', kind: o.leftKind || 'zone', bbox: [0, 0, .5, 1], policy: {...(o.dryLeft ? {dry: true, liquidAllowed: false, aquaticSpawn: false} : {}), containment: !!o.contain}});

@@ -124,6 +124,25 @@ await page.evaluate(() => {
   }
 }
 
+// Integrated fields must be sampled only when active; a temporary modifier is
+// relative to the live field rather than the inactive proxy's nominal .5.
+{
+  const r=await page.evaluate(()=>{
+    const E=XO.ENV,eco=E.modules.ecology,F=E.modules.fields;
+    E.legacySetup();
+    const x=Math.floor(XO.W/2),y=Math.floor(XO.H/2);
+    const proxy=eco.sample('temp',x,y),inactive=eco.hasFields();
+    F.activate(true,{ambient:{temp:.23}});
+    const baseline=F.at('temp',x,y),before=eco.sample('temp',x,y);
+    const off=eco.addModifier('temp',()=>.21),during=eco.sample('temp',x,y);
+    off();const after=eco.sample('temp',x,y);
+    E.legacySetup();const reset=eco.sample('temp',x,y);
+    return {proxy,inactive,baseline,before,during,after,reset};
+  });
+  check('thermal modifier uses active field and cleans up; inactive fields use legacy proxy',
+    r.proxy===.5&&!r.inactive&&Math.abs(r.before-r.baseline)<1e-9&&Math.abs(r.during-r.baseline-.21)<1e-9&&Math.abs(r.after-r.baseline)<1e-9&&r.reset===.5,r);
+}
+
 // ---------------------------------------------------------------- 4. overlap / busy / clamp / legacy era coupling
 {
   const r = await page.evaluate(() => {
