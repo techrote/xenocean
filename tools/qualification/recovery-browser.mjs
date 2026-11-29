@@ -6,7 +6,8 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 const [engine='chromium',mode='webgl']=process.argv.slice(2);
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const out=path.resolve('ci-evidence');fs.mkdirSync(out,{recursive:true});
+const application=path.resolve(process.env.XO_APPLICATION||'xenocean.html');
+const out=path.resolve(process.env.XO_EVIDENCE||'ci-evidence');fs.mkdirSync(out,{recursive:true});
 const options=mode==='webgl'&&engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{};
 const browser=await pw[engine].launch(options);
 const page=await browser.newPage({viewport:{width:640,height:480},deviceScaleFactor:1});
@@ -44,7 +45,7 @@ try{
    s.capture=false;
   });
  },mode);
- await page.goto(pathToFileURL(path.resolve('xenocean.html')).href);
+ await page.goto(pathToFileURL(application).href);
  await page.waitForFunction(()=>window.PlayerAPI&&PlayerAPI.W>0&&+document.querySelector('#treeCount').textContent>0,undefined,{timeout:60000});
  await page.evaluate(()=>{PlayerAPI.param('speed',0);PlayerAPI.param('renderFps',12);});
  evidence.cases.push('boot');
@@ -62,7 +63,7 @@ try{
   const probe=await browser.newPage({viewport:{width:900,height:650}});
   probe.on('pageerror',e=>evidence.errors.push(e.message));
   try{
-   const marker='requestAnimationFrame(loop);\n})();',html=fs.readFileSync('xenocean.html','utf8');
+   const marker='requestAnimationFrame(loop);\n})();',html=fs.readFileSync(application,'utf8').replace(/\r\n/g,'\n');
    assert.equal(html.split(marker).length,2);
    const exposed='window.__review={P,DEF,crActors,crTypes,crMakeActor,crTick,applyValues,applyGrid,setup,step,get world(){return world},get W(){return W},get H(){return H},get frame(){return frame}};\n';
    const fixture=path.join(dir,'probe.html');fs.writeFileSync(fixture,html.replace(marker,exposed+marker));

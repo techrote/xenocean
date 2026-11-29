@@ -61,7 +61,8 @@ const types = {
         const i = probe(d, ix0, iy0, r, t => t === WATER); if (i < 0) { st = 'dry intake'; break; }
         const j = probe(d, ox, oy, r, t => t === EMPTY); if (j < 0) { st = 'outlet blocked'; break; }
         if (!spend(d, d.power)) { st = 'depleted'; break; }
-        swap(i, j); done++; // conserving move: the WATER cell (with its substance, gene, wetness) changes place
+        if(!swap(i,j)){st='outlet blocked';break;} // policy refusal is not a transfer
+        done++; // conserving move: the WATER cell (with its substance, gene, wetness) changes place
       }
       d.acc -= done; if (done < n) d.acc = Math.min(d.acc, 1);
       d.moved += done; D.stats.moved += done; d.anim += done * .5 + (st === 'running' ? .02 : 0); d.flowPhase += done;

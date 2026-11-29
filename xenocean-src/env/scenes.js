@@ -688,7 +688,7 @@ function snapshot() {
   for(const a of actors){a.prey=actorMap.get(a.prey)||null;a.huntTarget=actorMap.get(a.huntTarget)||null;}
   const era=crEra?{...crEra,notices:[...crEra.notices],due:new Map(crActors.filter(a=>crEra.due?.has(a)).map(a=>[actorMap.get(a),crEra.due.get(a)]))}:null;
   return {W, H, scene: ENV.scene, seed: ENV.seed, policy: {...ENV.policy}, regions: ENV.regions.map(r => ({...r, policy: {...r.policy}})),
-    layers: cellLayers().map(a => a.slice()), P: {...P}, subDef: envSubDef.slice(), actors, plants: plantInst.slice(), simTime: ENV.simTime, tick: ENV.tick, lastLoad, lastOverride, backdrop: backdrop?.slice() || null, backdropCursor, ledger: [...ENV.ledger].map(([k,v]) => [k,{total:v.total,byCause:{...v.byCause}}]), frame, score, rainTicks, coolantStock, coolantDrinkPending, coolantDrinkRate, burnActive: burnActive.slice(), burnOwner: burnOwner.slice(), burnMaterial: burnMaterial.slice(), burnFireCount, seen: [...crSeen], crEra:era};
+    layers: cellLayers().map(a => a.slice()), P: {...P}, subDef: envSubDef.slice(), actors, plants: plantInst.slice(), simTime: ENV.simTime, tick: ENV.tick, lastLoad, lastOverride, backdrop: backdrop?.slice() || null, backdropCursor, ledger: [...ENV.ledger].map(([k,v]) => [k,{total:v.total,byCause:{...v.byCause}}]), frame, score, rainTicks, coolantStock, coolantDrinkPending, coolantDrinkRate, crKills, effects:crEffects.map(e=>({...e})), burnActive: burnActive.slice(), burnOwner: burnOwner.slice(), burnMaterial: burnMaterial.slice(), burnFireCount, seen: [...crSeen], crEra:era};
 }
 // Restore the core checkpoint without pretending that destroyed specialist state is restored.
 // Specialist systems do not yet implement transactional snapshot/restore; hold a restored
@@ -706,7 +706,7 @@ function restoreCore(c) {
   for (const [k,v] of c.ledger) ENV.ledger.set(k,v);
   crActors.push(...c.actors); plantInst.push(...c.plants); lastLoad = c.lastLoad; lastOverride = c.lastOverride;
   backdrop = c.backdrop; backdropCursor = c.backdropCursor;
-  frame = c.frame; score = c.score; rainTicks = c.rainTicks; coolantStock = c.coolantStock;
+  frame = c.frame; score = c.score; rainTicks = c.rainTicks; coolantStock = c.coolantStock; crKills=c.crKills; crEffects.push(...c.effects);
   coolantDrinkPending = c.coolantDrinkPending; coolantDrinkRate = c.coolantDrinkRate;
   burnActive.push(...c.burnActive); burnOwner.push(...c.burnOwner); burnMaterial.push(...c.burnMaterial); burnFireCount = c.burnFireCount;
   for (const k of c.seen) crSeen.add(k);

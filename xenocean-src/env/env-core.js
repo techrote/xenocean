@@ -136,8 +136,8 @@ const ENV = (() => {
   // Canvas optics remains available and retains per-region rendering. No P mutation.
   E.syncWaterComposition = () => {
     const scene=E.scene;
-    envWaterAllowed=!scene||((!scene.fluid||scene.fluid==='water'||scene.fluid==='brine')&&
-      !E.regions.some(r=>r.policy?.dry||r.policy?.liquidAllowed===false)&&!E.policy?.dry&&E.policy?.liquidAllowed!==false);
+    envWaterAllowed=(!scene||!scene.fluid||scene.fluid==='water'||scene.fluid==='brine')&&
+      !E.regions.some(r=>r.policy?.dry||r.policy?.liquidAllowed===false)&&!E.policy?.dry&&E.policy?.liquidAllowed!==false;
   };
   for (const event of ['sceneBuild','sceneLoaded','reset','featureChange','alloc']) E.on(event,E.syncWaterComposition,1000);
   envAllocHook = () => E.emit('alloc');

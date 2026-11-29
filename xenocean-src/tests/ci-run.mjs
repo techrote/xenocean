@@ -12,9 +12,9 @@ const args=process.argv.slice(2), isStatic=args.includes('--static'), engine=arg
 if(!isStatic&&!['chromium','firefox'].includes(engine))throw Error('Specify --static or --browser chromium|firefox');
 const modules=JSON.parse(fs.readFileSync(path.join(src,'env/manifest.json'),'utf8')).modules.filter(m=>fs.existsSync(path.join(src,'env',m.file))).map(m=>m.file);
 const results=[];
-function run(name,args,timeout=20*60*1000,validate=null){
+function run(name,args,timeout=20*60*1000,validate=null,extraEnv={}){
   const started=Date.now();
-  const r=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout,maxBuffer:24*1024*1024,env:process.env});
+  const r=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8',timeout,maxBuffer:24*1024*1024,env:{...process.env,...extraEnv}});
   const log=(r.stdout||'')+'\n'+(r.stderr||'')+(r.error?'\n'+r.error.message:'');
   fs.writeFileSync(path.join(evidence,name+'.log'),log);
   const ok=r.status===0&&!r.error&&(!validate||validate(log));
@@ -36,6 +36,7 @@ const browser=tests.filter(f=>!focused.includes(f));
 const browserArgs=engine==='firefox'?['--firefox']:[];
 if(built&&isStatic){
  for(const test of focused)run(test,[path.join(here,test)],120000);
+ for(const test of ['test_biome_presets.js','test_critter_behaviors.js','test_water_overlay.js'])run('generated-'+test,[path.join(root,'tools',test)],120000,null,{XO_APPLICATION:html});
  for(const test of tests)run('syntax-'+test,['--check',path.join(here,test)],60000);
  run('syntax-ci-browser',['--check',path.join(here,'ci-browser.mjs')],60000);
  for(const [module,required] of [['fields.js','fields-focused-review.test.mjs'],['ecology.js','ecology-focused-review.test.mjs'],['fluids.js','fluids-focused-review.test.mjs'],['dry.js','dry-focused-review.test.mjs'],['scenes.js','scenes-review.test.mjs'],['optics.js','optics-review.test.mjs']]){

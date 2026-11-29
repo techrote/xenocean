@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'../xenocean.html'),'utf8');
+const html=fs.readFileSync(process.env.XO_APPLICATION||path.join(__dirname,'../xenocean.html'),'utf8');
 function section(start,end,includeEnd=false){
   const a=html.indexOf(start),b=html.indexOf(end,a+start.length);
   if(a<0||b<0)throw Error('Preset test boundary not found: '+start);
