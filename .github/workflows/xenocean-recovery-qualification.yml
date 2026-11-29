@@ -1,0 +1,64 @@
+name: Xenocean OpenCode recovery qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify historical recovery ancestor (PR 16 only)
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 16
+        run: node tools/qualification/recovery-regressions.mjs --verify-recovery
+      - name: Run reusable current-source regressions
+        if: github.event_name != 'pull_request' || github.event.pull_request.number != 16
+        run: node tools/qualification/recovery-regressions.mjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            mode: webgl
+          - engine: chromium
+            mode: fallback
+          - engine: firefox
+            mode: fallback
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - run: node tools/qualification/recovery-browser.mjs ${{ matrix.engine }} ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-${{ matrix.engine }}-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: warn
+          retention-days: 14
