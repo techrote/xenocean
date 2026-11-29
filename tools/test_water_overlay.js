@@ -164,6 +164,18 @@ vm.runInNewContext(`
   canvas.listeners.webglcontextrestored();waterDraw(2100);
   assert.equal(canvas.hidden,false);
 
+  // An unchanged source upload or draw can fail without throwing a JS exception.
+  for(const method of ['texSubImage2D','drawArrays']){
+    let fault=0;const original=gl[method],getError=gl.getError;
+    gl.getError=()=>{const e=fault;fault=0;return e;};
+    gl[method]=function(...args){original.apply(this,args);fault=1285;};
+    waterDraw(2150);assert.equal(canvas.hidden,true,method);assert.equal(waterFailed,true,method);
+    assert.equal(waterState,null);assert.equal(fault,0);
+    const count=gl.draws;waterDraw(2160);assert.equal(gl.draws,count);
+    gl[method]=original;gl.getError=getError;
+    canvas.listeners.webglcontextrestored();waterDraw(2170);assert.equal(canvas.hidden,false);
+  }
+  notices=warnings=0;
   // A browser without WebGL2 keeps the ordinary tank visible.
   waterGL=null;waterState=null;waterFailed=false;waterNotified=false;canvas.noGL=true;
   waterDraw(2200);

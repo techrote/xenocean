@@ -20,7 +20,8 @@ vm.runInNewContext(`
   ${params}
   const groupLocks={},clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const boundedParam=(p,v)=>clamp(p.step===1?Math.round(v):v,p.min,p.max);
-  let gridChanges=0,setupCalls=0,lastToast='';
+  let gridChanges=0,setupCalls=0,lastToast='',fpsSyncs=0;
+  const syncFps=()=>fpsSyncs++;
   function setup(){setupCalls++}
   function applyGrid(){gridChanges++}
   const refreshRow=()=>{},syncCellDetail=()=>{},buildPalette=()=>{},refreshPlasmaSettings=()=>{};
@@ -103,6 +104,11 @@ vm.runInNewContext(`
     assert.equal(P.crHunt,preset.values.crHunt,preset.name+' applied hunting');
   }
   assert.equal(setupCalls,0);assert.equal(gridChanges,0);
+  P.renderFps=120;let calls=fpsSyncs;
+  applyValues({renderFps:60});assert.equal(P.renderFps,60);assert.equal(fpsSyncs,calls+1);
+  groupLocks.Simulation=true;calls=fpsSyncs;
+  applyValues({renderFps:120});assert.equal(P.renderFps,60);assert.equal(fpsSyncs,calls);
+  groupLocks.Simulation=false;
   assert.equal(localStorage.getItem(STORE_KEY),originalBytes);
 
   // Presets start from a common baseline, not the previously loaded recipe.

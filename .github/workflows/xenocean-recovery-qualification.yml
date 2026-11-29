@@ -18,10 +18,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node tools/qualification/recovery-regressions.mjs
+      - name: Verify historical recovery ancestor (PR 16 only)
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 16
+        run: node tools/qualification/recovery-regressions.mjs --verify-recovery
+      - name: Run reusable current-source regressions
+        if: github.event_name != 'pull_request' || github.event.pull_request.number != 16
+        run: node tools/qualification/recovery-regressions.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

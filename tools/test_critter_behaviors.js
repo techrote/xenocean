@@ -11,6 +11,7 @@ const between=(start,end)=>{
   return html.slice(a,b);
 };
 const critters=between('// ---------- critters (entities, not grid cells) ----------','function crTick(currentsActive)');
+const fullTick=between('function crTick(currentsActive)','// Only the drawing is flexed');
 const pose=between('function crPreparePose(c)','function crDraw()');
 const math=Object.create(Math);math.random=()=>.5;
 const context={assert,console,Math:math,Uint8Array,Uint16Array,Int8Array,Int32Array,DataView,Set,Map,WeakMap};
@@ -28,6 +29,7 @@ vm.runInNewContext(`
   const radialPlants=()=>false,plantFrame=()=>({sx:1,sy:0}),toast=()=>{};
   let score=0,frame=0;
   ${critters}
+  ${fullTick}
   ${pose}
 
   const type=id=>crTypes.find(s=>s.id===id);
@@ -124,5 +126,23 @@ vm.runInNewContext(`
   const ray=actor('moonmanta');ray.motionPhase=0;ray.age=0;crPreparePose(ray);
   const wing=ray.s.pixels.find(p=>p.y===0),open=crVisualIndex(ray,wing);
   ray.age=.7;crPreparePose(ray);assert.notEqual(crVisualIndex(ray,wing),open);
+  // Full tick: cap retirement must not award a kill or energy, and normal kills still count.
+  reset();P.crSpeed=0;P.crCap=1;P.crSpawn=0;P.crDrain=0;P.crDrink=0;
+  hunter=actor('razorfin');prey=actor('pixelfry',108,90);
+  crActors.push(hunter,prey);hunter.huntPhase='strike';hunter.huntTime=1;hunter.huntTarget=prey;hunter.prey=prey;
+  crTick(false);
+  assert.equal(crActors.length,1);assert.equal(crActors[0],hunter);
+  assert.equal(prey.dead,true);assert.equal(hunter.huntTarget,null);assert.equal(hunter.prey,null);
+  assert.equal(crKills,0);assert.equal(hunter.energy,18);
+  reset();P.crSpeed=0;P.crCap=2;
+  hunter=actor('razorfin');prey=actor('pixelfry',108,90);
+  crActors.push(hunter,prey);hunter.huntPhase='strike';hunter.huntTime=1;hunter.huntTarget=prey;
+  crTick(false);assert.equal(crKills,1);assert.equal(hunter.energy,26);assert.equal(crActors.length,1);
+  assert.ok(hunter.huntCooldown>0);
+  // Retirement also clears scheduled era appointments and stale targets.
+  reset();hunter=actor('razorfin');prey=actor('pixelfry',108,90);crActors.push(hunter,prey);
+  crEra={due:new WeakMap([[prey,1]])};hunter.huntPhase='windup';hunter.huntTarget=prey;hunter.prey=prey;
+  crPrune((c,i)=>i===0);assert.equal(crEra.due.has(prey),false);assert.equal(hunter.huntTarget,null);assert.equal(hunter.prey,null);
+  crEra=null;
   console.log('Critter behavior checks passed: hunting, cooldowns, fleeing, ferocity and motion.');
 `,context,{timeout:10000});

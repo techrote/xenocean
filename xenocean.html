@@ -1545,6 +1545,10 @@ function waterDraw(now){
     gl.uniform3f(s.u.uHighlightColor,116/255,247/255,253/255);
     gl.uniform3f(s.u.uLegacyColor,14/255,154/255,176/255);
     gl.drawArrays(gl.TRIANGLES,0,3);
+    // One combined error check per overlay draw (not per GL operation):
+    // catch update/draw failures before exposing the frame. Cost is bounded
+    // by renderFps; physical GPU performance remains to be measured.
+    if(gl.getError()!==gl.NO_ERROR)throw Error('Water overlay update or draw failed');
     waterCanvas.hidden=false;
   }catch(err){
     waterFailed=true;waterCanvas.hidden=true;waterLast=0;
@@ -2107,6 +2111,7 @@ function remapGrid(w,h){
     }
   }
   const X=x=>clamp(x+dx,0,w-1),Y=y=>clamp(y+dy,0,h-1);
+  crPrune(c=>!c.dead&&c.s.w<=w&&c.s.h<=h);
   for(const c of crActors){
     const s=c.s;
     c.x=clamp(c.x+dx,s.ox,w-1-s.right);c.y=clamp(c.y+dy,s.oy,h-1-s.bottom);
@@ -2541,7 +2546,7 @@ function crReset(){
   crEraDisarm();
   crSetCoolantDrunk(0);
   crKills=0;
-  crActors.length=0;
+  crPrune(()=>false);
   crEffects.length=0;
   crSeen.clear();
 }
@@ -2557,7 +2562,7 @@ for(const key of ['eraOn','crOn']){
       value=next;
       if(disabling){
         crEraDisarm();
-        if(key==='crOn'){crActors.length=0;crEffects.length=0;}
+        if(key==='crOn'){crPrune(()=>false);crEffects.length=0;}
       }
     }
   });
@@ -3285,10 +3290,28 @@ function crAttack(c){
   if(Math.random()<.25)toast(s.name+' ambushed '+o.s.name+'.');
 }
 
+// Retire before dropping references; stable compaction keeps the existing cast order.
+// Run on removal paths, not for every target lookup in the steering hot path.
+function crPrune(keepActor){
+  let keep=0;
+  for(let i=0;i<crActors.length;i++){
+    const c=crActors[i];
+    if(keepActor(c,i)){crActors[keep++]=c;continue;}
+    c.dead=true;c.prey=null;c.huntTarget=null;c.huntPhase='';c.huntTime=0;
+    if(crEra)crEra.due.delete(c);
+  }
+  if(keep===crActors.length)return;
+  crActors.length=keep;
+  for(const c of crActors){
+    if(c.prey?.dead)c.prey=null;
+    if(c.huntTarget?.dead)crRecover(c,.35);
+  }
+}
+
 function crTick(currentsActive){
-  if(!P.crOn){crEraDisarm();crActors.length=0;crEffects.length=0;return;}
+  if(!P.crOn){crEraDisarm();crPrune(()=>false);crEffects.length=0;return;}
   const hardCap=Math.max(0,Math.floor(P.crCap));
-  if(crActors.length>hardCap)crActors.length=hardCap;
+  if(crActors.length>hardCap)crPrune((c,i)=>i<hardCap);
   const dt=1/Math.max(1,P.simHz);
   crEffectsTick(dt);
   crEraAdvance(dt);
@@ -3372,9 +3395,7 @@ function crTick(currentsActive){
   for(const c of crActors)if(!c.dead&&!c.fade)crWake(c,dt);
   for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
   crDrinkTick(dt);
-  let keep=0;
-  for(const c of crActors)if(!c.dead)crActors[keep++]=c;
-  crActors.length=keep;
+  crPrune(c=>!c.dead);
   crEraFinishTick();
 }
 
@@ -4049,6 +4070,7 @@ function applyValues(obj){
   if(changed.some(k=>k.startsWith('detail')))syncCellDetail();
   if(changed.includes('pixelTheme')||changed.includes('noiseContrast'))buildPalette();
   refreshPlasmaSettings(changed);
+  if(changed.includes('renderFps'))syncFps();
   if(changed.some(gridKey)){refreshLocks();applyGrid();}
   return changed.length;
 }

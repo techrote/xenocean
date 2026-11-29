@@ -6,8 +6,15 @@ const manifest={
  'tools/test_biome_presets.js':'b809b8a28a45ab4dddb5a79eab23bf1c881e937a',
  'tools/test_critter_behaviors.js':'b4ac463ceec1934a97872a82c055419ec4b352d0',
  'tools/test_water_overlay.js':'0b67b0d161a7734fbaaf8f5051ce3bf7667e4672'};
-for(const [file,sha] of Object.entries(manifest)){
- assert.equal(execFileSync('git',['rev-parse','HEAD:'+file],{encoding:'utf8'}).trim(),sha,file);
+// Immutable recovery witness, distinct from current-source regression tests.
+// Only the recovery PR requires this ancestor (subsequent PRs need not pin HEAD).
+if(process.argv.includes('--verify-recovery')){
+ const recovery='63116e3062ce136e82481c623b5e259d61449674';
+ execFileSync('git',['merge-base','--is-ancestor',recovery,'HEAD']);
+ for(const [file,sha] of Object.entries(manifest)){
+  assert.equal(execFileSync('git',['rev-parse',recovery+':'+file],{encoding:'utf8'}).trim(),sha,file);
+ }
+ console.log('Immutable recovery ancestor and five original blobs verified.');
 }
 for(const file of ['test_biome_presets.js','test_critter_behaviors.js','test_water_overlay.js']){
  execFileSync(process.execPath,['tools/'+file],{stdio:'inherit'});
@@ -21,4 +28,4 @@ for(const file of ['elements','fauna','flora','spectacle']){
  console.log(file+': '+lines.length+' invocations');
 }
 assert.equal(count,60);
-console.log('Exact recovered blobs and all 60 event invocations verified.');
+console.log('Current-source regressions and all 60 event invocations verified.');
