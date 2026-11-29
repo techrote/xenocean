@@ -1,0 +1,19 @@
+# ENVIRONMENT-RECONCILIATION-001 — initial integration ledger
+
+**State:** first combined candidate, NOT QUALIFIED. Physical GPU deferred. No old PR is merged or closed.
+
+| Lane | Frozen source | Disposition |
+|---|---|---|
+| Mainline v2 | 3f3f004fae46531e0566cec6fd6111bcaf650e57 | preserved verbatim; v3 core regenerated with named hooks |
+| Scenes | #9 ec42874a1873a25b6d513b3e4c4313d9b3f55b41 | retained catalogue, reviewed scene transaction and UI; adapted checkpoint actor graph and pause state |
+| Fields/devices | #10 cf4fa0ddaf04955ed51f693b92ca96a3af392f4b | retained corrected scheduler and devices; prior vent plume and Firefox budget failures OPEN |
+| Ecology/eras | #11 95e3f3768ab70a18270f36c9503340110f035b1b | retained policies, determinism work; connected missing hooks, adapted rejected-admission retirement and movement boundary; verify prior Firefox dry admission failure |
+| Optics | #12 0f423977e86ca4831364a408722b7cc2e75bfed0 | retained render-base, optics and ENV UI; added full-screen composition policy |
+| Fluids | #13 fc4a0aff3ecce8015577b9f87fc777d443aa397d | retained domain guards and focused tests; reconciled core swap outcome and no-current layer |
+| Dry | #14 03f9036c1f28867c89abe1b59708b6f1e440c956 | retained rescue fix, bounded dry adapter; use shared retirement on reset |
+
+Historical branch reviews and requirements in notes/ are retained unchanged. Individual qualification results do not prove combined compatibility: scenes 46170710419 PASS; fields 46170706471 FAIL (vent plume threshold in both browsers, Firefox fields+devices budget); ecology 46170704332 FAIL (Firefox dry-region actor admission); optics 46170699199 PASS; fluids 46170696528 PASS; dry 46170694542 PASS. Correct issues rather than loosening inherited assertions. Optional aquatic.js and facility.js are not present in the six frozen heads; do not claim their full requirements satisfied. Inspect Lua deferred hooks for missing capability handling.
+
+Build: node xenocean-src/build.mjs. Open generated xenocean-v3.html directly. Existing v2 qualification remains mandatory. Integrated test runner retains all inherited focused and browser test scripts. Planned follow-up: actual generated-artifact legacy regression, joint playability witnesses, full endurance, review and fixes, physical GPU deferred.
+
+Source provenance: unmodified files imported as exact original Git blobs; changed files are explicit reconciliation adaptations, not old core wholesale. Old foundation c4def53cc6f1cb72849d2b41f124cd4caba86215; historical reviews remain verbatim.

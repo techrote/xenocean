@@ -1,0 +1,51 @@
+{
+  "comment": "Reconciled #9–#14 module inventory. All current modules required; absent future modules not silently included.",
+  "modules": [
+    {
+      "file": "env-core.js",
+      "bare": true
+    },
+    {
+      "file": "render-base.js"
+    },
+    {
+      "file": "fields.js"
+    },
+    {
+      "file": "devices.js"
+    },
+    {
+      "file": "ecology.js"
+    },
+    {
+      "file": "eras.js"
+    },
+    {
+      "file": "fluids.js"
+    },
+    {
+      "file": "dry.js"
+    },
+    {
+      "file": "optics.js"
+    },
+    {
+      "file": "scenes.js"
+    },
+    {
+      "file": "scenes-local.js"
+    },
+    {
+      "file": "scenes-exo.js"
+    },
+    {
+      "file": "scenes-lua.js"
+    },
+    {
+      "file": "scene-ui.js"
+    },
+    {
+      "file": "env-ui.js"
+    }
+  ]
+}
