@@ -137,8 +137,8 @@ const {browser, page, errs} = await open();
         final:[A.final,control.final,B.final],ids:[A.ids,control.ids,B.ids],customGone:!f.has('closure-custom'),ambient:f.def('temp').ambient};
     }finally{Math.random=keepRandom;XO.setParam('plasmaFx',saved.a);XO.setParam('plasmaTimeSpeed',saved.b);XO.setParam('plasmaHueStart',saved.h);}
   });
-  check('fresh field scene repeatability after dirty prior definitions/seed/device state',lut.repeatDiff<1e-6&&new Set(lut.initial).size===1&&JSON.stringify(lut.ids[0])===JSON.stringify(lut.ids[1])&&lut.customGone&&Math.abs(lut.ambient-.4)<1e-9,lut);
-  check('plasma/LUT edits do not change the physical current', lut.maxDiff < 1e-6&&new Set(lut.initial).size===1, lut);
+  check('fresh field scene repeatability after dirty prior definitions/seed/device state',lut.repeatDiff<1e-6&&new Set(lut.initial).size===1&&lut.final[0]===lut.final[1]&&JSON.stringify(lut.ids[0])===JSON.stringify(lut.ids[1])&&lut.customGone&&Math.abs(lut.ambient-.4)<1e-9,lut);
+  check('plasma/LUT edits do not change the physical current', lut.maxDiff < 1e-6&&new Set(lut.initial).size===1&&lut.final[0]===lut.final[2], lut);
 }
 check('no page errors', !errs.length, errs);
 await browser.close();

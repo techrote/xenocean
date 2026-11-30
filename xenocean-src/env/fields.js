@@ -94,32 +94,34 @@ function refreshSubFlags() {
 }
 
 // ---------- boundary masks (amortised row scan) ----------
-const acc = {s: null, i: null, m: null, l: null, t: null};
+// Accumulate one coarse block in scalar registers rather than performing five
+// indexed accumulator writes and a division for each fine cell. The same
+// clipped block, center sample and scan-row cadence are retained.
 function scanCoarseRow(cy) {
-  const fw = F.fw, cs = F.cs;
-  if (!acc.s || acc.s.length !== fw) { acc.s = new Float32Array(fw); acc.i = new Float32Array(fw); acc.m = new Float32Array(fw); acc.l = new Float32Array(fw); acc.t = new Float32Array(fw); }
-  const S = acc.s, I = acc.i, M = acc.m, Lq = acc.l, T = acc.t; S.fill(0); I.fill(0); M.fill(0); Lq.fill(0); T.fill(0);
-  const y0 = cy * cs, y1 = Math.min(H, y0 + cs);
-  for (let y = y0; y < y1; y++) {
-    let i = y * W;
-    for (let x = 0; x < W; x++, i++) {
-      const c = (x / cs) | 0, t = world[i], f = subFlag[envSub[i]];
-      T[c]++;
-      if (SOLID[t]) { S[c]++; if (f & 1) I[c]++; if (f & 2) M[c]++; }
-      else if (t === WATER) Lq[c]++;
+  const fw=F.fw,cs=F.cs,y0=cy*cs,y1=Math.min(H,y0+cs),midY=Math.min(H-1,y0+(cs>>1));
+  for(let cx=0,k=cy*fw;cx<fw;cx++,k++){
+    const x0=cx*cs,x1=Math.min(W,x0+cs),n=(x1-x0)*(y1-y0)||1;
+    let solid=0,ice=0,mineral=0,liquid=0;
+    for(let y=y0;y<y1;y++){
+      for(let x=x0,i=y*W+x0;x<x1;x++,i++){
+        const t=world[i];
+        if(SOLID[t]){
+          solid++;
+          const flag=subFlag[envSub[i]];
+          if(flag&1)ice++;
+          if(flag&2)mineral++;
+        }else if(t===WATER)liquid++;
+      }
     }
-  }
-  const midY = Math.min(H - 1, y0 + (cs >> 1));
-  for (let cx = 0, k = cy * fw; cx < fw; cx++, k++) {
-    const n = T[cx] || 1;
-    mSolid[k] = S[cx] / n; mIce[k] = I[cx] / n; mMin[k] = M[cx] / n; mLiq[k] = Lq[cx] / n;
-    mOpen[k] = 1 - (S[cx] - I[cx]) / n; // ice conducts heat; open = non-rock fraction
-    const midX = Math.min(W - 1, cx * cs + (cs >> 1));
-    mRegion[k] = envRegion[midX + midY * W];
-    const g = gravAt(midX, midY); mGx[k] = g.gx; mGy[k] = g.gy;
+    mSolid[k]=solid/n;mIce[k]=ice/n;mMin[k]=mineral/n;mLiq[k]=liquid/n;
+    mOpen[k]=1-(solid-ice)/n;
+    const midX=Math.min(W-1,x0+(cs>>1)),i=midX+midY*W;
+    mRegion[k]=envRegion[i];
+    const g=gravityAxes[gravityField[i]];mGx[k]=g.gx;mGy[k]=g.gy;
   }
 }
 function scanTick(full) {
+  syncGravity();
   const rows = full ? F.fh : Math.min(F.fh, Math.max(1, Math.floor(F.scanCap / (W * F.cs))));
   for (let r = 0; r < rows; r++) { scanCoarseRow(scanRow); scanRow = (scanRow + 1) % F.fh; }
   F.stats.scans += rows;
@@ -209,17 +211,38 @@ function* fieldJob(name) {
   for (let parity = 0; parity < 2; parity++) for (let y = 0; y < fh; y++) {
     yield Math.ceil(fw / 2);
     for (let x = (y + parity) & 1, c = x + y*fw; x < fw; x += 2, c += 2) {
-      const v = arr[c], ci = Math.max(mOpen[c], def.leak), rc = mRegion[c];
-      const u = fx[c] * cf, w = fy[c] * cf;
-      let nv = v;
-      for (let face = 0; face < 4; face++) {
-        if (face === 0 ? !x : face === 1 ? x+1 === fw : face === 2 ? !y : y+1 === fh) continue;
-        const n = c + (face === 0 ? -1 : face === 1 ? 1 : face === 2 ? -fw : fw);
-        if (rc !== mRegion[n] && (contAt(rc) || contAt(mRegion[n]))) continue;
-        const drift = face === 0 ? u : face === 1 ? -u : face === 2 ? w : -w;
-        const k = a * Math.min(ci, Math.max(mOpen[n], def.leak)) +
-          Math.min(.15, Math.max(0, drift)) * Math.min(mOpen[c], mOpen[n]);
-        nv += k * (arr[n] - v);
+      const v=arr[c],open=mOpen[c],ci=Math.max(open,def.leak),rc=mRegion[c];
+      const u=fx[c]*cf,w=fy[c]*cf;
+      let nv=v;
+      // Same left/right/up/down accumulation order and containment rule.
+      // Unroll the stencil to avoid face dispatch and repeated center loads.
+      if(x>0){
+        const n=c-1,nr=mRegion[n];
+        if(rc===nr||(!contAt(rc)&&!contAt(nr))){
+          const no=mOpen[n],k=a*Math.min(ci,Math.max(no,def.leak))+Math.min(.15,Math.max(0,u))*Math.min(open,no);
+          nv+=k*(arr[n]-v);
+        }
+      }
+      if(x+1<fw){
+        const n=c+1,nr=mRegion[n];
+        if(rc===nr||(!contAt(rc)&&!contAt(nr))){
+          const no=mOpen[n],k=a*Math.min(ci,Math.max(no,def.leak))+Math.min(.15,Math.max(0,-u))*Math.min(open,no);
+          nv+=k*(arr[n]-v);
+        }
+      }
+      if(y>0){
+        const n=c-fw,nr=mRegion[n];
+        if(rc===nr||(!contAt(rc)&&!contAt(nr))){
+          const no=mOpen[n],k=a*Math.min(ci,Math.max(no,def.leak))+Math.min(.15,Math.max(0,w))*Math.min(open,no);
+          nv+=k*(arr[n]-v);
+        }
+      }
+      if(y+1<fh){
+        const n=c+fw,nr=mRegion[n];
+        if(rc===nr||(!contAt(rc)&&!contAt(nr))){
+          const no=mOpen[n],k=a*Math.min(ci,Math.max(no,def.leak))+Math.min(.15,Math.max(0,-w))*Math.min(open,no);
+          nv+=k*(arr[n]-v);
+        }
       }
       nv += (def.ambient - nv) * relax;
       if (def.ice && mIce[c]) nv += (def.ice.temp - nv) * bound(def.ice.rate * dt * mIce[c] * 4, 0, 1);
@@ -274,7 +297,7 @@ function* lightJob() {
     const x0 = Math.max(0, Math.floor(gx - rr)), x1 = Math.min(fw - 1, Math.ceil(gx + rr)), y0 = Math.max(0, Math.floor(gy - rr)), y1 = Math.min(fh - 1, Math.ceil(gy + rr));
     const ca = Math.cos(e.angle ?? Math.PI / 2), sa = Math.sin(e.angle ?? Math.PI / 2), cosCone = Math.cos(e.cone ?? Math.PI);
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
-      const dx = cx - gx, dy = cy - gy, d = Math.hypot(dx, dy);
+      const dx = cx - gx, dy = cy - gy, d = Math.sqrt(dx * dx + dy * dy);
       yield 1 + (d <= rr ? Math.floor(d) : 0);
       if (d > rr) continue;
       const c = cx + cy * fw;
@@ -321,7 +344,7 @@ function* flowJob() {
         omega[c] += s * dt * (1 - d / rr) * .3;
       }
   }
-  for (let c = 0; c < omega.length; c++) { if (c % fw === 0) yield Math.min(fw, omega.length - c); const o = omega[c]; omega[c] = o !== o ? 0 : o > 4 ? 4 : o < -4 ? -4 : o; }
+  for(let y=0;y<fh;y++){yield fw;for(let c=y*fw,end=c+fw;c<end;c++){const o=omega[c];omega[c]=o!==o?0:o>4?4:o< -4?-4:o;}}
   // Gauss–Seidel relaxation of ∇²ψ = −ω, ψ = 0 on walls/solids (warm-started from previous solve)
   for (let it = 0; it < cfg.iters; it++) {
     for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
@@ -332,7 +355,7 @@ function* flowJob() {
     }
   }
   const g = cfg.gain, vmax = cfg.vmax; let maxS = 0;
-  for (let c = 0; c < U.length; c++) { if (c % fw === 0) yield Math.min(fw, U.length - c); U[c] = 0; V[c] = 0; }
+  for(let y=0;y<fh;y++){yield fw;const start=y*fw;U.fill(0,start,start+fw);V.fill(0,start,start+fw);}
   for (let cy = 1; cy < fh - 1; cy++) for (let cx = 1; cx < fw - 1; cx++) {
     if (cx === 1) yield fw;
     const c = cx + cy * fw; if (mOpen[c] < .35) continue;
@@ -352,12 +375,26 @@ function* flowJob() {
         const w = (1 - d / rr) * e.scale; U[c] += e.ux * w; V[c] += e.uy * w;
       }
   }
-  for (let c = 0; c < U.length; c++) {
-    if (c % fw === 0) yield Math.min(fw, U.length - c);
-    let u = U[c], v = V[c]; if (u !== u || v !== v) { u = v = 0; }
-    const s = Math.hypot(u, v); if (s > vmax) { u *= vmax / s; v *= vmax / s; }
-    U[c] = u; V[c] = v; if (s > maxS) maxS = s;
+  // Typical field velocities are bounded; retain hypot's overflow-safe
+  // path for an externally supplied exceptionally large emitter.
+  const vmax2=vmax*vmax;
+  let maxS2=0;
+  for(let y=0;y<fh;y++){
+    yield fw;
+    for(let c=y*fw,end=c+fw;c<end;c++){
+      let u=U[c],v=V[c];if(u!==u||v!==v){u=v=0;}
+      const ss=u*u+v*v;
+      if(!Number.isFinite(ss)){
+        const s=Math.hypot(u,v);if(s>vmax){u*=vmax/s;v*=vmax/s;}
+        if(s>maxS)maxS=s;
+      }else{
+        if(ss>vmax2){const k=vmax/Math.sqrt(ss);u*=k;v*=k;}
+        if(ss>maxS2)maxS2=ss;
+      }
+      U[c]=u;V[c]=v;
+    }
   }
+  maxS=Math.max(maxS,Math.sqrt(maxS2));
   F.stats.maxSpeed = Math.min(vmax, maxS); F.stats.flowRuns++;
 }
 
@@ -402,9 +439,9 @@ function nudge() {
   const grav = P.gravWater, ent = P.coolantEntrainment, mc = Math.max(.05, P.coolantMoveChance), step = EPS + .06;
   // amortised: alternate row parity each tick (2× step probability); the gravity offset keeps entrained
   // water suspended across the skipped tick because the core adds < EPS of fall speed in one tick
-  let r = nudgeSeed, count = 0; const par = ENV.tick & 1, sk = 2 * cfg.speedK / mc;
+  let r = nudgeSeed, count = 0; const par = ENV.tick & 1, sk = 2 * cfg.speedK / mc, c1=fw>1?1:0;
   for (let y = par; y < H; y += 2) {
-    const r0 = rowC[y], ry = rowF[y], base = r0 * fw, nb = fw > 1 && F.fh > 1 ? fw : 0;
+    const r0 = rowC[y], ry = rowF[y], iy=1-ry, base = r0 * fw, nb = fw > 1 && F.fh > 1 ? fw : 0;
     let i = y * W;
     for (let x = 0; x < W; x++, i++) {
       const t = world[i];
@@ -415,9 +452,9 @@ function nudge() {
         const up = y > 0 ? world[i - W] : ROCK; if (up !== EMPTY && up !== WATER) continue; w = wD;
       }
       if (!w) continue;
-      const c = colC[x] + base, fx = colF[x], c1 = fw > 1 ? 1 : 0;
-      const u = (U[c] * (1 - fx) + U[c + c1] * fx) * (1 - ry) + (U[c + nb] * (1 - fx) + U[c + nb + c1] * fx) * ry;
-      const v = (V[c] * (1 - fx) + V[c + c1] * fx) * (1 - ry) + (V[c + nb] * (1 - fx) + V[c + nb + c1] * fx) * ry;
+      const c = colC[x] + base, fx = colF[x], ixw=1-fx;
+      const u=(U[c]*ixw+U[c+c1]*fx)*iy+(U[c+nb]*ixw+U[c+nb+c1]*fx)*ry;
+      const v=(V[c]*ixw+V[c+c1]*fx)*iy+(V[c+nb]*ixw+V[c+nb+c1]*fx)*ry;
       const mag = Math.abs(u) + Math.abs(v); if (mag < 1e-3) continue;
       const follow = Math.min(1, mag * cfg.follow) * Math.min(1, w);
       // dithered velocity: the core rasterises any |v|>EPS as a one-cell step, so the step probability

@@ -56,17 +56,20 @@ const countWater = `(() => { let n = 0, r = 0; const w = XO.world, R = XO.envReg
 {
   const r = await page.evaluate(() => {
     const f = XO.ENV.modules.fields, dv = XO.ENV.modules.devices; f.devScene('vent');
-    const v = dv.list().find(d => d.type === 'vent'); const states = new Set(); let minE = Infinity, maxE = 0;
-    for (let i = 0; i < 4200; i++) { XO.step(); states.add(v.state); minE = Math.min(minE, v.energy); maxE = Math.max(maxE, v.energy); }
+    const v = dv.list().find(d => d.type === 'vent'); const states = new Set(); let minE = Infinity, maxE = 0, boundedPlume=true, emitted=0, output=0;
+    for (let i = 0; i < 4200; i++) { XO.step(); states.add(v.state); minE = Math.min(minE, v.energy); maxE = Math.max(maxE, v.energy); boundedPlume&&=v.plumeScale>=0&&v.plumeScale<=1; emitted+=v.plumeScale; output+=v.level; }
     let mineral = 0; const MIN = XO.ENV.SUB.MINERAL; for (let i = 0; i < XO.N; i++) if (XO.world[i] === XO.T.ROCK && XO.envSub[i] === MIN) mineral++;
     const x = v.x * (XO.W - 1), y = v.y * (XO.H - 1);
     return {deposited: v.deposited, mineral, ledger: XO.ENV.ledger.get('mineral')?.total, states: [...states], minE, maxE,
       tNear: f.at('temp', x, y - 6), tFar: f.at('temp', 20, 20), cNear: f.at('chem', x, y - 6), cFar: f.at('chem', 20, 20),
       outlet:{heat:f.source(v.srcT),chem:f.source(v.srcC),baseY:v.y},
-      heatLedger:XO.ENV.ledger.get('field.temp')?.byCause['vent:'+v.id]};
+      heatLedger:XO.ENV.ledger.get('field.temp')?.byCause['vent:'+v.id],boundedPlume,emitted,output,jet:f.emitters().find(e=>e.id===v.em)?.scale,level:v.level,plume:v.plumeScale,
+      throat:v.chimney.every(i=>i%XO.W!==Math.round(x)||Math.floor(i/XO.W)<Math.round(f.source(v.srcT).y*(XO.H-1))-2||Math.floor(i/XO.W)>Math.round(y))};
   });
   check('vent heats and enriches its plume', r.tNear > r.tFar + .1 && r.cNear > r.cFar + .1, r);
   check('vent heat and chemistry originate above the base with finite source budgets',r.outlet.heat.y<r.outlet.baseY&&r.outlet.chem.y===r.outlet.heat.y&&r.outlet.heat.spent>0&&r.outlet.heat.spent<=r.outlet.heat.budget&&Math.abs(r.heatLedger-r.outlet.heat.spent)<1e-6,r.outlet);
+  check('residual plume is bounded by valve output history, and sealed jet is off',r.boundedPlume&&r.emitted<=r.output+1e-6&&r.level===0&&r.jet===0&&r.plume>0,r);
+  check('chimney does not block the protected outlet throat',r.throat,r);
   check('vent cycles open/sealed with pressure depletion and recharge', r.states.includes('venting') && r.states.some(s => s.startsWith('sealed')) && r.maxE - r.minE > 20, {states: r.states, minE: r.minE, maxE: r.maxE});
   check('chimney grows as ledgered mineral cells (capped)', r.deposited > 3 && r.deposited <= 70 && r.ledger === r.deposited && r.mineral >= r.deposited, r);
 }

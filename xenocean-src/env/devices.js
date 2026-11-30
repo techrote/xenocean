@@ -131,7 +131,7 @@ const types = {
       d.srcC = f?.addSource({field: 'chem', x: p.x, y: p.y, r: d.r, rate: d.chem, budget: d.budget, region: d.regionId, cause});
       d.em = f?.addEmitter('jet', {x:p.px,y:p.py,r:rCells(d)*1.6,ux:p.ux*d.jet,uy:p.uy*d.jet,region:d.region,scale:0});
       refreshVentOutlet(d);
-      d.chimney = []; d.deposited = 0; d.precAcc = 0; d.pos = 0; d.top = null;
+      d.chimney = []; d.deposited = 0; d.precAcc = 0; d.pos = 0; d.top = null; d.plumeScale = 0;
     },
     tick(d, dt) {
       const f = FLD();
@@ -143,7 +143,14 @@ const types = {
       const out = d.pos * ext * pressure; d.level = out;
       if (out > 0) spend(d, d.power * out * dt);
       if (out < .05 && d.energy < d.energyMax) { const g = Math.min(d.energyMax - d.energy, d.recharge * dt); d.energy += g; }
-      for (const s of [d.srcT, d.srcC]) { const live = s && sourceLive(s); if (live) { live.enabled = true; live.scale = out; } }
+      // A first-order local plume reservoir retains the discharged thermal
+      // and dissolved load for an illustrative eight simulated seconds.
+      // Input is actual pressure/valve output, not additional supply:
+      // d(plumeScale)/dt=(out-plumeScale)/8, hence 0<=scale<=1 and
+      // cumulative release cannot exceed cumulative input (zero initial state).
+      // The jet/pressure still stop with the valve; sources keep finite budgets.
+      d.plumeScale += (out - d.plumeScale) * -Math.expm1(-dt / 8);
+      for (const s of [d.srcT, d.srcC]) { const live = s && sourceLive(s); if (live) { live.enabled = true; live.scale = d.plumeScale; } }
       if (d.em) f?.updateEmitter(d.em, {scale: out, on: true});
       d.state = !d.on ? 'off' : out > .05 ? 'venting' : d.pos < .05 ? (d.energy < d.energyMax * .99 ? 'sealed · recharging' : 'sealed') : 'low pressure';
       // chimney growth: slow, capped precipitation of 'mineral' substance where the plume cools
@@ -152,7 +159,7 @@ const types = {
         if (d.precAcc >= 1) { d.precAcc -= 1; precipitate(d); }
       }
     },
-    describe: d => [`output ${(d.level * 100).toFixed(0)}%`, `pressure ${(d.energy / d.energyMax * 100).toFixed(0)}%`, `chimney ${d.deposited}/${d.maxChimney} cells`],
+    describe: d => [`output ${(d.level * 100).toFixed(0)}%`, `residual plume ${(d.plumeScale * 100).toFixed(0)}%`, `pressure ${(d.energy / d.energyMax * 100).toFixed(0)}%`, `chimney ${d.deposited}/${d.maxChimney} cells`],
   },
   injector: {
     defaults: {r: .03, mode: 'nutrient', rate: .4, budget: 60, gene: null, power: 0, energy: 0},
@@ -289,7 +296,11 @@ function precipitate(d) {
     if (x < 0 || y < 0 || x >= W || y >= H) continue;
     const i = x + y * W;
     if (world[i] !== EMPTY || !allowed(d, i)) continue;
-    // keep the mouth open: never deposit directly on the vent axis within 2 cells of the source
+    // Reserve the outlet throat from the base to two cells beyond the outlet.
+    const outlet=ventOutlet(d), along=(x-x0)*u.ux+(y-y0)*u.uy;
+    const across=(x-x0)*u.uy-(y-y0)*u.ux;
+    const length=(outlet.px-x0)*u.ux+(outlet.py-y0)*u.uy;
+    if(across===0&&along>=0&&along<=length+2)continue;
     set(x, y, ROCK); envSub[i] = ENV.SUB.MINERAL || 0;
     d.chimney.push(i); d.deposited++; ENV.account('mineral', 1, 'vent precipitation:' + d.id);
     FLD()?.add('chem', x, y, -.15); // dissolved load spent on the deposit

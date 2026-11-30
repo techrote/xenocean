@@ -432,12 +432,15 @@ ENV.on('postStep', dt => {
   dryCompileTick();
   energyTick(dt);
 }, 10);
-ENV.on('sceneBuild', () => { installProfiles(); refresh(); }, 100);
+// Scan phase is simulation state: a same-seed scene must not inherit the
+// departing world's amortized ecology cursor even when grid size is unchanged.
+const resetEcologyCursors=()=>{growCursor=compileCursor=0;};
+ENV.on('sceneBuild', () => { resetEcologyCursors(); installProfiles(); refresh(); }, 100);
 ENV.on('sceneLoaded', () => { installProfiles(); refresh(); });
-ENV.on('sceneUnload', () => { clipAnchor = eventAnchor = -1; refresh(); });
-ENV.on('reset', refresh);
+ENV.on('sceneUnload', () => { resetEcologyCursors(); clipAnchor = eventAnchor = -1; refresh(); });
+ENV.on('reset', () => { resetEcologyCursors(); refresh(); });
 ENV.on('featureChange', refresh);
-ENV.on('alloc', () => { growCursor = compileCursor = 0; });
+ENV.on('alloc', resetEcologyCursors);
 // Reconciled ENV-HOOK(ecology) contract. No additional cost beyond the guard
 // in legacy mode. Movement boundaries apply to loose material and actors;
 // a scene's admission cap/temperature is not re-applied on every move.

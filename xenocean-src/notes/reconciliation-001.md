@@ -28,3 +28,13 @@ Baseline b04380fa: run 46291965058, 5 short/static PASS, 2 full browser FAIL; re
 - R04: explicitly identify synthetic dev worlds and route their reboot through complete unload/reset. Authored recipe reboot still rebuilds the scene.
 - R05: reset source/emitter/device identity, standard field definitions and ambient values, scene seed, work counters and prior-state residue. Strengthen the fixed-seed control-repeat and both-component flow comparison, preserving 1e-6 tolerance. 
 No physical GPU tests. These are candidate corrections, not qualification claims; exact-head hosted evidence required.
+
+## Residual corrective campaign — vent, repeatability, field cost
+
+Completed predecessor 46296682393 (5/7): both browsers fail plume contrast and same-seed physical-current repeatability; Firefox additionally fails the unchanged 1.5 ms/tick environment budget (2.812/2.744 ms). Ecology/eras, scene, optics, fluid and dry endurance passed. Recovery run 46296682388 passed 5/5.
+
+- Vent: add a bounded first-order residual thermal/solute plume (8 simulated seconds) driven by actual valve/pressure output, distinct from instantaneous jet. Source budgets, rates and ledger stay intact. Preserve the 4,200-tick >0.1 temperature/chemistry contrasts, add integrated output-history and zero sealed jet witnesses, protect the outlet throat against chimney precipitation. An isolated Node fixture using the actual fields/device module bodies with a static 384×240 floor and mock host produced end contrasts 0.01994/0.05037 before and 0.14677/0.21441 after the vent-only change; not a browser result or proof for the full application.
+- Repeatability: reset scene-owned ecology scan cursors on build, unload, reset and allocation; require matching final material hashes as well as existing 1e-6 current tolerance. This addresses a concrete inherited scan-phase leak, not a claim that every divergence is closed.
+- Field cost: scalar coarse-block counts, one gravity synchronization per scan, same stencil face order/region rule, row-batched zeroing and bounded velocity normalization, hoisted interpolation constants. Existing scan/work caps, iteration counts, conservation and duration gates unchanged. No claimed Firefox speedup until full CI.
+
+Physical GPU deferred. Local browser navigation is blocked in the execution environment; exact-head hosted Chromium/Firefox and recovery workflows remain authoritative. No merge of main or historical drafts.
