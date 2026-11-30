@@ -6,7 +6,7 @@ function mount(host) {
   const el=(tag,text,parent=card)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;parent.append(n);return n;};
   el('div','Environment controls').className='card-h';
   const controls={};
-  for(const [key,name] of [['realism','REALISM'],['flashy','FLASHY'],['mecha','MECHA'],['reducedFlash','Reduced flash'],['abiotic','Abiotic (no new life)']]){
+  for(const [key,name] of [['realism','REALISM'],['flashy','FLASHY'],['mecha','MECHA'],['disco','Disco palette cycling'],['reducedFlash','Reduced flash'],['abiotic','Abiotic (no new life)']]){
     const row=el('div','');row.className='row';const label=el('label',name,row);const input=el('input',null,row);input.type='checkbox';input.id='xo-env-'+key;label.htmlFor=input.id;
     input.onchange=()=>ENV.setFeature(key,input.checked);controls[key]=input;
   }

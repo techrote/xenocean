@@ -143,6 +143,7 @@ if (isMain) {
     page.on('console', m => { if (m.type() === 'error') errs.push(name + ': ' + m.text()); });
     await page.goto(pathToFileURL(path.resolve(file)).href);
     await page.waitForTimeout(600);
+    await page.evaluate(()=>{XO.ENV.setFeature('flashy',true);XO.ENV.setFeature('reducedFlash',false);});
     await installLook(page, name, {pulses: name === 'abyss' || name === 'vents'});
     await page.waitForTimeout(+(opt('--wait') || 2500));
     await page.screenshot({path: path.join(out, name + '.png')});

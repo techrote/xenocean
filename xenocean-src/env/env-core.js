@@ -15,7 +15,7 @@ const ENV = (() => {
     scene: null,                 // active scene definition (null = legacy generic tank)
     seed: 0,                     // active scene seed
     // REALISM / FLASHY / MECHA are complementary layers, independently toggleable.
-    features: {realism: true, flashy: true, mecha: true, reducedFlash: false, abiotic: false, diagnostics: 0},
+    features: {realism: true, flashy: true, mecha: true, disco: false, reducedFlash: true, abiotic: false, diagnostics: 0},
     policy: {},                  // active scene-wide policy (see defaultPolicy)
     regions: [],                 // region descriptors; index = value stored in envRegion
     perf: {stepMs: 0, envMs: 0, renderMs: 0, samples: 0, budgetMs: 4},

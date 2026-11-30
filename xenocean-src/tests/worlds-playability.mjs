@@ -25,6 +25,31 @@ try{
  assert.equal(initial.scene,null);assert.equal(initial.scenes.length,8);
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
+ // Exercise actual registered spectacle definitions through a witness API.
+ // The live PlayerAPI getter and ENV checkbox control the same policy.
+ const disco=await page.evaluate(()=>{
+   const E=XO.ENV, toggle=document.getElementById('xo-env-disco'),reduced=document.getElementById('xo-env-reducedFlash');
+   const initial={disco:E.features.disco,checked:toggle.checked,reduced:E.features.reducedFlash,reducedChecked:reduced.checked,flashy:E.features.flashy,realism:E.features.realism,mecha:E.features.mecha};
+   function run(id){
+     const calls={theme:0,pixel:0,wave:0,to:0,end:0,plant:0};
+     const a={get discoEnabled(){return PlayerAPI.discoEnabled;},W:XO.W,H:XO.H,rand:()=>0,ground:()=>XO.H-1,genes:{curve:[0],classic:[0]},species:[],
+       plasmaTheme:()=>calls.theme++,pixelTheme:()=>calls.pixel++,plasmaWave:()=>{calls.wave++;return {to:()=>calls.to++,end:()=>calls.end++};},
+       plant:()=>calls.plant++,glow(){},critter(){},water(){},toast(){}};
+     const d=SHOWCASE_EVENTS.find(e=>e.id===id),ev={x:12,y:12,power:.8,vibe:{energy:.8,weird:.8},path:[{x:12,y:12}],t:0,s:{}};
+     d.start(ev,a);for(let i=1;i<d.duration*4;i++){ev.t=i*.25;d.tick?.(ev,a);}d.end?.(ev,a);return calls;
+   }
+   const ids=['glitch-bloom','colourway-sweep','constellation-finale'],off=ids.map(run);
+   toggle.checked=true;toggle.dispatchEvent(new Event('change'));const on=ids.map(run),enabled=PlayerAPI.discoEnabled;
+   E.setFeature('disco',false);
+   return {initial,off,on,enabled,restored:!toggle.checked&&!PlayerAPI.discoEnabled};
+ });
+ assert.deepEqual(disco.initial,{disco:false,checked:false,reduced:true,reducedChecked:true,flashy:true,realism:true,mecha:true});
+ assert.ok(disco.off.every(x=>x.theme===0&&x.pixel===0&&x.wave===0&&x.to===0));
+ assert.ok(disco.off[0].plant>0&&disco.off[2].plant>0,'spectacle ecology remains active');
+ assert.ok(disco.on[0].wave===1&&disco.on[0].to>0&&disco.on[0].pixel>0);
+ assert.ok(disco.on[1].theme>0&&disco.on[1].pixel>0&&disco.on[2].theme>0&&disco.on[2].pixel>0);
+ assert.ok(disco.enabled&&disco.restored);
+ evidence.cases.push({name:'disco palette cycling opt-in and reduced-flash defaults',...disco});
  await page.keyboard.press('l');await page.locator('[data-menu="presets"]').click();
  const before=await page.evaluate(()=>XO.ENV.hashWorld());
  await page.locator('#presetSel').selectOption('builtin:moonlit-sanctuary');
@@ -53,8 +78,8 @@ try{
  const rebuilt=await page.evaluate(()=>{const r=XO.setup();XO.render();return {ok:r?.ok,scene:XO.ENV.scene?.id,tick:XO.ENV.tick,water:XO.ENV.census()[XO.T.WATER]};});
  assert.equal(rebuilt.ok,true);assert.equal(rebuilt.scene,'lua-crustdust');assert.equal(rebuilt.tick,0);assert.equal(rebuilt.water,0);
  evidence.cases.push({name:'authored scene rebuild, not legacy exit',...rebuilt});
- const legacy=await page.evaluate(()=>{XO.ENV.legacySetup();XO.render();return{scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden,devices:XO.ENV.modules.devices.list().length,fields:XO.ENV.modules.fields.active,grid:[XO.W,XO.H]};});
- assert.equal(legacy.scene,null);assert.equal(legacy.devices,0);assert.equal(legacy.fields,false);assert.equal(legacy.waterVisible,mode==='webgl');evidence.cases.push({name:'return to legacy',...legacy});
+ const legacy=await page.evaluate(()=>{XO.ENV.legacySetup();XO.render();return{scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden,devices:XO.ENV.modules.devices.list().length,fields:XO.ENV.modules.fields.active,disco:XO.ENV.features.disco,reduced:XO.ENV.features.reducedFlash,grid:[XO.W,XO.H]};});
+ assert.equal(legacy.scene,null);assert.equal(legacy.disco,false);assert.equal(legacy.reduced,true);assert.equal(legacy.devices,0);assert.equal(legacy.fields,false);assert.equal(legacy.waterVisible,mode==='webgl');evidence.cases.push({name:'return to legacy',...legacy});
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}

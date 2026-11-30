@@ -4999,6 +4999,8 @@ globalThis.SHOWCASE_EVENTS=globalThis.SHOWCASE_EVENTS||[];
   const ring = (ev, a, r, sec) => a.glow(ev.x, ev.y, r * (1 + .45 * ev.power), ink(ev), sec);
   // Leave a short release between theme leases so the next lease starts from baseline.
   function wash(ev, a, step, sec) {
+    // Whole-world palette sweeps are opt-in; the event's ecology and rings remain.
+    if(a.discoEnabled===false)return;
     const i = (ev.s.hue + step * 2 + (ev.vibe.weird >= .6 ? 1 : 0)) % 8;
     a.plasmaTheme(i, sec);
     a.pixelTheme((i + (ev.vibe.weird >= .6 ? 4 : 1)) % 8, sec);
@@ -5089,12 +5091,15 @@ globalThis.SHOWCASE_EVENTS=globalThis.SHOWCASE_EVENTS||[];
     id:'glitch-bloom', name:'Glitch Bloom', glyph:'▦', trigger:'click',
     blurb:'Pixel afterimages alternate as a fractured garden breaks through the floor.', energy:[.4,1], weird:[.6,1], cooldown:30, duration:8,
     start(ev,a) {
-      ev.s = {next:0, step:0, nextBlend:0, mix:0, wave:a.plasmaWave?.()};
-      if (!ev.s.wave) a.plasmaTheme(7,8);
+      const disco=a.discoEnabled!==false;
+      ev.s = {next:0, step:0, nextBlend:0, mix:0, wave:disco?a.plasmaWave?.():null};
+      if (disco&&!ev.s.wave) a.plasmaTheme(7,8);
       ring(ev,a,10,1);
     },
     tick(ev,a) {
       if (ev.t >= 8) return false;
+      // Disabling the effect mid-event releases its active colour wave.
+      if(a.discoEnabled===false&&ev.s.wave){ev.s.wave.end();ev.s.wave=null;}
       if (ev.s.wave && ev.t >= ev.s.nextBlend) {
         // Sample a sine envelope. Travel only the required fraction of the
         // remaining distance towards either bank over the next quarter-second.
@@ -5108,7 +5113,7 @@ globalThis.SHOWCASE_EVENTS=globalThis.SHOWCASE_EVENTS||[];
         const step = ev.s.step++, e = ev.vibe.energy, side = step%2 ? -1 : 1;
         const gap = 1.8 - .55*e;
         ev.s.next = ev.t + gap;
-        a.pixelTheme(side > 0 ? 7 : 3,Math.min(gap-.25,8-ev.t));
+        if(a.discoEnabled!==false)a.pixelTheme(side > 0 ? 7 : 3,Math.min(gap-.25,8-ev.t));
         const x = cell(ev.x + side*step*(2 + 4*ev.power),a.W), y = cell(a.ground(x),a.H);
         a.plant(x,y,pick(a,a.genes.curve)); a.glow(x,y,6 + 6*ev.vibe.weird,ink(ev),.7);
       }
@@ -5243,7 +5248,7 @@ const PlayerAPI=(() => {
     for(let i=glows.length-1;i>=0;i--)if((glows[i].t+=dt)>=glows[i].dur)glows.splice(i,1);
   }
   return {
-    get W(){return W;},get H(){return H;},rand:n=>rand(Math.max(0,Math.floor(num(n)))),rnd:Math.random,
+    get W(){return W;},get H(){return H;},get discoEnabled(){return ENV.features.disco;},rand:n=>rand(Math.max(0,Math.floor(num(n)))),rnd:Math.random,
     genes,species,ground,get:(x,y)=>world[ix(X(x),Y(y))],toast:t=>{if(typeof t==='string')toast(t);},
     plant(x,y,g){x=X(x);const floor=ground(x);y=Math.min(Y(num(y,floor)),floor);if(!empty(x,y))y=floor;if(empty(x,y))growPlant(x,y,gid(g));},
     seed(x,y,g){x=X(x);y=Y(y);if(empty(x,y)){set(x,y,SEED,gid(g));wet[ix(x,y)]=4;}},
