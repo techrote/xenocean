@@ -162,20 +162,7 @@ function srcScale(s) {
   if (s.cycle) { const {period = 20, duty = .5, phase = 0} = s.cycle; k *= ((((ENV.simTime / period + phase) % 1) + 1) % 1) < duty ? 1 : 0; }
   return k;
 }
-function* applySources(name, arr, def, dt) {
-  const fw = F.fw, fh = F.fh, cs = F.cs;
-  for (const s of sources) {
-    if (s.field !== name) continue;
-    s.lastDelta = 0;
-    const k = srcScale(s); if (!k || !s.rate) continue;
-    const px = s.x * (W - 1), py = s.y * (H - 1);
-    if (s.region === -2) s.region = envRegion[Math.round(px) + Math.round(py) * W];
-    const rc = srcRadiusCells(s), rr = rc / cs, gx = (px + .5) / cs - .5, gy = (py + .5) / cs - .5;
-    const x0 = Math.max(0, Math.floor(gx - rr)), x1 = Math.min(fw - 1, Math.ceil(gx + rr));
-    const y0 = Math.max(0, Math.floor(gy - rr)), y1 = Math.min(fh - 1, Math.ceil(gy + rr));
-    for (let cy = y0; cy <= y1; cy++) {
-      yield x1 - x0 + 1;
-      if (!s.enabled || s.exhausted || !sources.includes(s)) break;
+function applySourceRow(s,arr,def,dt,fw,rr,gx,gy,x0,x1,cy,name){
       const amt = s.rate * srcScale(s) * dt, left = s.budget - s.spent;
       let total = 0;
       for (let cx = x0; cx <= x1; cx++) {
@@ -192,6 +179,22 @@ function* applySources(name, arr, def, dt) {
     s.spent += Math.abs(total); s.lastDelta += total;
     if (s.spent >= s.budget - 1e-9) s.exhausted = true;
     if (total) ENV.account('field.' + name, total, s.cause || ('src:' + s.id));
+}
+function* applySources(name, arr, def, dt) {
+  const fw = F.fw, fh = F.fh, cs = F.cs;
+  for (const s of sources) {
+    if (s.field !== name) continue;
+    s.lastDelta = 0;
+    const k = srcScale(s); if (!k || !s.rate) continue;
+    const px = s.x * (W - 1), py = s.y * (H - 1);
+    if (s.region === -2) s.region = envRegion[Math.round(px) + Math.round(py) * W];
+    const rc = srcRadiusCells(s), rr = rc / cs, gx = (px + .5) / cs - .5, gy = (py + .5) / cs - .5;
+    const x0 = Math.max(0, Math.floor(gx - rr)), x1 = Math.min(fw - 1, Math.ceil(gx + rr));
+    const y0 = Math.max(0, Math.floor(gy - rr)), y1 = Math.min(fh - 1, Math.ceil(gy + rr));
+    for (let cy = y0; cy <= y1; cy++) {
+      yield x1 - x0 + 1;
+      if (!s.enabled || s.exhausted || !sources.includes(s)) break;
+      applySourceRow(s,arr,def,dt,fw,rr,gx,gy,x0,x1,cy,name);
     }
   }
 }
@@ -199,17 +202,10 @@ function* applySources(name, arr, def, dt) {
 // ---------- field job: red/black diffusion + upwind advection + relaxation, convex by construction ----------
 // Each pass updates one checkerboard colour in place. All neighbours are the other
 // colour, and signed source writes by peer modules aren't lost to a stale snapshot.
-function* fieldJob(name) {
-  const {arr, def} = layers.get(name), fw = F.fw, fh = F.fh;
-  const dt = elapsed(name, F.intervals.field), hz = Math.max(1, P.simHz);
-  yield* applySources(name, arr, def, dt);
-  const a = Math.min(.175, def.diffuse * dt / (F.cs * F.cs));
-  const cf = def.advect ? hz * dt / F.cs : 0, relax = 1 - Math.exp(-def.decay * dt);
-  const fx = layers.get('flowX').arr, fy = layers.get('flowY').arr;
-  // In diffusion a<=.175; in upwind transport at most .15 on each of two
-  // faces. Combined weights <=1, independent of simHz and scheduling lag.
-  for (let parity = 0; parity < 2; parity++) for (let y = 0; y < fh; y++) {
-    yield Math.ceil(fw / 2);
+// Hot row kernels are ordinary functions so JITs can compile the arithmetic
+// independently of generator suspension. The scheduler still yields the
+// identical row/cell work charge BEFORE each kernel and observes live masks.
+function diffuseRow(arr,def,fw,fh,fx,fy,a,cf,relax,dt,y,parity){
     for (let x = (y + parity) & 1, c = x + y*fw; x < fw; x += 2, c += 2) {
       const v=arr[c],open=mOpen[c],ci=Math.max(open,def.leak),rc=mRegion[c];
       const u=fx[c]*cf,w=fy[c]*cf;
@@ -249,6 +245,19 @@ function* fieldJob(name) {
       if (def.leach && mMin[c]) nv += (def.max - nv) * bound(def.leach * dt * mMin[c], 0, 1);
       arr[c] = bound(nv, def.min, def.max, def.ambient);
     }
+}
+function* fieldJob(name) {
+  const {arr, def} = layers.get(name), fw = F.fw, fh = F.fh;
+  const dt = elapsed(name, F.intervals.field), hz = Math.max(1, P.simHz);
+  yield* applySources(name, arr, def, dt);
+  const a = Math.min(.175, def.diffuse * dt / (F.cs * F.cs));
+  const cf = def.advect ? hz * dt / F.cs : 0, relax = 1 - Math.exp(-def.decay * dt);
+  const fx = layers.get('flowX').arr, fy = layers.get('flowY').arr;
+  // In diffusion a<=.175; in upwind transport at most .15 on each of two
+  // faces. Combined weights <=1, independent of simHz and scheduling lag.
+  for (let parity = 0; parity < 2; parity++) for (let y = 0; y < fh; y++) {
+    yield Math.ceil(fw / 2);
+    diffuseRow(arr,def,fw,fh,fx,fy,a,cf,relax,dt,y,parity);
   }
 }
 function elapsed(name, interval) {
@@ -257,6 +266,22 @@ function elapsed(name, interval) {
 }
 
 // ---------- light ----------
+function marchSide(out,ext,fw,cy,fromLeft,L,amb){
+      for (let s = 0; s < fw; s++) { const cx = fromLeft ? s : fw - 1 - s, c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
+}
+function marchTop(out,ext,fw,fh,cx,L,amb){
+      for (let cy = 0; cy < fh; cy++) { const c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
+}
+function lampRay(out,e,fw,cx,cy,gx,gy,dx,dy,d,rr,ca,sa,cosCone,ext){
+      if (d > rr) return;
+      const c = cx + cy * fw;
+      if (!regionAllowed(e.region ?? -1, false, mRegion[c])) return;
+      let w = 1 - d / rr;
+      if (d > .5 && e.cone < Math.PI) { const cosA = (dx * ca + dy * sa) / d; if (cosA < cosCone) return; w *= Math.min(1, (cosA - cosCone) / Math.max(.05, 1 - cosCone) * 2); }
+      let tau = 0; const steps = Math.floor(d);
+      for (let s = 1; s < steps; s++) { const k = Math.round(gx + dx * s / d) + Math.round(gy + dy * s / d) * fw; tau += ext(k); if (tau > 6) break; }
+      out[c] = Math.min(2, out[c] + e.intensity * w * Math.exp(-tau));
+}
 function* lightJob() {
   const fw = F.fw, fh = F.fh, cs = F.cs, out = layers.get('light').arr, cfg = lightCfg, K = {...DEF_LIGHT.k, ...(cfg.k || {})};
   // occluders (shutters) → extra extinction per coarse cell
@@ -281,13 +306,13 @@ function* lightJob() {
     for (let cy = 0; cy < fh; cy++) {
       yield fw;
       let L = I0;
-      for (let s = 0; s < fw; s++) { const cx = fromLeft ? s : fw - 1 - s, c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
+      marchSide(out,ext,fw,cy,fromLeft,L,amb);
     }
   } else {
     for (let cx = 0; cx < fw; cx++) {
       yield fh;
       let L = I0 * gate(cx);
-      for (let cy = 0; cy < fh; cy++) { const c = cx + cy * fw, e = ext(c); out[c] = amb + L * Math.exp(-.5 * e); L *= Math.exp(-e); }
+      marchTop(out,ext,fw,fh,cx,L,amb);
     }
   }
   // lamps: radial cone with straight-line occlusion through the coarse grid
@@ -299,28 +324,15 @@ function* lightJob() {
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
       const dx = cx - gx, dy = cy - gy, d = Math.sqrt(dx * dx + dy * dy);
       yield 1 + (d <= rr ? Math.floor(d) : 0);
-      if (d > rr) continue;
-      const c = cx + cy * fw;
-      if (!regionAllowed(e.region ?? -1, false, mRegion[c])) continue;
-      let w = 1 - d / rr;
-      if (d > .5 && e.cone < Math.PI) { const cosA = (dx * ca + dy * sa) / d; if (cosA < cosCone) continue; w *= Math.min(1, (cosA - cosCone) / Math.max(.05, 1 - cosCone) * 2); }
-      let tau = 0; const steps = Math.floor(d);
-      for (let s = 1; s < steps; s++) { const k = Math.round(gx + dx * s / d) + Math.round(gy + dy * s / d) * fw; tau += ext(k); if (tau > 6) break; }
-      out[c] = Math.min(2, out[c] + e.intensity * w * Math.exp(-tau));
+      lampRay(out,e,fw,cx,cy,gx,gy,dx,dy,d,rr,ca,sa,cosCone,ext);
     }
   }
   F.stats.lightRuns++;
 }
 
 // ---------- flow: buoyancy vorticity → stream function → divergence-free velocity ----------
-function* flowJob() {
-  const fw = F.fw, fh = F.fh, T = layers.get('temp').arr, U = layers.get('flowX').arr, V = layers.get('flowY').arr, cfg = flowCfg;
-  const now = ENV.simTime, last = lastTick.__flow ?? (now - F.intervals.flow / Math.max(1, P.simHz)), dt = Math.min(.5, Math.max(0, now - last));
-  lastTick.__flow = now;
-  const damp = Math.exp(-cfg.damp * dt), beta = cfg.beta;
-  for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
-    if (cx === 0) yield fw;
-    const c = cx + cy * fw;
+function vorticityRow(T,fw,fh,cy,beta,damp,dt){
+  for(let cx=0,c=cy*fw;cx<fw;cx++,c++){
     if (mOpen[c] < .35 || mSolid[c] > .65) { omega[c] = 0; continue; }
     const tl = cx > 0 && mOpen[c - 1] >= .35 ? T[c - 1] : T[c], tr = cx < fw - 1 && mOpen[c + 1] >= .35 ? T[c + 1] : T[c];
     const tu = cy > 0 && mOpen[c - fw] >= .35 ? T[c - fw] : T[c], td = cy < fh - 1 && mOpen[c + fw] >= .35 ? T[c + fw] : T[c];
@@ -329,6 +341,46 @@ function* flowJob() {
     const src = -beta * (mGy[c] * dTdx - mGx[c] * dTdy);
     omega[c] = omega[c] * damp + src * dt;
   }
+}
+function relaxFlowRow(fw,fh,cy){
+  const start=cy*fw;
+  if(cy===0||cy===fh-1){psi.fill(0,start,start+fw);return;}
+  psi[start]=0;
+  for(let cx=1,c=start+1;cx<fw-1;cx++,c++){
+    if(mOpen[c]<.35){psi[c]=0;continue;}
+    psi[c]=.25*(psi[c-1]+psi[c+1]+psi[c-fw]+psi[c+fw]+omega[c]);
+  }
+  psi[start+fw-1]=0;
+}
+function velocityRow(U,V,fw,cy,g){
+  for(let cx=1,c=cy*fw+1;cx<fw-1;cx++,c++){
+    if (mOpen[c] < .35) continue;
+    let u = g * .5 * (psi[c + fw] - psi[c - fw]), v = -g * .5 * (psi[c + 1] - psi[c - 1]);
+    U[c] = u; V[c] = v;
+  }
+}
+function normalizeFlowRow(U,V,fw,y,vmax,vmax2){
+  let maxS2=0;
+    for(let c=y*fw,end=c+fw;c<end;c++){
+      let u=U[c],v=V[c];if(u!==u||v!==v){u=v=0;}
+      const ss=u*u+v*v;
+      if(!Number.isFinite(ss)){
+        const s=Math.hypot(u,v);if(s>vmax){u*=vmax/s;v*=vmax/s;}
+        if(s>maxS2)maxS2=s*s;
+      }else{
+        if(ss>vmax2){const k=vmax/Math.sqrt(ss);u*=k;v*=k;}
+        if(ss>maxS2)maxS2=ss;
+      }
+      U[c]=u;V[c]=v;
+    }
+  return maxS2;
+}
+function* flowJob() {
+  const fw = F.fw, fh = F.fh, T = layers.get('temp').arr, U = layers.get('flowX').arr, V = layers.get('flowY').arr, cfg = flowCfg;
+  const now = ENV.simTime, last = lastTick.__flow ?? (now - F.intervals.flow / Math.max(1, P.simHz)), dt = Math.min(.5, Math.max(0, now - last));
+  lastTick.__flow = now;
+  const damp = Math.exp(-cfg.damp * dt), beta = cfg.beta;
+  for(let cy=0;cy<fh;cy++){yield fw;vorticityRow(T,fw,fh,cy,beta,damp,dt);}
   // scene circulation cells and vortex emitters (deterministic sim-time oscillation optional)
   const vort = [...(cfg.circulation || []).map(v => ({...v, x: v.x * (W - 1), y: v.y * (H - 1), r: (v.r ?? .2) * Math.min(W, H)})),
     ...[...emitters.values()].filter(e => e.kind === 'vortex' && e.on)];
@@ -346,22 +398,10 @@ function* flowJob() {
   }
   for(let y=0;y<fh;y++){yield fw;for(let c=y*fw,end=c+fw;c<end;c++){const o=omega[c];omega[c]=o!==o?0:o>4?4:o< -4?-4:o;}}
   // Gauss–Seidel relaxation of ∇²ψ = −ω, ψ = 0 on walls/solids (warm-started from previous solve)
-  for (let it = 0; it < cfg.iters; it++) {
-    for (let cy = 0; cy < fh; cy++) for (let cx = 0; cx < fw; cx++) {
-    if (cx === 0) yield fw;
-      const c = cx + cy * fw;
-      if (cx === 0 || cy === 0 || cx === fw - 1 || cy === fh - 1 || mOpen[c] < .35) { psi[c] = 0; continue; }
-      psi[c] = .25 * (psi[c - 1] + psi[c + 1] + psi[c - fw] + psi[c + fw] + omega[c]);
-    }
-  }
+  for(let it=0;it<cfg.iters;it++)for(let cy=0;cy<fh;cy++){yield fw;relaxFlowRow(fw,fh,cy);}
   const g = cfg.gain, vmax = cfg.vmax; let maxS = 0;
   for(let y=0;y<fh;y++){yield fw;const start=y*fw;U.fill(0,start,start+fw);V.fill(0,start,start+fw);}
-  for (let cy = 1; cy < fh - 1; cy++) for (let cx = 1; cx < fw - 1; cx++) {
-    if (cx === 1) yield fw;
-    const c = cx + cy * fw; if (mOpen[c] < .35) continue;
-    let u = g * .5 * (psi[c + fw] - psi[c - fw]), v = -g * .5 * (psi[c + 1] - psi[c - 1]);
-    U[c] = u; V[c] = v;
-  }
+  if(fw>2)for(let cy=1;cy<fh-1;cy++){yield fw;velocityRow(U,V,fw,cy,g);}
   // jets (vents, pump outlets): direct, bounded forcing
   for (const e of emitters.values()) {
     if (e.kind !== 'jet' || !e.on || !(e.scale > 0)) continue;
@@ -379,21 +419,7 @@ function* flowJob() {
   // path for an externally supplied exceptionally large emitter.
   const vmax2=vmax*vmax;
   let maxS2=0;
-  for(let y=0;y<fh;y++){
-    yield fw;
-    for(let c=y*fw,end=c+fw;c<end;c++){
-      let u=U[c],v=V[c];if(u!==u||v!==v){u=v=0;}
-      const ss=u*u+v*v;
-      if(!Number.isFinite(ss)){
-        const s=Math.hypot(u,v);if(s>vmax){u*=vmax/s;v*=vmax/s;}
-        if(s>maxS)maxS=s;
-      }else{
-        if(ss>vmax2){const k=vmax/Math.sqrt(ss);u*=k;v*=k;}
-        if(ss>maxS2)maxS2=ss;
-      }
-      U[c]=u;V[c]=v;
-    }
-  }
+  for(let y=0;y<fh;y++){yield fw;maxS2=Math.max(maxS2,normalizeFlowRow(U,V,fw,y,vmax,vmax2));}
   maxS=Math.max(maxS,Math.sqrt(maxS2));
   F.stats.maxSpeed = Math.min(vmax, maxS); F.stats.flowRuns++;
 }

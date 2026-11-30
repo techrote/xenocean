@@ -27,6 +27,7 @@ const TICKS = quick ? 2000 : 10000;
 }
 
 const {browser, page, errs} = await open();
+let profileNeeded=false;
 // ---- 2/3. stability + cost at default grid ----
 {
   const r = await page.evaluate(n => {
@@ -50,6 +51,7 @@ const {browser, page, errs} = await open();
   check('all fields within [min,max]', r.out === 0, {lo: r.lo, hi: r.hi});
   check('flow speed bounded by vmax', r.maxSpeed <= .35 + 1e-6, r.maxSpeed);
   check(`fields+devices cost < 1.5 ms/tick at default grid (${r.N} cells, ${r.fw}x${r.fh})`, r.envAvg < 1.5, {envMs: +r.envAvg.toFixed(3), stepMs: +r.stepMs.toFixed(3)});
+  profileNeeded ||= r.envAvg>=1.5;
   console.log('INFO default grid', JSON.stringify({N: r.N, envMs: +r.envAvg.toFixed(3), stepMs: +r.stepMs.toFixed(3)}));
 }
 {
@@ -62,6 +64,7 @@ const {browser, page, errs} = await open();
   });
   check(`fields+devices cost < 1.5 ms/tick at ~200k cells (${r.N} cells, ${r.fw}x${r.fh})`, r.N > 180000 && r.envAvg < 1.5, {envMs: +r.envAvg.toFixed(3), stepMs: +r.stepMs.toFixed(3)});
   check('grid reallocation keeps fields finite', r.bad === 0);
+  profileNeeded ||= r.envAvg>=1.5;
   console.log('INFO 200k grid', JSON.stringify({N: r.N, envMs: +r.envAvg.toFixed(3), stepMs: +r.stepMs.toFixed(3)}));
   await page.evaluate(() => { XO.setParam('targetCells', 92160); });
 }
@@ -139,6 +142,19 @@ const {browser, page, errs} = await open();
   });
   check('fresh field scene repeatability after dirty prior definitions/seed/device state',lut.repeatDiff<1e-6&&new Set(lut.initial).size===1&&lut.final[0]===lut.final[1]&&JSON.stringify(lut.ids[0])===JSON.stringify(lut.ids[1])&&lut.customGone&&Math.abs(lut.ambient-.4)<1e-9,lut);
   check('plasma/LUT edits do not change the physical current', lut.maxDiff < 1e-6&&new Set(lut.initial).size===1&&lut.final[0]===lut.final[2], lut);
+}
+if(profileNeeded){
+  // Deliberately after all acceptance measurements and semantic assertions.
+  const profiles=await page.evaluate(()=>{
+    const E=XO.ENV,f=E.modules.fields,out=[];
+    for(const cells of [92160,200000]){
+      XO.setParam('targetCells',cells);f.devScene('all');
+      for(let i=0;i<240;i++)XO.step();
+      out.push({cells:XO.N,profile:E.profileSteps(240),fieldStats:{...f.stats}});
+    }
+    return out;
+  });
+  console.log('DIAGNOSTIC (separate instrumented ticks, not gate):',JSON.stringify(profiles));
 }
 check('no page errors', !errs.length, errs);
 await browser.close();

@@ -35,6 +35,27 @@ const ENV = (() => {
       try { fn(...args); } catch (e) { if (!E._warned?.has(fn)) { (E._warned ??= new Set()).add(fn); console.error('ENV ' + evt + ' handler failed', e); } }
     }
   };
+  // Explicit debug-only profiling, not used in normal steps or acceptance timings.
+  // Run a separate batch so instrumentation does not contaminate the measured gate.
+  E.profileSteps = (count=240) => {
+    const n=Math.min(1200,Math.max(1,Math.floor(count)||240)), base=E.emit;
+    const rows=new Map();
+    E.emit=(evt,...args)=>{
+      if(evt!=='preStep'&&evt!=='postStep')return base(evt,...args);
+      const list=listeners.get(evt)||[];
+      for(let i=0;i<list.length;i++){
+        const {fn,order}=list[i],key=evt+':'+i+':'+(fn.name||'anonymous');
+        let row=rows.get(key);
+        if(!row){row={hook:key,order,totalMs:0,calls:0};rows.set(key,row);}
+        const t=performance.now();
+        try { fn(...args); } catch(e) { if(!E._warned?.has(fn)){(E._warned??=new Set()).add(fn);console.error('ENV '+evt+' handler failed',e);} }
+        finally{row.totalMs+=performance.now()-t;row.calls++;}
+      }
+    };
+    try{for(let i=0;i<n;i++)step();}
+    finally{E.emit=base;}
+    return [...rows.values()].map(row=>({...row,msPerTick:row.totalMs/n})).sort((a,b)=>b.totalMs-a.totalMs);
+  };
   // Transactional lifecycle callers need failures to propagate, unlike frame hooks.
   E.emitStrict = (evt, ...args) => { for (const {fn} of [...(listeners.get(evt) || [])]) fn(...args); };
   E.register = (name, api) => { E.modules[name] = api; return api; };

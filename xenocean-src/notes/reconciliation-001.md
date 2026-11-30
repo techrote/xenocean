@@ -38,3 +38,11 @@ Completed predecessor 46296682393 (5/7): both browsers fail plume contrast and s
 - Field cost: scalar coarse-block counts, one gravity synchronization per scan, same stencil face order/region rule, row-batched zeroing and bounded velocity normalization, hoisted interpolation constants. Existing scan/work caps, iteration counts, conservation and duration gates unchanged. No claimed Firefox speedup until full CI.
 
 Physical GPU deferred. Local browser navigation is blocked in the execution environment; exact-head hosted Chromium/Firefox and recovery workflows remain authoritative. No merge of main or historical drafts.
+
+## Firefox cost closure — resumable numerical kernels
+
+The predecessor fd447832 / run 46419375765 closed the vent and determinism failures in both browsers, including exact zero flow difference and identical final world hashes. Chromium full suite and recovery 46419375755 passed. Firefox alone remained red at 2.255/2.254 ms per tick against the existing 1.5 ms gate.
+
+Move source, diffusion, light march/ray and vorticity/stream-function/velocity/normalization arithmetic into ordinary functions, retaining all original generator work charges, order, suspension points, source checks and floating-point calculations. This targets engines that do not optimize hot generator bodies as effectively as ordinary functions; no browser-dependent reduced quality, altered work cap, skipped physics, altered acceptance budget or test shortening. Debug-only per-hook profiler runs a separate 240-tick sample after the existing acceptance tests only on a performance failure, providing a breakdown without instrumenting the acceptance measurement.
+
+Local isolated exact differential check: actual predecessor/candidate field module bodies matched on 40 seeded fixtures (4000 tick-state comparisons), including tiny/odd grids, dynamic masks, containment, source/ledger, light modes, occluders, jets, vortices, advection, nudge and per-tick work counts. This is not a hosted browser performance result. Physical GPU remains deferred. No merge/closure of historical PRs.
