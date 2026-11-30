@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
-const html=fs.readFileSync(path.join(__dirname,'../xenocean.html'),'utf8');
+const html=fs.readFileSync(process.env.XO_APPLICATION||path.join(__dirname,'../xenocean.html'),'utf8');
 const start=html.indexOf("const waterCanvas=$('#waterOverlay')");
 const end=html.indexOf("\nlet selected=",start);
 if(start<0||end<0)throw Error('Water overlay source not found');

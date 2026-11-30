@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'../xenocean.html'),'utf8');
+const html=fs.readFileSync(process.env.XO_APPLICATION||path.join(__dirname,'../xenocean.html'),'utf8');
 const between=(start,end)=>{
   const a=html.indexOf(start),b=html.indexOf(end,a+start.length);
   if(a<0||b<0)throw Error('Could not find critter test boundaries: '+start);
@@ -21,6 +21,8 @@ vm.runInNewContext(`
     VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,
     CORAL=17,TENDRIL=18,LILY=19,THORN=20;
   const W=240,H=200,N=W*H,world=new Uint8Array(N);
+  // Inert environment hook fixtures for the generated v3 core; v2 ignores them.
+  const envEco=null,envProt=new Uint8Array(N),envSub=new Uint8Array(N);
   const ix=(x,y)=>x+y*W,inb=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const rand=n=>Math.floor(Math.random()*n);

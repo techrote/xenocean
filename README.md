@@ -1,9 +1,20 @@
 # Xenocean
 
-A pixel falling-sand "alien fish tank" in a single HTML file. Open `xenocean.html` in a browser (needs no build). Live: https://techrote.github.io/xenocean-v2.html
+A pixel falling-sand alien fish tank and environmental exploration sandbox. **Worlds v3** adds authored local/exoplanet scenes, environmental fields and devices, ecology, regional succession, optics, bounded fluid domains and dry regolith systems. No server or backend is required.
+
+## Play Worlds v3
+
+1. Install Node.js (CI uses Node 24), clone/download this repository, and run `node xenocean-src/build.mjs` from the root.
+2. Open the generated `xenocean-v3.html` in Chromium or Firefox. Alternatively obtain the standalone HTML from a successful [Worlds qualification artifact](https://github.com/techrote/xenocean/actions/workflows/xenocean-worlds.yml).
+3. Press **L**, choose **SCENES**, select a world and seed, then Load. Preset settings remain separate from destructive scene replacement. Explore **ENV** for fields, devices, diagnostics and optics. Disco palette cycling is off by default; the **Disco palette cycling** checkbox explicitly enables it. Reduced flash is on by default. Normal plasma animation and the FLASHY/REALISM/MECHA layers remain available.
+4. For comparison, open the unchanged legacy `xenocean.html` (v2). The historic live v2 demonstration is https://techrote.github.io/xenocean-v2.html.
+
+Worlds is a speculative sandbox, not calibrated planetary physics. Full-screen WaterField is suppressed in mixed/dry and non-water worlds; per-region masking, dedicated aquatic/facility subsystem expansions and physical GPU qualification remain follow-up work. See [reconciliation ledger](xenocean-src/notes/reconciliation-001.md).
 
 ## Layout
-- `xenocean.html` — current game (v2.0)
+- `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v3 source
+- `xenocean-v3.html` — generated standalone distribution (not a second editable source)
+- `xenocean.html` — unchanged legacy v2.0 compatibility application
 - `versions/` — every surviving incremental backup, numbered in order. Each `NN-pre-X` file is the state *before* step X was done.
 - `tools/plants/` — standalone plant-program modules and test harness (`node tools/plants/harness.js tools/plants/hilbert.js -1`)
 - `tools/player/` — Player Mode modules (events, director, adapter, UI) with a mock API and tests

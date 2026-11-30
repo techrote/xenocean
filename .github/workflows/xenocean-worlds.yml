@@ -1,0 +1,105 @@
+name: Xenocean Worlds reconciliation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'xenocean-src/**'
+      - '.github/workflows/xenocean-worlds.yml'
+      - 'tools/**'
+      - 'xenocean.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worlds-${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  static:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node xenocean-src/tests/ci-run.mjs --static
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worlds-static-${{ matrix.os }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - run: node xenocean-src/tests/ci-run.mjs --browser ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worlds-browser-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+  generated:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            mode: webgl
+          - engine: chromium
+            mode: fallback
+          - engine: firefox
+            mode: fallback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - name: Build candidate and exercise legacy recovery plus scene transitions
+        shell: bash
+        run: |
+          node xenocean-src/build.mjs --out ci-evidence/xenocean-v3.html
+          export XO_APPLICATION="$PWD/ci-evidence/xenocean-v3.html"
+          export XO_EVIDENCE="$PWD/ci-evidence/generated"
+          node tools/qualification/recovery-browser.mjs ${{ matrix.engine }} ${{ matrix.mode }}
+          node xenocean-src/tests/worlds-playability.mjs ${{ matrix.engine }} ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worlds-generated-${{ matrix.engine }}-${{ matrix.mode }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
