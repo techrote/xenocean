@@ -1098,6 +1098,7 @@ let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,env
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
+let envAquaticMask=null; /*ENV-HOOK(aquatic): opt-in exact cell region IDs, 0 = excluded*/
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
 let pbrGL=null,pbrState=null,pbrFailed=false,pbrLost=false,pbrNotified=false;
@@ -1340,7 +1341,8 @@ let waterClock=0,waterLast=0,waterPointerTime=-Infinity,waterPointerX=0,waterPoi
 const waterFS=`#version 300 es
 precision highp float;
 const int MAX_RIPPLES=12;
-uniform sampler2D uField,uScene;
+uniform sampler2D uField,uScene,uRegionMask;
+uniform int uRegional;
 uniform vec2 uBuffer,uView,uLogicalSize;
 uniform vec4 uTank;
 uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength;
@@ -1373,10 +1375,17 @@ vec3 sceneAt(vec2 screenUV){
   if(any(lessThan(local,vec2(0.0)))||any(greaterThan(local,vec2(1.0))))return vec3(0.0);
   return texture(uScene,vec2(local.x,1.0-local.y)).rgb;
 }
+float regionAtUV(vec2 uv){
+  vec2 local=(vec2(uv.x,1.0-uv.y)*uView-uTank.xy)/max(uTank.zw,vec2(1.0));
+  if(any(lessThan(local,vec2(0.0)))||any(greaterThanEqual(local,vec2(1.0))))return 0.0;
+  return floor(texture(uRegionMask,local).r*255.0+.5);
+}
 void main(){
   vec2 vUV=gl_FragCoord.xy/uBuffer;
   vec4 fld=texture(uField,vUV);
-  float mask=fld.r;if(mask<.015){outColor=vec4(0);return;}
+  float region=0.0,mask=fld.r;
+  if(uRegional!=0){region=regionAtUV(vUV);mask=region>0.0?1.0:0.0;fld.g=1.0;}
+  if(mask<.015){outColor=vec4(0);return;}
   vec2 p=vec2(vUV.x*uLogicalSize.x,(1.0-vUV.y)*uLogicalSize.y);
   if(uLegacy!=0){
     float e=.65;
@@ -1387,6 +1396,7 @@ void main(){
     vec3 col=uLegacyColor*(.07+.16*diff+.08*depth)+vec3(.28,.75,1.0)*c*.09*uStrength+vec3(1.0)*spec*.34*uStrength+uLegacyColor*fres*.16;
     float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres);
     // Relay Moth blends the legacy pass additively over its scene framebuffer.
+    if(uRegional!=0){a*=.45;outColor=vec4(clamp(col,0.0,1.0)*a,a);return;}
     outColor=vec4(clamp(sceneAt(vUV)+col*a,0.0,1.0),1.0);return;
   }
   float h,crest,rfoam;vec2 grad;spectrum(p,h,grad,crest,rfoam);
@@ -1397,12 +1407,14 @@ void main(){
   float slope=clamp(length(grad)*3.0,0.0,1.0),micro=pow(clamp(slope*.76+crest*.16,0.0,1.0),2.2);
   float foam=clamp((shore*(.30+.24*micro)+rfoam)*uFoamStrength,0.0,1.15);
   vec2 refractUV=vUV+vec2(grad.x,-grad.y)*(0.0014+0.0011*uStrength)*uRefractionStrength;
+  if(uRegional!=0 && regionAtUV(refractUV)!=region)refractUV=vUV;
   vec3 under=sceneAt(clamp(refractUV,vec2(0),vec2(1)));
   vec3 water=uBaseColor*(.34+.42*diff);
   vec3 col=mix(under,under*(.74+.16*diff)+water,.40+.12*uStrength);
   col+=uHighlightColor*(spec*.72*uHighlightStrength+fres*.18*uHighlightStrength+micro*.055*uDetailStrength);
   col+=uFoamColor*foam*.62+uHighlightColor*edgeGlow*.075;
   float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72);
+  if(uRegional!=0)a*=.36; // Preserve the local substrate/organism contrast.
   // The separate browser canvas needs premultiplied pixels to match the
   // original SRC_ALPHA / ONE_MINUS_SRC_ALPHA blend over the tank.
   outColor=vec4(clamp(col,vec3(0),vec3(1))*a,a);
@@ -1417,7 +1429,7 @@ waterCanvas.addEventListener('webglcontextrestored',()=>{
 waterReduced.addEventListener?.('change',()=>{waterRipples.length=0;waterLast=0;});
 
 function waterInit(gl){
-  const program=gl.createProgram();let scene=null,field=null;
+  const program=gl.createProgram();let scene=null,field=null,regionMask=null;
   if(!program)throw Error('Water program creation failed');
   try{
     for(const [kind,source] of [[gl.VERTEX_SHADER,pbrVS],[gl.FRAGMENT_SHADER,waterFS]]){
@@ -1431,9 +1443,9 @@ function waterInit(gl){
     }
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    field=gl.createTexture();scene=gl.createTexture();
-    if(!field||!scene)throw Error('Water texture creation failed');
-    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST]]){
+    field=gl.createTexture();scene=gl.createTexture();regionMask=gl.createTexture();
+    if(!field||!scene||!regionMask)throw Error('Water texture creation failed');
+    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST],[gl.TEXTURE2,regionMask,gl.NEAREST]]){
       gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
@@ -1443,8 +1455,12 @@ function waterInit(gl){
     gl.useProgram(program);
     gl.uniform1i(gl.getUniformLocation(program,'uField'),0);
     gl.uniform1i(gl.getUniformLocation(program,'uScene'),1);
+    gl.uniform1i(gl.getUniformLocation(program,'uRegionMask'),2);
+    // Initialise the third sampler even when the legacy path is selected.
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,regionMask);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(1));
     const u={};
-    for(const name of ['uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
+    for(const name of ['uRegional','uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
       'uWaveSpeed','uFoamStrength','uRippleStrength','uNormalStrength','uDetailStrength',
       'uHighlightStrength','uEdgeStrength','uRefractionStrength','uQuality','uLegacy',
       'uRippleCount','uRipplePos[0]','uRippleAge[0]','uRippleRadius[0]','uRippleAmp[0]',
@@ -1452,12 +1468,13 @@ function waterInit(gl){
       u[name]=gl.getUniformLocation(program,name);
     const maxView=gl.getParameter(gl.MAX_VIEWPORT_DIMS),maxBuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
     gl.disable(gl.BLEND);gl.disable(gl.DITHER);
-    return {program,scene,field,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
+    return {program,scene,field,regionMask,regionW:1,regionH:1,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
       maxW:Math.min(maxView[0],maxBuffer),maxH:Math.min(maxView[1],maxBuffer),
       maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE)};
   }catch(e){
     if(scene)gl.deleteTexture(scene);
     if(field)gl.deleteTexture(field);
+    if(regionMask)gl.deleteTexture(regionMask);
     gl.deleteProgram(program);throw e;
   }
 }
@@ -1503,6 +1520,15 @@ function waterDraw(now){
     if(waterCanvas.width!==w||waterCanvas.height!==h){waterCanvas.width=w;waterCanvas.height=h;}
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     waterField(gl,s,quality,viewW,viewH);
+    const regional=!!envAquaticMask&&envAquaticMask.length===N;
+    if(regional){
+      if(W>s.maxTexture||H>s.maxTexture)throw Error('Regional mask exceeds texture limit');
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,s.regionMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      if(s.regionW!==W||s.regionH!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);s.regionW=W;s.regionH=H;}
+      else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+    }
     const source=P.pbrOn&&!pbrCanvas.hidden?pbrCanvas:cvs;
     const changed=s.texW!==source.width||s.texH!==source.height||s.source!==source;
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,s.scene);
@@ -1528,6 +1554,7 @@ function waterDraw(now){
       waterAmp[i]=r.amp;waterFoam[i]=r.foam;
     }
     gl.useProgram(s.program);
+    gl.uniform1i(s.u.uRegional,regional?1:0);
     gl.uniform2f(s.u.uBuffer,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.uniform2f(s.u.uView,viewW,viewH);
     gl.uniform4f(s.u.uTank,rect.left,rect.top,rect.width,rect.height);
@@ -1566,6 +1593,7 @@ function waterDraw(now){
     waterFailed=true;waterCanvas.hidden=true;waterLast=0;
     if(waterGL&&waterState&&!waterGL.isContextLost()){
       waterGL.deleteTexture(waterState.scene);waterGL.deleteTexture(waterState.field);
+      waterGL.deleteTexture(waterState.regionMask);
       waterGL.deleteProgram(waterState.program);
     }
     waterState=null;
