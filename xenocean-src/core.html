@@ -1615,7 +1615,7 @@ function waterDraw(now){
 // Observe gestures in capture phase without consuming them: player tools and
 // ordinary painting still receive the original pointer events.
 function waterPointer(e){
-  if(e.target!==cvs||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
+  if(e.target!==cvs||!envWaterAllowed||envPointerTool||envPointerOwner||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
   if(e.type==='pointerdown'&&(e.button!==0||!e.isPrimary))return;
   if(e.type==='pointermove'&&!(e.buttons&1))return;
   const now=performance.now();
@@ -3919,13 +3919,15 @@ function step(){
 
 // ---------- tools ----------
 function paint(gx,gy){
-  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return;
+  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return 0;
+  const anchor=envRegion[ix(x,y)];let changed=0;
   const b=Math.max(1,Math.round(P.brush)),b2=b*b;
   for(let dy=-b;dy<=b;dy++)for(let dx=-b;dx<=b;dx++){
     if(dx*dx+dy*dy>b2)continue;
     const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;
     const i=ix(xx,yy);
-    if(envProt[i]||(envPaintFilter&&!envPaintFilter(i,selected)))continue; /*ENV-HOOK(core)*/
+    if(envProt[i]||(envEco&&!envEco.writeAllowed(i,anchor))||(envPaintFilter&&!envPaintFilter(i,selected)))continue; /*ENV-HOOK(core)*/
+    const before=world[i],beforeSun=sun[i],beforeWet=wet[i];
     if(selected==='eraser'){envSub[i]=0;world[i]=EMPTY;age[i]=wet[i]=sun[i]=gene[i]=0;vx[i]=vy[i]=0;}
     else if(selected==='sun'){sun[i]=Math.min(65535,sun[i]+P.sunPaint);if(world[i]===SEED)wet[i]=Math.max(wet[i],22);}
     else{
@@ -3933,11 +3935,14 @@ function paint(gx,gy){
       if(type===SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;gene[i]=activeGene;wet[i]=Math.max(wet[i],4);age[i]=vx[i]=vy[i]=0;}
       else if(type!==SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;age[i]=0;gene[i]=vx[i]=vy[i]=0;}
     }
+    if(world[i]!==before||sun[i]!==beforeSun||wet[i]!==beforeWet)changed++;
   }
+  return changed;
 }
 function paintLine(x0,y0,x1,y1){
   const d=Math.hypot(x1-x0,y1-y0),steps=Math.max(1,Math.ceil(d/Math.max(1,P.brush*.5)));
-  for(let s=0;s<=steps;s++){const t=s/steps;paint(x0+(x1-x0)*t,y0+(y1-y0)*t);}
+  let changed=0;for(let s=0;s<=steps;s++){const t=s/steps;changed+=paint(x0+(x1-x0)*t,y0+(y1-y0)*t);}
+  return changed;
 }
 function blow(gx,gy,dx,dy,clicked=false){
   const x=Math.floor(gx),y=Math.floor(gy);
@@ -4544,7 +4549,7 @@ if(window.ResizeObserver)new ResizeObserver(stageResized).observe($('#stage'));
 
 // ---------- tools, genes, lab ----------
 const TOOL_MSG={seed:()=>genome[activeGene].name+' genome armed.',water:()=>'Coolant is seeking a low point.',soil:()=>'Bio-soil is a living foundation.',sand:()=>'Silica has been introduced.',sun:()=>'Photon beam deployed.',wind:()=>'Wind field armed: drag a vector for a vortex, or click for an updraft launch.',eraser:()=>'Null field engaged.'};
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selected=b.dataset.m;$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;envPointerDisarm();selected=b.dataset.m;closeDrop();$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
 $('#genes').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;activeGene=+b.dataset.g;$$('.gene').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(genome[activeGene].name+' genome selected; deploy nodules.');});
 $$('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===selected)));
 $$('.gene').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===activeGene)));
@@ -4602,13 +4607,43 @@ $('#resetAll').onclick=()=>{const n=applyValues(DEF);toast('Reset applied ('+n+'
 $('#tipsToggle').addEventListener('change',e=>document.body.classList.toggle('tips',e.target.checked));
 
 // ---------- pointer ----------
-let down=false,lastGX=0,lastGY=0,windDragged=false;
+// Specialist tools claim an entire gesture before PlayerUI or the matter brush.
+// A one-shot tool clears its armed UI immediately but retains ownership until release.
+let envPointerTool=null,envPointerOwner=null;
+let manualStatusTimer=0;
+function manualNotice(text){
+  let n=document.getElementById('xo-action-status');
+  if(!n){n=document.createElement('output');n.id='xo-action-status';n.setAttribute('role','status');n.style.cssText='position:fixed;top:42px;left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;max-width:85vw;padding:5px 10px;background:#07181de8;color:#d8ece8;border:1px solid #587a80;font:12px monospace';document.body.append(n);}
+  n.textContent=text;n.hidden=false;clearTimeout(manualStatusTimer);manualStatusTimer=setTimeout(()=>{n.hidden=true;},3500);
+}
+function envPointerDisarm(){const tool=envPointerTool;envPointerTool=null;tool?.clear?.();}
+function envPointerArm(tool){envPointerDisarm();envPointerTool=tool;closeDrop();manualNotice(tool.label+' — click the world; Esc cancels.');}
+function envPointerRelease(){const owner=envPointerOwner;envPointerOwner=null;if(owner&&cvs.hasPointerCapture(owner.id))cvs.releasePointerCapture(owner.id);}
+function resetPointerTools(){envPointerDisarm();envPointerRelease();down=false;globalThis.PlayerUI?.cancelGesture?.();}
+function routeEnvPointer(e){
+  if(e.type==='pointerdown'){
+    if(!envPointerTool||envPointerOwner||e.button!==0||!e.isPrimary)return;
+    const tool=envPointerTool;envPointerOwner={id:e.pointerId,tool};
+    cvs.setPointerCapture(e.pointerId);if(!tool.drag)envPointerDisarm();
+  }else if(!envPointerOwner||envPointerOwner.id!==e.pointerId)return;
+  const {tool}=envPointerOwner;e.preventDefault();e.stopImmediatePropagation();
+  if(e.type==='pointerup'||e.type==='pointercancel'){envPointerRelease();return;}
+  if(e.type==='pointermove'&&!tool.drag)return;
+  const [x,y]=toGrid(e);if(!inb(Math.floor(x),Math.floor(y)))return;
+  if(typeof ENV!=='undefined'&&ENV.recoveryRequired){manualNotice('Rebuild this scene before editing.');return;}
+  try{const msg=tool.apply(x,y,e);if(msg)manualNotice(msg);}catch(err){console.warn('World tool:',err);manualNotice('Tool failed: '+err.message);}
+}
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])cvs.addEventListener(t,routeEnvPointer,{capture:true,passive:false});
+cvs.addEventListener('lostpointercapture',e=>{if(envPointerOwner?.id===e.pointerId)envPointerOwner=null;down=false;});
+window.addEventListener('blur',resetPointerTools);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){envPointerDisarm();envPointerRelease();down=false;}});
+let down=false,lastGX=0,lastGY=0,windDragged=false,brushChanges=0,brushStartX=0,brushStartY=0;
 function toGrid(e){const r=cvs.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
 cvs.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;
-  down=true;windDragged=false;cvs.setPointerCapture(e.pointerId);
-  const [gx,gy]=toGrid(e);lastGX=gx;lastGY=gy;
-  if(selected!=='wind')paint(gx,gy);
+  if(e.button!==0||!e.isPrimary||down||ENV.recoveryRequired)return;
+  down=true;windDragged=false;brushChanges=0;cvs.setPointerCapture(e.pointerId);
+  const [gx,gy]=toGrid(e);lastGX=brushStartX=gx;lastGY=brushStartY=gy;
+  if(selected!=='wind')brushChanges+=paint(gx,gy);
 });
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;
@@ -4617,12 +4652,14 @@ cvs.addEventListener('pointermove',e=>{
     const dx=gx-lastGX,dy=gy-lastGY;
     if(Math.hypot(dx,dy)>P.windMinDrag){blow(gx,gy,dx,dy);windDragged=true;}
     lastGX=gx;lastGY=gy;
-  }else{paintLine(lastGX,lastGY,gx,gy);lastGX=gx;lastGY=gy;}
+  }else{brushChanges+=paintLine(lastGX,lastGY,gx,gy);lastGX=gx;lastGY=gy;}
 });
 cvs.addEventListener('pointerup',e=>{
   if(!down)return;
   const [gx,gy]=toGrid(e);
-  if(selected==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);toast('Updraft pulse launched — drag a vector to steer the vortex.');}
+  if(selected==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);}
+  if(selected==='wind'){const aq=ENV.modules.aquatic;if(aq?.isActive())manualNotice(aq.gesture('drag',[{x:brushStartX,y:brushStartY}],windDragged?{x:gx-brushStartX,y:gy-brushStartY}:{x:1,y:-.8},.5));else manualNotice('Wind impulse applied to eligible loose material.');}
+  else manualNotice(brushChanges?selected+' — '+brushChanges+' cell updates.':selected+' — no eligible cells changed (occupied, protected or region policy).');
   down=false;
 });
 cvs.addEventListener('pointercancel',()=>{down=false;});
@@ -5352,24 +5389,31 @@ globalThis.PlayerAPI=PlayerAPI;
   }
   function ready(d){return live.length<3&&!live.some(r=>r.ev.id===d.id)&&!(d.trigger==='drag'&&live.some(r=>r.def.trigger==='drag'))&&now-(last.get(d.id)??-Infinity)>=(d.cooldown||0);}
   function fire(type,path,dir,power,autoId=null){
-    const a=api();if(!a||live.length>=3)return;
-    const id=autoId??equipped;
+    const a=api(),manual=autoId===null;if(!a)return false;
+    if(manual&&ENV.recoveryRequired){manualNotice('Rebuild this scene before interacting.');return false;}
+    const id=autoId??equipped,aq=ENV.modules.aquatic;
+    if(manual&&id===null&&aq?.isActive()){const msg=aq.gesture(type,path,dir,power);manualNotice(msg);return true;}
+    const chosen=id===null?null:defs.get(id);
+    if(manual&&chosen&&chosen.trigger!==type&&chosen.trigger!=='any'){manualNotice(chosen.name+' — '+(chosen.trigger==='drag'?'drag across the world.':'click or hold without dragging.'));return false;}
+    if(manual&&chosen&&aq?.isActive()){const msg=aq.manualTool(id,type,path,dir,power);if(msg!==null){manualNotice(msg);return true;}}
+    if(manual&&live.length>=3){const autoRun=live.find(r=>r.ev.muse);if(autoRun)finish(autoRun);}
+    if(live.length>=3){if(manual)manualNotice('Tools busy — wait for a running event to finish.');return false;}
     let total=0,def;
     for(const d of id===null?defs.values():[defs.get(id)]){
-      if(modes.get(d.id)!==(autoId===null?'equip':'auto')||!ready(d))continue;
+      if((manual?(id===null?modes.get(d.id)==='off':modes.get(d.id)!=='equip'):modes.get(d.id)!=='auto')||!ready(d))continue;
       if(id===null&&d.trigger!==type&&d.trigger!=='any')continue;
       const distance=gap(vibe.energy,d.energy)**2+gap(vibe.weird,d.weird)**2;
       const repeat=recent.indexOf(d.id);
       const weight=Math.exp(-8*distance)*(repeat<0?1:[.08,.25,.5][repeat]);
       total+=weight;if(Math.random()*total<weight)def=d;
     }
-    if(!def)return;
+    if(!def){if(manual)manualNotice(chosen?chosen.name+' — active or cooling down.':'No compatible tool ready; choose another tool (T).');return false;}
     const ev={id:def.id,name:def.name,glyph:def.glyph,blurb:def.blurb,trigger:type,duration:def.duration??12,
       ...path[0],path,dir,power,vibe,t:0,s:{},muse:autoId!==null};
     const run={def,ev,api:a};live.push(run);last.set(def.id,now);
     recent.unshift(def.id);recent.length=Math.min(3,recent.length);
     try{def.start?.(ev,a);}catch(e){console.warn('Player start:',ev.id,e);finish(run);return;}
-    notify('onEvent',ev);
+    notify('onEvent',ev);if(manual)manualNotice(def.name+' — started.');return true;
   }
   const charge=h=>unit(Math.max(h.held,(h.time-h.start)/1000)/1.5);
   // Independent exponential clocks, in units of integrated hazard. At default
@@ -5392,6 +5436,7 @@ globalThis.PlayerAPI=PlayerAPI;
     get autoRate(){return autoRate;},set autoRate(v){if(!Number.isFinite(v))return;v=Math.min(2,Math.max(0,v));if(v!==autoRate){autoRate=v;changed();}},
     setVibe(e,w){if(Number.isFinite(e))vibe.energy=unit(e);if(Number.isFinite(w))vibe.weird=unit(w);},
     active:()=>live.map(r=>r.ev),
+    resetScene(){this.cancel();for(const run of live.slice())finish(run);last.clear();clocks.clear();recent.length=0;},
     cancel(){if(hand){const p=hand.path[0];hand=null;notify('onCharge',0,p.x,p.y);}},
     pointer(type,gx,gy,tMs){
       const a=api();if(!a||!Number.isFinite(gx)||!Number.isFinite(gy))return;
@@ -5494,7 +5539,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     belt.onkeydown=e=>{if(e.key===' ')e.stopPropagation();if(e.key==='Escape'&&!box.hidden){pop(false);rateButton.focus();e.stopPropagation()}};
     let structure='', slots=[],cursorGlyph='';
     const vibePick={id:null,glyph:'✦',name:'Vibe-pick',blurb:'Let the vibe choose each gesture.'};
-    function equip(id){if(playing()){Player.equip?.(Player.equipped===id?null:id);sync()}}
+    function equip(id){if(playing()){envPointerDisarm();Player.equip?.(Player.equipped===id?null:id);sync();const t=Player.tools.find(t=>t.id===Player.equipped);manualNotice(t?t.name+' — '+(t.trigger==='drag'?'drag on the world':t.trigger==='click'?'click or hold on the world':'click or drag on the world'):'Vibe-pick — click or drag.');}}
     function toggle(id){const t=Player.tools?.find(t=>t.id===id);if(t&&playing()){Player.setMode?.(id,t.mode==='auto'?'equip':'auto');sync()}}
     function makeSlot(t,index){
       const key=index<10?String(index):'',group=node('div',{class:'xu-slot'});
@@ -5544,7 +5589,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     const world=document.querySelector('#world'), stage=world.parentElement, body=document.body;
     document.head.append(node('style',{},css)); body.classList.add('xu','xu-playing');
     const lab=node('button',{id:'xu-lab',type:'button',class:'xu-glass','aria-controls':'bar','aria-expanded':'false',title:'Open or close laboratory tools'},'LAB');
-    lab.onclick=()=>lab.setAttribute('aria-expanded',body.classList.toggle('lab-open'));
+    lab.onclick=()=>{const open=body.classList.toggle('lab-open');lab.setAttribute('aria-expanded',open);lab.textContent=open?'PLAY':'LAB';down=false;envPointerRelease();setEnabled(!open);closeDrop();manualNotice(envPointerTool?envPointerTool.label+' — click the world; Esc cancels.':open?'Lab mode — choose MATTER to paint; ENV tools take priority.':'Player mode — click or drag; press T for tool belt.');};
     lab.onkeydown=e=>{if(e.key===' ') e.stopPropagation()};
     const deck=node('section',{id:'xu-deck',class:'xu-glass','aria-label':'Tank vibe'});
     deck.innerHTML=`<div class="xu-head"><span><b aria-hidden="true">≋</b> VIBE FIELD</span><output aria-hidden="true"></output></div>
@@ -5622,13 +5667,13 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
       const sx=w/api.W,sy=h/api.H, ink=`hsl(${hue} 94% 76%)`;
       function ring(p,r,alpha,color=ink,width=1,arc=2*Math.PI){ctx.globalAlpha=clamp(alpha);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc((p.x+.5)*sx,(p.y+.5)*sy,r,-Math.PI/2,arc-Math.PI/2);ctx.stroke()}
       for(const g of glows){if(!Number.isFinite(g.x+g.y+g.r))continue;const age=g.dur>0?clamp(g.t/g.dur):0;ring(g,Math.max(1,g.r*sx*(reduce?1:.68+.32*age)),g.alpha??(.75*(1-age)),g.color||ink,1.4)}
-      if(!reduce)for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
+      if(!reduce&&!ENV.modules.aquatic?.isActive())for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
       for(const p of waves){const f=(now-p.time)/650;ring(p,reduce?12:7+30*f,.8*(1-f));if(!reduce)ring(p,4+20*f,.4*(1-f))}
-      if(id!==null&&!dragged){ring(at,17,.3);ring(at,17,.95,ink,2,Math.PI*2*charge);ring(at,3,.9)}ctx.globalAlpha=1;
+      if(id!==null&&!dragged&&Player.equipped!==null&&!ENV.modules.aquatic?.isActive()){ring(at,17,.3);ring(at,17,.95,ink,2,Math.PI*2*charge);ring(at,3,.9)}ctx.globalAlpha=1;
     }
-    instance={setEnabled,frame};
+    instance={setEnabled,frame,cancelGesture(){if(id!==null)end(at,performance.now(),true);trail.length=waves.length=0;charge=0;}};
   }
-  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt)};
+  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt),cancelGesture:()=>instance?.cancelGesture()};
 })();
 
 }
@@ -5637,14 +5682,14 @@ if(globalThis.PlayerUI&&globalThis.Player){PlayerUI.init(Player,PlayerAPI);if(Pl
 
 // ---------- calm layer: quiet defaults for player mode (popups, LAB, belt, vibe field) ----------
 (function(){
-  const KEY='xenoceanCalm',st={belt:0,beltMin:0,deckMin:0,popups:0};
+  const KEY='xenoceanCalm',st={belt:1,beltMin:0,deckMin:0,popups:0};
   try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
   const b=document.body,$q=q=>document.querySelector(q);
   const css=document.createElement('style');
   css.textContent=`
-    #xu-lab,#xu-log,#xu-guide,#msg{display:none!important}
-    body.lab-open #xu-lab{display:flex!important}
+    #xu-log,#xu-guide,#msg{display:none!important}
+    #xu-lab{display:flex!important}
     body.lab-open #msg,body.xc-popups #msg{display:block!important}
     body.xc-popups #xu-log{display:block!important}
     #xc-hot{position:fixed;z-index:23;top:0;left:0;width:26px;height:26px;cursor:default;opacity:0}
