@@ -164,6 +164,8 @@ const ENV = (() => {
   envAllocHook = () => E.emit('alloc');
   envRenderHook = (d, census) => { const t0 = performance.now(); E.emit('render', d, census); E.perf.renderMs += .1 * (performance.now() - t0 - E.perf.renderMs); E.drawOverlay(); };
   envFitHook = () => { E.fitOverlay(); E.emit('fit'); };
+  // Material tint, device art, aquatic art, critters, optics, regional medium.
+  E.on('render',()=>{if(envSceneArt)crDraw();},5);
 
   // step(): pre/post environment hooks with measured cost.
   const baseStep = step;
@@ -241,6 +243,7 @@ globalThis.XO = {
   get W() { return W; }, get H() { return H; }, get N() { return N; },
   get world() { return world; }, get envSub() { return envSub; }, get envProt() { return envProt; }, get envRegion() { return envRegion; },
   get wet() { return wet; }, get sun() { return sun; }, get gene() { return gene; },
+  get sceneArt() { return envSceneArt; }, // render-only debug IDs, null in legacy mode
   get paused() { return paused; }, set paused(v) { paused = !!v; },
   get frame() { return frame; }, get rainTicks() { return rainTicks; },
   step: () => step(), render: () => render(), setup: () => setup(), applyValues: o => applyValues(o), setParam: (k, v) => setParam(k, v),
