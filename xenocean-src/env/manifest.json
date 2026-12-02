@@ -1,5 +1,5 @@
 {
-  "comment": "Reconciled #9–#14 module inventory. All current modules required; absent future modules not silently included.",
+  "comment": "Reconciled Worlds v3 modules plus opt-in aquatic Renaissance.",
   "modules": [
     {
       "file": "env-core.js",
@@ -40,6 +40,9 @@
     },
     {
       "file": "scenes-lua.js"
+    },
+    {
+      "file": "aquatic.js"
     },
     {
       "file": "scene-ui.js"
