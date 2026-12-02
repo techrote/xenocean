@@ -13,7 +13,7 @@ const types = [
   {name:'sessile colony', rgb:[72,195,242], swim:0, settle:1, chem:true}
 ];
 let active = false, profiles = [], agents = [], rng = null, jets = [], mask = null;
-let quality = 'regional', currentGain = 1, probe = null, armed = false, keys = new Set();
+let quality = 'reference', currentGain = 1, probe = null, armed = false, keys = new Set();
 let metrics = {}, panel = null, refresh = () => {};
 function regionAt(x,y) {
   if (!Number.isFinite(x+y) || x<0 || y<0 || x>=W || y>=H) return 0;
@@ -148,16 +148,44 @@ function stepAquatic(dt){
   metrics.stepMs+=.1*(performance.now()-t0-metrics.stepMs);
   if(ENV.tick%30===0)refresh();
 }
+// Discrete legacy coolant remains in the cellular simulation. Inside an already
+// submerged habitat it should look like a denser part of the same medium, not
+// a second bright ocean sitting at the bottom of the first.
+function drawMediumBase(d){
+  if(!active||ENV.recoveryRequired||quality==='off'||!ENV.features.realism)return;
+  for(let i=0;i<N;i++)if(world[i]===WATER&&!envProt[i]){
+    const p=profiles[envRegion[i]];if(!p)continue;const k=i*4;
+    for(let c=0;c<3;c++){const background=palBase[c]+p.rgb[c]*.13;d[k+c]=background*.85+d[k+c]*.15;}
+  }
+}
+function drawAgents(d){
+  if(!active||ENV.recoveryRequired)return;
+  const dot=(x,y,a,rgb,weight)=>{
+    if(!openAt(x,y,a.r))return;const i=x+y*W;if(envSceneArt?.[i])return;
+    const k=i*4;for(let c=0;c<3;c++)d[k+c]+=(rgb[c]-d[k+c])*weight;
+    if(envSceneArt)envSceneArt[i]=21;
+  };
+  for(const a of agents){
+    if(!openAt(a.x,a.y,a.r))continue;
+    const x=Math.floor(a.x),y=Math.floor(a.y),t=types[a.kind],amp=.43+.43*unit(a.energy),rgb=t.rgb.map(v=>v*amp);
+    dot(x,y,a,rgb,.88);
+    if(a.kind===2){const f=Math.cos(a.phase)<0?-1:1;dot(x-f,y,a,rgb,.55);dot(x-2*f,y+(Math.sin(a.phase)<0?-1:1),a,rgb,.38);}
+    if(a.kind===3){dot(x-1,y,a,rgb,.56);dot(x+1,y,a,rgb,.56);dot(x,y-1,a,rgb,.46);}
+    if(a.kind===1){dot(x,y+1,a,rgb,.42);}
+  }
+}
 function draw(d){
   if(!active||ENV.recoveryRequired)return;
   const t0=performance.now(),field=F(),suspended=field.get(FIELD),cs=field.cs,fw=field.fw;
-  if(!mask||mask.length!==N)mask=new Uint8Array(N);
+  const regional=quality==='regional';
+  if(regional&&(!mask||mask.length!==N))mask=new Uint8Array(N);
   const realism=quality!=='off'&&ENV.features.realism,flashy=quality!=='off'&&ENV.features.flashy;
+  if(!regional&&!realism){syncComposition();return;}
   for(let y=0,i=0;y<H;y++){
     const cy=Math.min(field.fh-1,Math.floor(y/cs))*fw;
     for(let x=0;x<W;x++,i++){
       const r=envRegion[i],p=profiles[r],t=world[i],open=!!p&&!envProt[i]&&(t===EMPTY||t===WATER);
-      mask[i]=open?r:0;if(!p||envProt[i]||!realism)continue;
+      if(regional)mask[i]=open?r:0;if(!p||envProt[i]||!realism)continue;
       // Canvas reference optics: precise region ownership and no screen-wide tint.
       const h=unit(p.haze*.65+(suspended?.[cy+Math.min(fw-1,Math.floor(x/cs))]||0)*.65),depth=unit((y/H-p.surface)/Math.max(.01,1-p.surface));
       const k=i*4, weight=open?1:.38,atten=depth*p.atten*weight, haze=h*(.12+.24*depth)*weight;
@@ -166,10 +194,6 @@ function draw(d){
       d[k+2]=d[k+2]*(1-atten*.18-haze)+p.rgb[2]*haze;
       if(open&&flashy&&p.surfaceLight&&depth<.55){const wave=Math.max(0,Math.sin(x*.17+y*.11+ENV.simTime*.7)+Math.sin(x*.077-y*.19-ENV.simTime*.43)-1.35);d[k+1]+=wave*10*(1-depth);d[k+2]+=wave*14*(1-depth);}
     }
-  }
-  for(const a of agents){if(!openAt(a.x,a.y,a.r))continue;const x=Math.floor(a.x),y=Math.floor(a.y),rgb=types[a.kind].rgb,k=4*(x+y*W),amp=.4+.6*unit(a.energy);
-    d[k]=Math.max(d[k],rgb[0]*amp);d[k+1]=Math.max(d[k+1],rgb[1]*amp);d[k+2]=Math.max(d[k+2],rgb[2]*amp);
-    if(a.kind===3||a.kind===2){for(const dx of [-1,1])if(openAt(x+dx,y,a.r)){const j=k+dx*4;for(let c=0;c<3;c++)d[j]=Math.max(d[j],rgb[c]*amp*.6);}}
   }
   syncComposition();metrics.renderMs+=.1*(performance.now()-t0-metrics.renderMs);
 }
@@ -192,8 +216,8 @@ function setProbe(x,y){
 function setQuality(v){if(!['regional','reference','off'].includes(v))return false;quality=v;syncComposition();return true;}
 ENV.on('sceneBuild',build,90);ENV.on('sceneLoaded',syncComposition,1100);ENV.on('featureChange',syncComposition,1100);
 ENV.on('sceneUnload',retire);ENV.on('reset',retire);ENV.on('alloc',()=>{if(active)retire();},1100);
-ENV.on('postStep',stepAquatic,30);ENV.on('render',draw,15);
-ENV.on('overlay',(ctx,s)=>{if(!active||!probe?.enabled)return;ctx.save();ctx.strokeStyle=local(probe.x,probe.y).submerged?'#7df6e2':'#ffca91';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc((probe.x+.5)*s,(probe.y+.5)*s,Math.max(5,2*s),0,Math.PI*2);ctx.stroke();ctx.restore();},30);
+ENV.on('postStep',stepAquatic,30);ENV.on('render',drawMediumBase,2);ENV.on('render',drawAgents,4);ENV.on('render',draw,15);
+ENV.on('overlay',(ctx,s)=>{if(!active||!probe?.enabled)return;ctx.save();ctx.fillStyle=local(probe.x,probe.y).submerged?'#7df6e2':'#ffca91';const x=Math.floor(probe.x),y=Math.floor(probe.y);for(const [dx,dy] of [[-2,-2],[2,-2],[-2,2],[2,2],[-1,-2],[1,-2],[-1,2],[1,2],[-2,-1],[2,-1],[-2,1],[2,1]])ctx.fillRect(Math.round((x+dx)*s),Math.round((y+dy)*s),Math.max(1,Math.round(s)),Math.max(1,Math.round(s)));ctx.restore();},30);
 ENV.register('aquatic',{stats,inspect:local,action,setQuality,setProbe,setCurrentGain:v=>{if(Number.isFinite(v))currentGain=bounded(v,0,2);},positions:()=>agents.map(a=>({...a})),maskAt:(x,y)=>openAt(x,y)?regionAt(x,y):0});
 function mount(host){
   if(!host||panel?.isConnected)return;panel=document.createElement('div');panel.className='card';panel.id='xo-aquatic';host.append(panel);
