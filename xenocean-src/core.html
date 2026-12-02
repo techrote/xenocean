@@ -1098,6 +1098,7 @@ let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,env
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
+let envSceneArt=null; /*ENV-HOOK(scene-art): render-only IDs*/
 let envAquaticMask=null; /*ENV-HOOK(aquatic): opt-in exact cell region IDs, 0 = excluded*/
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
@@ -1141,7 +1142,7 @@ out vec4 outColor;
 
 // Existing id order: roughness, metalness, emission, dielectric specular tint
 // (tint interpolates from white to the material's own hue).
-const vec4 mat[21]=vec4[21](
+const vec4 mat[23]=vec4[23](
   vec4(.99,.00,.00,.00), // EMPTY
   vec4(.96,.00,.00,.14), // SOIL
   vec4(.76,.02,.00,.24), // SAND
@@ -1162,7 +1163,9 @@ const vec4 mat[21]=vec4[21](
   vec4(.59,.02,.44,.22), // CORAL
   vec4(.48,.00,.00,.17), // TENDRIL
   vec4(.35,.00,.00,.14), // LILY
-  vec4(.52,.04,.00,.22)  // THORN
+  vec4(.52,.04,.00,.22), // THORN
+  vec4(.68,.00,.00,.20), // scene sprite
+  vec4(.56,.20,.00,.12)  // scene machinery
 );
 
 float heightAt(ivec2 p,ivec2 last){
@@ -1182,7 +1185,7 @@ void main(){
   vec4 pixel=texelFetch(uColor,p,0);
   vec3 src=pixel.rgb;
   int id=int(texelFetch(uId,p,0).r);
-  if(pixel.a==0.0 || id==0 || id>20){outColor=vec4(src,1);return;}
+  if(pixel.a==0.0 || id==0 || id>22){outColor=vec4(src,1);return;}
 
   vec4 m=mat[id];
   vec3 base=linearRGB(src);
@@ -1278,8 +1281,8 @@ function pbrDraw(){
     // Alias ImageData storage, without copying pixels or invoking DOM-source conversion.
     if(!s.bytes)s.bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
     // putImageData has already run, so the spare alpha byte can carry a per-pixel shading weight:
-    // critter sprite pixels are left unshaded (fading ones blend back in). render() resets alpha to 255.
-    if(P.crOn)for(const c of crActors){
+    // Legacy tank critter pixels remain unshaded (fading ones blend back in); Worlds use projected art IDs.
+    if(!envSceneArt&&P.crOn)for(const c of crActors){
       const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
       for(const p of c.s.pixels){
         const i=crVisualIndex(c,p);
@@ -1288,14 +1291,21 @@ function pbrDraw(){
         s.bytes[a]=Math.round(s.bytes[a]*weight/255);
       }
     }
-    if(P.crOn)for(const p of crEffects){
+    if(!envSceneArt&&P.crOn)for(const p of crEffects){
       const x=Math.round(p.x),y=Math.round(p.y);
       if(inb(x,y))s.bytes[4*ix(x,y)+3]=0;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,s.bytes);
     gl.activeTexture(gl.TEXTURE1);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,world);
+    // Scene art is a render-only material projection, not cellular matter.
+    let ids=world;
+    if(envSceneArt){
+      if(!s.artIds||s.artIds.length!==N)s.artIds=new Uint8Array(N);
+      ids=s.artIds;ids.set(world);
+      for(let i=0;i<N;i++)if(envSceneArt[i])ids[i]=envSceneArt[i];
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,ids);
     gl.activeTexture(gl.TEXTURE2);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,burnTimer);
 
@@ -3483,7 +3493,8 @@ function crDraw(){
       const i=crVisualIndex(c,p);if(i<0)continue;
       // Only needed if external terrain encased an actor and there
       // wasn't a free local pose. Ordinary drawing has no world probe.
-      if(c.terrainClip&&(crCellFlags[world[i]]&2))continue;
+      if((c.terrainClip||envSceneArt)&&(crCellFlags[world[i]]&2))continue;
+      if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i,rgb=p.col;
       for(let j=0;j<3;j++){
         const ink=rgb[j]+(CR_BITE_FLASH[j]-rgb[j])*flash;
@@ -3495,7 +3506,8 @@ function crDraw(){
   for(const p of crEffects){
     const x=Math.round(p.x),y=Math.round(p.y);
     if(!inb(x,y))continue;
-    const k=4*ix(x,y),a=Math.min(1,p.life/.18);
+    const i=ix(x,y),k=4*i,a=Math.min(1,p.life/.18);
+    if(envSceneArt){if(crCellFlags[world[i]]&2)continue;envSceneArt[i]=21;}
     for(let j=0;j<3;j++)data[k+j]+=(p.col[j]-data[k+j])*a;
   }
   return live;
@@ -4006,7 +4018,10 @@ function render(){
     if(t===BLOOM||t===GLOW||t===POD)emitters++;
     const k=i*4;data[k]=r;data[k+1]=g;data[k+2]=b;data[k+3]=255;
   }
-  const liveCritters=crDraw();
+  // Legacy tank keeps original ordering; scene actors follow substance tint.
+  if(ENV.scene){if(!envSceneArt||envSceneArt.length!==N)envSceneArt=new Uint8Array(N);else envSceneArt.fill(0);}
+  else envSceneArt=null;
+  const liveCritters=envSceneArt?(P.crOn?crActors.reduce((n,c)=>n+Number(!c.fade),0):0):crDraw();
   if(envRenderHook)envRenderHook(data,crCensus); /*ENV-HOOK(core)*/
   ctx.putImageData(img,0,0);
   if(P.pbrOn)pbrDraw();
