@@ -12,7 +12,7 @@ const types = [
   {name:'resource-seeking shoal', rgb:[255,191,110], swim:.70, settle:0, chem:false},
   {name:'sessile colony', rgb:[72,195,242], swim:0, settle:1, chem:true}
 ];
-let active = false, profiles = [], agents = [], rng = null, jets = [], mask = null;
+let active = false, profiles = [], agents = [], rng = null, jets = [], pulses = [], mask = null;
 let quality = 'reference', currentGain = 1, probe = null, armed = false, keys = new Set();
 let metrics = {}, panel = null, refresh = () => {};
 function regionAt(x,y) {
@@ -51,14 +51,14 @@ function findOpen(r,anchor=false) {
   }return null;
 }
 function retire() {
-  active=false;profiles=[];agents=[];jets=[];probe=null;armed=false;keys.clear();mask=null;envAquaticMask=null;metrics={};rng=null;refresh();
+  for(const p of pulses)F()?.removeEmitter(p.id);pulses=[];active=false;profiles=[];agents=[];jets=[];probe=null;armed=false;keys.clear();mask=null;envAquaticMask=null;metrics={};rng=null;refresh();
 }
 function build() {
   retire();
   profiles=ENV.regions.map((r,i)=>i && r.local?.aquatic && !r.policy.dry && r.policy.liquidAllowed!==false ? r.local.aquatic : null);
   if(!profiles.some(Boolean)||!F()?.active)return;
   active=true;rng=ENV.rng(ENV.hashSeed(ENV.seed,'aquatic-001',W,H));
-  metrics={births:0,deaths:0,uptake:0,respiration:0,exported:0,settled:0,feed:0,disturbances:0,ticks:0,stepMs:0,renderMs:0};
+  metrics={births:0,deaths:0,uptake:0,respiration:0,exported:0,settled:0,feed:0,disturbances:0,currentPulses:0,ticks:0,stepMs:0,renderMs:0};
   const f=F();f.setFlowMode('physical');
   const suspended=f.define(FIELD,{init:0,ambient:0,diffuse:1.1,decay:.025,leak:0,min:0,max:1});
   const nutrient=f.get('nutrient'),chem=f.get('chem'),temp=f.get('temp'),regions=f.masks().region;
@@ -102,6 +102,7 @@ function stepAquatic(dt){
   if(!active||!F()?.active||ENV.recoveryRequired)return;
   const t0=performance.now();metrics.ticks++;
   dt=bounded(dt,0,.1);
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i],left=p.until-ENV.simTime;if(left<=0){F().removeEmitter(p.id);pulses.splice(i,1);}else F().updateEmitter(p.id,{scale:Math.min(1,left)});}
   for(const j of jets){const q=currentGain*(j.tide?Math.sin(ENV.simTime*2*Math.PI/j.tide):1);F().updateEmitter(j.id,{ux:j.ux*q,uy:j.uy*q});}
   const next=[];let births=0;
   for(const a of agents){
@@ -203,6 +204,48 @@ function action(x,y,mode){
   if(mode==='disturb'){let total=0;for(let dy=-8;dy<=8;dy+=4)for(let dx=-8;dx<=8;dx+=4)total+=flux(FIELD,x+dx,y+dy,r,.17,'user-disturbance');if(total)metrics.disturbances++;return total>0;}
   return false;
 }
+// The default un-equipped gesture is deliberately causal, not a decorative ring.
+// Disturbance includes a region-confined, expiring jet in the existing fields solver.
+function gesture(type,path,dir,power){
+  if(!active||ENV.recoveryRequired)return 'Aquatic tools unavailable; rebuild the scene.';
+  const p=path[0];if(!p||!openAt(p.x,p.y))return 'Aquatic tool refused — choose open water.';
+  if(type==='click')return action(p.x,p.y,'feed')?'Nutrients added to local water.':'Feed refused — local nutrient capacity or boundary.';
+  if(type!=='drag')return 'Drag to stir the water.';
+  const r=regionAt(p.x,p.y),len=Math.hypot(dir?.x||0,dir?.y||0)||1;
+  if(pulses.length>=8){F().removeEmitter(pulses.shift().id);}
+  const strength=.18+.14*unit(power||0);
+  const id=F().addEmitter('jet',{x:p.x,y:p.y,r:Math.max(8,Math.min(24,H*.16)),ux:(dir?.x||0)/len*strength,uy:(dir?.y||0)/len*strength,region:r,scale:1,on:true});
+  pulses.push({id,until:ENV.simTime+2.5});metrics.currentPulses++;
+  action(p.x,p.y,'disturb');return 'Local current pulse and suspended-matter disturbance applied.';
+}
+// Explicit aquatic adapters for manual tools whose legacy implementation only
+// moves loose cellular grains or rains from the sky. Auto events are unchanged.
+function manualTool(id,type,path,dir,power){
+  if(!['vortex','tidal-surge','coolant-rain'].includes(id))return null;
+  const p=path[0];if(!p||!openAt(p.x,p.y))return 'Tool refused — choose open water.';
+  if(id==='coolant-rain'){
+    const r=regionAt(p.x,p.y),x=Math.floor(p.x),y=Math.floor(p.y),radius=2+Math.round(unit(power||0)*3);
+    let n=0;for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+      if(dx*dx+dy*dy>radius*radius||!openAt(x+dx,y+dy,r))continue;
+      const i=ix(x+dx,y+dy);if(world[i]!==EMPTY)continue;set(x+dx,y+dy,WATER,0);if(world[i]===WATER)n++;
+    }
+    if(n)ENV.account('water',n,'aquatic:manual-coolant');
+    return n?'Coolant introduced locally — '+n+' cells.':'No empty water-region cells available.';
+  }
+  if(id==='vortex'){
+    // Four tangent jets create a bounded circulation disturbance without the
+    // existing global vorticity emitter's cross-region footprint.
+    const r=regionAt(p.x,p.y),radius=Math.max(5,Math.min(12,H*.08));let count=0;
+    for(let k=0;k<4;k++){
+      const a=k*Math.PI*.5,x=p.x+Math.cos(a)*radius,y=p.y+Math.sin(a)*radius;
+      if(!openAt(x,y,r))continue;
+      if(pulses.length>=8)F().removeEmitter(pulses.shift().id);
+      const strength=.22+.10*unit(power||0),j=F().addEmitter('jet',{x,y,r:radius,ux:-Math.sin(a)*strength,uy:Math.cos(a)*strength,region:r,scale:1,on:true});pulses.push({id:j,until:ENV.simTime+2.5});count++;
+    }
+    if(count){metrics.currentPulses+=count;action(p.x,p.y,'disturb');return 'Local circulation pulse applied.';}
+  }
+  return gesture('drag',path,dir,power);
+}
 function stats(){
   const reserve=agents.reduce((s,a)=>s+a.energy,0),byKind=types.map((t,i)=>({name:t.name,count:agents.filter(a=>a.kind===i).length}));
   return {active,quality,currentGain,population:agents.length,byKind,reserve,regions:profiles.filter(Boolean).length,invalid:agents.filter(a=>!openAt(a.x,a.y,a.r)||!Number.isFinite(a.energy)||a.energy<0).length,
@@ -218,7 +261,7 @@ ENV.on('sceneBuild',build,90);ENV.on('sceneLoaded',syncComposition,1100);ENV.on(
 ENV.on('sceneUnload',retire);ENV.on('reset',retire);ENV.on('alloc',()=>{if(active)retire();},1100);
 ENV.on('postStep',stepAquatic,30);ENV.on('render',drawMediumBase,2);ENV.on('render',drawAgents,4);ENV.on('render',draw,15);
 ENV.on('overlay',(ctx,s)=>{if(!active||!probe?.enabled)return;ctx.save();ctx.fillStyle=local(probe.x,probe.y).submerged?'#7df6e2':'#ffca91';const x=Math.floor(probe.x),y=Math.floor(probe.y);for(const [dx,dy] of [[-2,-2],[2,-2],[-2,2],[2,2],[-1,-2],[1,-2],[-1,2],[1,2],[-2,-1],[2,-1],[-2,1],[2,1]])ctx.fillRect(Math.round((x+dx)*s),Math.round((y+dy)*s),Math.max(1,Math.round(s)),Math.max(1,Math.round(s)));ctx.restore();},30);
-ENV.register('aquatic',{stats,inspect:local,action,setQuality,setProbe,setCurrentGain:v=>{if(Number.isFinite(v))currentGain=bounded(v,0,2);},positions:()=>agents.map(a=>({...a})),maskAt:(x,y)=>openAt(x,y)?regionAt(x,y):0});
+ENV.register('aquatic',{stats,isActive:()=>active,gesture,manualTool,inspect:local,action,setQuality,setProbe,setCurrentGain:v=>{if(Number.isFinite(v))currentGain=bounded(v,0,2);},positions:()=>agents.map(a=>({...a})),maskAt:(x,y)=>openAt(x,y)?regionAt(x,y):0});
 function mount(host){
   if(!host||panel?.isConnected)return;panel=document.createElement('div');panel.className='card';panel.id='xo-aquatic';host.append(panel);
   const el=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;panel.append(e);return e;};
@@ -226,11 +269,16 @@ function mount(host){
   const select=el('select','');select.id='xo-aquatic-quality';for(const [v,n] of [['regional','Masked WaterField + regional optics'],['reference','Canvas reference'],['off','No added aquatic optics']])select.append(new Option(n,v));select.onchange=()=>setQuality(select.value);
   el('label','Current forcing ×');const gain=el('input','');gain.type='range';gain.min='0';gain.max='2';gain.step='.1';gain.value='1';gain.oninput=()=>{currentGain=gain.valueAsNumber;};
   const probeBtn=el('button','Toggle survey probe (arrow keys)');probeBtn.className='btn';probeBtn.onclick=()=>{if(probe)probe.enabled=!probe.enabled;keys.clear();refresh();};
-  for(const [mode,name] of [['inspect','Inspect next click'],['feed','Feed at next click'],['disturb','Disturb at next click']]){const b=el('button',name);b.className='btn';b.onclick=()=>{armed=mode;refresh();};}
+  el('p','Player Vibe-pick: click to feed; drag to stir water. LAB: material brushes. Select a survey tool below to override either mode for one click.');
+  for(const [mode,name] of [['inspect','Inspect next click'],['feed','Feed at next click'],['disturb','Disturb at next click']]){const b=el('button',name);b.className='btn';b.setAttribute('aria-pressed','false');b.onclick=()=>{
+    if(armed===mode){envPointerDisarm();return;}
+    envPointerArm({label:name,clear:()=>{armed=false;b.setAttribute('aria-pressed','false');refresh();},apply:(x,y)=>{const ok=mode==='inspect'?setProbe(x,y):action(x,y,mode);refresh();return ok?(mode==='inspect'?'Survey probe positioned.':mode==='feed'?'Nutrients added to local water.':'Suspended matter added to local water.'):'Tool refused — choose eligible open water or unsaturated field.';}});
+    armed=mode;b.setAttribute('aria-pressed','true');refresh();
+  };}
   const out=el('pre','');out.style.whiteSpace='pre-wrap';out.id='xo-aquatic-status';
   refresh=()=>{panel.hidden=!active;if(!active)return;select.value=quality;const s=stats();out.textContent='Population '+s.population+' / '+MAX+' · '+s.byKind.map(k=>k.count).join(' / ')+'\nUptake '+s.uptake.toFixed(2)+' · feed '+s.feed.toFixed(2)+'\n'+(armed?'Next click: '+armed+'\n':'')+(probe?.enabled?JSON.stringify(s.probe.environment,null,2):'Survey probe off');};
-  cvs.addEventListener('pointerdown',e=>{if(!active||!armed)return;const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,mode=armed;armed=false;e.preventDefault();e.stopImmediatePropagation();if(mode==='inspect'){setProbe(x,y);}else action(x,y,mode);refresh();},true);
-  window.addEventListener('keydown',e=>{if(!active||!probe?.enabled||!document.body.classList.contains('xu-playing')||!e.key.startsWith('Arrow')||e.target.closest?.('input,select,textarea'))return;keys.add(e.key);e.preventDefault();});
+
+  window.addEventListener('keydown',e=>{if(!active||!probe?.enabled||!e.key.startsWith('Arrow')||e.target.closest?.('input,select,textarea'))return;keys.add(e.key);e.preventDefault();});
   window.addEventListener('keyup',e=>keys.delete(e.key));window.addEventListener('blur',()=>keys.clear());refresh();
 }
 ENV.on('ui',hosts=>mount(hosts?.env));mount(document.getElementById('envHost'));
