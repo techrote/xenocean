@@ -44,7 +44,7 @@ try{
     return {count:list.length,result};
    });
    fs.writeFileSync(path.join(out,'scene-staging.json'),JSON.stringify(data,null,2));
-   assert.equal(data.count,8);assert.equal(data.result.length,24);assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
+   assert.equal(data.count,14);assert.equal(data.result.length,42);assert.deepEqual([...new Set(data.result.map(r=>r.id))].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden"].sort());assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
   });
   const list=await (async()=>{const p=await browser.newPage();try{await p.goto(pathToFileURL(path.resolve(html)).href);return await p.evaluate(()=>XO.ENV.modules.scenes.list().map(s=>s.id));}finally{await p.close();}})();
   for(const id of list)await witness('scene-'+id,async p=>{
