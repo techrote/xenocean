@@ -371,7 +371,7 @@ for (const [name, spec] of Object.entries(CLIP)) {
   const base = PlayerAPI[name]; if (typeof base !== 'function') continue;
   PlayerAPI[name] = function (...a) {
     if (!active()) return base.apply(this, a);
-    if (name === 'water' && sceneDry) { stats.refusedWater++; return; }
+    if (name === 'water' && sceneDry && (eventAnchor >= 0 ? dryReg[eventAnchor] : dryReg[regionAtXY(a[0],a[1])])) { stats.refusedWater++; return; }
     if (spec.bio && abiotic) { stats.refusedAbiotic++; return; }
     if (!anyCont) return base.apply(this, a);
     const [x, y] = spec.xy(a);
