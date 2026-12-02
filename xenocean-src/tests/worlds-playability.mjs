@@ -22,7 +22,7 @@ try{
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});
  const initial=await page.evaluate(()=>({modules:Object.keys(XO.ENV.modules),scenes:XO.ENV.modules.scenes.list().map(s=>s.id),scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden}));
- assert.equal(initial.scene,null);assert.equal(initial.scenes.length,8);
+ assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden"].sort());
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
  // Exercise actual registered spectacle definitions through a witness API.
