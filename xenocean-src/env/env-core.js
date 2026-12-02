@@ -166,6 +166,8 @@ const ENV = (() => {
   envFitHook = () => { E.fitOverlay(); E.emit('fit'); };
   // Material tint, device art, aquatic art, critters, optics, regional medium.
   E.on('render',()=>{if(envSceneArt)crDraw();},5);
+  E.on('sceneUnload',()=>{resetPointerTools();Player.resetScene?.();},-100);
+  E.on('alloc',resetPointerTools,-100);
 
   // step(): pre/post environment hooks with measured cost.
   const baseStep = step;
