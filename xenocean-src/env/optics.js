@@ -339,6 +339,9 @@ function compose(t) {
   const R = ENV.features.realism, Fl = ENV.features.flashy;
   const lamps = composeLamps(t);
   const amb = cfg.ambient, ex = cfg.exposure, hz = R ? cfg.haze : null, inS = cfg.inscatter, deep = cfg.deep;
+  // In authored scenes retain 45% of the unfiltered palette in the composed lighting transfer.
+  // Dedicated optical experiments keep their full-strength reference transfer.
+  const mix = ENV.scene && !devCfg ? .55 : 1;
   const shafts = Fl && cfg.intensity > 0 ? cfg.shafts * (tier ? 1 : .6) : 0;
   const shaftCol = cfg.shaftCol ? cfg.shaftCol.map(v => v / 255) : cfg.color;
   const bloomK = Fl ? cfg.bloom * 3.2 : 0, emitLightK = R ? .006 * (1 + cfg.bloom) : 0;
@@ -395,8 +398,8 @@ function compose(t) {
         gr *= 1 - f; gg *= 1 - f; gb *= 1 - f;
         ar += hz.color[0] * f * lum; ag += hz.color[1] * f * lum; ab += hz.color[2] * f * lum;
       }
-      cG[k3] = gr; cG[k3 + 1] = gg; cG[k3 + 2] = gb;
-      cA[k3] = ar; cA[k3 + 1] = ag; cA[k3 + 2] = ab;
+      cG[k3] = 1 + (gr-1)*mix; cG[k3 + 1] = 1 + (gg-1)*mix; cG[k3 + 2] = 1 + (gb-1)*mix;
+      cA[k3] = ar*mix; cA[k3 + 1] = ag*mix; cA[k3 + 2] = ab*mix;
       let or = 0, og = 0, ob = 0;
       if (shafts > 0 && open > .05) {
         const s = shaftTab[(x * -dy + y * dx - pMin) | 0] * shaftQTab[(x * dx + y * dy - qMin) | 0] * open;
@@ -408,7 +411,7 @@ function compose(t) {
         const lum = .3 + .7 * Math.min(1, (lr + lg + lb) * .333), s = scat[c] * lum * open * .55;
         or += scatCol[0] * s; og += scatCol[1] * s; ob += scatCol[2] * s;
       }
-      cO[k3] = or; cO[k3 + 1] = og; cO[k3 + 2] = ob;
+      cO[k3] = or*mix; cO[k3 + 1] = og*mix; cO[k3 + 2] = ob*mix;
       anyAdd += ar + ag + ab + or + og + ob;
     }
   }
