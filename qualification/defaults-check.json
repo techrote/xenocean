@@ -1,0 +1,72 @@
+{
+  "checks": [
+    {
+      "test": "startup defaults",
+      "state": {
+        "scene": "trappist1e-terminator",
+        "brush": 6,
+        "nullField": true,
+        "equipped": null,
+        "ripples": 0,
+        "lab": false,
+        "eraser": "true"
+      }
+    },
+    {
+      "test": "Play Null field erases exact radius-six disc",
+      "inside": 113,
+      "outside": 0
+    },
+    {
+      "test": "no pointer hold or release circles",
+      "held": 0,
+      "released": 0
+    },
+    {
+      "test": "N restores Null field"
+    },
+    {
+      "test": "0 retains Vibe-pick"
+    },
+    {
+      "test": "scene change retains direct tool and radius"
+    },
+    {
+      "test": "lighter scene filters retain sprite lighting",
+      "scenes": [
+        {
+          "id": "trappist1e-terminator",
+          "rawMean": 105.91936568957232,
+          "litMean": 64.02365849751722,
+          "ratio": 0.6044565890354486,
+          "sprites": 154,
+          "changed": 154
+        },
+        {
+          "id": "europa-abyss",
+          "rawMean": 138.32983872031227,
+          "litMean": 75.81221400218908,
+          "ratio": 0.5480539463034656,
+          "sprites": 353,
+          "changed": 353
+        },
+        {
+          "id": "aquatic-spectral-reef",
+          "rawMean": 83.74548765041165,
+          "litMean": 60.830325100274436,
+          "ratio": 0.7263713760221375,
+          "sprites": 294,
+          "changed": 294
+        }
+      ]
+    },
+    {
+      "test": "no page errors",
+      "errors": []
+    }
+  ],
+  "count": 8,
+  "browser": "Chromium",
+  "origin": "set_content",
+  "webgl2": false
+}
