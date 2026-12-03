@@ -50,6 +50,23 @@ function findOpen(r,anchor=false) {
     if(openAt(x,y,r)&&(!anchor||!openAt(x,y+2,r)))return {x,y};
   }return null;
 }
+function findLateral(r){
+  const b=ENV.regions[r]?.bbox;if(!b)return null;
+  const sides=[];if(b[0]<=.08)sides.push(1);if(b[2]>=.92)sides.push(-1);
+  if(!sides.length)return null;
+  const dir=sides[rng.int(sides.length)], start=dir>0?Math.ceil(b[0]*(W-1)):Math.floor(b[2]*(W-1));
+  for(let k=0;k<30;k++){
+    const y=bounded((b[1]+rng.float()*(b[3]-b[1]))*H,0,H-.001);
+    for(let j=0;j<Math.min(8,Math.max(2,Math.ceil(W*.035)));j++){
+      const x=start+dir*j+.5;if(!openAt(x,y,r)||!openAt(x+dir*2,y,r))continue;
+      // A sealed chamber's external wall is not an entrance. Residents in
+      // those regions remain established; offspring reveal locally.
+      const cy=Math.floor(y),cx=Math.floor(x);let clear=true;
+      for(let xx=dir>0?0:W-1;dir>0?xx<=cx:xx>=cx;xx+=dir){const i=xx+cy*W;if(envProt[i]||(world[i]!==EMPTY&&world[i]!==WATER)){clear=false;break;}}
+      if(clear)return {x,y,entryDir:dir,entryAge:0,entryDuration:1.1+rng.float()*.9};
+    }
+  }return null;
+}
 function retire() {
   for(const p of pulses)F()?.removeEmitter(p.id);pulses=[];active=false;profiles=[];agents=[];jets=[];probe=null;armed=false;keys.clear();mask=null;envAquaticMask=null;metrics={};rng=null;refresh();
 }
@@ -74,7 +91,7 @@ function build() {
     }
     if(p.source){const [x,y]=p.source;f.addSource({field:'nutrient',x,y,r:.09,rate:.08,budget:160,region:r,cause:'aquatic:nutrient-inlet'});}
     if(!ENV.features.abiotic)for(let k=0;k<p.count&&agents.length<MAX;k++){
-      const kind=p.kinds[k%p.kinds.length],pos=findOpen(r,kind===3);if(!pos)continue;
+      const kind=p.kinds[k%p.kinds.length],pos=(kind!==3&&k%3!==0?findLateral(r):null)||findOpen(r,kind===3);if(!pos)continue;
       agents.push({...pos,r,kind,energy:.24+rng.float()*.18,phase:rng.float()*Math.PI*2});
     }
     if(!probe){const pos=findOpen(r);if(pos)probe={...pos,enabled:false};}
@@ -118,6 +135,7 @@ function stepAquatic(dt){
     metrics.uptake+=uptake;a.energy+=uptake;
     const cost=Math.min(a.energy,dt*(.012+t.swim*.006));a.energy-=cost;metrics.respiration+=cost;
     if(a.energy<=.002){metrics.deaths++;metrics.exported+=a.energy;continue;}
+    if(a.entryAge!=null)a.entryAge+=dt;
     if(t.swim){
       a.phase+=dt*(.6+rng.float()*.5);
       let dx=m.vx*dt*32,dy=m.vy*dt*32+t.settle*dt;
@@ -125,12 +143,15 @@ function stepAquatic(dt){
         const R=F().cs, nx=sample('nutrient',a.x+R,a.y,a.r,m.nutrient)-sample('nutrient',a.x-R,a.y,a.r,m.nutrient),ny=sample('nutrient',a.x,a.y+R,a.r,m.nutrient)-sample('nutrient',a.x,a.y-R,a.r,m.nutrient);
         dx+=nx*dt*12;dy+=ny*dt*12;
       }
+      // Incoming shoals traverse actual open habitat, not a cosmetic teleport.
+      const entering=a.entryDir&&a.entryAge<2.5;
+      if(entering){dx+=a.entryDir*dt*5.5;}
       move(a,bounded(dx+Math.cos(a.phase)*t.swim*dt*5,-4,4),bounded(dy+Math.sin(a.phase)*t.swim*dt*5,-4,4));
     }
     if(a.energy>.82){
       if(!ENV.features.abiotic && agents.length+births<MAX){
         const ph=rng.float()*Math.PI*2,x=a.x+3*Math.cos(ph),y=a.y+3*Math.sin(ph);
-        if(openAt(x,y,a.r)&&(a.kind!==3||!openAt(x,y+2,a.r))){a.energy*=.5;next.push({...a,x,y,phase:ph});metrics.births++;births++;}
+        if(openAt(x,y,a.r)&&(a.kind!==3||!openAt(x,y+2,a.r))){a.energy*=.5;next.push({...a,x,y,phase:ph,entryDir:0,entryAge:0,entryDuration:1.3});metrics.births++;births++;}
       }
       // At carrying capacity shed excess into an explicitly tracked settling proxy.
       if(a.energy>1){const shed=a.energy-1;a.energy=1;const d=flux(FIELD,a.x,a.y,a.r,shed,'shedding');metrics.settled+=d;metrics.exported+=shed;}
@@ -169,10 +190,13 @@ function drawAgents(d){
   for(const a of agents){
     if(!openAt(a.x,a.y,a.r))continue;
     const x=Math.floor(a.x),y=Math.floor(a.y),t=types[a.kind],amp=.43+.43*unit(a.energy),rgb=t.rgb.map(v=>v*amp);
-    dot(x,y,a,rgb,.88);
-    if(a.kind===2){const f=Math.cos(a.phase)<0?-1:1;dot(x-f,y,a,rgb,.55);dot(x-2*f,y+(Math.sin(a.phase)<0?-1:1),a,rgb,.38);}
-    if(a.kind===3){dot(x-1,y,a,rgb,.56);dot(x+1,y,a,rgb,.56);dot(x,y-1,a,rgb,.46);}
-    if(a.kind===1){dot(x,y+1,a,rgb,.42);}
+    const reveal=a.entryAge==null?1:unit(a.entryAge/a.entryDuration);
+    if(reveal<=0)continue;
+    const pixel=(xx,yy,weight)=>dot(xx,yy,a,rgb,weight*reveal);
+    pixel(x,y,.88);
+    if(a.kind===2){const f=a.entryDir&&a.entryAge<2.5?a.entryDir:Math.cos(a.phase)<0?-1:1;pixel(x-f,y,.55);pixel(x-2*f,y+(Math.sin(a.phase)<0?-1:1),.38);}
+    if(a.kind===3){pixel(x-1,y,.56);pixel(x+1,y,.56);pixel(x,y-1,.46);}
+    if(a.kind===1){pixel(x,y+1,.42);}
   }
 }
 function draw(d){
