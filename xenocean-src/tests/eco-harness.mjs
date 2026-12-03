@@ -52,7 +52,7 @@ export async function open(file, o = {}) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   if (o.deterministic) await page.addInitScript(DETERMINISTIC);
-  await page.goto(pathToFileURL(file).href);
+  await page.goto(pathToFileURL(file).href+'?scene=factory');
   await page.waitForFunction(() => globalThis.XO && XO.N > 0);
   if (!o.deterministic) await page.evaluate(() => { XO.paused = true; });
   return {browser, page, errors, close: () => browser.close()};
