@@ -213,7 +213,7 @@ function draw(d){
       if(regional)mask[i]=open?r:0;if(!p||envProt[i]||!realism)continue;
       // Canvas reference optics: precise region ownership and no screen-wide tint.
       const h=unit(p.haze*.65+(suspended?.[cy+Math.min(fw-1,Math.floor(x/cs))]||0)*.65),depth=unit((y/H-p.surface)/Math.max(.01,1-p.surface));
-      const k=i*4, weight=open?1:.38,atten=depth*p.atten*weight, haze=h*(.12+.24*depth)*weight;
+      const k=i*4, weight=open?1:.38,atten=depth*p.atten*weight*.55, haze=h*(.12+.24*depth)*weight*.45;
       d[k]=d[k]*(1-atten*.64-haze)+p.rgb[0]*haze;
       d[k+1]=d[k+1]*(1-atten*.34-haze)+p.rgb[1]*haze;
       d[k+2]=d[k+2]*(1-atten*.18-haze)+p.rgb[2]*haze;
