@@ -1283,10 +1283,11 @@ function pbrDraw(){
     // putImageData has already run, so the spare alpha byte can carry a per-pixel shading weight:
     // Legacy tank critter pixels remain unshaded (fading ones blend back in); Worlds use projected art IDs.
     if(!envSceneArt&&P.crOn)for(const c of crActors){
-      const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
+      const fade=c.fade?clamp(c.fade/crFadeSec,0,1):1,arrival=c.arrival==='local'?clamp(c.age/c.arrivalDuration,0,1):1;
+      const weight=Math.round(255*(1-fade*arrival));
       for(const p of c.s.pixels){
         const i=crVisualIndex(c,p);
-        if(i<0||(c.terrainClip&&(crCellFlags[world[i]]&2)))continue;
+        if(i<0||((c.terrainClip||c.arrival==='edge'&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2)))continue;
         const a=4*i+3;
         s.bytes[a]=Math.round(s.bytes[a]*weight/255);
       }
@@ -2632,6 +2633,7 @@ function crMakeActor(s,x,y,heading,facing,outbreak=false){
     reverseTicks:0,faceLock:0,speed:0,wander:heading,bend:0,bendGoal:0,
     bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,
     terrainClip:false,fade:0,dead:false,next:-1,prey:null,rolled:false,
+    arrival:"local",arrivalDuration:.9,arrivalSide:0,
     motionPhase:Math.random()*crTau,huntPhase:'',huntTime:0,huntCooldown:0,
     huntTarget:null,trailWait:0,biteFlash:0};
 }
@@ -2794,7 +2796,11 @@ function crSpawn(){
   }
   const heading=leftEdge?0:Math.PI;
   if(envEco&&!envEco.birth(s,x,y,leftEdge?1:-1))return; /*ENV-HOOK(ecology)*/
-  crActors.push(crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter));
+  const entrant=crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter);
+  // Physics stays at the legal, fully in-bounds admission footprint. Only the
+  // projected sprite crosses the screen boundary during its short ingress.
+  if(!radial){entrant.arrival="edge";entrant.arrivalSide=leftEdge?1:-1;entrant.arrivalDuration=1.25;entrant.arrivalDistance=leftEdge?Math.floor(x)+s.right+2:W-Math.floor(x)+s.ox+1;}
+  crActors.push(entrant);
   if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}
 }
 
@@ -3478,7 +3484,15 @@ function crVisualIndex(c,p){
     const wing=p.y-s.oy;
     y-=Math.sign(wing)*Math.round(Math.abs(wing)/Math.max(1,s.oy)*c.poseFlap);
   }
-  return inb(x,y)?ix(x,y):-1;
+  const entering=c.arrival==="edge"&&c.age<c.arrivalDuration;
+  if(entering){
+    const t=clamp(c.age/c.arrivalDuration,0,1);
+    x-=c.arrivalSide*Math.ceil((c.arrivalDistance??s.w+2)*(1-t)*(1-t));
+  }
+  if(!inb(x,y))return -1;
+  const i=ix(x,y);
+  if(entering&&envEco&&!envEco.writeAllowed(i,envRegion[ix(Math.floor(c.x),Math.floor(c.y))]))return -1;
+  return i;
 }
 
 function crDraw(){
@@ -3486,14 +3500,15 @@ function crDraw(){
   let live=0;
   for(const c of crActors){
     const s=c.s;crPreparePose(c);
-    const a=c.fade?clamp(c.fade/crFadeSec,0,1):1;
+    const arrival=c.arrival==="local"?clamp(c.age/c.arrivalDuration,0,1):1;
+    const a=(c.fade?clamp(c.fade/crFadeSec,0,1):1)*arrival;
     const flash=clamp(c.biteFlash/.18,0,1)*.7;
     if(!c.fade)live++;
     for(const p of s.pixels){
       const i=crVisualIndex(c,p);if(i<0)continue;
       // Only needed if external terrain encased an actor and there
       // wasn't a free local pose. Ordinary drawing has no world probe.
-      if((c.terrainClip||envSceneArt)&&(crCellFlags[world[i]]&2))continue;
+      if((c.terrainClip||envSceneArt||c.arrival==="edge"&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2))continue;
       if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i,rgb=p.col;
       for(let j=0;j<3;j++){
@@ -4513,6 +4528,8 @@ const drop=$('#drop'),menuBtns=$$('.menu-btn');
 let openMenu=null;
 function openDrop(name){
   openMenu=name;drop.classList.add('open');
+  document.body.classList.toggle('xo-scenes-open',name==='scenes');
+  document.getElementById('xu-scenes')?.setAttribute('aria-expanded',String(name==='scenes'));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===name));
   menuBtns.forEach(b=>{
     const on=b.dataset.menu===name;
@@ -4521,6 +4538,7 @@ function openDrop(name){
 }
 function closeDrop(){
   openMenu=null;drop.classList.remove('open');
+  document.body.classList.remove('xo-scenes-open');document.getElementById('xu-scenes')?.setAttribute('aria-expanded','false');
   menuBtns.forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
 }
 menuBtns.forEach(b=>{
@@ -4529,10 +4547,10 @@ menuBtns.forEach(b=>{
   b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);});
 });
-document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn'))closeDrop();});
+document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn,#xu-scenes'))closeDrop();});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&openMenu){
-    const b=menuBtns.find(b=>b.dataset.menu===openMenu);
+    const b=openMenu==='scenes'&&!document.body.classList.contains('lab-open')?document.getElementById('xu-scenes'):menuBtns.find(b=>b.dataset.menu===openMenu);
     closeDrop();b?.focus();
   }else if(e.key===' '&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
     // Space is a global pause shortcut, but never hijack it from a focused control.
