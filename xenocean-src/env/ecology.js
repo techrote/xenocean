@@ -285,25 +285,26 @@ function admitActor(c) {
   return true;
 }
 // Scene spawn weights + scene-wide habitat filter, applied only for the duration of one crSpawn call.
-function sceneWeight(t, extra) {
+function sceneWeight(t, extra, cell = null) {
   let w = baseWeight.get(t) ?? t.spawnWeight;
   const sc = ENV.scene;
   if (sc) {
     const map = sc.spawn?.critters;
     if (map && typeof map === 'object') w = Object.prototype.hasOwnProperty.call(map, t.id) ? +map[t.id] || 0 : (+sc.spawn.others || 0);
     const prof = ENV.speciesProfiles.get(t.id) || {};
-    if (sceneDry && !prof.dry) w = 0;
-    if (ENV.policy?.aquaticSpawn === false && prof.needsLiquid) w = 0;
+    const policy=cell==null?ENV.policy:ENV.policyAt(cell);
+    if ((cell==null?sceneDry:!!dryReg[envRegion[cell]]) && !prof.dry) w = 0;
+    if (policy?.aquaticSpawn === false && prof.needsLiquid) w = 0;
   }
   if (extra && !extra(t)) w = 0;
   return w;
 }
-function withWeights(extra, fn) {
+function withWeights(extra, fn, cell = null) {
   // Dry adds species after this module is evaluated. Preserve their authored
   // zero legacy weight and support nested admission calls without leaks.
   const saved=crTypes.map(t=>[t,t.spawnWeight]);
   for(const [t,weight] of saved)if(!baseWeight.has(t))baseWeight.set(t,Number.isFinite(weight)?weight:0);
-  try {for(const [t] of saved)t.spawnWeight=sceneWeight(t,extra);return fn();}
+  try {for(const [t] of saved)t.spawnWeight=sceneWeight(t,extra,cell);return fn();}
   finally {for(const [t,weight] of saved)t.spawnWeight=weight;}
 }
 {
@@ -317,11 +318,30 @@ function withWeights(extra, fn) {
       const c = crActors[crActors.length - 1];
       if (!admitActor(c)) crPrune((a,i)=>i<n0); else { stats.spawnAdmitted++; return; }
     }
-    // Scenes: legacy entry is edge-only; one interior, region-admitted recruitment attempt keeps scene habitats
-    // (dry caves, chambers) populated by the species their policy admits. Bounded: one footprint test per call.
+    // Open habitats: prefer a lateral entry strip before interior recruitment.
+    // The existing direct placement gate checks the full sprite, including temperature and habitat.
     if (ENV.scene && eco.interiorRecruit && !crSpawn.foodFilter) {
-      const x = rand(W), y = rand(H), i = ix(x, y);
-      if (world[i] !== ROCK && !envProt[i]) { stats.interior = (stats.interior || 0) + 1; PlayerAPI.critter(x, y); }
+      const left=rand(2)===0, y=rand(H), x0=left?Math.round(W*.045):W-1-Math.round(W*.045);
+      const tryAt=(x,y,edge)=>{
+        if(!inb(x,y))return false;const i=ix(x,y);
+        if(world[i]===ROCK||envProt[i])return false;
+        const n=crActors.length;if(!PlayerAPI.critter(x,y)||crActors.length<=n)return false;
+        const c=crActors[crActors.length-1];
+        // Only a genuine screen-side open habitat permits a sliding entrance.
+        // Enclosed chamber walls must not be crossed by a projected sprite.
+        const entryLeft=x<W*.5,side=entryLeft?1:-1,margin=entryLeft?c.x-c.s.ox:W-1-(c.x+c.s.right);
+        if(edge&&margin<=W*.08){
+          const cy=Math.floor(c.y),cx=Math.floor(c.x),boundary=entryLeft?0:W-1;
+          let clear=true;for(let j=boundary;entryLeft?j<=cx:j>=cx;j+=side){const at=ix(j,cy);if(envProt[at]||world[at]===ROCK){clear=false;break;}}
+          if(clear&&c.s.pixels.every(p=>{const at=crPixelIndex(c.s,c.x,c.y,side<0,p);return at>=0&&!envProt[at]&&(crOpen(world[at])||c.s.kind==='burrower'&&(world[at]===SOIL||world[at]===SAND));})){c.arrival="edge";c.arrivalSide=side;c.arrivalDuration=1.25;c.arrivalDistance=entryLeft?Math.floor(c.x)+c.s.right+2:W-Math.floor(c.x)+c.s.ox+1;c.heading=c.wander=entryLeft?0:Math.PI;c.facing=side;}
+          stats.edgeRecruit=(stats.edgeRecruit||0)+1;
+        }else stats.interior=(stats.interior||0)+1;
+        return true;
+      };
+      if(tryAt(x0,y,true))return;
+      if(tryAt(W-1-x0,rand(H),true))return;
+      // The local fallback is still necessary in sealed labs and dry caves.
+      tryAt(rand(W),rand(H),false);
     }
   };
   crSpawn.foodFilter = null;
@@ -334,7 +354,7 @@ function withWeights(extra, fn) {
     const xi = clamp(Math.round(+x || 0), 0, W - 1), yi = clamp(Math.round(+y || 0), 0, H - 1), i = ix(xi, yi);
     if (id != null) { const t = crTypes.find(t => t.id === id); if (t) { const why = eco.admitType(t, i, true); if (why) return refuse(why); } }
     const n0 = crActors.length;
-    const ok = id != null ? baseCritter.call(this, x, y, id) : withWeights(t => eco.admitType(t, i), () => baseCritter.call(this, x, y, id));
+    const ok = id != null ? baseCritter.call(this, x, y, id) : withWeights(t => eco.admitType(t, i), () => baseCritter.call(this, x, y, id), i);
     if (crActors.length > n0 && !admitActor(crActors[crActors.length - 1])) { crPrune((a,i)=>i<n0); return false; }
     if (ok) stats.spawnAdmitted++;
     return ok;
