@@ -16,7 +16,7 @@ async function witness(name,fn){
   let evidence=null,reason=null;
   try{
     await page.addInitScript(()=>{let a=0x12345678;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};window.requestAnimationFrame=()=>0;});
-    await page.goto(pathToFileURL(path.resolve(html)).href);
+    await page.goto(pathToFileURL(path.resolve(html)).href+'?scene=factory');
     await page.waitForFunction(()=>globalThis.XO&&XO.N>0,undefined,{timeout:30000});
     evidence=await fn(page);
   }catch(e){reason=String(e.stack||e);}
