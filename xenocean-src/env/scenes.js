@@ -810,7 +810,9 @@ function load(id, opts = {}) {
         const x = Math.round(d.x + Math.cos(a) * r), y = Math.round(d.y + Math.sin(a) * r * .7);
         if (!inb(x, y)) continue;
         if (d.region != null && envRegion[ix(x, y)] !== d.region) continue;
+        const before=crActors.length;
         ok = PlayerAPI.critter(x, y, d.id);
+        if(ok&&crActors.length>before)crActors[crActors.length-1].arrival=null;
       }
       placedActors.push({id: d.id, ok});
     }
