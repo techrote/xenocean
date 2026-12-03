@@ -960,7 +960,8 @@ setup = function () {
     const s = readStoreS();
     for (const raw of Object.values(plain(s.user) ? s.user : {})) importScene(raw, {save: false});
     const q = parseURL();
-    if (q && q.id !== 'factory') { const r = load(q.id, {seed: q.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
+    // An explicit URL (including ?scene=factory) takes precedence over the new default.
+    if (q?.id !== 'factory') { const r = load(q?.id || 'trappist1e-terminator', {seed: q?.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
   }
   return prevSetup();
 };
