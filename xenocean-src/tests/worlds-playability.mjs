@@ -20,9 +20,13 @@ try{
  },mode);
  await page.goto(pathToFileURL(application).href);
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
+ const defaults=await page.evaluate(()=>({scene:XO.ENV.scene?.id,brush:XO.P.brush,nullField:Player.nullField,equipped:Player.equipped,ripples:XO.P.waterRipples}));
+ assert.deepEqual(defaults,{scene:'trappist1e-terminator',brush:6,nullField:true,equipped:null,ripples:0});evidence.cases.push({name:'new default scene and direct tool',...defaults});
+ await page.goto(pathToFileURL(application).href+'?scene=factory');
+ await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});
  const initial=await page.evaluate(()=>({modules:Object.keys(XO.ENV.modules),scenes:XO.ENV.modules.scenes.list().map(s=>s.id),scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden}));
- assert.equal(initial.scene,null);assert.equal(initial.scenes.length,8);
+ assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden"].sort());
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
  // Exercise actual registered spectacle definitions through a witness API.
@@ -54,7 +58,7 @@ try{
  const before=await page.evaluate(()=>XO.ENV.hashWorld());
  await page.locator('#presetSel').selectOption('builtin:moonlit-sanctuary');
  await page.locator('#presetLoad').click();assert.equal(await page.evaluate(()=>XO.ENV.hashWorld()),before);
- await page.locator('[data-menu="scenes"]').click();await page.locator('#xo-scene-select').selectOption('enceladus-vents');await page.locator('#xo-scene-seed').fill('12345');
+ await page.locator('[data-menu="scenes"]').click();await page.locator('#xo-scene-advanced summary').click();await page.locator('#xo-scene-select').selectOption('enceladus-vents');await page.locator('#xo-scene-seed').fill('12345');
  await page.locator('#xo-scene-locks').selectOption('override');await page.locator('#xo-scene-controls').getByRole('button',{name:'Load',exact:true}).click();
  const wet=await page.evaluate(()=>{
   const E=XO.ENV;XO.setParam('waterFX',1);XO.setParam('waterQuality',1);XO.setParam('pbrOn',0);
@@ -80,6 +84,25 @@ try{
  evidence.cases.push({name:'authored scene rebuild, not legacy exit',...rebuilt});
  const legacy=await page.evaluate(()=>{XO.ENV.legacySetup();XO.render();return{scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden,devices:XO.ENV.modules.devices.list().length,fields:XO.ENV.modules.fields.active,disco:XO.ENV.features.disco,reduced:XO.ENV.features.reducedFlash,grid:[XO.W,XO.H]};});
  assert.equal(legacy.scene,null);assert.equal(legacy.disco,false);assert.equal(legacy.reduced,true);assert.equal(legacy.devices,0);assert.equal(legacy.fields,false);assert.equal(legacy.waterVisible,mode==='webgl');evidence.cases.push({name:'return to legacy',...legacy});
+ // Actual user interaction: open the gallery from Play without changing the world,
+ // decode all fourteen inline captures, and load the selected default seed with one click.
+ await page.keyboard.press('l');
+ const galleryHash=await page.evaluate(()=>XO.ENV.hashWorld());
+ await page.locator('#xu-scenes').click();
+ await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===14&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
+ assert.equal(await page.evaluate(()=>XO.ENV.hashWorld()),galleryHash);
+ await page.screenshot({path:path.join(out,engine+'-'+mode+'-catalogue.png')});
+ await page.getByRole('button',{name:'Load Spectral Reef',exact:true}).click();
+ const arrival=await page.evaluate(()=>{
+  const E=XO.ENV,A=E.modules.aquatic,before=A.positions();
+  const id=E.scene?.id,seed=E.seed;
+  Player.muse=false;Player.autoRate=0;XO.paused=false;
+  for(let i=0;i<90;i++)XO.step();XO.paused=true;XO.render();
+  const after=A.positions(),d=before.map((a,i)=>a.entryDir&&after[i]?(after[i].x-a.x)*a.entryDir:null).filter(v=>v!==null).sort((a,b)=>a-b);
+  return {id,seed,expectedSeed:E.modules.scenes.get(id)?.seed,entries:d.length,median:d[Math.floor(d.length/2)],before:before.length,after:after.length,invalid:A.stats().invalid,menu:document.querySelector('#xu-scenes').getAttribute('aria-expanded')};
+ });
+ assert.equal(arrival.id,'aquatic-spectral-reef');assert.equal(arrival.seed,arrival.expectedSeed);assert.equal(arrival.menu,'false');assert.ok(arrival.entries>0&&arrival.median>0);assert.equal(arrival.before,arrival.after);assert.equal(arrival.invalid,0);
+ evidence.cases.push({name:'one-click gallery and lateral aquatic arrival',...arrival});
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}

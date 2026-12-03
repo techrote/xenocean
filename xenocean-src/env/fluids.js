@@ -998,7 +998,12 @@ function buildCard(host) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.c) { if (ENV.scene && !confirm('Build fluid test vessel ' + b.dataset.c + ' in the current canvas? (overwrites that area)')) return; testCase(b.dataset.c); }
     else if (b.dataset.a === 'overturn') overturn(null);
-    else if (b.dataset.a === 'brush') { brushOn = !brushOn; b.classList.toggle('active', brushOn); }
+    else if (b.dataset.a === 'brush') {
+      if(brushOn){envPointerDisarm();return;}
+      if(!D.some(Boolean)){manualNotice('Heat brush unavailable — no fluid domain.');return;}
+      envPointerArm({label:'Heat brush (Shift cools)',drag:true,clear:()=>{brushOn=false;b.classList.remove('active');},apply:(x,y,e)=>{const amount=perturb(x,y,8,e.shiftKey?-.03:.03);return amount?'Thermal perturbation applied.':'No eligible fluid domain here.';}});
+      brushOn=true;b.classList.add('active');
+    }
     else if (b.dataset.a === 'release') release('all');
   });
   card.addEventListener('change', e => {
@@ -1013,14 +1018,6 @@ ENV.on('postStep', () => {
   if (!readout || ENV.tick % 30) return; const d = D.find(x => x);
   readout.textContent = d ? `${d.id}: ${d.last?.regime}\nmass ${d.last?.total} Δ ${d.last?.errPct}% · fluid ${G.ms.toFixed(2)} ms/tick` : 'no fluid domain adopted';
 });
-// heat brush: shift-click cools. Only active while toggled on; consumes the pointer event so the paint tool is untouched.
-const brush = e => {
-  if (!brushOn || !(e.buttons & 1) || D.length < 2) return;
-  const r = cvs.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  perturb(x, y, 8, e.shiftKey ? -.03 : .03); e.stopImmediatePropagation(); e.preventDefault();
-};
-cvs.addEventListener('pointerdown', brush, true); cvs.addEventListener('pointermove', brush, true);
-
 // ---------- eras: TOI-M2 kind ----------
 ENV.modules.eras?.defineKind?.('toi-overturn', {
   label: 'Convective overturn (TOI-M2)', fraction: [.15, .25],

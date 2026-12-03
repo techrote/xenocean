@@ -103,13 +103,13 @@
       <div class="grid-cards">
         <div class="card"><div class="card-h">Matter injector</div>
           <div class="toolgrid" id="tools">
-            <button class="btn tool active" data-m="seed">◉ Gene nodule</button>
+            <button class="btn tool" data-m="seed">◉ Gene nodule</button>
             <button class="btn tool" data-m="water">💧 Coolant</button>
             <button class="btn tool" data-m="soil">▦ Bio-soil</button>
             <button class="btn tool" data-m="sand">⋰ Silica sand</button>
             <button class="btn tool" data-m="sun">☄ Photon beam</button>
             <button class="btn tool" data-m="wind">≋ Wind field</button>
-            <button class="btn tool" data-m="eraser">⌫ Null field</button>
+            <button class="btn tool active" data-m="eraser">⌫ Null field</button>
           </div>
         </div>
         <div class="card"><div class="card-h">Brush</div><div id="brushHost"></div></div>
@@ -942,7 +942,7 @@ const PARAMS=[
   prm('Wind','windRise','Lift swirl',.28,-10,10,.01,'Lift that depends on position across the gust.'),
   prm('Wind','windVMax','Wind speed cap',4.4,0,500,.01,'Maximum speed a gust can impart.'),
   prm('Wind','windMinDrag','Min drag step',.025,0,50,.001,'Smallest mouse movement that counts as a drag.'),
-  prm('Brush','brush','Brush radius (cells)',2,1,500,1,'Size of the paint and eraser brush.'),
+  prm('Brush','brush','Brush radius (cells)',6,1,500,1,'Size of the paint and eraser brush.'),
   prm('Matter','soilFraction','Soil share of seafloor',.84,0,1,.001,'Fraction of the top eighth of the seafloor that is soil instead of sand; deeper rows are all soil.'),
   prm('Matter','seafloorDepth','Seafloor depth (rows)',16,1,2048,1,'Starting seafloor depth. Default 16 rows (one quarter of the original 64). Applies on reboot.'),
   prm('Matter','bankHeight','Bank wave amplitude',4,0,512,.5,'Height of the wavy soil lip above the seafloor.'),
@@ -1024,7 +1024,7 @@ const PARAMS=[
   prm('Water overlay','waterHighlightStrength','Water highlights',1.42,0,5,.02,'Strength of water reflections and highlights.'),
   prm('Water overlay','waterEdgeStrength','Water edge response',1.18,0,5,.02,'Strength of highlights at the viewport shore.'),
   prm('Water overlay','waterRefractionStrength','Water refraction',1.05,0,4,.02,'Strength of scene refraction under WaterField waves.'),
-  prm('Water overlay','waterRipples','Interactive ripples',1,0,1,1,'Clicks and drags create WaterField ripples.'),
+  prm('Water overlay','waterRipples','Interactive ripples',0,0,1,1,'Optional WaterField ripples from pointer gestures (off by default).'),
 
   prm('xhaos (LUT only)','xhaosOn','Enable xhaos',0,0,1,1,'Bit-corrupts only the working plasma LUT.'),
   prm('xhaos (LUT only)','xhaosRatio','Bytes per flipped bit',8,1,4096,1,'One LUT bit is flipped for each N-byte window.'),
@@ -1098,6 +1098,8 @@ let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,env
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
+let envSceneArt=null; /*ENV-HOOK(scene-art): render-only IDs*/
+let envAquaticMask=null; /*ENV-HOOK(aquatic): opt-in exact cell region IDs, 0 = excluded*/
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
 let pbrGL=null,pbrState=null,pbrFailed=false,pbrLost=false,pbrNotified=false;
@@ -1140,7 +1142,7 @@ out vec4 outColor;
 
 // Existing id order: roughness, metalness, emission, dielectric specular tint
 // (tint interpolates from white to the material's own hue).
-const vec4 mat[21]=vec4[21](
+const vec4 mat[23]=vec4[23](
   vec4(.99,.00,.00,.00), // EMPTY
   vec4(.96,.00,.00,.14), // SOIL
   vec4(.76,.02,.00,.24), // SAND
@@ -1161,7 +1163,9 @@ const vec4 mat[21]=vec4[21](
   vec4(.59,.02,.44,.22), // CORAL
   vec4(.48,.00,.00,.17), // TENDRIL
   vec4(.35,.00,.00,.14), // LILY
-  vec4(.52,.04,.00,.22)  // THORN
+  vec4(.52,.04,.00,.22), // THORN
+  vec4(.68,.00,.00,.20), // scene sprite
+  vec4(.56,.20,.00,.12)  // scene machinery
 );
 
 float heightAt(ivec2 p,ivec2 last){
@@ -1181,7 +1185,7 @@ void main(){
   vec4 pixel=texelFetch(uColor,p,0);
   vec3 src=pixel.rgb;
   int id=int(texelFetch(uId,p,0).r);
-  if(pixel.a==0.0 || id==0 || id>20){outColor=vec4(src,1);return;}
+  if(pixel.a==0.0 || id==0 || id>22){outColor=vec4(src,1);return;}
 
   vec4 m=mat[id];
   vec3 base=linearRGB(src);
@@ -1277,24 +1281,32 @@ function pbrDraw(){
     // Alias ImageData storage, without copying pixels or invoking DOM-source conversion.
     if(!s.bytes)s.bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
     // putImageData has already run, so the spare alpha byte can carry a per-pixel shading weight:
-    // critter sprite pixels are left unshaded (fading ones blend back in). render() resets alpha to 255.
-    if(P.crOn)for(const c of crActors){
-      const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
+    // Legacy tank critter pixels remain unshaded (fading ones blend back in); Worlds use projected art IDs.
+    if(!envSceneArt&&P.crOn)for(const c of crActors){
+      const fade=c.fade?clamp(c.fade/crFadeSec,0,1):1,arrival=c.arrival==='local'?clamp(c.age/c.arrivalDuration,0,1):1;
+      const weight=Math.round(255*(1-fade*arrival));
       for(const p of c.s.pixels){
         const i=crVisualIndex(c,p);
-        if(i<0||(c.terrainClip&&(crCellFlags[world[i]]&2)))continue;
+        if(i<0||((c.terrainClip||c.arrival==='edge'&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2)))continue;
         const a=4*i+3;
         s.bytes[a]=Math.round(s.bytes[a]*weight/255);
       }
     }
-    if(P.crOn)for(const p of crEffects){
+    if(!envSceneArt&&P.crOn)for(const p of crEffects){
       const x=Math.round(p.x),y=Math.round(p.y);
       if(inb(x,y))s.bytes[4*ix(x,y)+3]=0;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,s.bytes);
     gl.activeTexture(gl.TEXTURE1);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,world);
+    // Scene art is a render-only material projection, not cellular matter.
+    let ids=world;
+    if(envSceneArt){
+      if(!s.artIds||s.artIds.length!==N)s.artIds=new Uint8Array(N);
+      ids=s.artIds;ids.set(world);
+      for(let i=0;i<N;i++)if(envSceneArt[i])ids[i]=envSceneArt[i];
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,ids);
     gl.activeTexture(gl.TEXTURE2);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,burnTimer);
 
@@ -1340,10 +1352,11 @@ let waterClock=0,waterLast=0,waterPointerTime=-Infinity,waterPointerX=0,waterPoi
 const waterFS=`#version 300 es
 precision highp float;
 const int MAX_RIPPLES=12;
-uniform sampler2D uField,uScene;
+uniform sampler2D uField,uScene,uRegionMask;
+uniform int uRegional;
 uniform vec2 uBuffer,uView,uLogicalSize;
 uniform vec4 uTank;
-uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength;
+uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength,uFilterMix;
 uniform float uNormalStrength,uDetailStrength,uHighlightStrength,uEdgeStrength,uRefractionStrength;
 uniform int uQuality,uRippleCount,uLegacy;
 uniform vec2 uRipplePos[MAX_RIPPLES];
@@ -1373,10 +1386,17 @@ vec3 sceneAt(vec2 screenUV){
   if(any(lessThan(local,vec2(0.0)))||any(greaterThan(local,vec2(1.0))))return vec3(0.0);
   return texture(uScene,vec2(local.x,1.0-local.y)).rgb;
 }
+float regionAtUV(vec2 uv){
+  vec2 local=(vec2(uv.x,1.0-uv.y)*uView-uTank.xy)/max(uTank.zw,vec2(1.0));
+  if(any(lessThan(local,vec2(0.0)))||any(greaterThanEqual(local,vec2(1.0))))return 0.0;
+  return floor(texture(uRegionMask,local).r*255.0+.5);
+}
 void main(){
   vec2 vUV=gl_FragCoord.xy/uBuffer;
   vec4 fld=texture(uField,vUV);
-  float mask=fld.r;if(mask<.015){outColor=vec4(0);return;}
+  float region=0.0,mask=fld.r;
+  if(uRegional!=0){region=regionAtUV(vUV);mask=region>0.0?1.0:0.0;fld.g=1.0;}
+  if(mask<.015){outColor=vec4(0);return;}
   vec2 p=vec2(vUV.x*uLogicalSize.x,(1.0-vUV.y)*uLogicalSize.y);
   if(uLegacy!=0){
     float e=.65;
@@ -1385,8 +1405,9 @@ void main(){
     float diff=.42+.58*max(dot(n,L),0.0),fres=pow(1.0-max(n.z,0.0),2.0),spec=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.0),42.0);
     float c=legacyRidge(p.x*.14+p.y*.095+uTime*1.55)+legacyRidge(p.x*.065-p.y*.18-uTime*1.07),depth=.50+.50*sin(p.x*.025+p.y*.033);
     vec3 col=uLegacyColor*(.07+.16*diff+.08*depth)+vec3(.28,.75,1.0)*c*.09*uStrength+vec3(1.0)*spec*.34*uStrength+uLegacyColor*fres*.16;
-    float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres);
+    float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres)*uFilterMix;
     // Relay Moth blends the legacy pass additively over its scene framebuffer.
+    if(uRegional!=0){a*=.45;outColor=vec4(clamp(col,0.0,1.0)*a,a);return;}
     outColor=vec4(clamp(sceneAt(vUV)+col*a,0.0,1.0),1.0);return;
   }
   float h,crest,rfoam;vec2 grad;spectrum(p,h,grad,crest,rfoam);
@@ -1397,12 +1418,14 @@ void main(){
   float slope=clamp(length(grad)*3.0,0.0,1.0),micro=pow(clamp(slope*.76+crest*.16,0.0,1.0),2.2);
   float foam=clamp((shore*(.30+.24*micro)+rfoam)*uFoamStrength,0.0,1.15);
   vec2 refractUV=vUV+vec2(grad.x,-grad.y)*(0.0014+0.0011*uStrength)*uRefractionStrength;
+  if(uRegional!=0 && regionAtUV(refractUV)!=region)refractUV=vUV;
   vec3 under=sceneAt(clamp(refractUV,vec2(0),vec2(1)));
   vec3 water=uBaseColor*(.34+.42*diff);
   vec3 col=mix(under,under*(.74+.16*diff)+water,.40+.12*uStrength);
   col+=uHighlightColor*(spec*.72*uHighlightStrength+fres*.18*uHighlightStrength+micro*.055*uDetailStrength);
   col+=uFoamColor*foam*.62+uHighlightColor*edgeGlow*.075;
-  float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72);
+  float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72)*uFilterMix;
+  if(uRegional!=0)a*=.36; // Preserve the local substrate/organism contrast.
   // The separate browser canvas needs premultiplied pixels to match the
   // original SRC_ALPHA / ONE_MINUS_SRC_ALPHA blend over the tank.
   outColor=vec4(clamp(col,vec3(0),vec3(1))*a,a);
@@ -1417,7 +1440,7 @@ waterCanvas.addEventListener('webglcontextrestored',()=>{
 waterReduced.addEventListener?.('change',()=>{waterRipples.length=0;waterLast=0;});
 
 function waterInit(gl){
-  const program=gl.createProgram();let scene=null,field=null;
+  const program=gl.createProgram();let scene=null,field=null,regionMask=null;
   if(!program)throw Error('Water program creation failed');
   try{
     for(const [kind,source] of [[gl.VERTEX_SHADER,pbrVS],[gl.FRAGMENT_SHADER,waterFS]]){
@@ -1431,9 +1454,9 @@ function waterInit(gl){
     }
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    field=gl.createTexture();scene=gl.createTexture();
-    if(!field||!scene)throw Error('Water texture creation failed');
-    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST]]){
+    field=gl.createTexture();scene=gl.createTexture();regionMask=gl.createTexture();
+    if(!field||!scene||!regionMask)throw Error('Water texture creation failed');
+    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST],[gl.TEXTURE2,regionMask,gl.NEAREST]]){
       gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
@@ -1443,8 +1466,12 @@ function waterInit(gl){
     gl.useProgram(program);
     gl.uniform1i(gl.getUniformLocation(program,'uField'),0);
     gl.uniform1i(gl.getUniformLocation(program,'uScene'),1);
+    gl.uniform1i(gl.getUniformLocation(program,'uRegionMask'),2);
+    // Initialise the third sampler even when the legacy path is selected.
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,regionMask);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(1));
     const u={};
-    for(const name of ['uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
+    for(const name of ['uFilterMix','uRegional','uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
       'uWaveSpeed','uFoamStrength','uRippleStrength','uNormalStrength','uDetailStrength',
       'uHighlightStrength','uEdgeStrength','uRefractionStrength','uQuality','uLegacy',
       'uRippleCount','uRipplePos[0]','uRippleAge[0]','uRippleRadius[0]','uRippleAmp[0]',
@@ -1452,12 +1479,13 @@ function waterInit(gl){
       u[name]=gl.getUniformLocation(program,name);
     const maxView=gl.getParameter(gl.MAX_VIEWPORT_DIMS),maxBuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
     gl.disable(gl.BLEND);gl.disable(gl.DITHER);
-    return {program,scene,field,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
+    return {program,scene,field,regionMask,regionW:1,regionH:1,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
       maxW:Math.min(maxView[0],maxBuffer),maxH:Math.min(maxView[1],maxBuffer),
       maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE)};
   }catch(e){
     if(scene)gl.deleteTexture(scene);
     if(field)gl.deleteTexture(field);
+    if(regionMask)gl.deleteTexture(regionMask);
     gl.deleteProgram(program);throw e;
   }
 }
@@ -1503,6 +1531,15 @@ function waterDraw(now){
     if(waterCanvas.width!==w||waterCanvas.height!==h){waterCanvas.width=w;waterCanvas.height=h;}
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     waterField(gl,s,quality,viewW,viewH);
+    const regional=!!envAquaticMask&&envAquaticMask.length===N;
+    if(regional){
+      if(W>s.maxTexture||H>s.maxTexture)throw Error('Regional mask exceeds texture limit');
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,s.regionMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      if(s.regionW!==W||s.regionH!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);s.regionW=W;s.regionH=H;}
+      else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+    }
     const source=P.pbrOn&&!pbrCanvas.hidden?pbrCanvas:cvs;
     const changed=s.texW!==source.width||s.texH!==source.height||s.source!==source;
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,s.scene);
@@ -1528,12 +1565,14 @@ function waterDraw(now){
       waterAmp[i]=r.amp;waterFoam[i]=r.foam;
     }
     gl.useProgram(s.program);
+    gl.uniform1i(s.u.uRegional,regional?1:0);
     gl.uniform2f(s.u.uBuffer,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.uniform2f(s.u.uView,viewW,viewH);
     gl.uniform4f(s.u.uTank,rect.left,rect.top,rect.width,rect.height);
     gl.uniform2f(s.u.uLogicalSize,logicalW,logicalH);
     gl.uniform1f(s.u.uTime,waterClock);
     gl.uniform1f(s.u.uStrength,P.waterStrength);
+    gl.uniform1f(s.u.uFilterMix,typeof ENV!=='undefined'&&ENV.scene ? .45 : 1);
     gl.uniform1f(s.u.uWaveScale,P.waterWaveScale);
     gl.uniform1f(s.u.uWaveSpeed,P.waterWaveSpeed);
     gl.uniform1f(s.u.uFoamStrength,P.shoreFoamStrength);
@@ -1566,6 +1605,7 @@ function waterDraw(now){
     waterFailed=true;waterCanvas.hidden=true;waterLast=0;
     if(waterGL&&waterState&&!waterGL.isContextLost()){
       waterGL.deleteTexture(waterState.scene);waterGL.deleteTexture(waterState.field);
+      waterGL.deleteTexture(waterState.regionMask);
       waterGL.deleteProgram(waterState.program);
     }
     waterState=null;
@@ -1577,7 +1617,7 @@ function waterDraw(now){
 // Observe gestures in capture phase without consuming them: player tools and
 // ordinary painting still receive the original pointer events.
 function waterPointer(e){
-  if(e.target!==cvs||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
+  if(e.target!==cvs||!envWaterAllowed||envPointerTool||envPointerOwner||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
   if(e.type==='pointerdown'&&(e.button!==0||!e.isPrimary))return;
   if(e.type==='pointermove'&&!(e.buttons&1))return;
   const now=performance.now();
@@ -1594,7 +1634,7 @@ function waterPointer(e){
 document.addEventListener('pointerdown',waterPointer,{capture:true,passive:true});
 document.addEventListener('pointermove',waterPointer,{capture:true,passive:true});
 
-let selected='seed',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
+let selected='eraser',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
 let simulationAccumulator=0,lastLoopAt=0,lastRenderAt=0;
 let noiseHz=1,noisePhase=0,nextNoiseAt=0;
 const EPS=.075;
@@ -2594,6 +2634,7 @@ function crMakeActor(s,x,y,heading,facing,outbreak=false){
     reverseTicks:0,faceLock:0,speed:0,wander:heading,bend:0,bendGoal:0,
     bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,
     terrainClip:false,fade:0,dead:false,next:-1,prey:null,rolled:false,
+    arrival:"local",arrivalDuration:.9,arrivalSide:0,
     motionPhase:Math.random()*crTau,huntPhase:'',huntTime:0,huntCooldown:0,
     huntTarget:null,trailWait:0,biteFlash:0};
 }
@@ -2756,7 +2797,11 @@ function crSpawn(){
   }
   const heading=leftEdge?0:Math.PI;
   if(envEco&&!envEco.birth(s,x,y,leftEdge?1:-1))return; /*ENV-HOOK(ecology)*/
-  crActors.push(crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter));
+  const entrant=crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter);
+  // Physics stays at the legal, fully in-bounds admission footprint. Only the
+  // projected sprite crosses the screen boundary during its short ingress.
+  if(!radial){entrant.arrival="edge";entrant.arrivalSide=leftEdge?1:-1;entrant.arrivalDuration=1.25;entrant.arrivalDistance=leftEdge?Math.floor(x)+s.right+2:W-Math.floor(x)+s.ox+1;}
+  crActors.push(entrant);
   if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}
 }
 
@@ -3440,7 +3485,15 @@ function crVisualIndex(c,p){
     const wing=p.y-s.oy;
     y-=Math.sign(wing)*Math.round(Math.abs(wing)/Math.max(1,s.oy)*c.poseFlap);
   }
-  return inb(x,y)?ix(x,y):-1;
+  const entering=c.arrival==="edge"&&c.age<c.arrivalDuration;
+  if(entering){
+    const t=clamp(c.age/c.arrivalDuration,0,1);
+    x-=c.arrivalSide*Math.ceil((c.arrivalDistance??s.w+2)*(1-t)*(1-t));
+  }
+  if(!inb(x,y))return -1;
+  const i=ix(x,y);
+  if(entering&&envEco&&!envEco.writeAllowed(i,envRegion[ix(Math.floor(c.x),Math.floor(c.y))]))return -1;
+  return i;
 }
 
 function crDraw(){
@@ -3448,14 +3501,16 @@ function crDraw(){
   let live=0;
   for(const c of crActors){
     const s=c.s;crPreparePose(c);
-    const a=c.fade?clamp(c.fade/crFadeSec,0,1):1;
+    const arrival=c.arrival==="local"?clamp(c.age/c.arrivalDuration,0,1):1;
+    const a=(c.fade?clamp(c.fade/crFadeSec,0,1):1)*arrival;
     const flash=clamp(c.biteFlash/.18,0,1)*.7;
     if(!c.fade)live++;
     for(const p of s.pixels){
       const i=crVisualIndex(c,p);if(i<0)continue;
       // Only needed if external terrain encased an actor and there
       // wasn't a free local pose. Ordinary drawing has no world probe.
-      if(c.terrainClip&&(crCellFlags[world[i]]&2))continue;
+      if((c.terrainClip||envSceneArt||c.arrival==="edge"&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2))continue;
+      if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i,rgb=p.col;
       for(let j=0;j<3;j++){
         const ink=rgb[j]+(CR_BITE_FLASH[j]-rgb[j])*flash;
@@ -3467,7 +3522,8 @@ function crDraw(){
   for(const p of crEffects){
     const x=Math.round(p.x),y=Math.round(p.y);
     if(!inb(x,y))continue;
-    const k=4*ix(x,y),a=Math.min(1,p.life/.18);
+    const i=ix(x,y),k=4*i,a=Math.min(1,p.life/.18);
+    if(envSceneArt){if(crCellFlags[world[i]]&2)continue;envSceneArt[i]=21;}
     for(let j=0;j<3;j++)data[k+j]+=(p.col[j]-data[k+j])*a;
   }
   return live;
@@ -3878,26 +3934,31 @@ function step(){
 }
 
 // ---------- tools ----------
-function paint(gx,gy){
-  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return;
+function paint(gx,gy,tool=selected){
+  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return 0;
+  const anchor=envRegion[ix(x,y)];let changed=0;
   const b=Math.max(1,Math.round(P.brush)),b2=b*b;
   for(let dy=-b;dy<=b;dy++)for(let dx=-b;dx<=b;dx++){
     if(dx*dx+dy*dy>b2)continue;
     const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;
     const i=ix(xx,yy);
-    if(envProt[i]||(envPaintFilter&&!envPaintFilter(i,selected)))continue; /*ENV-HOOK(core)*/
-    if(selected==='eraser'){envSub[i]=0;world[i]=EMPTY;age[i]=wet[i]=sun[i]=gene[i]=0;vx[i]=vy[i]=0;}
-    else if(selected==='sun'){sun[i]=Math.min(65535,sun[i]+P.sunPaint);if(world[i]===SEED)wet[i]=Math.max(wet[i],22);}
+    if(envProt[i]||(envEco&&!envEco.writeAllowed(i,anchor))||(envPaintFilter&&!envPaintFilter(i,tool)))continue; /*ENV-HOOK(core)*/
+    const before=world[i],beforeSun=sun[i],beforeWet=wet[i];
+    if(tool==='eraser'){envSub[i]=0;world[i]=EMPTY;age[i]=wet[i]=sun[i]=gene[i]=0;vx[i]=vy[i]=0;}
+    else if(tool==='sun'){sun[i]=Math.min(65535,sun[i]+P.sunPaint);if(world[i]===SEED)wet[i]=Math.max(wet[i],22);}
     else{
-      const type={soil:SOIL,sand:SAND,water:WATER,seed:SEED}[selected];
+      const type={soil:SOIL,sand:SAND,water:WATER,seed:SEED}[tool];
       if(type===SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;gene[i]=activeGene;wet[i]=Math.max(wet[i],4);age[i]=vx[i]=vy[i]=0;}
       else if(type!==SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;age[i]=0;gene[i]=vx[i]=vy[i]=0;}
     }
+    if(world[i]!==before||sun[i]!==beforeSun||wet[i]!==beforeWet)changed++;
   }
+  return changed;
 }
-function paintLine(x0,y0,x1,y1){
+function paintLine(x0,y0,x1,y1,tool=selected){
   const d=Math.hypot(x1-x0,y1-y0),steps=Math.max(1,Math.ceil(d/Math.max(1,P.brush*.5)));
-  for(let s=0;s<=steps;s++){const t=s/steps;paint(x0+(x1-x0)*t,y0+(y1-y0)*t);}
+  let changed=0;for(let s=0;s<=steps;s++){const t=s/steps;changed+=paint(x0+(x1-x0)*t,y0+(y1-y0)*t,tool);}
+  return changed;
 }
 function blow(gx,gy,dx,dy,clicked=false){
   const x=Math.floor(gx),y=Math.floor(gy);
@@ -3978,7 +4039,10 @@ function render(){
     if(t===BLOOM||t===GLOW||t===POD)emitters++;
     const k=i*4;data[k]=r;data[k+1]=g;data[k+2]=b;data[k+3]=255;
   }
-  const liveCritters=crDraw();
+  // Legacy tank keeps original ordering; scene actors follow substance tint.
+  if(ENV.scene){if(!envSceneArt||envSceneArt.length!==N)envSceneArt=new Uint8Array(N);else envSceneArt.fill(0);}
+  else envSceneArt=null;
+  const liveCritters=envSceneArt?(P.crOn?crActors.reduce((n,c)=>n+Number(!c.fade),0):0):crDraw();
   if(envRenderHook)envRenderHook(data,crCensus); /*ENV-HOOK(core)*/
   ctx.putImageData(img,0,0);
   if(P.pbrOn)pbrDraw();
@@ -4465,6 +4529,8 @@ const drop=$('#drop'),menuBtns=$$('.menu-btn');
 let openMenu=null;
 function openDrop(name){
   openMenu=name;drop.classList.add('open');
+  document.body.classList.toggle('xo-scenes-open',name==='scenes');
+  document.getElementById('xu-scenes')?.setAttribute('aria-expanded',String(name==='scenes'));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===name));
   menuBtns.forEach(b=>{
     const on=b.dataset.menu===name;
@@ -4473,6 +4539,7 @@ function openDrop(name){
 }
 function closeDrop(){
   openMenu=null;drop.classList.remove('open');
+  document.body.classList.remove('xo-scenes-open');document.getElementById('xu-scenes')?.setAttribute('aria-expanded','false');
   menuBtns.forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
 }
 menuBtns.forEach(b=>{
@@ -4481,10 +4548,10 @@ menuBtns.forEach(b=>{
   b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);});
 });
-document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn'))closeDrop();});
+document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn,#xu-scenes'))closeDrop();});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&openMenu){
-    const b=menuBtns.find(b=>b.dataset.menu===openMenu);
+    const b=openMenu==='scenes'&&!document.body.classList.contains('lab-open')?document.getElementById('xu-scenes'):menuBtns.find(b=>b.dataset.menu===openMenu);
     closeDrop();b?.focus();
   }else if(e.key===' '&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
     // Space is a global pause shortcut, but never hijack it from a focused control.
@@ -4501,7 +4568,7 @@ if(window.ResizeObserver)new ResizeObserver(stageResized).observe($('#stage'));
 
 // ---------- tools, genes, lab ----------
 const TOOL_MSG={seed:()=>genome[activeGene].name+' genome armed.',water:()=>'Coolant is seeking a low point.',soil:()=>'Bio-soil is a living foundation.',sand:()=>'Silica has been introduced.',sun:()=>'Photon beam deployed.',wind:()=>'Wind field armed: drag a vector for a vortex, or click for an updraft launch.',eraser:()=>'Null field engaged.'};
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selected=b.dataset.m;$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;envPointerDisarm();selected=b.dataset.m;closeDrop();$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
 $('#genes').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;activeGene=+b.dataset.g;$$('.gene').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(genome[activeGene].name+' genome selected; deploy nodules.');});
 $$('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===selected)));
 $$('.gene').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===activeGene)));
@@ -4559,27 +4626,60 @@ $('#resetAll').onclick=()=>{const n=applyValues(DEF);toast('Reset applied ('+n+'
 $('#tipsToggle').addEventListener('change',e=>document.body.classList.toggle('tips',e.target.checked));
 
 // ---------- pointer ----------
-let down=false,lastGX=0,lastGY=0,windDragged=false;
+// Specialist tools claim an entire gesture before PlayerUI or the matter brush.
+// A one-shot tool clears its armed UI immediately but retains ownership until release.
+let envPointerTool=null,envPointerOwner=null;
+let manualStatusTimer=0;
+function manualNotice(text){
+  let n=document.getElementById('xo-action-status');
+  if(!n){n=document.createElement('output');n.id='xo-action-status';n.setAttribute('role','status');n.style.cssText='position:fixed;top:42px;left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;max-width:85vw;padding:5px 10px;background:#07181de8;color:#d8ece8;border:1px solid #587a80;font:12px monospace';document.body.append(n);}
+  n.textContent=text;n.hidden=false;clearTimeout(manualStatusTimer);manualStatusTimer=setTimeout(()=>{n.hidden=true;},3500);
+}
+function envPointerDisarm(){const tool=envPointerTool;envPointerTool=null;tool?.clear?.();}
+function envPointerArm(tool){envPointerDisarm();envPointerTool=tool;closeDrop();manualNotice(tool.label+' — click the world; Esc cancels.');}
+function envPointerRelease(){const owner=envPointerOwner;envPointerOwner=null;if(owner&&cvs.hasPointerCapture(owner.id))cvs.releasePointerCapture(owner.id);}
+function resetPointerTools(){envPointerDisarm();envPointerRelease();down=false;globalThis.PlayerUI?.cancelGesture?.();}
+function routeEnvPointer(e){
+  if(e.type==='pointerdown'){
+    if(!envPointerTool||envPointerOwner||e.button!==0||!e.isPrimary)return;
+    const tool=envPointerTool;envPointerOwner={id:e.pointerId,tool};
+    cvs.setPointerCapture(e.pointerId);if(!tool.drag)envPointerDisarm();
+  }else if(!envPointerOwner||envPointerOwner.id!==e.pointerId)return;
+  const {tool}=envPointerOwner;e.preventDefault();e.stopImmediatePropagation();
+  if(e.type==='pointerup'||e.type==='pointercancel'){envPointerRelease();return;}
+  if(e.type==='pointermove'&&!tool.drag)return;
+  const [x,y]=toGrid(e);if(!inb(Math.floor(x),Math.floor(y)))return;
+  if(typeof ENV!=='undefined'&&ENV.recoveryRequired){manualNotice('Rebuild this scene before editing.');return;}
+  try{const msg=tool.apply(x,y,e);if(msg)manualNotice(msg);}catch(err){console.warn('World tool:',err);manualNotice('Tool failed: '+err.message);}
+}
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])cvs.addEventListener(t,routeEnvPointer,{capture:true,passive:false});
+cvs.addEventListener('lostpointercapture',e=>{if(envPointerOwner?.id===e.pointerId)envPointerOwner=null;down=false;});
+window.addEventListener('blur',resetPointerTools);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){envPointerDisarm();envPointerRelease();down=false;}});
+let down=false,lastGX=0,lastGY=0,windDragged=false,brushChanges=0,brushStartX=0,brushStartY=0,brushTool='eraser';
+function brushGestureActive(){return down;}
 function toGrid(e){const r=cvs.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
 cvs.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;
-  down=true;windDragged=false;cvs.setPointerCapture(e.pointerId);
-  const [gx,gy]=toGrid(e);lastGX=gx;lastGY=gy;
-  if(selected!=='wind')paint(gx,gy);
+  if(e.button!==0||!e.isPrimary||down||ENV.recoveryRequired)return;
+  down=true;windDragged=false;brushChanges=0;brushTool=document.body.classList.contains('xu-playing')&&Player.nullField?'eraser':selected;cvs.setPointerCapture(e.pointerId);
+  const [gx,gy]=toGrid(e);lastGX=brushStartX=gx;lastGY=brushStartY=gy;
+  if(brushTool!=='wind')brushChanges+=paint(gx,gy,brushTool);
 });
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;
   const [gx,gy]=toGrid(e);
-  if(selected==='wind'){
+  if(brushTool==='wind'){
     const dx=gx-lastGX,dy=gy-lastGY;
     if(Math.hypot(dx,dy)>P.windMinDrag){blow(gx,gy,dx,dy);windDragged=true;}
     lastGX=gx;lastGY=gy;
-  }else{paintLine(lastGX,lastGY,gx,gy);lastGX=gx;lastGY=gy;}
+  }else{brushChanges+=paintLine(lastGX,lastGY,gx,gy,brushTool);lastGX=gx;lastGY=gy;}
 });
 cvs.addEventListener('pointerup',e=>{
   if(!down)return;
   const [gx,gy]=toGrid(e);
-  if(selected==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);toast('Updraft pulse launched — drag a vector to steer the vortex.');}
+  if(brushTool==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);}
+  if(brushTool==='wind'){const aq=ENV.modules.aquatic;if(aq?.isActive())manualNotice(aq.gesture('drag',[{x:brushStartX,y:brushStartY}],windDragged?{x:gx-brushStartX,y:gy-brushStartY}:{x:1,y:-.8},.5));else manualNotice('Wind impulse applied to eligible loose material.');}
+  else {const label=brushTool==='eraser'?'Null field':brushTool;manualNotice(brushChanges?label+' — '+brushChanges+' cell updates.':label+' — no eligible cells changed (occupied, protected or region policy).');}
   down=false;
 });
 cvs.addEventListener('pointercancel',()=>{down=false;});
@@ -5275,7 +5375,7 @@ globalThis.PlayerAPI=PlayerAPI;
   const unit=x=>Math.max(0,Math.min(1,x)), elapsed=x=>Number.isFinite(x)?Math.max(0,x):0;
   const api=()=>typeof PlayerAPI==='undefined'?null:PlayerAPI;
   const cell=(x,n)=>Math.min(n-1,Math.max(0,Math.round(x)));
-  let now=0, hand=null, equipped=null, autoRate=1;
+  let now=0, hand=null, equipped=null, autoRate=1, nullField=true;
   const noop=()=>{};
   const hooks={onEvent:noop,onCharge:noop,onEnd:noop,onChange:noop};
   const store='xenoceanTools2', ambient={has:()=>true}; // every event starts as an auto mod
@@ -5286,7 +5386,8 @@ globalThis.PlayerAPI=PlayerAPI;
     const m=saved?.modes?.[id];modes.set(id,validMode(m)?m:ambient.has(id)?'auto':'equip');
     return {id,name,glyph,blurb,trigger,get mode(){return modes.get(id);},set mode(v){setMode(id,v);}};
   });
-  if(modes.get(saved?.equipped)==='equip')equipped=saved.equipped;
+  // Null field is the intentional startup tool; retain ambient modes, not the previous manual selection.
+  if(modes.get(saved?.equipped)==='equip')modes.set(saved.equipped,'auto');
   if(Number.isFinite(saved?.autoRate))autoRate=Math.max(0,Math.min(2,saved.autoRate));
   function changed(){
     try{localStorage.setItem(store,JSON.stringify({modes:Object.fromEntries(modes),equipped,autoRate}));}catch{}
@@ -5297,7 +5398,8 @@ globalThis.PlayerAPI=PlayerAPI;
     modes.set(id,m);clocks.delete(id);if(equipped===id&&m!=='equip')equipped=null;changed();
   }
   function equip(id){
-    if((id!==null&&!defs.has(id))||id===equipped)return;
+    if((id!==null&&!defs.has(id))||(!nullField&&id===equipped))return;
+    nullField=false;
     if(equipped&&equipped!==id&&modes.get(equipped)==='equip'){modes.set(equipped,'auto');clocks.delete(equipped);}
     if(id!==null){modes.set(id,'equip');clocks.delete(id);}equipped=id;changed();
   }
@@ -5309,24 +5411,31 @@ globalThis.PlayerAPI=PlayerAPI;
   }
   function ready(d){return live.length<3&&!live.some(r=>r.ev.id===d.id)&&!(d.trigger==='drag'&&live.some(r=>r.def.trigger==='drag'))&&now-(last.get(d.id)??-Infinity)>=(d.cooldown||0);}
   function fire(type,path,dir,power,autoId=null){
-    const a=api();if(!a||live.length>=3)return;
-    const id=autoId??equipped;
+    const a=api(),manual=autoId===null;if(!a)return false;
+    if(manual&&ENV.recoveryRequired){manualNotice('Rebuild this scene before interacting.');return false;}
+    const id=autoId??equipped,aq=ENV.modules.aquatic;
+    if(manual&&id===null&&aq?.isActive()){const msg=aq.gesture(type,path,dir,power);manualNotice(msg);return true;}
+    const chosen=id===null?null:defs.get(id);
+    if(manual&&chosen&&chosen.trigger!==type&&chosen.trigger!=='any'){manualNotice(chosen.name+' — '+(chosen.trigger==='drag'?'drag across the world.':'click or hold without dragging.'));return false;}
+    if(manual&&chosen&&aq?.isActive()){const msg=aq.manualTool(id,type,path,dir,power);if(msg!==null){manualNotice(msg);return true;}}
+    if(manual&&live.length>=3){const autoRun=live.find(r=>r.ev.muse);if(autoRun)finish(autoRun);}
+    if(live.length>=3){if(manual)manualNotice('Tools busy — wait for a running event to finish.');return false;}
     let total=0,def;
     for(const d of id===null?defs.values():[defs.get(id)]){
-      if(modes.get(d.id)!==(autoId===null?'equip':'auto')||!ready(d))continue;
+      if((manual?(id===null?modes.get(d.id)==='off':modes.get(d.id)!=='equip'):modes.get(d.id)!=='auto')||!ready(d))continue;
       if(id===null&&d.trigger!==type&&d.trigger!=='any')continue;
       const distance=gap(vibe.energy,d.energy)**2+gap(vibe.weird,d.weird)**2;
       const repeat=recent.indexOf(d.id);
       const weight=Math.exp(-8*distance)*(repeat<0?1:[.08,.25,.5][repeat]);
       total+=weight;if(Math.random()*total<weight)def=d;
     }
-    if(!def)return;
+    if(!def){if(manual)manualNotice(chosen?chosen.name+' — active or cooling down.':'No compatible tool ready; choose another tool (T).');return false;}
     const ev={id:def.id,name:def.name,glyph:def.glyph,blurb:def.blurb,trigger:type,duration:def.duration??12,
       ...path[0],path,dir,power,vibe,t:0,s:{},muse:autoId!==null};
     const run={def,ev,api:a};live.push(run);last.set(def.id,now);
     recent.unshift(def.id);recent.length=Math.min(3,recent.length);
     try{def.start?.(ev,a);}catch(e){console.warn('Player start:',ev.id,e);finish(run);return;}
-    notify('onEvent',ev);
+    notify('onEvent',ev);if(manual)manualNotice(def.name+' — started.');return true;
   }
   const charge=h=>unit(Math.max(h.held,(h.time-h.start)/1000)/1.5);
   // Independent exponential clocks, in units of integrated hazard. At default
@@ -5345,10 +5454,12 @@ globalThis.PlayerAPI=PlayerAPI;
       fire(d.trigger==='drag'?'drag':'click',path,dir,.15+.5*vibe.energy,id);
     }
   }
-  const player={vibe,hooks,muse:true,tools,setMode,equip,get equipped(){return equipped;},
+  const player={vibe,hooks,muse:true,tools,setMode,equip,get equipped(){return equipped;},get nullField(){return nullField;},
+    equipNullField(){if(nullField)return;this.cancel();equip(null);nullField=true;notify('onChange');},
     get autoRate(){return autoRate;},set autoRate(v){if(!Number.isFinite(v))return;v=Math.min(2,Math.max(0,v));if(v!==autoRate){autoRate=v;changed();}},
     setVibe(e,w){if(Number.isFinite(e))vibe.energy=unit(e);if(Number.isFinite(w))vibe.weird=unit(w);},
     active:()=>live.map(r=>r.ev),
+    resetScene(){this.cancel();for(const run of live.slice())finish(run);last.clear();clocks.clear();recent.length=0;},
     cancel(){if(hand){const p=hand.path[0];hand=null;notify('onCharge',0,p.x,p.y);}},
     pointer(type,gx,gy,tMs){
       const a=api();if(!a||!Number.isFinite(gx)||!Number.isFinite(gy))return;
@@ -5450,15 +5561,16 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&!rateButton.contains(e.target))pop(false)},true);
     belt.onkeydown=e=>{if(e.key===' ')e.stopPropagation();if(e.key==='Escape'&&!box.hidden){pop(false);rateButton.focus();e.stopPropagation()}};
     let structure='', slots=[],cursorGlyph='';
+    const nullPick={id:'null-field',glyph:'⌫',name:'Null field',blurb:'Erase cells directly · N · brush radius from MATTER.'};
     const vibePick={id:null,glyph:'✦',name:'Vibe-pick',blurb:'Let the vibe choose each gesture.'};
-    function equip(id){if(playing()){Player.equip?.(Player.equipped===id?null:id);sync()}}
+    function equip(id){if(playing()){resetPointerTools();if(id==='null-field'){Player.equipNullField();manualNotice('Null field — brush radius '+P.brush+' cells. Click or drag to erase.');}else{Player.equip?.(Player.equipped===id?null:id);const t=Player.tools.find(t=>t.id===Player.equipped);manualNotice(t?t.name+' — '+(t.trigger==='drag'?'drag on the world':t.trigger==='click'?'click or hold on the world':'click or drag on the world'):'Vibe-pick — click or drag.');}sync();}}
     function toggle(id){const t=Player.tools?.find(t=>t.id===id);if(t&&playing()){Player.setMode?.(id,t.mode==='auto'?'equip':'auto');sync()}}
     function makeSlot(t,index){
-      const key=index<10?String(index):'',group=node('div',{class:'xu-slot'});
+      const key=t.id==='null-field'?'N':index<=10?String(index-1):'',group=node('div',{class:'xu-slot'});
       const pick=button(t.glyph||'◇',{'data-key':key,'aria-label':t.name,title:t.name+' — '+t.blurb+(key?' ['+key+']':'')});
       let held=false;pick.onclick=e=>{if(!held||e.detail===0)equip(t.id);held=false};group.append(pick);
       let auto=null;
-      if(t.id!=null){
+      if(t.id!=null&&t.id!=='null-field'){
         auto=button('A',{class:'xu-auto','aria-label':'Auto mod: '+t.name,title:'Toggle auto mod: '+t.name+' (also right-click or hold the glyph)'});
         auto.onclick=()=>toggle(t.id);group.append(auto);
         let timer,startX,startY;const cancel=()=>clearTimeout(timer);
@@ -5479,18 +5591,19 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     function sync(){
       const tools=Player.tools;belt.hidden=!Array.isArray(tools);
       if(belt.hidden){cursor('');pop(false);return}
-      const entries=[vibePick,...tools], signature=JSON.stringify(entries.map(t=>[t.id,t.name,t.blurb,t.glyph]));
+      const entries=[nullPick,vibePick,...tools], signature=JSON.stringify(entries.map(t=>[t.id,t.name,t.blurb,t.glyph]));
       if(signature!==structure){structure=signature;rail.replaceChildren();slots=entries.map(makeSlot)}
-      let glyph='';entries.forEach((t,i)=>{const active=(Player.equipped??null)===t.id;
+      let glyph='';entries.forEach((t,i)=>{const active=Player.nullField?t.id==='null-field':(Player.equipped??null)===t.id;
         slots[i].pick.setAttribute('aria-pressed',active);slots[i].auto?.setAttribute('aria-pressed',t.mode==='auto');
-        if(active&&i)glyph=t.glyph||'◇';
+        if(active&&t.id&&t.id!=='null-field')glyph=t.glyph||'◇';
       });cursor(glyph);
       const rate=Math.max(0,Math.min(2,Number(Player.autoRate??1)));slider.value=rate;number.value=rate+'×';rateButton.textContent='AUTO ×'+rate+' ▴';
     }
     slider.oninput=()=>{Player.autoRate=slider.valueAsNumber;sync()};
     document.addEventListener('keydown',e=>{
-      if(!playing()||belt.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,select,textarea,[role="textbox"]')||!/^\d$/.test(e.key))return;
-      const i=Number(e.key),tool=Player.tools?.[i-1];if(i&&!tool)return;e.preventDefault();equip(i?tool.id:null);slots[i]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(!playing()||belt.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,select,textarea,[role="textbox"]')||!/^([0-9]|n)$/i.test(e.key))return;
+      if(e.key.toLowerCase()==='n'){e.preventDefault();equip('null-field');slots[0]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});return;}
+      const i=Number(e.key),tool=Player.tools?.[i-1];if(i&&!tool)return;e.preventDefault();equip(i?tool.id:null);slots[i+1]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});
     });
     const previous=hooks.onChange;hooks.onChange=function(...args){try{return previous?.apply(this,args)}finally{sync()}};
     sync();setInterval(sync,1000);
@@ -5501,7 +5614,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     const world=document.querySelector('#world'), stage=world.parentElement, body=document.body;
     document.head.append(node('style',{},css)); body.classList.add('xu','xu-playing');
     const lab=node('button',{id:'xu-lab',type:'button',class:'xu-glass','aria-controls':'bar','aria-expanded':'false',title:'Open or close laboratory tools'},'LAB');
-    lab.onclick=()=>lab.setAttribute('aria-expanded',body.classList.toggle('lab-open'));
+    lab.onclick=()=>{const open=body.classList.toggle('lab-open');lab.setAttribute('aria-expanded',open);lab.textContent=open?'PLAY':'LAB';down=false;envPointerRelease();setEnabled(!open);closeDrop();manualNotice(envPointerTool?envPointerTool.label+' — click the world; Esc cancels.':open?'Lab mode — choose MATTER to paint; ENV tools take priority.':'Player mode — click or drag; press T for tool belt.');};
     lab.onkeydown=e=>{if(e.key===' ') e.stopPropagation()};
     const deck=node('section',{id:'xu-deck',class:'xu-glass','aria-label':'Tank vibe'});
     deck.innerHTML=`<div class="xu-head"><span><b aria-hidden="true">≋</b> VIBE FIELD</span><output aria-hidden="true"></output></div>
@@ -5533,7 +5646,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
       card.style.setProperty('--life',life+'ms'); if(log.childElementCount>=3)log.lastElementChild.remove(); log.prepend(card);
       setTimeout(()=>{if(card.isConnected){card.classList.add('out');setTimeout(()=>card.remove(),320)}},life);
     }
-    const guide=node('div',{id:'xu-guide',class:'xu-glass'},'click, drag or hold on the tank — shape the vibe');
+    const guide=node('div',{id:'xu-guide',class:'xu-glass'},'Null field · click or drag to erase · N restores · T tools');
     try{guide.hidden=localStorage.getItem('xenocean.gesture-seen')==='1'}catch{}
     function dismiss(){if(guide.hidden||guide.classList.contains('read'))return;guide.classList.add('read');setTimeout(()=>guide.hidden=true,650);try{localStorage.setItem('xenocean.gesture-seen','1')}catch{}}
     body.append(lab,deck,log,guide);
@@ -5552,6 +5665,9 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     }
     function input(e){
       if(!enabled)return;
+      // Direct Null field uses the same region-checked brush path as Lab.
+      // An in-progress showcase or brush retains its own gesture until release.
+      if(id===null&&(Player.nullField||brushGestureActive())){if(e.type==='pointerdown')dismiss();return;}
       e.stopImmediatePropagation();e.preventDefault();
       const down=e.type==='pointerdown';
       if(down?(id!==null||e.button!==0):id!==e.pointerId)return;
@@ -5579,13 +5695,13 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
       const sx=w/api.W,sy=h/api.H, ink=`hsl(${hue} 94% 76%)`;
       function ring(p,r,alpha,color=ink,width=1,arc=2*Math.PI){ctx.globalAlpha=clamp(alpha);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc((p.x+.5)*sx,(p.y+.5)*sy,r,-Math.PI/2,arc-Math.PI/2);ctx.stroke()}
       for(const g of glows){if(!Number.isFinite(g.x+g.y+g.r))continue;const age=g.dur>0?clamp(g.t/g.dur):0;ring(g,Math.max(1,g.r*sx*(reduce?1:.68+.32*age)),g.alpha??(.75*(1-age)),g.color||ink,1.4)}
-      if(!reduce)for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
-      for(const p of waves){const f=(now-p.time)/650;ring(p,reduce?12:7+30*f,.8*(1-f));if(!reduce)ring(p,4+20*f,.4*(1-f))}
-      if(id!==null&&!dragged){ring(at,17,.3);ring(at,17,.95,ink,2,Math.PI*2*charge);ring(at,3,.9)}ctx.globalAlpha=1;
+      if(!reduce&&!ENV.modules.aquatic?.isActive())for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
+      // No click/hold rings: gesture feedback is the material change and status text.
+      ctx.globalAlpha=1;
     }
-    instance={setEnabled,frame};
+    instance={setEnabled,frame,cancelGesture(){if(id!==null)end(at,performance.now(),true);trail.length=waves.length=0;charge=0;}};
   }
-  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt)};
+  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt),cancelGesture:()=>instance?.cancelGesture()};
 })();
 
 }
@@ -5594,14 +5710,14 @@ if(globalThis.PlayerUI&&globalThis.Player){PlayerUI.init(Player,PlayerAPI);if(Pl
 
 // ---------- calm layer: quiet defaults for player mode (popups, LAB, belt, vibe field) ----------
 (function(){
-  const KEY='xenoceanCalm',st={belt:0,beltMin:0,deckMin:0,popups:0};
+  const KEY='xenoceanCalm',st={belt:1,beltMin:0,deckMin:0,popups:0};
   try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
   const b=document.body,$q=q=>document.querySelector(q);
   const css=document.createElement('style');
   css.textContent=`
-    #xu-lab,#xu-log,#xu-guide,#msg{display:none!important}
-    body.lab-open #xu-lab{display:flex!important}
+    #xu-log,#xu-guide,#msg{display:none!important}
+    #xu-lab{display:flex!important}
     body.lab-open #msg,body.xc-popups #msg{display:block!important}
     body.xc-popups #xu-log{display:block!important}
     #xc-hot{position:fixed;z-index:23;top:0;left:0;width:26px;height:26px;cursor:default;opacity:0}

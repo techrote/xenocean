@@ -810,7 +810,9 @@ function load(id, opts = {}) {
         const x = Math.round(d.x + Math.cos(a) * r), y = Math.round(d.y + Math.sin(a) * r * .7);
         if (!inb(x, y)) continue;
         if (d.region != null && envRegion[ix(x, y)] !== d.region) continue;
+        const before=crActors.length;
         ok = PlayerAPI.critter(x, y, d.id);
+        if(ok&&crActors.length>before)crActors[crActors.length-1].arrival=null;
       }
       placedActors.push({id: d.id, ok});
     }
@@ -958,7 +960,8 @@ setup = function () {
     const s = readStoreS();
     for (const raw of Object.values(plain(s.user) ? s.user : {})) importScene(raw, {save: false});
     const q = parseURL();
-    if (q && q.id !== 'factory') { const r = load(q.id, {seed: q.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
+    // An explicit URL (including ?scene=factory) takes precedence over the new default.
+    if (q?.id !== 'factory') { const r = load(q?.id || 'trappist1e-terminator', {seed: q?.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
   }
   return prevSetup();
 };

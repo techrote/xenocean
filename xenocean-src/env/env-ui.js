@@ -28,10 +28,14 @@ function mount(host) {
   const quality=document.createElement('select');quality.id='xo-env-optics-tier';label('Optics quality',quality);card.append(quality);
   for(const [v,t] of [['auto','Auto'],['0','Low'],['1','Medium'],['2','High']])quality.append(new Option(t,v));quality.onchange=()=>ENV.modules.optics?.setTier(quality.value==='auto'?'auto':Number(quality.value));
   const inspect=el('button','Inspect next world click');inspect.type='button';inspect.className='btn';inspect.setAttribute('aria-pressed','false');
-  let armed=false;inspect.onclick=()=>{armed=!armed;inspect.setAttribute('aria-pressed',String(armed));status.textContent=armed?'Click a world cell to inspect':'Inspector disarmed';};
+  let armed=false;
   const result=el('pre','No cell selected');result.style.whiteSpace='pre-wrap';
   const hud=el('pre','');hud.style.whiteSpace='pre-wrap';hud.id='xo-env-hud';
-  cvs.addEventListener('pointerdown',e=>{if(!armed)return;const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;const x=Math.floor((e.clientX-r.left)*W/r.width),y=Math.floor((e.clientY-r.top)*H/r.height);if(!inb(x,y))return;selectedCell={x,y};armed=false;inspect.setAttribute('aria-pressed','false');e.preventDefault();e.stopImmediatePropagation();refresh();},true);
+  inspect.onclick=()=>{
+    if(armed){envPointerDisarm();status.textContent='Inspector disarmed';return;}
+    envPointerArm({label:'Environment inspector',clear:()=>{armed=false;inspect.setAttribute('aria-pressed','false');},apply:(x,y)=>{selectedCell={x:Math.floor(x),y:Math.floor(y)};refresh();status.textContent='Cell inspected';return 'Inspected cell '+selectedCell.x+', '+selectedCell.y+'.';}});
+    armed=true;inspect.setAttribute('aria-pressed','true');status.textContent='Click a world cell to inspect';
+  };
   function refresh(){
     for(const [k,n] of Object.entries(controls))n.checked=!!ENV.features[k];
     diag.value=String(Math.max(0,Math.min(2,Number(ENV.features.diagnostics)||0)));
