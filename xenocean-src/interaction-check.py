@@ -43,7 +43,7 @@ with sync_playwright() as pw:
   page.get_by_role('button',name=name,exact=True).click()
  def advance(n):page.evaluate('n=>{XO.paused=false;for(let i=0;i<n;i++)XO.step();XO.paused=true;XO.render()}',n)
  # Default (no equipped tool) must change simulation, not just film pixels.
- load('aquatic-spectral-reef');lab(False)
+ load('aquatic-spectral-reef');lab(False);page.keyboard.press('0')
  start=cell(1,.37);before=stats()['feed'];click(start);after=stats()['feed'];check(after>before,'default click deposits nutrient',before=before,after=after)
  start=cell(1,.35);end=[start[0]+20,start[1]];before=stats()['currentPulses'];drag(start,end);after=stats()['currentPulses'];check(after>before,'default drag starts real current emitter',before=before,after=after)
  em=ev("()=>XO.ENV.modules.fields.emitters().filter(e=>e.kind==='jet')");check(any(e.get('region')==1 and e.get('ux',0)>.17 for e in em),'directional regional forcing',emitters=len(em))
