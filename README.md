@@ -11,6 +11,10 @@ A pixel falling-sand alien fish tank and environmental exploration sandbox. **Wo
 
 Worlds is a speculative sandbox, not calibrated planetary physics. Full-screen WaterField is suppressed in mixed/dry and non-water worlds; per-region masking, dedicated aquatic/facility subsystem expansions and physical GPU qualification remain follow-up work. See [reconciliation ledger](xenocean-src/notes/reconciliation-001.md).
 
+## Reef companions
+
+Worlds v3 adds four small animated pixel-art companions: seahorses (upright hover and fluttering fin), starfish (slow seabed crawler), angelfish (striped shoaling glider), and bug-eyed goldfish (round orange body and wagging tail). They recruit in the legacy-style v3 tank and selected water worlds, especially Spectral Reef. Dry/abiotic habitat and population limits still apply. Press **L → ENV → Reef critters**, choose a companion, select **Place critter**, and click an eligible location. Aim near the seabed for starfish. Esc cancels placement. The historical v2 HTML remains unchanged.
+
 ## Layout
 - `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v3 source
 - `xenocean-v3.html` — generated standalone distribution (not a second editable source)

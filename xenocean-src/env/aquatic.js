@@ -321,7 +321,9 @@ for(const s of specs)SC.define({id:s.id,name:s.name,version:1,seed:s.seed,look:s
  notes:['Authored submerged habitat is a dimensionless medium; discrete coolant cells are a separate material.', 'Existing field transport and ecology; no calibrated hydrodynamics.'],
  params:{gravityMode:0,gravSolid:.04,gravWater:.018,coolantTrickleOn:0,coolantEvapRate:0,crDrink:0,crCap:24,crSpawn:.006,fireOn:0,plasmaOn:0,waterQuality:2,waterStrength:.65,pbrOn:0},
  policy:{dry:true,liquidAllowed:false,aquaticSpawn:false,containment:true,energy:'dry'},features:['aquatic-regions','bounded-biomass','physical-fields','masked-optics'],
- spawn:{critters:{driftjelly:2,pixelfry:3,sparkshrimp:2},genomes:['xenocoral','glassroot','Dragonfold kelp']},
+ spawn:{critters:{driftjelly:2,pixelfry:3,sparkshrimp:2,
+    ...(['aquatic-spectral-reef','aquatic-tidal-estuary','aquatic-vortex-garden','aquatic-submerged-facility'].includes(s.id)?
+      {seahorse:2,starfish:1.8,angelfish:2.5,bugeyedgoldfish:2.5}:{})},genomes:['xenocoral','glassroot','Dragonfold kelp']},
  env:{light:{mode:s.light,dir:s.light==='side'?[1,.25]:[0,1],color:s.color,intensity:s.light==='none'?.1:.9},optics:{attenuation:.12,haze:0,scatter:0,particles:0,caustics:0},devices:s.facility?[{type:'lamp',x:.23,y:.30,r:.2,rate:.7,region:'clear-chamber'},{type:'heater',x:.75,y:.68,r:.12,rate:.18,budget:100,region:'dark-chamber'}]:[]},
  build(c){
    const floor=c.curve(u=>s.floor+(s.estuary?-.34*Math.max(0,(u-.55)/.45):.028*Math.sin(u*12)),.022,4);
@@ -335,6 +337,10 @@ for(const s of specs)SC.define({id:s.id,name:s.name,version:1,seed:s.seed,look:s
      const spots=Array.from({length:s.facility?3:9},(_,k)=>({x:b[0]+(b[2]-b[0])*(k+1)/(s.facility?4:10),style:s.reef,g:c.genome(s.reef==='vent'?'glassroot':s.reef==='kelp'?'Dragonfold kelp':'xenocoral'),scale:s.reef==='drift'?.5:1,rounds:2}));
      for(const q of spots){const x=c.X(q.x),y=s.reef==='drift'?c.Y(.22+c.rng.float()*.5):c.soilAt(x,c.Y(b[1]));if(y!=null&&c.layers.region[c.idx(x,y)]===r)c.colony(x,y,{g:q.g,style:q.style,size:Math.round(Math.sqrt(c.N)*.55*q.scale)});}
      for(let k=0;k<3;k++)c.critter(c.X(b[0]+(b[2]-b[0])*(k+1)/4),c.Y(b[1]+(b[3]-b[1])*.35),k===0?'driftjelly':'pixelfry',{region:r});
+      if(s.id==='aquatic-spectral-reef'){
+        for(const [u,v,id] of [[.23,.56,'seahorse'],[.43,.38,'angelfish'],[.65,.42,'bugeyedgoldfish'],[.78,.77,'starfish']])
+          c.critter(c.X(u),c.Y(v),id,{region:r});
+      }
    }
  }
 });

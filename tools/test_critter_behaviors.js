@@ -146,5 +146,37 @@ vm.runInNewContext(`
   crEra={due:new WeakMap([[prey,1]])};hunter.huntPhase='windup';hunter.huntTarget=prey;hunter.prey=prey;
   crPrune((c,i)=>i===0);assert.equal(crEra.due.has(prey),false);assert.equal(hunter.huntTarget,null);assert.equal(hunter.prey,null);
   crEra=null;
+  // Worlds v3 includes these companions; historical v2 deliberately does not.
+  if(${html.includes('/*ENV-HOOK(ecology)*/')}){
+    for(const id of ['seahorse','starfish','angelfish','bugeyedgoldfish']){
+      reset();const s=type(id);
+      assert.ok(s&&s.reefCritter,id+' registered');
+      assert.ok(s.sprite.every(r=>r.length===s.w&&/^[.abc]+$/.test(r)),id+' rectangular sprite');
+      assert.ok(s.pixels.length>20&&s.pixels.some(p=>p.col===s.rgb.c),id+' opaque ink and eyes');
+      assert.ok(s.spawnWeight>0&&s.maxCount>0&&!s.hunt,id+' passive bounded admission');
+      const c=actor(id),poses=new Set(),physics=s.pixels.map(p=>crPixelIndex(s,c.x,c.y,false,p));
+      c.motionPhase=0;
+      for(let n=0;n<32;n++){
+        c.age=n*.1;crPreparePose(c);
+        const draw=s.pixels.map(p=>crVisualIndex(c,p));
+        assert.ok(draw.every(i=>i>=0&&i<N),id+' pose within tank');
+        poses.add(draw.join(','));
+      }
+      assert.ok(poses.size>1,id+' visibly animated');
+      assert.deepEqual(s.pixels.map(p=>crPixelIndex(s,c.x,c.y,false,p)),physics,id+' stable collision silhouette');
+      if(s.kind==='crawler'){
+        for(let x=0;x<W;x++)world[ix(x,150)]=ROCK;
+        c.y=149-s.bottom+.5;
+      }
+      c.age=2;c.bendTicks=9999;c.heading=c.wander=0;c.motionPhase=0;
+      const x=c.x,y=c.y;crActors.push(c);tick(180);
+      assert.ok(Number.isFinite(c.x+c.y)&&c.x!==x,id+' moves');
+      assert.ok(c.x>=s.ox&&Math.floor(c.x)<=W-1-s.right&&c.y>=s.oy&&Math.floor(c.y)<=H-1-s.bottom,id+' remains in bounds');
+      if(id==='starfish')assert.equal(Math.floor(c.y),Math.floor(y),'starfish stays supported on flat seabed');
+    }
+    assert.equal(type('starfish').kind,'crawler');
+    assert.equal(crEraRoles.get(type('angelfish')),'shoal');
+    console.log('Reef companions: four sprites, animation, stable footprints and movement passed.');
+  }
   console.log('Critter behavior checks passed: hunting, cooldowns, fleeing, ferocity and motion.');
 `,context,{timeout:10000});

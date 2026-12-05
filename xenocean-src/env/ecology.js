@@ -54,6 +54,10 @@ const CRITTER_PROFILES = {
   coilviper: {energy: 'any', temp: [.2, .8]},
   glitchgator: {energy: 'any', temp: [.1, .9]},
   pixelfry: {energy: 'photo', temp: [.35, .9]},
+  seahorse: {energy: 'any', temp: [.15, .85]},
+  starfish: {energy: 'any', needsLiquid: true, temp: [.1, .9], substrate: 'surface'},
+  angelfish: {energy: 'any', temp: [.2, .9]},
+  bugeyedgoldfish: {energy: 'any', temp: [.15, .85]},
   grubzilla: {energy: 'chem', dry: true, temp: [0, .9], substrate: 'granular'},
   lanternsnail: {energy: 'chem', temp: [.2, .9], substrate: 'surface'},
   voidwhale: {energy: 'photo', temp: [.1, .7]},
@@ -483,9 +487,16 @@ envEco={
     if(r!==q&&(contReg[r]||contReg[q]))return false;
     return !(world[a]===WATER&&dryReg[q])&&!(world[b]===WATER&&dryReg[r]);
   },
-  birth:(species,x,y)=>{
+  birth:(species,x,y,facing=1)=>{
     if(!active())return true;
-    return inb(Math.floor(x),Math.floor(y))&&eco.admitType(species,ix(Math.floor(x),Math.floor(y)));
+    const bx=Math.floor(x),by=Math.floor(y);
+    if(!inb(bx,by)||!eco.admitType(species,ix(bx,by)))return false;
+    if(!species.reefCritter)return true;
+    const anchor=envRegion[ix(bx,by)];
+    return species.pixels.every(p=>{
+      const i=crPixelIndex(species,x,y,facing<0,p);
+      return i>=0&&eco.writeAllowed(i,anchor)&&habitatAllowed(species,i);
+    });
   }
 };
 {
