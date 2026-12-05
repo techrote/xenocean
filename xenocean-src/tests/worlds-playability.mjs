@@ -103,6 +103,41 @@ try{
  });
  assert.equal(arrival.id,'aquatic-spectral-reef');assert.equal(arrival.seed,arrival.expectedSeed);assert.equal(arrival.menu,'false');assert.ok(arrival.entries>0&&arrival.median>0);assert.equal(arrival.before,arrival.after);assert.equal(arrival.invalid,0);
  evidence.cases.push({name:'one-click gallery and lateral aquatic arrival',...arrival});
+ // Exercise direct placement through the actual menu and canvas pointer route.
+ const reef=await page.evaluate(()=>{
+  const E=XO.ENV,S=E.modules.scenes,ids=['seahorse','starfish','angelfish','bugeyedgoldfish'];
+  const def=S.get('aquatic-spectral-reef'),weights=ids.map(id=>def.spawn.critters[id]);
+  const profiles=ids.map(id=>E.speciesProfiles.get(id));
+  E.legacySetup();XO.paused=true;XO.applyValues({crOn:1,crCap:24,crSpawn:0,crDrain:0,crDrink:0,eraOn:0,gravityMode:0});
+  XO.crActors.length=0;XO.world.fill(XO.T.EMPTY);
+  const floor=XO.H-8;for(let y=floor;y<XO.H;y++)XO.world.fill(XO.T.ROCK,y*XO.W,(y+1)*XO.W);
+  XO.render();return {weights,profiles:profiles.map(p=>({dry:p.dry,needsLiquid:p.needsLiquid})),floor,W:XO.W,H:XO.H,ids};
+ });
+ assert.ok(reef.weights.every(w=>w>0));assert.ok(reef.profiles.every(p=>!p.dry&&p.needsLiquid));
+ // The gallery was opened from Play; L returns to the Lab menu.
+ await page.keyboard.press('l');
+ const envButton=page.locator('[data-menu="env"]');
+ await envButton.click();
+ assert.deepEqual(await page.locator('#xo-reef-critter option').evaluateAll(o=>o.map(x=>x.value)),reef.ids);
+ for(const [n,id] of reef.ids.entries()){
+   if(n)await envButton.click();
+   await page.locator('#xo-reef-critter').selectOption(id);
+   await page.locator('#xo-reef-place').click();
+   assert.equal(await page.locator('#xo-reef-place').getAttribute('aria-pressed'),'true');
+   const box=await page.locator('#world').boundingBox();
+   const x=Math.floor(reef.W*(.22+n*.18)),y=id==='starfish'?reef.floor-7:Math.floor(reef.H*.35);
+   await page.mouse.click(box.x+(x+.5)*box.width/reef.W,box.y+(y+.5)*box.height/reef.H);
+   assert.equal(await page.locator('#xo-reef-place').getAttribute('aria-pressed'),'false');
+   assert.equal(await page.evaluate(id=>XO.crActors.filter(c=>c.s.id===id).length,id),1,id+' placed by real click');
+ }
+ const critters=await page.evaluate(()=>{
+   const before=XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y}));XO.paused=false;
+   for(let i=0;i<90;i++)XO.step();XO.paused=true;XO.render();
+   return {before,after:XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y}))};
+ });
+ assert.equal(critters.after.length,4);assert.ok(critters.after.every(c=>Number.isFinite(c.x+c.y)));
+ await page.screenshot({path:path.join(out,engine+'-'+mode+'-reef-critters.png')});
+ evidence.cases.push({name:'four reef companion placements and motion',...critters});
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}
