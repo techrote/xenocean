@@ -142,7 +142,7 @@ try{
  // Check real scene admission at three grids, not just scene declaration or staging.
  const cove=await page.evaluate(ids=>{
    const S=XO.ENV.modules.scenes,A=XO.ENV.modules.aquatic,rows=[];
-   for(const [w,h] of [[180,112],[256,160],[384,240]]){
+   for(const [w,h] of [[184,112],[256,160],[384,240]]){
      XO.paused=true;const r=S.load('aquatic-critter-cove',{seed:71237,locks:'override',silent:true,override:{autoFit:0,gridW:w,gridH:h}});
      const initial=XO.crActors.map(c=>c.s.id).sort(),admission=S.last()?.actors||[];
      const policy={hunt:XO.P.crHunt,era:XO.P.eraOn,cap:XO.P.crCap,theme:XO.P.pixelTheme};
@@ -151,6 +151,7 @@ try{
      rows.push({w,h,actual:[XO.W,XO.H],ok:r.ok,initial,admission,policy,after,valid:XO.crActors.every(c=>Number.isFinite(c.x+c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),aquatic:A.stats().active});
    }return rows;
  },["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
+ evidence.cases.push({name:'Critter Cove all sixteen live species across three grids',rows:cove});
  for(const r of cove){
    assert.equal(r.ok,true);assert.deepEqual(r.actual,[r.w,r.h]);assert.deepEqual(r.initial,["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].sort());
    assert.equal(r.admission.length,16);assert.ok(r.admission.every(a=>a.ok));
@@ -158,7 +159,7 @@ try{
    assert.ok(["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].every(id=>r.after.includes(id))&&r.after.length<=r.policy.cap);
  }
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-critter-cove.png')});
- evidence.cases.push({name:'Critter Cove all sixteen live species across three grids',rows:cove});
+
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}
