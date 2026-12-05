@@ -248,7 +248,8 @@ for(const b of batches){
 // Native steering and collision resolution remain authoritative. Neighbour
 // queries reuse the core spatial buckets and never perform an unbounded scan.
 const config={social:true,liquid:true,wakes:true};
-const active=()=>!!ENV.scene?.id?.startsWith('wf-')&&batches.some(b=>b.id===ENV.scene.id);
+const batchById=new Map(batches.map(b=>[b.id,b]));
+const active=()=>batchById.has(ENV.scene?.id);
 const applicable=c=>active()&&c.s.wfProfile&&c.s.habitat===ENV.scene.id&&!c.dead&&!c.fade;
 const stats={};
 const resetStats=()=>Object.assign(stats,{steers:0,shoaling:0,mixed:0,escorts:0,startles:0,wetSeeking:0,flowResponses:0,wakeEvents:0,liquidWrites:0,peakWrites:0,modeCounts:{}});
@@ -268,7 +269,7 @@ function sampleLiquid(c){
 }
 // Local or progressively wider wet refuge search; never teleports a fish.
 function refuge(c){
- if(c.wfRefuge&&ENV.tick<c.wfRefuge.until&&wetAt(c.wfRefuge.x,c.wfRefuge.y))return c.wfRefuge;
+ if(c.wfRefuge&&ENV.tick<c.wfRefuge.until){if(c.wfRefuge.missing)return null;if(wetAt(c.wfRefuge.x,c.wfRefuge.y))return c.wfRefuge;}
  const x=Math.floor(c.x),y=Math.floor(c.y),phase=c.motionPhase||0;
  for(const r of [8,16,32,64,128,Math.min(256,Math.max(W,H))]){
   let best=null,bestD=Infinity;
@@ -279,7 +280,7 @@ function refuge(c){
   }
   if(best)return c.wfRefuge=best;
  }
- c.wfRefuge={x,y,until:ENV.tick+12};return null;
+ c.wfRefuge={x,y,missing:true,until:ENV.tick+12};return null;
 }
 // Cohesion, alignment, personal space, mixed-family escort and non-lethal
 // patrol startle. Cap candidate visits even for extreme user-set population.
@@ -309,7 +310,7 @@ function social(c,p){
 function routine(c,p,sample){
  const phase=(c.age||0)+(c.motionPhase||0)/Math.PI*p.period,slot=Math.floor(phase/p.period)%p.cycle.length;
  const mode=p.cycle[slot],t=phase*Math.PI*2/p.period,f=Math.cos(t),g=Math.sin(t);
- const b=batches.find(b=>b.id===c.s.habitat),r=recipes[b.shape];
+ const b=batchById.get(c.s.habitat),r=recipes[b.shape];
  const target=(r.level+p.depth*(r.floor(clamp(c.x/Math.max(1,W-1),0,1))-r.level))*H;
  let x=0,y=clamp((target-c.y)*.025,-.65,.65),pace=1;
  switch(mode){
@@ -409,7 +410,7 @@ ENV.on('postStep',()=>{
 // after optical treatment, preserving integer-pixel poses and terrain occlusion.
 ENV.on('render',d=>{
  if(!active()||!P.crOn)return;
- for(const t of trails){const x=Math.round(t.x),y=Math.round(t.y);if(!wetAt(x,y))continue;const i=ix(x,y)*4,a=(ENV.features.reducedFlash?.22:.37)*t.life/t.total;for(let k=0;k<3;k++)d[i+k]+=(t.col[k]-d[i+k])*a;}
+ if(config.wakes&&ENV.features.flashy)for(const t of trails){const x=Math.round(t.x),y=Math.round(t.y);if(!wetAt(x,y))continue;const i=ix(x,y)*4,a=(ENV.features.reducedFlash?.22:.37)*t.life/t.total;for(let k=0;k<3;k++)d[i+k]+=(t.col[k]-d[i+k])*a;}
  for(const c of crActors){if(!applicable(c))continue;crPreparePose(c);
   for(const p of c.s.pixels){const i=crVisualIndex(c,p);if(i<0||i>=N||!crOpen(world[i]))continue;const a=.90;for(let k=0;k<3;k++)d[4*i+k]+=(p.col[k]-d[4*i+k])*a;}
  }
