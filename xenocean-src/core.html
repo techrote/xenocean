@@ -1051,6 +1051,7 @@ const PARAMS=[
   prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
+  prm('Critters','crRimLight','Sprite edge highlights',.42,0,1,.02,'Soften pale outer ink of reef companions; interior markings and eyes remain intact.'),
   prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
   prm('Critters','crPoll','Pollination multiplier',1,0,20,.05,'Scale pollination probability on contact.'),
@@ -2389,6 +2390,31 @@ const CR_MOTION={
   seahorse:'hover',starfish:'starstep',angelfish:'finglide',bugeyedgoldfish:'tailwag',
   pufferfish:'puff',clownloach:'loach',clownfish:'tailwag',microcrab:'starstep',catfish:'whisker',ratfish:'ratglide',mossballfish:'fluff',skunkclown:'finglide',threebandanemonefish:'tailwag',guppy:'tailwag',nanoshark:'sharkglide',decactopus:'octopulse'
 };
+// Reef companions have distinct simulated-time routines, local ranges and social temperaments.
+const CR_REEF_ROUTINES={
+  seahorse:[.13,.12,'kelp','anchor browse hover return'],
+  starfish:[.18,.04,'floor','creep pause browse creep'],
+  angelfish:[.42,.26,'shoal','glide inspect glide turn'],
+  bugeyedgoldfish:[.29,.22,'curious','browse inspect glide pause'],
+  pufferfish:[.21,.16,'shy','hover browse pause glide'],
+  clownloach:[.34,.13,'bottom','forage dart forage pause'],
+  clownfish:[.16,.15,'clown','patrol inspect return patrol'],
+  microcrab:[.15,.05,'floor','creep pause scuttle creep'],
+  catfish:[.36,.14,'bottom','forage glide pause forage'],
+  ratfish:[.48,.24,'roam','glide glide turn inspect'],
+  mossballfish:[.26,.22,'drift','drift hover drift inspect'],
+  skunkclown:[.19,.16,'clown','patrol inspect return glide'],
+  threebandanemonefish:[.14,.14,'clown','patrol return patrol inspect'],
+  guppy:[.34,.28,'shoal','dart glide inspect dart'],
+  nanoshark:[.48,.30,'patrol','patrolwide glide turn patrolwide'],
+  decactopus:[.22,.20,'shy','hover inspect jet return']
+};
+const CR_REEF_MODES={
+  anchor:[2.8,.34],browse:[3.1,.72],hover:[2.5,.26],return:[3.5,.85],
+  creep:[3.2,.85],pause:[1.45,.07],glide:[3.7,.95],inspect:[1.7,.42],
+  turn:[2.1,.65],forage:[3.4,.70],dart:[1.4,1.55],patrol:[3.4,.90],
+  scuttle:[1.5,1.42],drift:[3.8,.60],patrolwide:[4.0,1.08],jet:[1.3,1.65]
+};
 // A small cast of hunters gets individual ranges, wind-ups, lunges and rests.
 // Rest after each attempt prevents one predator from vacuuming the whole shoal.
 const CR_HUNTS={
@@ -2408,7 +2434,13 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
   const pixels=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const col=rgb[s.sprite[y][x]];
-    if(col)pixels.push({x,y,col});
+    if(col){
+      // Only exposed pale ink is softened, not internal stripes or dark eyes.
+      const rim=!!s.reefCritter&&col===rgb.b&&(
+        y===0||y===h-1||x===0||x===w-1||s.sprite[y-1]?.[x]==='.'||
+        s.sprite[y+1]?.[x]==='.'||s.sprite[y][x-1]==='.'||s.sprite[y][x+1]==='.');
+      pixels.push(rim?{x,y,col,reefRim:true}:{x,y,col});
+    }
   }
   const tips=Array.from({length:8},(_,k)=>{
     const dx=Math.round(Math.cos(k*crTau/8)),dy=Math.round(Math.sin(k*crTau/8));
@@ -2426,6 +2458,8 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
     ?(CR_HUNTS[s.id]||CR_HUNT_DEFAULT):null;
   return {...s,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,hunt,
     motion:CR_MOTION[s.id]||(s.kind==='crawler'?'crawl':s.kind==='burrower'?'dig':'cruise'),
+    reefRoutine:CR_REEF_ROUTINES[s.id]||null,
+    reefModes:CR_REEF_ROUTINES[s.id]?.[3].split(' ')||null,
     maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),
     drinkPerSec:.1*pixels.length*Math.max(0,
       s.drinks??(s.kind==='swimmer'||s.kind==='drifter'?1:0)),
@@ -2843,6 +2877,78 @@ function crRecover(c,part=1){
   c.huntCooldown=c.s.hunt.recovery*part/Math.sqrt(Math.max(.25,P.crFerocity));
 }
 
+// Bounded waypoint queries run only on transitions; no global scans.
+function crReefVisit(c,x,y,ground){
+  const s=c.s,bx=Math.floor(x),by=Math.floor(y);
+  if(bx<s.ox||bx>W-1-s.right||by<s.oy||by>H-1-s.bottom)return false;
+  if(!crOpen(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
+  if(ground)return !crHardBox(s,bx,by);
+  return s.tips.every(p=>{
+    const i=crPixelIndex(s,bx,by,c.facing<0,p);
+    return i>=0&&!envProt[i]&&crOpen(world[i]);
+  });
+}
+const CR_REEF_PLANT_PROBES=[[-8,0],[8,0],[0,7],[0,-7],[-6,6],[6,6]];
+function crReefPick(c,ground,top,bottom){
+  const s=c.s,[radius,vertical,group]=s.reefRoutine,mode=c.reefMode;
+  const span=Math.min(W,H),r=Math.max(8,span*radius);
+  const local=group==='kelp'||group==='clown'||group==='shy'||group==='floor';
+  const home=mode==='return'||mode==='anchor';
+  const anchorX=home?c.reefHomeX:local?c.reefHomeX*.65+c.x*.35:c.x;
+  const anchorY=home?c.reefHomeY:local?c.reefHomeY*.65+c.y*.35:c.y;
+  const reach=r*(mode==='patrolwide'?1.45:home ? .35 : mode==='inspect' ? .45 : 1);
+  const lo=Math.ceil(top),hi=Math.max(lo,Math.floor(bottom));
+  let best=-Infinity,gx=c.x,gy=c.y;
+  for(let k=0;k<8;k++){
+    const ph=c.motionPhase+c.reefStep*2.399963+k*2.399963;
+    const dx=Math.cos(ph)*reach*(.55+.45*((k%3)/2));
+    const dy=Math.sin(ph)*span*vertical*(home ? .5 : 1);
+    const x=clamp(Math.round(anchorX+dx),s.ox,W-1-s.right);
+    let y=ground?Math.floor(c.y):clamp(Math.round(anchorY+dy),lo,hi);
+    // Bottom fish seek clear water in their lower depth band.
+    if(!ground&&group==='bottom'){
+      const start=clamp(Math.floor(bottom)-s.bottom-2,lo,hi);
+      for(let j=0;j<6;j++){const yy=start-j*3;if(yy<lo)break;if(crReefVisit(c,x,yy,false)){y=yy;break;}}
+    }
+    if(!crReefVisit(c,x,y,ground))continue;
+    const d=Math.hypot(x-c.x,y-c.y);
+    let score=Math.min(d,reach)*.035+Math.cos(ph-c.heading)*.35;
+    if(home)score-=Math.hypot(x-c.reefHomeX,y-c.reefHomeY)*.10;
+    if(group==='kelp'||group==='clown'||mode==='browse'||mode==='forage'){
+      let plants=0;
+      for(const [ox,oy] of CR_REEF_PLANT_PROBES){
+        if(inb(x+ox,y+oy)&&crPlants.has(world[ix(x+ox,y+oy)]))plants++;
+      }
+      score+=plants*((group==='kelp'||group==='clown') ? .9 : .42);
+      score+=1.2*(envEco?.reefNutrient?.(x,y)||0);
+    }
+    if(d>2&&score>best){best=score;gx=x;gy=y;}
+  }
+  c.reefGoalX=gx;c.reefGoalY=gy;
+}
+function crReefRoutine(c,ground,top,bottom){
+  const s=c.s,modes=s.reefModes;
+  if(c.reefHomeX==null){
+    c.reefHomeX=c.x;c.reefHomeY=clamp(c.y,top,bottom);
+    c.reefStep=Math.floor(c.motionPhase/crTau*modes.length);c.reefUntil=-1;
+    c.reefAlarm=0;
+  }
+  if(c.age>=c.reefUntil){
+    c.reefMode=modes[c.reefStep++%modes.length];
+    const mode=CR_REEF_MODES[c.reefMode];
+    c.reefUntil=c.age+mode[0]*(.85+.3*Math.random());
+    crReefPick(c,ground,top,bottom);
+  }
+  const mode=CR_REEF_MODES[c.reefMode],dx=c.reefGoalX-c.x,dy=ground?0:c.reefGoalY-c.y;
+  const d=Math.hypot(dx,dy),hold=c.reefMode==='pause'||c.reefMode==='hover'||c.reefMode==='anchor';
+  const ease=hold?clamp(d/12,.08,1):clamp(d/5,.20,1);
+  const phase=c.age+c.motionPhase;
+  const ux=d>.2?dx/d:Math.cos(phase*.8)*.16;
+  const uy=ground?0:d>.2?dy/d:Math.sin(phase*.9)*.20;
+  c.reefAimX=ux*1.7;c.reefAimY=uy*1.7;
+  c.reefPace=mode[1]*ease;
+}
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
   c.prey=null;c.rolled=false;
@@ -2851,7 +2957,9 @@ function crSteer(c,currentsActive){
   else c.huntCooldown=Math.max(0,c.huntCooldown-dt);
   let ax=0,ay=0,cx=0,cy=0,sepX=0,sepY=0,school=0,fx=0,fy=0;
   let nearest=null,preyDist=Infinity;
-  const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:24;
+  const reef=s.reefRoutine,group=reef?.[2];
+  let rx=0,ry=0,nearCount=0,alarm=0,interest=null,interestD=Infinity,affinity=0;
+  const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:reef?36:24;
   const x0=Math.max(0,Math.floor((c.x-range)/16));
   const x1=Math.min(crCols-1,Math.floor((c.x+range)/16));
   const y0=Math.max(0,Math.floor((c.y-range)/16));
@@ -2862,7 +2970,33 @@ function crSteer(c,currentsActive){
       if(o===c||o.dead||o.fade)continue;
       const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;
       if(d2>range*range)continue;
-      if(s.schooling&&o.s===s&&d2<=144){
+      if(reef){
+        const other=o.s.reefRoutine,og=other?.[2],dist=Math.sqrt(d2);
+        const spacing=clamp((s.w+o.s.w)*.30+(s.h+o.s.h)*.12,5,19);
+        if(dist<spacing){
+          // Personal space, including heterospecific neighbours. Coincident
+          // centres use a stable bucket ordering tie-break rather than jitter.
+          const ux=dist>.01?dx/dist:(s.id===o.s.id?(c.next===o.next?c.facing:c.next<o.next?1:-1):s.id<o.s.id?1:-1),uy=dist>.01?dy/dist:0;
+          const push=(1-dist/spacing)*3.1;
+          rx-=ux*push;ry-=uy*push;nearCount++;
+          if(group==='shy'||(group==='shoal'&&og==='patrol'))alarm=Math.max(alarm,1-dist/spacing);
+        }
+        const match=other&&(o.s===s||(group===og&&(group==='shoal'||group==='bottom'||group==='clown')));
+        if(match&&dist<32){
+          const w=o.s===s?1:.65,v=Math.hypot(o.vx,o.vy)||1;
+          ax+=o.vx/v*w;ay+=o.vy/v*w;cx+=dx*w;cy+=dy*w;affinity+=w;
+        }
+        const curious=group==='curious'||group==='patrol'||(group==='drift'&&og==='kelp');
+        if(curious&&other&&!match&&dist>spacing+2&&dist<30&&d2<interestD){
+          interest=o;interestD=d2;
+        }
+        if((group==='shy'||s.id==='guppy')&&og==='patrol'&&dist<27){
+          alarm=Math.max(alarm,.65*(1-dist/27));
+          // Nonlethal retreat from large patrol fish, even before contact.
+          if(dist>.01){rx-=dx/dist*.85*(1-dist/27);ry-=dy/dist*.85*(1-dist/27);nearCount++;}
+        }
+      }
+      if(!reef&&s.schooling&&o.s===s&&d2<=144){
         const v=Math.hypot(o.vx,o.vy)||1;
         ax+=o.vx/v;ay+=o.vy/v;cx+=dx;cy+=dy;school++;
         if(d2>.01&&d2<16){const k=(4-Math.sqrt(d2))/d2;sepX-=dx*k;sepY-=dy*k;}
@@ -2980,7 +3114,7 @@ function crSteer(c,currentsActive){
   let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander)+(urgent?0:sway);
 
   // Occasional long roaming legs toward a waypoint across the tank.
-  if(!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
+  if(!reef&&!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
     const span=W-1-s.right-s.ox;
     const far=.65+.35*Math.random();
     c.goalX=s.ox+span*(c.x<s.ox+span*.5?far:1-far);
@@ -2989,7 +3123,7 @@ function crSteer(c,currentsActive){
     const dist=Math.hypot(along(c.goalX-c.x,c.goalY-c.y),ground?0:c.goalY-c.y);
     c.leg=120+Math.ceil(2*dist/Math.max(.02,v));
   }
-  if(c.leg){
+  if(!reef&&c.leg){
     const gx=along(c.goalX-c.x,c.goalY-c.y),gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
     if(--c.leg===0||d<2){
       c.leg=0;
@@ -2998,6 +3132,37 @@ function crSteer(c,currentsActive){
     }else if(!urgent){
       sx+=2.2*gx/d;sy+=2.2*gy/d;
     }
+  }
+  if(reef){
+    crReefRoutine(c,ground,top,bottom);
+    c.reefAlarm=Math.max(alarm,(c.reefAlarm||0)-dt*.75);
+    c.reefReaction='routine';
+    if(!urgent){
+      sx=along(c.reefAimX,c.reefAimY);sy=ground?0:c.reefAimY+.16*sway;
+      pace*=c.reefPace;
+    }
+    if(affinity>0&&!fleeing){
+      const k=Math.max(.3,s.schooling)/affinity;
+      sx+=along(ax*.95+cx*.07,ay*.95+cy*.07)*k;
+      if(!ground)sy+=(ay*.95+cy*.07)*k;
+      if(!urgent){c.reefReaction='shoal';pace=Math.max(pace,.42);}
+    }
+    if(interest&&!urgent&&!nearCount){
+      const d=Math.sqrt(interestD),k=.78/d;
+      sx+=along(interest.x-c.x,interest.y-c.y)*k;
+      if(!ground)sy+=(interest.y-c.y)*k;
+      c.reefReaction='investigate';pace=Math.max(pace,.52);
+    }
+    if(nearCount&&!fleeing){
+      const k=1/Math.sqrt(nearCount);
+      sx+=along(rx,ry)*k;if(!ground)sy+=ry*k;
+      c.reefReaction=group==='shy'?'startled':'yield';
+      if(!urgent)pace=s.id==='pufferfish'?Math.min(pace,.36):Math.max(pace,.78);
+    }
+    if(c.reefAlarm>.1&&!urgent&&s.id==='decactopus'){
+      pace=Math.max(pace,1.3);c.reefReaction='retreat';
+    }
+    if(fleeing)c.reefReaction='flee';
   }
   if(school){
     const k=s.schooling/school;
@@ -3536,7 +3701,7 @@ function crVisualIndex(c,p){
     y+=(p.x<s.ox?1:-1)*c.poseFin;
   else if(s.motion==='puff'){
     if(p.x<=2)y+=c.poseFin;
-    else if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*Math.max(0,c.poseFin);
+    else if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*Math.max((c.reefAlarm||0)>.12?1:0,c.poseFin);
   }else if(s.motion==='loach'||s.motion==='ratglide'||s.motion==='sharkglide'){
     if(p.x<=Math.max(3,Math.floor(s.w*.25)))y+=c.poseFin;
   }else if(s.motion==='whisker'){
@@ -3557,6 +3722,10 @@ function crVisualIndex(c,p){
   return i;
 }
 
+function crInk(s,p,channel){
+  const base=p.col[channel];
+  return p.reefRim?s.rgb.a[channel]+(base-s.rgb.a[channel])*clamp(P.crRimLight??.42,0,1):base;
+}
 function crDraw(){
   if(!P.crOn)return 0;
   let live=0;
@@ -3572,9 +3741,10 @@ function crDraw(){
       // wasn't a free local pose. Ordinary drawing has no world probe.
       if((c.terrainClip||envSceneArt||c.arrival==="edge"&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2))continue;
       if(envSceneArt&&a>0)envSceneArt[i]=21;
-      const k=4*i,rgb=p.col;
+      const k=4*i;
       for(let j=0;j<3;j++){
-        const ink=rgb[j]+(CR_BITE_FLASH[j]-rgb[j])*flash;
+        const base=crInk(s,p,j);
+        const ink=base+(CR_BITE_FLASH[j]-base)*flash;
         if(a===1)data[k+j]=ink;
         else data[k+j]+=(ink-data[k+j])*a;
       }

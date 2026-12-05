@@ -499,6 +499,16 @@ envEco={
     if(r!==q&&(contReg[r]||contReg[q]))return false;
     return !(world[a]===WATER&&dryReg[q])&&!(world[b]===WATER&&dryReg[r]);
   },
+  // Routine sensing shares real region ownership and nutrient fields.
+  reefVisit:(c,x,y)=>{
+    const i=ix(x,y);if(!guard)return !envProt[i];
+    const from=ix(Math.floor(c.x),Math.floor(c.y)),r=envRegion[from];
+    return eco.writeAllowed(i,r)&&habitatAllowed(c.s,i);
+  },
+  reefNutrient:(x,y)=>{
+    const f=fieldsApi();
+    return f?.active&&f.has?.('nutrient')?clamp(f.at('nutrient',x,y)||0,0,1):0;
+  },
   birth:(species,x,y,facing=1)=>{
     if(!active())return true;
     const bx=Math.floor(x),by=Math.floor(y);
@@ -523,6 +533,7 @@ envEco={
       c.x=x;c.y=y;c.vx=0;c.vy=0;c.speed=0;
       c.heading=(c.heading+Math.PI)%(2*Math.PI);c.wander=c.heading;
       c.goalX=x;c.goalY=y;
+      if(c.s.reefRoutine){c.reefUntil=c.age;c.avoid=Math.max(c.avoid,12);}
     }
   };
 }

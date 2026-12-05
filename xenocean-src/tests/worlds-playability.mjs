@@ -145,17 +145,20 @@ try{
    for(const [w,h] of [[184,112],[256,160],[384,240]]){
      XO.paused=true;const r=S.load('aquatic-critter-cove',{seed:71237,locks:'override',silent:true,override:{autoFit:0,gridW:w,gridH:h}});
      const initial=XO.crActors.map(c=>c.s.id).sort(),admission=S.last()?.actors||[];
-     const policy={hunt:XO.P.crHunt,era:XO.P.eraOn,cap:XO.P.crCap,theme:XO.P.pixelTheme};
-     XO.paused=false;for(let k=0;k<180;k++)XO.step();XO.paused=true;XO.render();
+     const policy={hunt:XO.P.crHunt,era:XO.P.eraOn,cap:XO.P.crCap,theme:XO.P.pixelTheme,rim:XO.P.crRimLight,edge:XO.P.surfaceEdge};
+     const modes=new Set(),reactions=new Set();
+     XO.paused=false;for(let k=0;k<360;k++){XO.step();if(k%6===0)for(const c of XO.crActors){if(c.reefMode)modes.add(c.reefMode);if(c.reefReaction)reactions.add(c.reefReaction);}}XO.paused=true;XO.render();
      const after=XO.crActors.filter(c=>!c.dead&&!c.fade).map(c=>c.s.id);
-     rows.push({w,h,actual:[XO.W,XO.H],ok:r.ok,initial,admission,policy,after,valid:XO.crActors.every(c=>Number.isFinite(c.x+c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),aquatic:A.stats().active});
+     rows.push({w,h,actual:[XO.W,XO.H],ok:r.ok,initial,admission,policy,after,modes:[...modes],reactions:[...reactions],valid:XO.crActors.every(c=>Number.isFinite(c.x+c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),aquatic:A.stats().active});
    }return rows;
  },["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
  evidence.cases.push({name:'Critter Cove all sixteen live species across three grids',rows:cove});
  for(const r of cove){
-   assert.equal(r.ok,true);assert.deepEqual(r.actual,[r.w,r.h]);assert.deepEqual(r.initial,["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].sort());
-   assert.equal(r.admission.length,16);assert.ok(r.admission.every(a=>a.ok));
-   assert.ok(r.valid&&r.aquatic&&r.policy.hunt===0&&r.policy.era===0&&r.policy.theme===0);
+   assert.equal(r.ok,true);assert.deepEqual(r.actual,[r.w,r.h]);assert.deepEqual([...new Set(r.initial)].sort(),["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].sort());
+   assert.equal(r.initial.length,23);
+   assert.equal(r.admission.length,23);assert.ok(r.admission.every(a=>a.ok));
+   assert.ok(r.modes.length>=6,'thematic modes exercised');assert.ok(r.reactions.includes('shoal'),'live companion affinity');
+   assert.ok(r.valid&&r.aquatic&&r.policy.hunt===0&&r.policy.era===0&&r.policy.theme===0&&r.policy.rim===.42&&r.policy.edge===.12);
    assert.ok(["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].every(id=>r.after.includes(id))&&r.after.length<=r.policy.cap);
  }
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-critter-cove.png')});

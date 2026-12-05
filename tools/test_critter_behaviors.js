@@ -174,6 +174,36 @@ vm.runInNewContext(`
       assert.ok(c.x>=s.ox&&Math.floor(c.x)<=W-1-s.right&&c.y>=s.oy&&Math.floor(c.y)<=H-1-s.bottom,id+' remains in bounds');
       if(s.kind==='crawler')assert.equal(Math.floor(c.y),Math.floor(y),id+' stays supported on flat seabed');
     }
+    // Observe actual routine transitions and nonlethal steering.
+    reset();P.crHunt=0;
+    const solo=actor('seahorse',100,110);crActors.push(solo);
+    const routines=new Set();
+    for(let k=0;k<900;k++){tick();routines.add(solo.reefMode);}
+    assert.ok(routines.size>=3,'seahorse cycles home routines');
+    assert.ok(Math.hypot(solo.x-100,solo.y-110)<100,'seahorse local home range');
+    reset();P.crHunt=0;
+    const clown=actor('clownfish',100,90),skunk=actor('skunkclown',123,90);
+    crActors.push(clown,skunk);crBuckets();crSteer(clown,false);
+    assert.equal(clown.reefReaction,'shoal','mixed clown family affinity');
+    reset();P.crHunt=0;
+    const puff=actor('pufferfish',100,90),gold=actor('bugeyedgoldfish',106,90);
+    crActors.push(puff,gold);crBuckets();crSteer(puff,false);
+    assert.equal(puff.reefReaction,'startled');assert.ok(puff.reefAlarm>0);
+    const shark=actor('nanoshark',125,90);crActors.push(shark);crBuckets();crSteer(shark,false);
+    assert.equal(shark.reefReaction,'investigate');assert.equal(crKills,0);
+    reset();P.crHunt=0;
+    const oct=actor('decactopus',100,90),visitor=actor('nanoshark',108,90);
+    crActors.push(oct,visitor);crBuckets();crSteer(oct,false);
+    assert.equal(oct.reefReaction,'retreat');assert.ok(oct.reefAlarm>0);
+    reset();
+    const rimType=type('clownfish'),rim=rimType.pixels.find(p=>p.reefRim),eye=rimType.pixels.find(p=>p.col===rimType.rgb.c);
+    assert.ok(rim&&eye);
+    P.crRimLight=1;const full=[0,1,2].map(j=>crInk(rimType,rim,j));
+    P.crRimLight=.42;const soft=[0,1,2].map(j=>crInk(rimType,rim,j));
+    assert.notDeepEqual(full,soft);assert.deepEqual([0,1,2].map(j=>crInk(rimType,eye,j)),eye.col);
+    P.crRimLight=0;assert.deepEqual([0,1,2].map(j=>crInk(rimType,rim,j)),rimType.rgb.a);
+    P.crRimLight=.42;
+    console.log('Reef routines, mixed clown shoal, puffer alarm, curious shark, octopus retreat, selective rim softening passed.');
     assert.equal(type('starfish').kind,'crawler');
     assert.equal(type('microcrab').kind,'crawler');
     assert.equal(crTypes.filter(t=>t.reefCritter).length,16);

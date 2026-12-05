@@ -177,7 +177,8 @@ function drawMediumBase(d){
   if(!active||ENV.recoveryRequired||quality==='off'||!ENV.features.realism)return;
   for(let i=0;i<N;i++)if(world[i]===WATER&&!envProt[i]){
     const p=profiles[envRegion[i]];if(!p)continue;const k=i*4;
-    for(let c=0;c<3;c++){const background=palBase[c]+p.rgb[c]*.13;d[k+c]=background*.85+d[k+c]*.15;}
+    const ink=p.softRim ? .035 : .13,keep=p.softRim ? .07 : .15;
+    for(let c=0;c<3;c++){const background=palBase[c]+p.rgb[c]*ink;d[k+c]=background*(1-keep)+d[k+c]*keep;}
   }
 }
 function drawAgents(d){
@@ -213,11 +214,15 @@ function draw(d){
       if(regional)mask[i]=open?r:0;if(!p||envProt[i]||!realism)continue;
       // Canvas reference optics: precise region ownership and no screen-wide tint.
       const h=unit(p.haze*.65+(suspended?.[cy+Math.min(fw-1,Math.floor(x/cs))]||0)*.65),depth=unit((y/H-p.surface)/Math.max(.01,1-p.surface));
-      const k=i*4, weight=open?1:.38,atten=depth*p.atten*weight*.55, haze=h*(.12+.24*depth)*weight*.45;
+      // Smooth the optical transition at the Cove's surface, without altering
+      // the exact habitat boundary or any physical cell state.
+      const q=p.softRim?unit((y-p.surface*(H-1))/Math.max(3,H*.025)):1;
+      const blend=q*q*(3-2*q);
+      const k=i*4, weight=(open?1:.38)*blend,atten=depth*p.atten*weight*.55, haze=h*(.12+.24*depth)*weight*.45;
       d[k]=d[k]*(1-atten*.64-haze)+p.rgb[0]*haze;
       d[k+1]=d[k+1]*(1-atten*.34-haze)+p.rgb[1]*haze;
       d[k+2]=d[k+2]*(1-atten*.18-haze)+p.rgb[2]*haze;
-      if(open&&flashy&&p.surfaceLight&&depth<.55){const wave=Math.max(0,Math.sin(x*.17+y*.11+ENV.simTime*.7)+Math.sin(x*.077-y*.19-ENV.simTime*.43)-1.35);d[k+1]+=wave*10*(1-depth);d[k+2]+=wave*14*(1-depth);}
+      if(open&&flashy&&p.surfaceLight&&depth<.55){const wave=Math.max(0,Math.sin(x*.17+y*.11+ENV.simTime*.7)+Math.sin(x*.077-y*.19-ENV.simTime*.43)-1.35);d[k+1]+=wave*10*(1-depth)*blend;d[k+2]+=wave*14*(1-depth)*blend;}
     }
   }
   syncComposition();metrics.renderMs+=.1*(performance.now()-t0-metrics.renderMs);
@@ -350,14 +355,16 @@ for(const s of specs)SC.define({id:s.id,name:s.name,version:1,seed:s.seed,look:s
 // The roster is the same native sprite catalogue used by the placement picker.
 const coveCast=crTypes.filter(t=>t.reefCritter);
 SC.define({
-  id:'aquatic-critter-cove',name:'Critter Cove',version:1,seed:71237,
+  id:'aquatic-critter-cove',name:'Critter Cove',version:2,seed:71237,
   look:'Amber depths',location:'Xenocean fantasy aquarium',variant:'Sixteen-species aquarium',
   cls:'EXPERIMENTAL',evidence:'engineered',fluid:'water',
   description:'A calm, colourful aquarium with all sixteen new pixel-art companions, open swimming lanes, kelp and a flat sandy seabed.',
   notes:['Fantasy mixed-species aquarium; not real-world fishkeeping guidance.','Predation and era retirements are off by default to preserve the collection.'],
   params:{gravityMode:0,gravSolid:.04,gravWater:.018,coolantTrickleOn:0,coolantEvapRate:0,
     crOn:1,crCap:64,crSpawn:.012,crDrain:0,crDrink:0,crHunt:0,eraOn:0,crSpeed:.85,
-    fireOn:0,plasmaOn:0,pixelTheme:0,waterQuality:2,waterStrength:.52,pbrOn:0},
+    fireOn:0,plasmaOn:0,pixelTheme:0,waterQuality:2,waterStrength:.52,pbrOn:0,
+    crRimLight:.42,surfaceEdge:.12,surfaceStrength:.42,shoreFoamStrength:.16,
+    waterEdgeStrength:.15,waterHighlightStrength:.72},
   policy:{dry:true,liquidAllowed:false,aquaticSpawn:false,containment:true,energy:'dry'},
   features:['aquatic-regions','bounded-biomass','physical-fields','masked-optics','reef-companions'],
   spawn:{critters:Object.fromEntries(coveCast.map(t=>[t.id,t.spawnWeight])),genomes:['xenocoral','glassroot','Dragonfold kelp']},
@@ -370,8 +377,8 @@ SC.define({
     c.rect(0,.98,1,1,ROCK,'bedrock',{protect:true});
     const bbox=[0,.07,1,.90];
     const r=c.region({id:'cove',name:'Critter Cove water',kind:'aquatic-water',bbox,policy:wetPolicy,
-      local:{aquatic:profile(.07,.035,.18,[19,86,112],.65,.50,.30,[0,2,3],72,
-        [[.25,.4,.07,.015],[.75,.65,-.06,-.015]],[.5,.35])}},{rect:bbox,only:t=>t!==ROCK});
+      local:{aquatic:{...profile(.07,.035,.18,[19,86,112],.65,.50,.30,[0,2,3],72,
+        [[.25,.4,.07,.015],[.75,.65,-.06,-.015]],[.5,.35]),softRim:true}}},{rect:bbox,only:t=>t!==ROCK});
     c.pool(0,1,{fraction:.05,within:r,region:r,minY:.07,maxY:.88});
     // Keep the centre and both crawling lanes open. Sparse decorative colonies at the ends.
     for(const [u,g,style] of [[.035,'Dragonfold kelp','kelp'],[.095,'xenocoral','reef'],[.905,'xenocoral','reef'],[.965,'Dragonfold kelp','kelp']]){
@@ -396,12 +403,20 @@ SC.define({
       // The normal bounded loader can still seek a nearby valid position.
       c.critter(x,y,t.id,{region:r});
     };
-    for(let k=0;k<swimmers.length;k++){
-      const row=Math.floor(k/5),col=k%5,n=Math.min(5,swimmers.length-row*5);
-      place(swimmers[k],c.X(.13+.74*(col+.5)/n),c.Y(.25+row*.19));
-    }
+    // Start with neighbours in thematic habitats, not a uniform grid.
+    const slots={seahorse:[.15,.43],angelfish:[.44,.30],bugeyedgoldfish:[.70,.48],
+      pufferfish:[.83,.45],clownloach:[.30,.73],clownfish:[.22,.49],catfish:[.40,.75],
+      ratfish:[.68,.69],mossballfish:[.15,.25],skunkclown:[.31,.43],
+      threebandanemonefish:[.23,.60],guppy:[.55,.32],nanoshark:[.74,.22],decactopus:[.86,.68]};
+    for(const t of swimmers){const [u,v]=slots[t.id];place(t,c.X(u),c.Y(v));}
     for(let k=0;k<bottom.length;k++){
       const t=bottom[k];place(t,c.X(.26+.48*(k+.5)/bottom.length),floor-1-t.bottom,true);
+    }
+    // Seven extra individuals give real companion groups at startup.
+    for(const [id,u,v] of [['angelfish',.49,.23],['guppy',.61,.25],['guppy',.59,.40],
+      ['clownfish',.15,.55],['clownloach',.21,.71],['bugeyedgoldfish',.61,.53],
+      ['mossballfish',.23,.22]]){
+      const t=coveCast.find(s=>s.id===id);place(t,c.X(u),c.Y(v));
     }
   }
 });
