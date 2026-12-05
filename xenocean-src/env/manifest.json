@@ -42,6 +42,9 @@
       "file": "scenes-lua.js"
     },
     {
+      "file": "scenes-warframe.js"
+    },
+    {
       "file": "scene-ui.js"
     },
     {

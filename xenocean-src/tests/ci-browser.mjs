@@ -44,7 +44,7 @@ try{
     return {count:list.length,result};
    });
    fs.writeFileSync(path.join(out,'scene-staging.json'),JSON.stringify(data,null,2));
-   assert.equal(data.count,8);assert.equal(data.result.length,24);assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
+   assert.equal(data.count,17);assert.equal(data.result.length,51);assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
   });
   const list=await (async()=>{const p=await browser.newPage();try{await p.goto(pathToFileURL(path.resolve(html)).href);return await p.evaluate(()=>XO.ENV.modules.scenes.list().map(s=>s.id));}finally{await p.close();}})();
   for(const id of list)await witness('scene-'+id,async p=>{
