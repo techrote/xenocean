@@ -148,7 +148,7 @@ vm.runInNewContext(`
   crEra=null;
   // Worlds v3 includes these companions; historical v2 deliberately does not.
   if(${html.includes('/*ENV-HOOK(ecology)*/')}){
-    for(const id of ['seahorse','starfish','angelfish','bugeyedgoldfish']){
+    for(const id of ["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]){
       reset();const s=type(id);
       assert.ok(s&&s.reefCritter,id+' registered');
       assert.ok(s.sprite.every(r=>r.length===s.w&&/^[.abc]+$/.test(r)),id+' rectangular sprite');
@@ -172,11 +172,14 @@ vm.runInNewContext(`
       const x=c.x,y=c.y;crActors.push(c);tick(180);
       assert.ok(Number.isFinite(c.x+c.y)&&c.x!==x,id+' moves');
       assert.ok(c.x>=s.ox&&Math.floor(c.x)<=W-1-s.right&&c.y>=s.oy&&Math.floor(c.y)<=H-1-s.bottom,id+' remains in bounds');
-      if(id==='starfish')assert.equal(Math.floor(c.y),Math.floor(y),'starfish stays supported on flat seabed');
+      if(s.kind==='crawler')assert.equal(Math.floor(c.y),Math.floor(y),id+' stays supported on flat seabed');
     }
     assert.equal(type('starfish').kind,'crawler');
+    assert.equal(type('microcrab').kind,'crawler');
+    assert.equal(crTypes.filter(t=>t.reefCritter).length,16);
+    assert.equal(type('decactopus').sprite.at(-1).replace(/\\./g,'').length,10);
     assert.equal(crEraRoles.get(type('angelfish')),'shoal');
-    console.log('Reef companions: four sprites, animation, stable footprints and movement passed.');
+    console.log('Reef companions: sixteen sprites, animation, stable footprints and movement passed.');
   }
   console.log('Critter behavior checks passed: hunting, cooldowns, fleeing, ferocity and motion.');
 `,context,{timeout:10000});

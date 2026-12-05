@@ -15,6 +15,10 @@ Worlds is a speculative sandbox, not calibrated planetary physics. Full-screen W
 
 Worlds v3 adds four small animated pixel-art companions: seahorses (upright hover and fluttering fin), starfish (slow seabed crawler), angelfish (striped shoaling glider), and bug-eyed goldfish (round orange body and wagging tail). They recruit in the legacy-style v3 tank and selected water worlds, especially Spectral Reef. Dry/abiotic habitat and population limits still apply. Press **L → ENV → Reef critters**, choose a companion, select **Place critter**, and click an eligible location. Aim near the seabed for starfish. Esc cancels placement. The historical v2 HTML remains unchanged.
 
+### Critter Cove
+
+Open **SCENES → Critter Cove** to load a dedicated fantasy aquarium with all sixteen companions present at the start: seahorse, starfish, angelfish, bug-eyed goldfish, puffer fish, clown loach, clown fish, microcrab, catfish, ratfish, furry mossball fish, Skunk Clown, Three-band Anemonefish, guppy, nanoshark and decactopus. Calm currents, clear swimming lanes, a flat seabed and sparse coral/kelp leave space for the full collection. Predation and era retirements are disabled in this scene by default; all sixteen are also available through the ENV placement picker. The new catalogue tile uses a clearly identified source-sprite illustration; older scene screenshots are unchanged. This is a fantasy aquarium, not real-world mixed-species husbandry advice.
+
 ## Layout
 - `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v3 source
 - `xenocean-v3.html` — generated standalone distribution (not a second editable source)

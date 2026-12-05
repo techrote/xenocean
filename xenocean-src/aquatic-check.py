@@ -10,7 +10,7 @@ with sync_playwright() as pw:
  page=b.new_page(viewport={'width':960,'height':640},device_scale_factor=1); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.set_content(html.read_text(),wait_until='load',timeout=30000);page.wait_for_function('typeof XO!=="undefined" && !!XO.ENV.modules.aquatic');
  result=page.evaluate('''()=>{const E=XO.ENV,S=E.modules.scenes,A=E.modules.aquatic;const opts={silent:true,locks:'override',override:{autoFit:0,gridW:180,gridH:112}};const results=[];const check=(v,name)=>{if(!v)throw Error(name);return v};XO.paused=true;Player.autoRate=0;Player.muse=false;
- const ids=S.list().map(s=>s.id);const aq=ids.filter(i=>i.startsWith('aquatic-'));check(aq.length===6,'six scenes');
+ const ids=S.list().map(s=>s.id);const aq=ids.filter(i=>i.startsWith('aquatic-'));check(aq.length===7,'seven aquatic scenes');
  function load(id){XO.paused=true;check(S.load(id,opts).ok,'load '+id);return A.stats()}
  function run(n){XO.paused=false;let t=performance.now();for(let i=0;i<n;i++)XO.step();XO.paused=true;XO.render();return performance.now()-t}
  for(const id of aq){const a=load(id),p=JSON.stringify(A.positions());check(a.active&&a.population>0&&a.invalid===0,'initial '+id);load(id);check(p===JSON.stringify(A.positions()),'seed replay '+id);const ms=run(600);const s=A.stats();check(s.population<=384&&s.invalid===0&&Math.abs(s.balance)<1e-7,'bounds '+id);results.push({id,ticks:s.ticks,population:s.population,balance:s.balance,births:s.births,deaths:s.deaths,uptake:s.uptake,ms,aqStepMs:s.stepMs,aqRenderMs:s.renderMs});}

@@ -26,7 +26,7 @@ try{
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});
  const initial=await page.evaluate(()=>({modules:Object.keys(XO.ENV.modules),scenes:XO.ENV.modules.scenes.list().map(s=>s.id),scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden}));
- assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden"].sort());
+ assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden","aquatic-critter-cove"].sort());
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
  // Exercise actual registered spectacle definitions through a witness API.
@@ -89,9 +89,10 @@ try{
  await page.keyboard.press('l');
  const galleryHash=await page.evaluate(()=>XO.ENV.hashWorld());
  await page.locator('#xu-scenes').click();
- await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===14&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
+ await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===15&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
  assert.equal(await page.evaluate(()=>XO.ENV.hashWorld()),galleryHash);
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-catalogue.png')});
+ assert.equal(await page.getByRole('button',{name:'Load Critter Cove',exact:true}).count(),1);
  await page.getByRole('button',{name:'Load Spectral Reef',exact:true}).click();
  const arrival=await page.evaluate(()=>{
   const E=XO.ENV,A=E.modules.aquatic,before=A.positions();
@@ -118,7 +119,7 @@ try{
  await page.keyboard.press('l');
  const envButton=page.locator('[data-menu="env"]');
  await envButton.click();
- assert.deepEqual(await page.locator('#xo-reef-critter option').evaluateAll(o=>o.map(x=>x.value)),reef.ids);
+ assert.deepEqual(await page.locator('#xo-reef-critter option').evaluateAll(o=>o.map(x=>x.value)),["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
  for(const [n,id] of reef.ids.entries()){
    if(n)await envButton.click();
    await page.locator('#xo-reef-critter').selectOption(id);
@@ -138,6 +139,26 @@ try{
  assert.equal(critters.after.length,4);assert.ok(critters.after.every(c=>Number.isFinite(c.x+c.y)));
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-reef-critters.png')});
  evidence.cases.push({name:'four reef companion placements and motion',...critters});
+ // Check real scene admission at three grids, not just scene declaration or staging.
+ const cove=await page.evaluate(ids=>{
+   const S=XO.ENV.modules.scenes,A=XO.ENV.modules.aquatic,rows=[];
+   for(const [w,h] of [[180,112],[256,160],[384,240]]){
+     XO.paused=true;const r=S.load('aquatic-critter-cove',{seed:71237,locks:'override',silent:true,override:{autoFit:0,gridW:w,gridH:h}});
+     const initial=XO.crActors.map(c=>c.s.id).sort(),admission=S.last()?.actors||[];
+     const policy={hunt:XO.P.crHunt,era:XO.P.eraOn,cap:XO.P.crCap,theme:XO.P.pixelTheme};
+     XO.paused=false;for(let k=0;k<180;k++)XO.step();XO.paused=true;XO.render();
+     const after=XO.crActors.filter(c=>!c.dead&&!c.fade).map(c=>c.s.id);
+     rows.push({w,h,actual:[XO.W,XO.H],ok:r.ok,initial,admission,policy,after,valid:XO.crActors.every(c=>Number.isFinite(c.x+c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),aquatic:A.stats().active});
+   }return rows;
+ },["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
+ for(const r of cove){
+   assert.equal(r.ok,true);assert.deepEqual(r.actual,[r.w,r.h]);assert.deepEqual(r.initial,["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].sort());
+   assert.equal(r.admission.length,16);assert.ok(r.admission.every(a=>a.ok));
+   assert.ok(r.valid&&r.aquatic&&r.policy.hunt===0&&r.policy.era===0&&r.policy.theme===0);
+   assert.ok(["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].every(id=>r.after.includes(id))&&r.after.length<=r.policy.cap);
+ }
+ await page.screenshot({path:path.join(out,engine+'-'+mode+'-critter-cove.png')});
+ evidence.cases.push({name:'Critter Cove all sixteen live species across three grids',rows:cove});
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}

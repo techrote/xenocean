@@ -2321,6 +2321,19 @@ const CRITTER_SPECIES=[
   {"id":"starfish","name":"Starfish","kind":"crawler","sprite":["......b......",".....bab.....",".....aaa.....","b....aaa....b","abbaaabaabbaa",".aaaababaaba.","..aaacbcaaa..","...baaaaaab..","...aaabaaa...","..aaab.baaa..",".aabb...bbaa.","..bb.....bb.."],"palette":{"a":"#f4889d","b":"#ffdba7","c":"#49274e"},"speed":0.055,"turnRate":0.055,"spawnWeight":1.8,"maxCount":8,"lifespanSec":2400,"schooling":0,"currentFollow":0.015,"depth":[0.8,1],"eats":["SEED"],"fleesFrom":[],"plantEffect":"none","effectRate":0,"drinks":0,"reefCritter":true,"blurb":"Five tiny arms and a sunny face; slowly creeps over the seabed."},
   {"id":"angelfish","name":"Angelfish","kind":"swimmer","sprite":[".......b.......","......bab......","......baab.....",".....bbaab.....",".....bcaab.....","bb..bacaabb....","abbbacaaacabb..","baaaacaaacabbb.","abbbacaaaacba..","bb..bacaabb....",".....bcaab.....",".....bbaab.....","......baab.....",".......b.b.....","........b......"],"palette":{"a":"#f5bc48","b":"#d7f7ff","c":"#2a3b70"},"speed":0.245,"turnRate":0.12,"spawnWeight":2.5,"maxCount":12,"lifespanSec":1250,"schooling":0.62,"currentFollow":0.22,"depth":[0.16,0.68],"eats":["FROND","PETAL"],"fleesFrom":["glitchgator","coilviper"],"plantEffect":"graze","effectRate":0.13,"drinks":0.25,"reefCritter":true,"blurb":"A striped diamond with long fins, gliding in gentle little shoals."},
   {"id":"bugeyedgoldfish","name":"Bug-eyed Goldfish","kind":"swimmer","sprite":["......bb.......",".....baab......","bb..baaaabb....","ab.baaaabbcb...","aabaaaabcccbba.","bbbaaaabcccbcb.","aabaaaabbcbccba","ab.baaaaaabbaa.","bb..baaaaaabb..",".....bbabbb....","......bb......."],"palette":{"a":"#f78b32","b":"#fff0b1","c":"#302342"},"speed":0.205,"turnRate":0.19,"spawnWeight":2.6,"maxCount":12,"lifespanSec":1400,"schooling":0.32,"currentFollow":0.23,"depth":[0.18,0.8],"eats":["SEED","PETAL","FROND"],"fleesFrom":["coilviper","glitchgator"],"plantEffect":"graze","effectRate":0.1,"drinks":0.25,"reefCritter":true,"blurb":"A round orange bubble with enormous curious eyes and a wagging tail."},
+  // Critter Cove: additional hand-authored companion sprites. Preserve prior order and IDs.
+  {"id":"pufferfish","name":"Puffer Fish","kind":"swimmer","sprite":[".......b.......","....b.bab.b....","...baaaaaaab...","b.baaabaaaabb..","abaaabaaaaacba.","baaaacaaaaacbba","abaaabaaaaaab..","..baaaabaaba...","...bbaaaaabb...","....b..b.b....."],"palette":{"a":"#e5ba58","b":"#fff1a5","c":"#48344c"},"speed":0.135,"turnRate":0.09,"spawnWeight":2.1,"maxCount":8,"lifespanSec":1600,"schooling":0.08,"currentFollow":0.16,"depth":[0.23,0.77],"eats":["PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"graze","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A spiky little balloon that puffs and bobs."},
+  {"id":"clownloach","name":"Clown Loach","kind":"swimmer","sprite":[".......bb.........","......baaab.......","bb..baacaaacaa....","abbbbaacaaacaacb..","baaaaacaaacaaaabb.","abbbbaacaaacaaaaab","bb..baacaaacaab.b.",".....b...b....b..."],"palette":{"a":"#f7a43d","b":"#ffe7a2","c":"#442b45"},"speed":0.27,"turnRate":0.16,"spawnWeight":2.3,"maxCount":12,"lifespanSec":1600,"schooling":0.62,"currentFollow":0.2,"depth":[0.55,0.9],"eats":["SEED","FROND"],"fleesFrom":["glitchgator"],"plantEffect":"graze","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Striped bottom-loving noodle with twitching barbels."},
+  {"id":"clownfish","name":"Clown Fish","kind":"swimmer","sprite":["......bb.......",".....baaab.....","bb..baabaaab...","abbbbaabaaaab..","baaaabbaaabcba.","abbbbaabaaaaba.","bb..baabaaaab..",".....bbaabb....",".......b......."],"palette":{"a":"#ff8734","b":"#fff4d5","c":"#472f47"},"speed":0.23,"turnRate":0.2,"spawnWeight":2.5,"maxCount":12,"lifespanSec":1600,"schooling":0.35,"currentFollow":0.19,"depth":[0.23,0.8],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Bright orange and creamy white, with a quick reef-side wiggle."},
+  {"id":"microcrab","name":"Microcrab","kind":"crawler","sprite":[".b.......b.","bab.....bab",".ab.bbb.ba.","..aababaab.",".abacacaba.","babaaaaabab",".a.a...a.a.","b.b.....b.b"],"palette":{"a":"#d9638c","b":"#ffd0bc","c":"#3d304c"},"speed":0.075,"turnRate":0.1,"spawnWeight":2,"maxCount":12,"lifespanSec":2200,"schooling":0,"currentFollow":0.02,"depth":[0.8,1],"eats":["SEED"],"fleesFrom":[],"plantEffect":"none","effectRate":0,"drinks":0,"reefCritter":true,"blurb":"Tiny claws, shiny eyes and a sideways seabed scuttle."},
+  {"id":"catfish","name":"Catfish","kind":"swimmer","sprite":["........bbb........",".......baaaab......","bb...baaaaaaaabb...","abbbbaaaaaaaaaacb..","baaaaaaaaaaaaaaabba","abbbbaaaaaaaaaab.bb","bb....bbaaaaabb.b..","......b...b...b..b."],"palette":{"a":"#9facc9","b":"#e1e8df","c":"#39445e"},"speed":0.17,"turnRate":0.11,"spawnWeight":1.8,"maxCount":8,"lifespanSec":1600,"schooling":0.1,"currentFollow":0.12,"depth":[0.62,0.94],"eats":["SEED"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A whiskered bottom cruiser, always investigating the silt."},
+  {"id":"ratfish","name":"Ratfish","kind":"swimmer","sprite":["............b........","...........bab.......",".........bbaaaab.....","........baaaaaaabb...","b...bbbbaaaaaaaaaacb.","abbbbaaaaaaaaaaaaabba","....bbbbaaaaaaaaabb..","........bbaaaaabb....","..........b..b......."],"palette":{"a":"#8bb6ba","b":"#d0f2e7","c":"#374c69"},"speed":0.19,"turnRate":0.08,"spawnWeight":1.6,"maxCount":7,"lifespanSec":1600,"schooling":0.06,"currentFollow":0.18,"depth":[0.4,0.87],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"Silvery chimera with a needle tail and broad little fins."},
+  {"id":"mossballfish","name":"Furry Mossball Fish","kind":"swimmer","sprite":["....b.b.b....","..babababab..",".baaaaaaaaab.","bbaabaabaaba.","baaaaaaaaaabb","baaabaaaacbba","bbaaaaaaacaba",".baabaaaaaab.","..babaaabab..","...b.b.b.b..."],"palette":{"a":"#70c76d","b":"#c9f59e","c":"#254b4c"},"speed":0.09,"turnRate":0.065,"spawnWeight":1.7,"maxCount":9,"lifespanSec":1600,"schooling":0.12,"currentFollow":0.62,"depth":[0.22,0.8],"eats":["FROND","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A fuzzy floating ball of moss with two curious eyes."},
+  {"id":"skunkclown","name":"Skunk Clown","kind":"swimmer","sprite":["........b......",".....bbbbbbb...","bb..baaaaaaab..","abbbbaaaaaaaab.","baaaaaaaaaaacba","abbbbaaaaaaaaba","bb..baaaaaaab..",".....bbaabbb..."],"palette":{"a":"#f2a0a0","b":"#fff5dc","c":"#59344d"},"speed":0.24,"turnRate":0.17,"spawnWeight":2.2,"maxCount":10,"lifespanSec":1600,"schooling":0.35,"currentFollow":0.18,"depth":[0.25,0.78],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Peach-pink clown with a continuous pale dorsal stripe."},
+  {"id":"threebandanemonefish","name":"Three-band Anemonefish","kind":"swimmer","sprite":[".......bb........","......bacab......","bb..baabcaabcab..","abbbbaabcaabcaba.","baaaabbbcaabcacba","abbbbaabcaabcaba.","bb..baabcaabcab..","......bacab......",".......bb........"],"palette":{"a":"#e88937","b":"#fff5e7","c":"#252d42"},"speed":0.21,"turnRate":0.18,"spawnWeight":2.1,"maxCount":10,"lifespanSec":1600,"schooling":0.42,"currentFollow":0.2,"depth":[0.26,0.76],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Three crisp pale bands with dark edging and a tiny bold face."},
+  {"id":"guppy","name":"Guppy","kind":"swimmer","sprite":["bb...........","bab....bb....","baaab.baaab..","baaaaabaaaacb","baaaaabaaaaab","baaab.baaab..","bab....bb....","bb..........."],"palette":{"a":"#55d4ce","b":"#ffd16a","c":"#4d397d"},"speed":0.32,"turnRate":0.26,"spawnWeight":3,"maxCount":16,"lifespanSec":1600,"schooling":0.8,"currentFollow":0.24,"depth":[0.14,0.65],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A tiny turquoise dart with an extravagant golden fan tail."},
+  {"id":"nanoshark","name":"Nanoshark","kind":"swimmer","sprite":["..........b..........",".........bab.........","........baaab........","bb.....baaaaaabb.....","abbbbbbbaaaaaaaaabb..","baaaaaaaaaaaaaaaaacbb","abbbbbbbaaaaaaaaabbb.","bb.....baaaaaabb.....",".........baab........","..........bb........."],"palette":{"a":"#74a8e6","b":"#d6f3ff","c":"#314766"},"speed":0.34,"turnRate":0.12,"spawnWeight":1.7,"maxCount":6,"lifespanSec":1600,"schooling":0.14,"currentFollow":0.16,"depth":[0.25,0.85],"eats":["SEED"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A pocket-sized shark; sleek, curious, and peaceful in the cove."},
+  {"id":"decactopus","name":"Decactopus","kind":"swimmer","sprite":[".......bbbbbbb.......","......baaaaaaab......",".....baaaaaaaaab.....",".....baacaaacaab.....",".....baaaaaaaaab.....","......baaaaaaab......","....bbbbaaaaabbbb....","..baaaaaaaaaaaaaaab..",".a.a.a.a.a.a.a.a.a.a.",".a.a.a.a.a.a.a.a.a.a.","..b.b.b.b.b.b.b.b.b.b",".b.b.b.b.b.b.b.b.b.b."],"palette":{"a":"#ad82e7","b":"#f5b5ec","c":"#47325e"},"speed":0.125,"turnRate":0.085,"spawnWeight":1.6,"maxCount":6,"lifespanSec":1600,"schooling":0.04,"currentFollow":0.3,"depth":[0.35,0.88],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A lavender ten-armed cephalopod with rippling tentacles."},
 ];
 const CRITTER_SPECIES_EXAMPLE=[
   {
@@ -2373,7 +2386,8 @@ const CR_MOTION={
   coilviper:'serpentine',auroraeel:'serpentine',razorfin:'surge',glitchgator:'prowl',
   driftjelly:'pulse',belljelly:'pulse',moonmanta:'ray',
   reefback:'glide',voidwhale:'glide',trenchleviathan:'glide',
-  seahorse:'hover',starfish:'starstep',angelfish:'finglide',bugeyedgoldfish:'tailwag'
+  seahorse:'hover',starfish:'starstep',angelfish:'finglide',bugeyedgoldfish:'tailwag',
+  pufferfish:'puff',clownloach:'loach',clownfish:'tailwag',microcrab:'starstep',catfish:'whisker',ratfish:'ratglide',mossballfish:'fluff',skunkclown:'finglide',threebandanemonefish:'tailwag',guppy:'tailwag',nanoshark:'sharkglide',decactopus:'octopulse'
 };
 // A small cast of hunters gets individual ranges, wind-ups, lunges and rests.
 // Rest after each attempt prevents one predator from vacuuming the whole shoal.
@@ -2421,7 +2435,7 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
 const crEraRoles=new Map(crTypes.map(t=>{
   let role='other';
   if(t.hunt)role='hunter';
-  else if(t.id==='pixelfry'||t.id==='bloomboing'||t.id==='angelfish')role='shoal';
+  else if(t.id==='pixelfry'||t.id==='bloomboing'||(t.reefCritter&&t.schooling>=.5))role='shoal';
   else if(t.kind==='burrower')role='dig';
   else if(t.kind==='drifter')role='drift';
   else if(t.plantEffect==='graze')role='graze';
@@ -2938,6 +2952,18 @@ function crSteer(c,currentsActive){
     pace=.83+.25*Math.sin(t*1.8);sway=.26*Math.sin(t*1.1);
   }else if(s.motion==='tailwag'){
     pace=.63+.53*Math.max(0,Math.sin(t*4.8))**2;sway=.40*Math.sin(t*2.6);
+  }else if(s.motion==='puff'){
+    pace=.42+.57*Math.max(0,Math.sin(t*2.8))**2;sway=.55*Math.sin(t*1.8);
+  }else if(s.motion==='loach'){
+    pace=.64+.6*Math.max(0,Math.sin(t*4.2))**2;sway=.42*Math.sin(t*2.7);
+  }else if(s.motion==='whisker'||s.motion==='ratglide'){
+    pace=.76+.22*Math.sin(t*1.9);sway=.23*Math.sin(t*1.1);
+  }else if(s.motion==='fluff'){
+    pace=.63+.23*Math.sin(t*1.3);sway=.84*Math.sin(t*.9);
+  }else if(s.motion==='sharkglide'){
+    pace=.93+.16*Math.sin(t*2.5);sway=.16*Math.sin(t*1.4);
+  }else if(s.motion==='octopulse'){
+    pace=.35+1.03*Math.max(0,Math.sin(t*2.9))**3;sway=.8*Math.sin(t*1.7);
   }else if(s.motion==='starstep'){
     pace=.38+.62*Math.max(0,Math.sin(t*2.1))**2;
   }else if(s.motion==='crawl'||s.motion==='dig'){
@@ -3489,7 +3515,7 @@ function crPreparePose(c){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
   }else if(s.reefCritter){
     // Integer-pixel poses, not changes to the physical footprint.
-    const hz=s.motion==='hover'?9:s.motion==='tailwag'?6:s.motion==='finglide'?3:2.1;
+    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
   }
 }
@@ -3508,6 +3534,18 @@ function crVisualIndex(c,p){
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
+  else if(s.motion==='puff'){
+    if(p.x<=2)y+=c.poseFin;
+    else if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*Math.max(0,c.poseFin);
+  }else if(s.motion==='loach'||s.motion==='ratglide'||s.motion==='sharkglide'){
+    if(p.x<=Math.max(3,Math.floor(s.w*.25)))y+=c.poseFin;
+  }else if(s.motion==='whisker'){
+    if(p.x<=3||(p.x>=s.w-4&&p.y>=s.oy+2))y+=c.poseFin;
+  }else if(s.motion==='fluff'){
+    if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*c.poseFin;
+  }else if(s.motion==='octopulse'&&p.y>=s.h-4){
+    y+=((p.x>>1)%2?1:-1)*c.poseFin;
+  }
   const entering=c.arrival==="edge"&&c.age<c.arrivalDuration;
   if(entering){
     const t=clamp(c.age/c.arrivalDuration,0,1);

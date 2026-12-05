@@ -344,3 +344,64 @@ for(const s of specs)SC.define({id:s.id,name:s.name,version:1,seed:s.seed,look:s
    }
  }
 });
+
+
+// Critter Cove is an authored fantasy aquarium, not a claim of biological compatibility.
+// The roster is the same native sprite catalogue used by the placement picker.
+const coveCast=crTypes.filter(t=>t.reefCritter);
+SC.define({
+  id:'aquatic-critter-cove',name:'Critter Cove',version:1,seed:71237,
+  look:'Amber depths',location:'Xenocean fantasy aquarium',variant:'Sixteen-species aquarium',
+  cls:'EXPERIMENTAL',evidence:'engineered',fluid:'water',
+  description:'A calm, colourful aquarium with all sixteen new pixel-art companions, open swimming lanes, kelp and a flat sandy seabed.',
+  notes:['Fantasy mixed-species aquarium; not real-world fishkeeping guidance.','Predation and era retirements are off by default to preserve the collection.'],
+  params:{gravityMode:0,gravSolid:.04,gravWater:.018,coolantTrickleOn:0,coolantEvapRate:0,
+    crOn:1,crCap:64,crSpawn:.012,crDrain:0,crDrink:0,crHunt:0,eraOn:0,crSpeed:.85,
+    fireOn:0,plasmaOn:0,pixelTheme:0,waterQuality:2,waterStrength:.52,pbrOn:0},
+  policy:{dry:true,liquidAllowed:false,aquaticSpawn:false,containment:true,energy:'dry'},
+  features:['aquatic-regions','bounded-biomass','physical-fields','masked-optics','reef-companions'],
+  spawn:{critters:Object.fromEntries(coveCast.map(t=>[t.id,t.spawnWeight])),genomes:['xenocoral','glassroot','Dragonfold kelp']},
+  target:{actors:[16,40]},
+  env:{light:{mode:'top',dir:[0,1],color:[185,233,255],intensity:.85},
+    optics:{attenuation:.08,haze:0,scatter:0,particles:0,caustics:0}},
+  build(c){
+    const floor=c.Y(.88);
+    c.rect(0,.90,1,1,ROCK,'basalt');c.rect(0,.88,1,.90,SOIL,'sediment');
+    c.rect(0,.98,1,1,ROCK,'bedrock',{protect:true});
+    const bbox=[0,.07,1,.90];
+    const r=c.region({id:'cove',name:'Critter Cove water',kind:'aquatic-water',bbox,policy:wetPolicy,
+      local:{aquatic:profile(.07,.035,.18,[19,86,112],.65,.50,.30,[0,2,3],72,
+        [[.25,.4,.07,.015],[.75,.65,-.06,-.015]],[.5,.35])}},{rect:bbox,only:t=>t!==ROCK});
+    c.pool(0,1,{fraction:.05,within:r,region:r,minY:.07,maxY:.88});
+    // Keep the centre and both crawling lanes open. Sparse decorative colonies at the ends.
+    for(const [u,g,style] of [[.035,'Dragonfold kelp','kelp'],[.095,'xenocoral','reef'],[.905,'xenocoral','reef'],[.965,'Dragonfold kelp','kelp']]){
+      const x=c.X(u),y=c.soilAt(x,c.Y(.65));
+      if(y!=null)c.colony(x,y,{g:c.genome(g),style,size:Math.max(8,Math.round(Math.sqrt(c.N)*.10))});
+    }
+    const swimmers=coveCast.filter(t=>t.kind!=='crawler'),bottom=coveCast.filter(t=>t.kind==='crawler');
+    // Explicit deferred admissions. Check both facing footprints before handing off
+    // to the ordinary scene loader; no bypass of ecology, protection or actor caps.
+    const fits=(t,x,y)=>t.pixels.every(p=>[p.x,t.w-1-p.x].every(px=>{
+      const xx=x-t.ox+px,yy=y-t.oy+p.y;
+      return c.inb(xx,yy)&&c.open(xx,yy)&&c.layers.region[c.idx(xx,yy)]===r&&!c.layers.prot[c.idx(xx,yy)];
+    }));
+    const place=(t,x,y,ground=false)=>{
+      for(let k=0;k<Math.max(1,c.W);k++){
+        const dx=k===0?0:(k%2?1:-1)*Math.ceil(k/2);
+        const xx=x+dx;
+        if(fits(t,xx,y)&&(!ground||Array.from({length:t.w},(_,i)=>c.get(xx-t.ox+i,y+t.bottom+1)).some(v=>v!==EMPTY&&v!==WATER))){
+          c.critter(xx,y,t.id,{region:r});return;
+        }
+      }
+      // The normal bounded loader can still seek a nearby valid position.
+      c.critter(x,y,t.id,{region:r});
+    };
+    for(let k=0;k<swimmers.length;k++){
+      const row=Math.floor(k/5),col=k%5,n=Math.min(5,swimmers.length-row*5);
+      place(swimmers[k],c.X(.13+.74*(col+.5)/n),c.Y(.25+row*.19));
+    }
+    for(let k=0;k<bottom.length;k++){
+      const t=bottom[k];place(t,c.X(.26+.48*(k+.5)/bottom.length),floor-1-t.bottom,true);
+    }
+  }
+});
