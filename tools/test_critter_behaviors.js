@@ -146,5 +146,70 @@ vm.runInNewContext(`
   crEra={due:new WeakMap([[prey,1]])};hunter.huntPhase='windup';hunter.huntTarget=prey;hunter.prey=prey;
   crPrune((c,i)=>i===0);assert.equal(crEra.due.has(prey),false);assert.equal(hunter.huntTarget,null);assert.equal(hunter.prey,null);
   crEra=null;
+  // Worlds v3 includes these companions; historical v2 deliberately does not.
+  if(${html.includes('/*ENV-HOOK(ecology)*/')}){
+    for(const id of ["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]){
+      reset();const s=type(id);
+      assert.ok(s&&s.reefCritter,id+' registered');
+      assert.ok(s.sprite.every(r=>r.length===s.w&&/^[.abc]+$/.test(r)),id+' rectangular sprite');
+      assert.ok(s.pixels.length>20&&s.pixels.some(p=>p.col===s.rgb.c),id+' opaque ink and eyes');
+      assert.ok(s.spawnWeight>0&&s.maxCount>0&&!s.hunt,id+' passive bounded admission');
+      const c=actor(id),poses=new Set(),physics=s.pixels.map(p=>crPixelIndex(s,c.x,c.y,false,p));
+      c.motionPhase=0;
+      for(let n=0;n<32;n++){
+        c.age=n*.1;crPreparePose(c);
+        const draw=s.pixels.map(p=>crVisualIndex(c,p));
+        assert.ok(draw.every(i=>i>=0&&i<N),id+' pose within tank');
+        poses.add(draw.join(','));
+      }
+      assert.ok(poses.size>1,id+' visibly animated');
+      assert.deepEqual(s.pixels.map(p=>crPixelIndex(s,c.x,c.y,false,p)),physics,id+' stable collision silhouette');
+      if(s.kind==='crawler'){
+        for(let x=0;x<W;x++)world[ix(x,150)]=ROCK;
+        c.y=149-s.bottom+.5;
+      }
+      c.age=2;c.bendTicks=9999;c.heading=c.wander=0;c.motionPhase=0;
+      const x=c.x,y=c.y;crActors.push(c);tick(180);
+      assert.ok(Number.isFinite(c.x+c.y)&&c.x!==x,id+' moves');
+      assert.ok(c.x>=s.ox&&Math.floor(c.x)<=W-1-s.right&&c.y>=s.oy&&Math.floor(c.y)<=H-1-s.bottom,id+' remains in bounds');
+      if(s.kind==='crawler')assert.equal(Math.floor(c.y),Math.floor(y),id+' stays supported on flat seabed');
+    }
+    // Observe actual routine transitions and nonlethal steering.
+    reset();P.crHunt=0;
+    const solo=actor('seahorse',100,110);crActors.push(solo);
+    const routines=new Set();
+    for(let k=0;k<900;k++){tick();routines.add(solo.reefMode);}
+    assert.ok(routines.size>=3,'seahorse cycles home routines');
+    assert.ok(Math.hypot(solo.x-100,solo.y-110)<100,'seahorse local home range');
+    reset();P.crHunt=0;
+    const clown=actor('clownfish',100,90),skunk=actor('skunkclown',123,90);
+    crActors.push(clown,skunk);crBuckets();crSteer(clown,false);
+    assert.equal(clown.reefReaction,'shoal','mixed clown family affinity');
+    reset();P.crHunt=0;
+    const puff=actor('pufferfish',100,90),gold=actor('bugeyedgoldfish',106,90);
+    crActors.push(puff,gold);crBuckets();crSteer(puff,false);
+    assert.equal(puff.reefReaction,'startled');assert.ok(puff.reefAlarm>0);
+    const shark=actor('nanoshark',125,90);crActors.push(shark);crBuckets();crSteer(shark,false);
+    assert.equal(shark.reefReaction,'investigate');assert.equal(crKills,0);
+    reset();P.crHunt=0;
+    const oct=actor('decactopus',100,90),visitor=actor('nanoshark',108,90);
+    crActors.push(oct,visitor);crBuckets();crSteer(oct,false);
+    assert.equal(oct.reefReaction,'retreat');assert.ok(oct.reefAlarm>0);
+    reset();
+    const rimType=type('clownfish'),rim=rimType.pixels.find(p=>p.reefRim),eye=rimType.pixels.find(p=>p.col===rimType.rgb.c);
+    assert.ok(rim&&eye);
+    P.crRimLight=1;const full=[0,1,2].map(j=>crInk(rimType,rim,j));
+    P.crRimLight=.42;const soft=[0,1,2].map(j=>crInk(rimType,rim,j));
+    assert.notDeepEqual(full,soft);assert.deepEqual([0,1,2].map(j=>crInk(rimType,eye,j)),eye.col);
+    P.crRimLight=0;assert.deepEqual([0,1,2].map(j=>crInk(rimType,rim,j)),rimType.rgb.a);
+    P.crRimLight=.42;
+    console.log('Reef routines, mixed clown shoal, puffer alarm, curious shark, octopus retreat, selective rim softening passed.');
+    assert.equal(type('starfish').kind,'crawler');
+    assert.equal(type('microcrab').kind,'crawler');
+    assert.equal(crTypes.filter(t=>t.reefCritter).length,16);
+    assert.equal(type('decactopus').sprite.at(-1).replace(/\\./g,'').length,10);
+    assert.equal(crEraRoles.get(type('angelfish')),'shoal');
+    console.log('Reef companions: sixteen sprites, animation, stable footprints and movement passed.');
+  }
   console.log('Critter behavior checks passed: hunting, cooldowns, fleeing, ferocity and motion.');
 `,context,{timeout:10000});

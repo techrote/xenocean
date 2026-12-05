@@ -1,6 +1,19 @@
-// One-click catalogue, using static in-engine captures. Opening this panel never stages a world.
+// One-click catalogue: existing engine captures plus the Cove's source-sprite preview. Never stages a world on open.
 const SC = ENV.modules.scenes;
 const previews=ENV.modules.scenePreviews||{};
+// This is a sprite catalogue illustration, NOT a screenshot of a simulated world.
+function covePreview(){
+  const cast=crTypes.filter(t=>t.reefCritter);
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="125" viewBox="0 0 200 125" shape-rendering="crispEdges"><rect width="200" height="125" fill="#124958"/><rect y="115" width="200" height="10" fill="#986c52"/>';
+  cast.forEach((t,k)=>{
+    const cx=25+(k%4)*50,cy=15+Math.floor(k/4)*29,scale=Math.min(1.7,25/t.h,42/t.w);
+    for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++){
+      const ink=t.palette[t.sprite[y][x]];if(!ink)continue;
+      svg+='<rect x="'+(cx+(x-t.w/2)*scale)+'" y="'+(cy+(y-t.h/2)*scale)+'" width="'+scale+'" height="'+scale+'" fill="'+ink+'"/>';
+    }
+  });return 'data:image/svg+xml,'+encodeURIComponent(svg+'</svg>');
+}
+const coveSpritePreview=covePreview();
 let panel = null;
 function mount(host) {
   if (!host || panel?.isConnected) return;
@@ -66,7 +79,7 @@ function mount(host) {
     const groups=[['Aquatic worlds',s=>s.id.startsWith('aquatic-')],['Planetary and experimental worlds',s=>!s.id.startsWith('aquatic-')&&!s.imported],['Imported worlds',s=>s.imported&&!s.id.startsWith('aquatic-')]];
     for(const [name,match] of groups){const scenes=list.filter(match);if(!scenes.length)continue;el('div',name,cards).className='xo-group';const grid=el('div',null,cards);grid.className='xo-scene-grid';
       for(const s of scenes){const b=el('button',null,grid);b.type='button';b.className='xo-scene-tile';b.dataset.sceneId=s.id;b.setAttribute('aria-label','Load '+s.name);b.title=s.description||s.name;
-        if(previews[s.id]&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='';img.width=200;img.height=125;img.decoding='async';img.src=previews[s.id];}else{const empty=el('div','Preview unavailable',b);empty.className='xo-preview empty';}
+        if(s.id==='aquatic-critter-cove'&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Source-sprite preview of the sixteen aquarium companions (not an engine screenshot)';img.width=200;img.height=125;img.decoding='async';img.src=coveSpritePreview;}else if(previews[s.id]&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='';img.width=200;img.height=125;img.decoding='async';img.src=previews[s.id];}else{const empty=el('div','Preview unavailable',b);empty.className='xo-preview empty';}
         const copy=el('div',null,b);copy.className='xo-tile-copy';el('strong',s.name,copy);const subtitle=s.variant&&s.variant!==s.name?s.variant:(s.description||s.fluidLabel);const caption=el('small',subtitle,copy);tiles.set(s.id,{b,caption,variant:subtitle});
         b.onclick=()=>execute(()=>SC.load(s.id,{seed:s.seed,locks:locks.value}),true);
       }

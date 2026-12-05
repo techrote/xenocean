@@ -27,6 +27,26 @@ function mount(host) {
   view.onchange=()=>{fieldsView=view.value;if(ENV.modules.fields)ENV.modules.fields.debugView=fieldsView==='none'?null:fieldsView;};
   const quality=document.createElement('select');quality.id='xo-env-optics-tier';label('Optics quality',quality);card.append(quality);
   for(const [v,t] of [['auto','Auto'],['0','Low'],['1','Medium'],['2','High']])quality.append(new Option(t,v));quality.onchange=()=>ENV.modules.optics?.setTier(quality.value==='auto'?'auto':Number(quality.value));
+  el('div','Reef critters').className='card-h';
+  const critterPick=el('select',null);critterPick.id='xo-reef-critter';
+  label('Choose a companion',critterPick);
+  for(const t of crTypes.filter(t=>t.reefCritter))critterPick.append(new Option(t.name,t.id));
+  const release=el('button','Place critter');release.id='xo-reef-place';release.type='button';release.className='btn';release.setAttribute('aria-pressed','false');
+  const note=el('p','Choose a companion, then click open water (starfish near the seabed). Habitat and population limits still apply.');
+  note.id='xo-reef-result';note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+  let releaseArmed=false;
+  release.onclick=()=>{
+    if(releaseArmed){envPointerDisarm();note.textContent='Placement cancelled.';return;}
+    const id=critterPick.value,t=crTypes.find(t=>t.id===id&&t.reefCritter);
+    if(!t)return;
+    envPointerArm({label:'Place '+t.name,clear:()=>{releaseArmed=false;release.setAttribute('aria-pressed','false');},apply:(x,y)=>{
+      const ok=PlayerAPI.critter(x,y,t.id);
+      const msg=ok?t.name+' released.':'Placement refused — check open habitat, critters enabled and population cap.';
+      note.textContent=msg;return msg;
+    }});
+    releaseArmed=true;release.setAttribute('aria-pressed','true');note.textContent='Click the world to release '+t.name+'.';
+  };
+  critterPick.onchange=()=>{if(releaseArmed){envPointerDisarm();note.textContent='Species changed; click Place critter again.';}};
   const inspect=el('button','Inspect next world click');inspect.type='button';inspect.className='btn';inspect.setAttribute('aria-pressed','false');
   let armed=false;
   const result=el('pre','No cell selected');result.style.whiteSpace='pre-wrap';

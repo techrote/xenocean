@@ -54,6 +54,22 @@ const CRITTER_PROFILES = {
   coilviper: {energy: 'any', temp: [.2, .8]},
   glitchgator: {energy: 'any', temp: [.1, .9]},
   pixelfry: {energy: 'photo', temp: [.35, .9]},
+  seahorse: {energy: 'any', temp: [.15, .85]},
+  starfish: {energy: 'any', needsLiquid: true, temp: [.1, .9], substrate: 'surface'},
+  angelfish: {energy: 'any', temp: [.2, .9]},
+  bugeyedgoldfish: {energy: 'any', temp: [.15, .85]},
+  pufferfish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  clownloach: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  clownfish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  microcrab: {energy: 'any', needsLiquid: true, temp: [.1, .9], substrate: 'surface'},
+  catfish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  ratfish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  mossballfish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  skunkclown: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  threebandanemonefish: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  guppy: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  nanoshark: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
+  decactopus: {energy: 'any', needsLiquid: true, temp: [.1, .9]},
   grubzilla: {energy: 'chem', dry: true, temp: [0, .9], substrate: 'granular'},
   lanternsnail: {energy: 'chem', temp: [.2, .9], substrate: 'surface'},
   voidwhale: {energy: 'photo', temp: [.1, .7]},
@@ -483,9 +499,26 @@ envEco={
     if(r!==q&&(contReg[r]||contReg[q]))return false;
     return !(world[a]===WATER&&dryReg[q])&&!(world[b]===WATER&&dryReg[r]);
   },
-  birth:(species,x,y)=>{
+  // Routine sensing shares real region ownership and nutrient fields.
+  reefVisit:(c,x,y)=>{
+    const i=ix(x,y);if(!guard)return !envProt[i];
+    const from=ix(Math.floor(c.x),Math.floor(c.y)),r=envRegion[from];
+    return eco.writeAllowed(i,r)&&habitatAllowed(c.s,i);
+  },
+  reefNutrient:(x,y)=>{
+    const f=fieldsApi();
+    return f?.active&&f.has?.('nutrient')?clamp(f.at('nutrient',x,y)||0,0,1):0;
+  },
+  birth:(species,x,y,facing=1)=>{
     if(!active())return true;
-    return inb(Math.floor(x),Math.floor(y))&&eco.admitType(species,ix(Math.floor(x),Math.floor(y)));
+    const bx=Math.floor(x),by=Math.floor(y);
+    if(!inb(bx,by)||!eco.admitType(species,ix(bx,by)))return false;
+    if(!species.reefCritter)return true;
+    const anchor=envRegion[ix(bx,by)];
+    return species.pixels.every(p=>{
+      const i=crPixelIndex(species,x,y,facing<0,p);
+      return i>=0&&eco.writeAllowed(i,anchor)&&habitatAllowed(species,i);
+    });
   }
 };
 {
@@ -500,6 +533,7 @@ envEco={
       c.x=x;c.y=y;c.vx=0;c.vy=0;c.speed=0;
       c.heading=(c.heading+Math.PI)%(2*Math.PI);c.wander=c.heading;
       c.goalX=x;c.goalY=y;
+      if(c.s.reefRoutine){c.reefUntil=c.age;c.avoid=Math.max(c.avoid,12);}
     }
   };
 }

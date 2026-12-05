@@ -26,7 +26,7 @@ try{
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});
  const initial=await page.evaluate(()=>({modules:Object.keys(XO.ENV.modules),scenes:XO.ENV.modules.scenes.list().map(s=>s.id),scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden}));
- assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden"].sort());
+ assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden","aquatic-critter-cove"].sort());
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
  // Exercise actual registered spectacle definitions through a witness API.
@@ -89,9 +89,10 @@ try{
  await page.keyboard.press('l');
  const galleryHash=await page.evaluate(()=>XO.ENV.hashWorld());
  await page.locator('#xu-scenes').click();
- await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===14&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
+ await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===15&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
  assert.equal(await page.evaluate(()=>XO.ENV.hashWorld()),galleryHash);
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-catalogue.png')});
+ assert.equal(await page.getByRole('button',{name:'Load Critter Cove',exact:true}).count(),1);
  await page.getByRole('button',{name:'Load Spectral Reef',exact:true}).click();
  const arrival=await page.evaluate(()=>{
   const E=XO.ENV,A=E.modules.aquatic,before=A.positions();
@@ -103,6 +104,65 @@ try{
  });
  assert.equal(arrival.id,'aquatic-spectral-reef');assert.equal(arrival.seed,arrival.expectedSeed);assert.equal(arrival.menu,'false');assert.ok(arrival.entries>0&&arrival.median>0);assert.equal(arrival.before,arrival.after);assert.equal(arrival.invalid,0);
  evidence.cases.push({name:'one-click gallery and lateral aquatic arrival',...arrival});
+ // Exercise direct placement through the actual menu and canvas pointer route.
+ const reef=await page.evaluate(()=>{
+  const E=XO.ENV,S=E.modules.scenes,ids=['seahorse','starfish','angelfish','bugeyedgoldfish'];
+  const def=S.get('aquatic-spectral-reef'),weights=ids.map(id=>def.spawn.critters[id]);
+  const profiles=ids.map(id=>E.speciesProfiles.get(id));
+  E.legacySetup();XO.paused=true;XO.applyValues({crOn:1,crCap:24,crSpawn:0,crDrain:0,crDrink:0,eraOn:0,gravityMode:0});
+  XO.crActors.length=0;XO.world.fill(XO.T.EMPTY);
+  const floor=XO.H-8;for(let y=floor;y<XO.H;y++)XO.world.fill(XO.T.ROCK,y*XO.W,(y+1)*XO.W);
+  XO.render();return {weights,profiles:profiles.map(p=>({dry:p.dry,needsLiquid:p.needsLiquid})),floor,W:XO.W,H:XO.H,ids};
+ });
+ assert.ok(reef.weights.every(w=>w>0));assert.ok(reef.profiles.every(p=>!p.dry&&p.needsLiquid));
+ // The gallery was opened from Play; L returns to the Lab menu.
+ await page.keyboard.press('l');
+ const envButton=page.locator('[data-menu="env"]');
+ await envButton.click();
+ assert.deepEqual(await page.locator('#xo-reef-critter option').evaluateAll(o=>o.map(x=>x.value)),["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
+ for(const [n,id] of reef.ids.entries()){
+   if(n)await envButton.click();
+   await page.locator('#xo-reef-critter').selectOption(id);
+   await page.locator('#xo-reef-place').click();
+   assert.equal(await page.locator('#xo-reef-place').getAttribute('aria-pressed'),'true');
+   const box=await page.locator('#world').boundingBox();
+   const x=Math.floor(reef.W*(.22+n*.18)),y=id==='starfish'?reef.floor-7:Math.floor(reef.H*.35);
+   await page.mouse.click(box.x+(x+.5)*box.width/reef.W,box.y+(y+.5)*box.height/reef.H);
+   assert.equal(await page.locator('#xo-reef-place').getAttribute('aria-pressed'),'false');
+   assert.equal(await page.evaluate(id=>XO.crActors.filter(c=>c.s.id===id).length,id),1,id+' placed by real click');
+ }
+ const critters=await page.evaluate(()=>{
+   const before=XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y}));XO.paused=false;
+   for(let i=0;i<90;i++)XO.step();XO.paused=true;XO.render();
+   return {before,after:XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y}))};
+ });
+ assert.equal(critters.after.length,4);assert.ok(critters.after.every(c=>Number.isFinite(c.x+c.y)));
+ await page.screenshot({path:path.join(out,engine+'-'+mode+'-reef-critters.png')});
+ evidence.cases.push({name:'four reef companion placements and motion',...critters});
+ // Check real scene admission at three grids, not just scene declaration or staging.
+ const cove=await page.evaluate(ids=>{
+   const S=XO.ENV.modules.scenes,A=XO.ENV.modules.aquatic,rows=[];
+   for(const [w,h] of [[184,112],[256,160],[384,240]]){
+     XO.paused=true;const r=S.load('aquatic-critter-cove',{seed:71237,locks:'override',silent:true,override:{autoFit:0,gridW:w,gridH:h}});
+     const initial=XO.crActors.map(c=>c.s.id).sort(),admission=S.last()?.actors||[];
+     const policy={hunt:XO.P.crHunt,era:XO.P.eraOn,cap:XO.P.crCap,theme:XO.P.pixelTheme,rim:XO.P.crRimLight,edge:XO.P.surfaceEdge};
+     const modes=new Set(),reactions=new Set();
+     XO.paused=false;for(let k=0;k<360;k++){XO.step();if(k%6===0)for(const c of XO.crActors){if(c.reefMode)modes.add(c.reefMode);if(c.reefReaction)reactions.add(c.reefReaction);}}XO.paused=true;XO.render();
+     const after=XO.crActors.filter(c=>!c.dead&&!c.fade).map(c=>c.s.id);
+     rows.push({w,h,actual:[XO.W,XO.H],ok:r.ok,initial,admission,policy,after,modes:[...modes],reactions:[...reactions],valid:XO.crActors.every(c=>Number.isFinite(c.x+c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),aquatic:A.stats().active});
+   }return rows;
+ },["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"]);
+ evidence.cases.push({name:'Critter Cove all sixteen live species across three grids',rows:cove});
+ for(const r of cove){
+   assert.equal(r.ok,true);assert.deepEqual(r.actual,[r.w,r.h]);assert.deepEqual([...new Set(r.initial)].sort(),["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].sort());
+   assert.equal(r.initial.length,23);
+   assert.equal(r.admission.length,23);assert.ok(r.admission.every(a=>a.ok));
+   assert.ok(r.modes.length>=6,'thematic modes exercised');assert.ok(r.reactions.includes('shoal'),'live companion affinity');
+   assert.ok(r.valid&&r.aquatic&&r.policy.hunt===0&&r.policy.era===0&&r.policy.theme===0&&r.policy.rim===.42&&r.policy.edge===.12);
+   assert.ok(["seahorse","starfish","angelfish","bugeyedgoldfish","pufferfish","clownloach","clownfish","microcrab","catfish","ratfish","mossballfish","skunkclown","threebandanemonefish","guppy","nanoshark","decactopus"].every(id=>r.after.includes(id))&&r.after.length<=r.policy.cap);
+ }
+ await page.screenshot({path:path.join(out,engine+'-'+mode+'-critter-cove.png')});
+
  assert.deepEqual(evidence.errors,[]);evidence.pass=true;
 }catch(e){evidence.pass=false;evidence.failure=String(e.stack||e);process.exitCode=1;}
 finally{fs.writeFileSync(path.join(out,engine+'-'+mode+'-worlds.json'),JSON.stringify(evidence,null,2)+'\n');console.log(JSON.stringify(evidence,null,2));await browser.close();}

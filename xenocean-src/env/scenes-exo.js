@@ -15,7 +15,7 @@ SC.define({
   policy: {energy: 'photo'},
   substances: {SOIL: 'red_sediment', SAND: 'red_sand', ROCK: 'basalt'},
   features: ['side-light', 'terminator', 'ice-edge', 'photosynthesis'],
-  spawn: {critters: {bloomboing: 3, mossmunch: 3, pixelfry: 2, scuttlebot: 1, coilviper: .6}, genomes: ['neon fern', 'signal reed', 'Heliac pinwheel']},
+  spawn: {critters: {bloomboing: 3, mossmunch: 3, pixelfry: 2, scuttlebot: 1, coilviper: .6, seahorse: 2, starfish: 1.5, angelfish: 2.5, bugeyedgoldfish: 2.5}, genomes: ['neon fern', 'signal reed', 'Heliac pinwheel']},
   eras: {kinds: ['flare', 'terminator-drift', 'ice-advance', 'upwelling'], fraction: .2, cooldown: 100},
   env: {
     sources: [{field: 'light', x: 0, y: .35, r: .55, rate: .8, region: 'lit-shore'}, {field: 'temp', x: .15, y: .5, r: .35, rate: .25, region: 'lit-shore'},
@@ -76,7 +76,7 @@ SC.define({
   policy: {energy: 'photo'},
   substances: {SOIL: 'lhs_silt', ROCK: 'hp_ice', SAND: 'sediment'},
   features: ['glacier', 'substellar-light', 'ice-margin-nursery', 'hp-ice'],
-  spawn: {critters: {pixelfry: 3, bloomboing: 2, driftjelly: 1, lanternsnail: 1, mossmunch: 1}, genomes: ['moon lily', 'signal reed', 'Tidal aster']},
+  spawn: {critters: {pixelfry: 3, bloomboing: 2, driftjelly: 1, lanternsnail: 1, mossmunch: 1, seahorse: 2, starfish: 1.5, angelfish: 2.5, bugeyedgoldfish: 2.5}, genomes: ['moon lily', 'signal reed', 'Tidal aster']},
   eras: {kinds: ['calving', 'meltwater-pulse', 'bloom', 'ice-advance'], fraction: .17, cooldown: 120},
   env: {
     sources: [{field: 'light', x: .25, y: 0, r: .45, rate: .7, region: 'substellar'}, {field: 'temp', x: .25, y: .2, r: .4, rate: .2, region: 'substellar'},
