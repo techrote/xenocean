@@ -11,6 +11,10 @@ A pixel falling-sand alien fish tank and environmental exploration sandbox. **Wo
 
 Worlds is a speculative sandbox, not calibrated planetary physics. Full-screen WaterField is suppressed in mixed/dry and non-water worlds; per-region masking, dedicated aquatic/facility subsystem expansions and physical GPU qualification remain follow-up work. See [reconciliation ledger](xenocean-src/notes/reconciliation-001.md).
 
+## Warframe-inspired fishing habitats
+
+The experimental **WF ·** scene collection includes 44 original pixel-art critters in nine habitat-specific scenes spanning Eidolon, Orb Vallis, Cambion Drift and Duviri. Open **L → SCENES**, select a WF scene and Load. Each roster is native to its reference habitat; time/weather variants coexist for exhibition. This unofficial pack uses no extracted game assets. See [habitat index](xenocean-src/notes/warframe-habitats.md).
+
 ## Layout
 - `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v3 source
 - `xenocean-v3.html` — generated standalone distribution (not a second editable source)
