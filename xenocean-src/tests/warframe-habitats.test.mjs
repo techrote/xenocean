@@ -30,12 +30,15 @@ try{
    const hash=x=>{let h=2166136261;for(const k of ['world','sub','prot','region'])for(const v of x.layers[k])h=Math.imul(h^v,16777619);return h>>>0;};
    const load=S.load(b.id,{seed:13579,locks:'override',silent:true});if(!load.ok)return{load};
    const initial=[...new Set(XO.crActors.map(c=>c.s.id))].sort(),start=XO.crActors.map(c=>({c,x:c.x,y:c.y}));
+   const initialWater=E.census()[XO.T.WATER],initialCount=XO.crActors.length;
    const protection=[];for(let i=0;i<XO.N;i++)if(XO.envProt[i])protection.push([i,XO.world[i],XO.envSub[i]]);
    XO.paused=false;for(let i=0;i<240;i++)XO.step();XO.paused=true;XO.render();
-   return{load,hashes:[hash(a),hash(c),hash(d)],initial,expected:Object.keys(E.scene.spawn.critters).sort(),live:XO.crActors.map(c=>c.s.id),water:E.census()[XO.T.WATER],moved:start.some(({c,x,y})=>Math.hypot(c.x-x,c.y-y)>1),finite:XO.crActors.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),protected:protection.length,changed:protection.filter(([i,t,s])=>!XO.envProt[i]||XO.world[i]!==t||XO.envSub[i]!==s).length};
+   return{load,initialWater,initialCount,coverage:initialWater/XO.N,behaviour:E.modules.warframeHabitats.snapshot(),hashes:[hash(a),hash(c),hash(d)],initial,expected:Object.keys(E.scene.spawn.critters).sort(),live:XO.crActors.map(c=>c.s.id),water:E.census()[XO.T.WATER],moved:start.some(({c,x,y})=>Math.hypot(c.x-x,c.y-y)>1),finite:XO.crActors.every(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)&&c.x>=0&&c.x<XO.W&&c.y>=0&&c.y<XO.H),protected:protection.length,changed:protection.filter(([i,t,s])=>!XO.envProt[i]||XO.world[i]!==t||XO.envSub[i]!==s).length};
   },b);
   assert.equal(result.load.ok,true,JSON.stringify(result));assert.equal(result.hashes[0],result.hashes[1]);assert.notEqual(result.hashes[0],result.hashes[2]);
   assert.deepEqual(result.expected,[...b.species].sort());assert.deepEqual(result.initial,[...b.species].sort(),b.id+' initial roster');
+  assert.ok(result.initialCount>b.species.length,b.id+' initial population');assert.ok(result.coverage>.40,b.id+' initial coolant coverage '+result.coverage);
+  assert.ok(result.behaviour.steers>0&&result.behaviour.mixed>0&&result.behaviour.wakeEvents>0&&result.behaviour.liquidWrites>0&&result.behaviour.peakWrites<=512,b.id+' behaviour witness '+JSON.stringify(result.behaviour));
   assert.ok(result.live.length&&result.live.every(id=>b.species.includes(id)));assert.ok(result.moved&&result.finite&&result.water>0&&result.protected>0);assert.equal(result.changed,0);
   await page.screenshot({path:path.join(out,b.id+'.png')});rows.push({id:b.id,...result});
  }
