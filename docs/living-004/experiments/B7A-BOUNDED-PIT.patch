@@ -1,0 +1,22 @@
+--- a/xenocean-src/env/dry.js
++++ b/xenocean-src/env/dry.js
+@@ -553,5 +553,5 @@
+ function advance(c, tx, ty) {
+   const d=c.dr;
+-  if(d.authored&&DP.physicalGuides&&d.way.length>1&&d.way[0]?.[2]>=0){const p=supportedAuthoredGuide(c,tx,ty);if(p){tx=p[0];ty=p[1];}}
++  if(d.authored&&DP.physicalGuides&&d.way[0]?.[2]>=0&&(d.way.length>1||(d.mode==='backfill'&&st.nodes[d.task?.site]?.authoredSpill))){const p=supportedAuthoredGuide(c,tx,ty);if(p){tx=p[0];ty=p[1];}}
+   const dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
+   if (adx < 1 && ady < 1) return 2;
+@@ -878,4 +878,5 @@
+   for(let r=1;r<=6;r++)for(let down=0;down<5;down++){
+     const x=side<0?x0-r:x1+r,y=y1-2+down;
++    if(n.spillBounds&&!inBox(x,y,n.spillBounds))continue;
+     if(!inb(x,y)||actorOverlap(x,y))continue;const i=ix(x,y);
+     if(world[i]!==EMPTY||envProt[i]||envRegion[i]!==region)continue;
+@@ -1786,5 +1787,5 @@
+     for(const site of (Array.isArray(item.spoilSites)?item.spoilSites:[]).slice(0,4)){
+       const dock=point(site?.dock,0),pit=point(site?.pit,0);if(!dock||!pit){refused.push({colony:k,reason:'spoil dock or pit is not existing open dry space'});continue;}
+-      const n=node(dock,'spoil');if(n<0)continue;const sn=st.nodes[n];sn.kind='spoil';sn.authoredSpill=true;sn.pit=pit;col.spoil.push(n);
++      const n=node(dock,'spoil');if(n<0)continue;const sn=st.nodes[n];sn.kind='spoil';sn.authoredSpill=true;sn.pit=pit;const b=site.bounds;if(Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[0]<=pit[0]&&b[1]<=pit[1]&&b[2]>=pit[0]&&b[3]>=pit[1])sn.spillBounds=[Math.max(0,Math.ceil(b[0])),Math.max(0,Math.ceil(b[1])),Math.min(W-1,Math.floor(b[2])),Math.min(H-1,Math.floor(b[3]))];col.spoil.push(n);
+       let nearest=-1,best=24;
+       for(const q of localNodes){if(q===n)continue;const nn=st.nodes[q],dist=Math.hypot(nn.x-dock[0],nn.y-dock[1]);if(dist<best&&openLine(dock,[nn.x,nn.y])){nearest=q;best=dist;}}
