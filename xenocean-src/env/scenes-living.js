@@ -661,6 +661,10 @@ habitat({
         if(x%11===0)c.seed(x,y-1,c.genome('plasma moss'),35);
       }
     }
+    // A lower feeding terrace places genuinely growing edible plants within
+    // the Nibblebyte's native middle/deep browsing band. Keep an open approach
+    // above and around the physical ledge; no food or animal is moved at runtime.
+    c.ellipse(.72,.74,.065,.019,ROCK,'living_raft',{jag:.12,protect:true});
     surfaceTint(c,['living_raft'],'living_raft_edge',1);
     const r=wet(c,'gardens',[0,.055,1,.96],wetProfile([21,73,82],{surface:.055,haze:.055,atten:.26,count:54,nutrient:.62,kinds:[0,0,2,3]}));
     for(const [u,v]of rafts){
@@ -677,14 +681,15 @@ habitat({
     frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
     meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
-      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.78,.32]],r);
+      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.76,.63]],r);
     causticLight(c,68);
     livingRoots(c,[{u:.12,v:.18,range:.15,kind:'fan',height:.09},{u:.47,v:.28,range:.16,kind:'lumen',height:.10},
       {u:.85,v:.16,range:.15,kind:'seagrass',height:.07,maxCells:90},
       {u:.16,v:.27,range:.13,kind:'filament',height:.14,direction:[-.15,1]},
       {u:.50,v:.37,range:.13,kind:'filament',height:.16,direction:[.12,1]},
       {u:.82,v:.25,range:.13,kind:'lumen',height:.15,direction:[.1,1]},
-      {u:.10,kind:'kelp',height:.16},{u:.77,kind:'fan',height:.09}]);
+      {u:.10,kind:'kelp',height:.16},{u:.77,kind:'fan',height:.09},
+      {u:.70,v:.63,range:.14,kind:'kelp',height:.15},{u:.75,v:.63,range:.14,kind:'seagrass',height:.12,maxCells:90}]);
   }
 });
 
