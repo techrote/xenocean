@@ -221,7 +221,7 @@ function sanitizeEnv(e, warn) {
   if(e.flow==='physical'||e.flow==='legacy')out.flow=e.flow;
   if(plain(e.flowParams)){
     out.flowParams={};
-    for(const [k,lo,hi] of [['beta',0,5],['damp',0,1],['iters',1,24],['gain',0,10],['vmax',0,3],['critter',0,3],['speedK',0,3],['follow',0,3]])
+    for(const [k,lo,hi] of [['beta',0,10],['damp',0,10],['iters',1,24],['gain',0,4],['vmax',0,1],['critter',0,4],['speedK',0,8],['follow',0,60]])
       if(k in e.flowParams)out.flowParams[k]=num(e.flowParams[k],lo,hi,lo);
   }
   if(Array.isArray(e.circulation))out.circulation=e.circulation.slice(0,16).filter(plain).map(c=>({
@@ -237,6 +237,24 @@ function sanitizeEnv(e, warn) {
     out.optics = {attenuation: num(O.attenuation, 0, 1, .5), haze: num(O.haze, 0, 1, .2), scatter: num(O.scatter, 0, 1, .2),
       palette: Array.isArray(O.palette) ? O.palette.slice(0, 8).filter(c => Array.isArray(c)).map(c => c.slice(0, 3).map(v => num(v, 0, 255, 0))) : null,
       ...(O.particles != null ? {particles: num(O.particles, 0, 1, 0)} : {}), ...(O.caustics != null ? {caustics: num(O.caustics, 0, 1, 0)} : {})};
+    // The optical engine accepts these structured capabilities. Preserve the
+    // historical numeric/array forms unchanged; only explicit new forms opt in.
+    const rgb=(v,fallback)=>[0,1,2].map(k=>num(v?.[k],0,255,fallback[k]));
+    if(plain(O.palette)){
+      out.optics.palette={};
+      for(const k of ['deep','haze','shaft','particle'])
+        if(Array.isArray(O.palette[k]))out.optics.palette[k]=rgb(O.palette[k],[0,0,0]);
+    }
+    if(plain(O.haze))out.optics.haze={
+      color:rgb(O.haze.color,[214,140,62]),density:num(O.haze.density,0,1,.3),
+      top:num(O.haze.top,0,1,0),bottom:num(O.haze.bottom,0,1,.5),
+      bands:num(O.haze.bands,0,64,4),drift:num(O.haze.drift,-1,1,.04)};
+    if('fromFields' in O)out.optics.fromFields=!!O.fromFields;
+    for(const [k,lo,hi,fallback] of [['exposure',0,4,1.08],['inscatter',0,2,.07],['shafts',0,4,.7],['bloom',0,4,.8],['emptyAtt',0,4,1],['waterAtt',0,4,1.15]])
+      if(k in O)out.optics[k]=num(O[k],lo,hi,fallback);
+    const kinds=['marine','mineral','organic','dust','none'];
+    if(typeof O.particles==='string'&&kinds.includes(O.particles))out.optics.particles=O.particles;
+    else if(Array.isArray(O.particles))out.optics.particles=[...new Set(O.particles.filter(k=>kinds.includes(k)))].slice(0,4);
   }
   return out;
 }
@@ -983,7 +1001,7 @@ setup = function () {
     for (const raw of Object.values(plain(s.user) ? s.user : {})) importScene(raw, {save: false});
     const q = parseURL();
     // An explicit URL (including ?scene=factory) takes precedence over the new default.
-    if (q?.id !== 'factory') { const r = load(q?.id || 'trappist1e-terminator', {seed: q?.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
+    if (q?.id !== 'factory') { const r = load(q?.id || globalThis.XO_PRODUCT?.defaultScene || 'trappist1e-terminator', {seed: q?.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
   }
   return prevSetup();
 };

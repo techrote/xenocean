@@ -87,7 +87,7 @@
 <body>
 <div id="app">
 <header id="bar">
-  <div class="brand">🪴 XENOFLORA LAB</div>
+  <div class="brand">◉ XENOCEAN v6</div>
   <button class="menu-btn" data-menu="scenes">SCENES ▾</button>
   <button class="menu-btn" data-menu="env">ENV ▾</button>
   <button class="menu-btn" data-menu="matter">MATTER ▾</button>
@@ -96,7 +96,7 @@
   <button class="menu-btn" data-menu="params">PARAMS ▾</button>
   <button class="menu-btn" data-menu="telemetry">TELEMETRY ▾</button>
   <button class="menu-btn" data-menu="presets">PRESETS ▾</button>
-  <div id="msg">Xenoflora substrate online.</div>
+  <div id="msg">Living Worlds · environmental laboratory</div>
   <div id="life" role="progressbar" aria-label="Biome vitality" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   <div id="drop">
     <section class="panel" data-panel="matter">
@@ -3692,6 +3692,7 @@ function crPreparePose(c){
     const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
   }
+  if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
 }
 function crVisualIndex(c,p){
   const s=c.s;
@@ -4770,7 +4771,9 @@ let openMenu=null;
 function openDrop(name){
   openMenu=name;drop.classList.add('open');
   document.body.classList.toggle('xo-scenes-open',name==='scenes');
+  document.body.classList.toggle('xo-env-open',name==='env');
   document.getElementById('xu-scenes')?.setAttribute('aria-expanded',String(name==='scenes'));
+  document.getElementById('xu-living')?.setAttribute('aria-expanded',String(name==='env'));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===name));
   menuBtns.forEach(b=>{
     const on=b.dataset.menu===name;
@@ -4780,6 +4783,7 @@ function openDrop(name){
 function closeDrop(){
   openMenu=null;drop.classList.remove('open');
   document.body.classList.remove('xo-scenes-open');document.getElementById('xu-scenes')?.setAttribute('aria-expanded','false');
+  document.body.classList.remove('xo-env-open');document.getElementById('xu-living')?.setAttribute('aria-expanded','false');
   menuBtns.forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
 }
 menuBtns.forEach(b=>{
@@ -4788,10 +4792,10 @@ menuBtns.forEach(b=>{
   b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);});
 });
-document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn,#xu-scenes'))closeDrop();});
+document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn,#xu-scenes,#xu-living'))closeDrop();});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&openMenu){
-    const b=openMenu==='scenes'&&!document.body.classList.contains('lab-open')?document.getElementById('xu-scenes'):menuBtns.find(b=>b.dataset.menu===openMenu);
+    const b=!document.body.classList.contains('lab-open')&&(openMenu==='scenes'||openMenu==='env')?document.getElementById(openMenu==='scenes'?'xu-scenes':'xu-living'):menuBtns.find(b=>b.dataset.menu===openMenu);
     closeDrop();b?.focus();
   }else if(e.key===' '&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
     // Space is a global pause shortcut, but never hijack it from a focused control.

@@ -4,6 +4,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {EXPECTED_SCENES} from './catalogue.mjs';
 const [html,engine,out]=process.argv.slice(2);
 const req=createRequire(path.join(process.env.XO_PLAYWRIGHT||'C:/temp/xo-tools','x.js'));
 const pw=req('playwright'), browser=await pw[engine].launch();
@@ -44,7 +45,7 @@ try{
     return {count:list.length,result};
    });
    fs.writeFileSync(path.join(out,'scene-staging.json'),JSON.stringify(data,null,2));
-   assert.equal(data.count,15);assert.equal(data.result.length,45);assert.deepEqual([...new Set(data.result.map(r=>r.id))].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden","aquatic-critter-cove"].sort());assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
+   assert.equal(data.count,EXPECTED_SCENES.length);assert.equal(data.result.length,EXPECTED_SCENES.length*3);assert.deepEqual([...new Set(data.result.map(r=>r.id))].sort(),[...EXPECTED_SCENES].sort());assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
   });
   const list=await (async()=>{const p=await browser.newPage();try{await p.goto(pathToFileURL(path.resolve(html)).href);return await p.evaluate(()=>XO.ENV.modules.scenes.list().map(s=>s.id));}finally{await p.close();}})();
   for(const id of list)await witness('scene-'+id,async p=>{

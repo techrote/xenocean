@@ -1,5 +1,5 @@
 {
-  "comment": "Reconciled Worlds v3 modules plus opt-in aquatic Renaissance.",
+  "comment": "Xenocean v6 / Living Worlds on exact cumulative Critter Cove. Canonical modular source.",
   "modules": [
     {
       "file": "env-core.js",
@@ -45,7 +45,28 @@
       "file": "aquatic.js"
     },
     {
+      "file": "living-species.js"
+    },
+    {
+      "file": "organisms.js"
+    },
+    {
+      "file": "living-physics.js"
+    },
+    {
+      "file": "scenes-living.js"
+    },
+    {
+      "file": "living-art.js"
+    },
+    {
+      "file": "living-ui.js"
+    },
+    {
       "file": "scene-previews.js"
+    },
+    {
+      "file": "living-previews.js"
     },
     {
       "file": "scene-ui.js"

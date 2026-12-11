@@ -1,0 +1,9 @@
+{
+  "id": "xenocean-v6",
+  "title": "Xenocean v6 / Living Worlds",
+  "disposition": "Experimental / Draft / HOLD",
+  "defaultScene": "living-kelp-cathedral",
+  "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+  "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+  "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74"
+}

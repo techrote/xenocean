@@ -132,13 +132,13 @@ function freshState() {
   Object.assign(st, {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
-      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0},
+      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
     cellRes: new Uint8Array(N), fract: new Uint8Array(N), rest: new Uint8Array(N), surfY: new Int16Array(W).fill(-1),
     critMask: new Uint8Array(N), hiddenCells: [], rng: ENV.rng(ENV.hashSeed('dry', ENV.seed, W, H)), dims: [W, H], built: false,
-    diag: {support: false, cost: false, territory: false, paths: false, veins: false},
+    diag: {support: false, cost: false, territory: false, paths: false, veins: false}, authoredReliefTick:-1, authoredReliefProbes:0,
   });
   const cs = 4; st.cs = cs; st.fw = Math.ceil(W / cs); st.fh = Math.ceil(H / cs);
   st.support = new Float32Array(st.fw * st.fh).fill(1); st.costG = new Float32Array(st.fw * st.fh); st.light = new Float32Array(st.fw * st.fh);
@@ -617,6 +617,38 @@ function ejectSpoil(c, col) {
   const up = tryStep(c, 0, -1); if (up === -1) { d.stuck++; return d.stuck < 30; }
   return true;
 }
+// An authored colony may discover that its return route needs excavation after
+// a collapse, while its inventory is already full. The old route planner would
+// repeatedly choose that blocked route forever. Make room by placing one carried
+// grain beside the animal, only through an existing open corridor. This is a
+// finite transfer, not destruction or a teleport to a remote spoil reservoir.
+// Existing historical dry worlds retain their predecessor behavior.
+function relieveAuthoredPayload(c) {
+  const d=c.dr,col=colonyOf(c);
+  if(!col?.authored||d.inv.length<d.cap||ENV.simTime<(d.reliefAt||0))return false;
+  if(st.authoredReliefTick!==ENV.tick){st.authoredReliefTick=ENV.tick;st.authoredReliefProbes=0;}
+  const s=c.s,x0=Math.floor(c.x)-s.ox,y0=Math.floor(c.y)-s.oy,x1=x0+s.w-1,y1=y0+s.h-1;
+  const toward=Math.sign((d.way[0]?.[0]??c.x+c.facing)-c.x)||c.facing||1,region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
+  for(let k=0;k<24&&st.authoredReliefProbes<64;k++){
+    st.authoredReliefProbes++;
+    const side=k<12?-toward:toward,r=1+Math.floor(k%12/3),x=side>0?x1+r:x0-r,
+      y=k%3===0?y0-1:k%3===1?Math.floor(c.y):y1+1;
+    if(!inb(x,y))continue;const i=ix(x,y);
+    if(envProt[i]||envRegion[i]!==region||world[i]!==EMPTY||actorOverlap(x,y))continue;
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(x-c.x),Math.abs(y-c.y))));let clear=true;
+    for(let j=1;j<=steps;j++){
+      const xx=Math.floor(c.x+(x-c.x)*j/steps),yy=Math.floor(c.y+(y-c.y)*j/steps);
+      if(xx>=x0&&xx<=x1&&yy>=y0&&yy<=y1)continue;
+      if(!inb(xx,yy)){clear=false;break;}const q=ix(xx,yy);
+      if(envProt[q]||envRegion[q]!==region||world[q]!==EMPTY){clear=false;break;}
+    }
+    if(!clear)continue;
+    depositItem(i,d.inv.pop(),side*.26*Math.min(1.6,DP.eject),-.24*Math.min(1.6,DP.eject));
+    st.stats.ejected++;st.stats.authoredRelief++;d.reliefAt=ENV.simTime+.08;
+    return true;
+  }
+  d.reliefAt=ENV.simTime+.12;return false;
+}
 function backfill(c, col) {
   const d = c.dr, site = d.task?.site; if (!d.inv.length) return false;
   const n = st.nodes[site]; if (!n) return false;
@@ -745,6 +777,7 @@ function dryTick(c) {
   for (let y = y0; y < y0 + s.h; y++) for (let x = x0; x < x0 + s.w; x++) if (inb(x, y) && isSolid(world[ix(x, y)])) buried++;
   if (buried) {
     d.rescue = true;
+    relieveAuthoredPayload(c);
     const soft = d.cap + s.area;
     d.work += d.power * DP.digRate * .07;
     rescueScan: for (let y = y0; y < y0 + s.h && d.work > 0; y++) for (let x = x0; x < x0 + s.w && d.work > 0; x++) {
@@ -791,6 +824,7 @@ function dryTick(c) {
     if (r === 1) { d.prog -= 1; moves++; energyUse(c, .004, 'metabolism'); if (d.prog < 1) break; continue; }
     if (r === -2) { // payload full mid-dig: unload first, then resume the task
       const col = colonyOf(c), task = d.task, mode = d.mode, way = d.way.slice();
+      relieveAuthoredPayload(c);
       if (col) { planUnload(c, col); d.resume = {task, mode, way}; }
       break;
     }
@@ -1400,6 +1434,135 @@ function adoptRegion(regionIdx, opts = {}) {
   return reg;
 }
 
+// Living Worlds: activate the established dry colony machinery in authored
+// cavities without repainting the world. Unlike populate(), this entrypoint
+// writes no material/protection/region cells. Routes are admitted only through
+// actual open, same-region cells. Invalid nests/crew are reported, never carved
+// into existence or teleported through an obstruction.
+function adoptAuthoredRegion(regionIdx, opts = {}) {
+  if (!Number.isInteger(regionIdx) || !ENV.regions[regionIdx]) throw new RangeError('Unknown authored dry region');
+  const box = regionBox(regionIdx); if (!box) throw new RangeError('Authored dry region has no cells');
+  const previous = st.regions.find(r => r.idx === regionIdx);
+  if (previous?.authoredReport) return {...previous.authoredReport, reused:true};
+  const entries = Array.isArray(opts.colonies) ? opts.colonies.slice(0,8) : [];
+  const isOpen = (x,y) => inb(Math.floor(x),Math.floor(y)) && envRegion[ix(Math.floor(x),Math.floor(y))] === regionIdx &&
+    world[ix(Math.floor(x),Math.floor(y))] === EMPTY && !envProt[ix(Math.floor(x),Math.floor(y))];
+  const point = (p, radius=0) => {
+    if (!Array.isArray(p) || p.length<2 || !Number.isFinite(p[0]+p[1])) return null;
+    for(let r=0;r<=radius;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+      const x=Math.floor(p[0])+dx+.5,y=Math.floor(p[1])+dy+.5;
+      if(isOpen(x,y))return [x,y];
+    }return null;
+  };
+  const openLine = (a,b) => {
+    const steps=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])));
+    for(let k=0;k<=steps;k++)if(!isOpen(a[0]+(b[0]-a[0])*k/steps,a[1]+(b[1]-a[1])*k/steps))return false;
+    return true;
+  };
+  const accepted=[],refused=[];
+  for(let k=0;k<entries.length;k++){
+    const item=entries[k],nest=point(item?.nest,0);
+    if(!nest){refused.push({colony:k,reason:'nest is not existing unprotected dry open space'});continue;}
+    accepted.push({item,nest,k});
+  }
+  if(!accepted.length)return {region:regionIdx,colonies:0,actors:0,nodes:0,collectors:0,refused,unchanged:true};
+  const reg=adopt(regionIdx,{...opts,populate:false,authored:true});
+  st.rng=ENV.rng(ENV.hashSeed('dry-authored-sim',opts.seed??ENV.seed,W,H,regionIdx));
+  const beforeNodes=st.nodes.length,beforeActors=crActors.length,beforeCollectors=st.collectors.length;
+  const bound=(n,lo,hi,fallback)=>Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):fallback;
+  const [x0,y0,x1,y1]=box;
+  for(let x=x0;x<=x1;x++){
+    let surface=y1;
+    for(let y=y0;y<=y1;y++){const i=ix(x,y);if(envRegion[i]===regionIdx&&isSolid(world[i])){surface=y;break;}}
+    st.surfY[x]=surface;
+  }
+  // Optional, finite authored mineral charge. This initializes resource state
+  // only; the existing seam material itself is never created or replaced.
+  const mineralUnits=Math.round(bound(opts.mineralUnits,0,255,0));
+  if(mineralUnits)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const i=ix(x,y);if(envRegion[i]!==regionIdx||envProt[i]||world[i]!==ROCK||!isMineral(envSub[i])||st.cellRes[i])continue;
+    st.cellRes[i]=mineralUnits;ENV.account('dry-mineral',mineralUnits,'authored-initial-reserve');
+    if(envSub[i]===SUB.hidden)st.hiddenCells.push(i);
+  }
+  for(const {item,nest,k} of accepted){
+    if(st.nodes.length>=1150||st.colonies.length>=16){refused.push({colony:k,reason:'colony or graph capacity'});continue;}
+    const id=st.colonies.length,home=addNode(nest[0],nest[1],'nest',id),localNodes=[home],nodeAt=new Map();
+    nodeAt.set(nest.map(Math.floor).join(','),home);
+    const node=(p,kind='tunnel')=>{
+      const key=p.map(Math.floor).join(',');let n=nodeAt.get(key);
+      if(n!==undefined)return n;
+      if(localNodes.length>=256)return -1;
+      n=addNode(p[0],p[1],kind,id);if(n>=0){nodeAt.set(key,n);localNodes.push(n);}return n;
+    };
+    // Only graph nodes/edges are added. Existing material is never carved.
+    for(const path of (Array.isArray(item.paths)?item.paths:[]).slice(0,8)){
+      if(!Array.isArray(path))continue;let last=-1;
+      for(let j=0;j+1<Math.min(64,path.length);j++){
+        const a=path[j],b=path[j+1];if(!Array.isArray(a)||!Array.isArray(b)||!Number.isFinite(a[0]+a[1]+b[0]+b[1])){last=-1;continue;}
+        if(!inb(Math.floor(a[0]),Math.floor(a[1]))||!inb(Math.floor(b[0]),Math.floor(b[1]))){last=-1;continue;}
+        const steps=Math.min(256,Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5)));
+        for(let z=0;z<=steps;z++){
+          const p=point([a[0]+(b[0]-a[0])*z/steps,a[1]+(b[1]-a[1])*z/steps]);
+          if(!p){last=-1;continue;}
+          const n=node(p);if(n<0){last=-1;continue;}
+          if(last>=0&&last!==n){const l=st.nodes[last];if(openLine([l.x,l.y],p))link(last,n,1);}
+          last=n;
+        }
+      }
+    }
+    // Join close authored path junctions, including their nest. This bounded
+    // local graph pass is initialization-only; runtime uses the native graph.
+    for(let a=0;a<localNodes.length;a++)for(let b=a+1;b<localNodes.length;b++){
+      const A=st.nodes[localNodes[a]],B=st.nodes[localNodes[b]];
+      if(Math.hypot(A.x-B.x,A.y-B.y)<=7&&openLine([A.x,A.y],[B.x,B.y]))link(A.id,B.id,1);
+    }
+    let entrance=home;
+    const requested=point(item.entrance,2);
+    if(requested){entrance=node(requested,'entrance');if(entrance<0)entrance=home;}
+    else for(const n of localNodes)if(st.nodes[n].y<st.nodes[entrance].y)entrance=n;
+    if(entrance!==home)st.nodes[entrance].kind='entrance';
+    const col=makeColony(home,entrance,{region:regionIdx,name:typeof item.name==='string'?item.name.slice(0,80):undefined,
+      store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
+    col.authored=true;
+    const collector=point(item.collector,3);
+    if(collector){
+      const n=node(collector,'collector');
+      if(n>=0){
+        let target=-1,dist=Infinity;
+        for(const q of localNodes){if(q===n)continue;const p=st.nodes[q],d=Math.hypot(p.x-collector[0],p.y-collector[1]);
+          if(d<=16&&d<dist&&openLine(collector,[p.x,p.y])){target=q;dist=d;}}
+        if(target>=0)link(n,target,1);
+        const buf=bound(item.collectorBuffer,0,40,4);
+        st.collectors.push({node:n,col:col.id,rate:bound(item.collectorRate,0,4,.8),buf,cap:40,x:collector[0],y:collector[1],lamp:!!item.artificial,authored:true});
+        st.energy.initial+=buf;
+      }
+    }else if(item.collector)refused.push({colony:k,reason:'collector has no nearby open dry cell'});
+    const cast=Array.isArray(item.crew)?item.crew.slice(0,20):['quasarmole','orbitgrub','dustmule','pillarpede'];
+    if(opts.life!==false&&DP.life&&P.crOn)for(let j=0;j<cast.length;j++){
+      const type=typeById(cast[j]);
+      if(!type||!PROF[type.id]){refused.push({colony:k,species:cast[j],reason:'unknown dry species'});continue;}
+      if(crActors.length>=Math.max(0,P.crCap)||crActors.filter(c=>c.s===type&&!c.dead).length>=type.maxCount){refused.push({colony:k,species:type.id,reason:'population cap'});continue;}
+      let pose=null;
+      // Actor footprints must fit and may not initially overlap another actor.
+      search:for(let r=0;r<=12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+        if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
+        const x=nest[0]+dx,y=nest[1]+dy;if(!footprintOpen(type,x,y))continue;
+        const ax=Math.floor(x)-type.ox,ay=Math.floor(y)-type.oy;
+        if(crActors.some(c=>!c.dead&&!c.fade&&ax<Math.floor(c.x)-c.s.ox+c.s.w&&ax+type.w>Math.floor(c.x)-c.s.ox&&ay<Math.floor(c.y)-c.s.oy+c.s.h&&ay+type.h>Math.floor(c.y)-c.s.oy))continue;
+        pose=[x,y];break search;
+      }
+      if(!pose){refused.push({colony:k,species:type.id,reason:'no nonoverlapping authored footprint'});continue;}
+      const energy=bound(item.actorEnergy,1,40,22);makeActor(type,pose[0],pose[1],energy,col.id);st.energy.initial+=energy;
+    }
+  }
+  st.baseline=solidMass();
+  reg.authoredReport={region:regionIdx,colonies:st.colonies.filter(c=>c.region===regionIdx).length,actors:crActors.length-beforeActors,
+    nodes:st.nodes.length-beforeNodes,collectors:st.collectors.length-beforeCollectors,refused,unchanged:true};
+  ENV.emit('dryPopulated',{region:regionIdx,colonies:reg.authoredReport.colonies,authored:true});
+  return {...reg.authoredReport};
+}
+
 // ---------- measurement helpers ----------
 function solidMass() {
   let cells = 0, carried = 0;
@@ -1655,7 +1818,7 @@ function testScene(opts = {}) {
 // ---------- public API ----------
 const api = {
   SUB, DP, PROF, ERAS, state: st,
-  populate, adoptRegion, testScene, diag, solidMass, energyBalance,
+  populate, adoptRegion, adoptAuthoredRegion, testScene, diag, solidMass, energyBalance,
   isDry: i => adoptedCount > 0 && regionFlag[envRegion[i]] === 1,
   set(k, v) { if (k in DP) { DP[k] = v; if (k === 'payload') for (const c of crActors) if (c.dr) c.dr.cap = Math.max(2, Math.round((PROF[c.s.id]?.cap || 12) * DP.payload)); } },
   tool(k) { tool = k || null; }, applyTool,

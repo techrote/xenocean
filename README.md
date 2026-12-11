@@ -1,15 +1,29 @@
-# Xenocean
+# Xenocean v6 / Living Worlds
 
-A pixel falling-sand alien fish tank and environmental exploration sandbox. **Worlds v3** adds authored local/exoplanet scenes, environmental fields and devices, ecology, regional succession, optics, bounded fluid domains and dry regolith systems. No server or backend is required.
+An original pixel-art environmental sandbox with falling-sand materials, procedural flora, native autonomous organisms, real liquid feedback, and dry excavation colonies. **Experimental / Draft / HOLD** pending cumulative qualification and owner acceptance.
 
-## Play Worlds v3
+v6 extends the exact cumulative Critter Cove product, preserves its fifteen worlds and sixteen companion species, and adds eight original Living Worlds plus four native species. Useful behavioural and liquid-feedback ideas from the separate Fishing Worlds investigation are implemented as reusable organism capabilities; that content pack is not a v6 dependency.
 
-1. Install Node.js (CI uses Node 24), clone/download this repository, and run `node xenocean-src/build.mjs` from the root.
-2. Open the generated `xenocean-v3.html` in Chromium or Firefox. Alternatively obtain the standalone HTML from a successful [Worlds qualification artifact](https://github.com/techrote/xenocean/actions/workflows/xenocean-worlds.yml).
-3. Press **L**, choose **SCENES**, select a world and seed, then Load. Preset settings remain separate from destructive scene replacement. Explore **ENV** for fields, devices, diagnostics and optics. Disco palette cycling is off by default; the **Disco palette cycling** checkbox explicitly enables it. Reduced flash is on by default. Normal plasma animation and the FLASHY/REALISM/MECHA layers remain available.
-4. For comparison, open the unchanged legacy `xenocean.html` (v2). The historic live v2 demonstration is https://techrote.github.io/xenocean-v2.html.
+## Play the standalone candidate
 
-Worlds is a speculative sandbox, not calibrated planetary physics. Full-screen WaterField is suppressed in mixed/dry and non-water worlds; per-region masking, dedicated aquatic/facility subsystem expansions and physical GPU qualification remain follow-up work. See [reconciliation ledger](xenocean-src/notes/reconciliation-001.md).
+Download **[xenocean-v6.html](xenocean-v6.html)** using GitHub's download button, then open the saved file in Firefox or Chromium. Everything is embedded; there is no backend, installation, external asset request, or account requirement. The [Living Worlds workflow](https://github.com/techrote/xenocean/actions/workflows/xenocean-living-worlds.yml) also supplies a standalone evaluator artifact for each successful candidate.
+
+The startup environment is **Kelp Cathedral**. Use **SCENES** to visit the complete catalogue and **LIVING** for organism/environment experiments. **L** enters Lab Mode; the full **ENV**, presets, material controls, optics, and original tools remain available. Reduced flash starts on and disco palette cycling starts off. The unchanged v1–v5 public editions remain historical comparisons.
+
+- [Owner testing guide](docs/living-002/OWNER-GUIDE.md) — useful interventions, comparison switches, and what to look for.
+- [Implementation and qualification](docs/living-002/REPORT.md) — demonstrated capabilities, measurements, and limitations.
+- [Exact-source provenance](docs/living-002/PROVENANCE.md) — selected cumulative source, independently based donor, and publication authentication.
+- [Organism architecture](xenocean-src/LIVING-ORGANISMS.md) — native extension points, bounded navigation, state, and resource accounting.
+
+## Reproduce the build
+
+From the repository root, run `node xenocean-src/build.mjs` with Node.js (CI uses Node 24). The resulting `xenocean-v6.html` is generated from `xenocean-src/core.html`, `product.json`, and the ordered environment manifest. Run `node xenocean-src/build.mjs --check` to verify exact byte reproducibility. The embedded `XO_PRODUCT.sourceDigest` identifies the canonical inputs without introducing a build timestamp or self-referential commit hash.
+
+Normal builds need only Node. Browser qualification and preview recapture additionally use Playwright. The captured scene thumbnails are committed generated assets; they are never separate implementations. Do not hand-edit the standalone HTML.
+
+## Scope and limits
+
+Living Worlds is a speculative, controllable artificial-life simulation. Its velocity feedback and conservative material exchange are real native simulation operations, but they are not calibrated hydrodynamics. Ecological lifecycle is an explicitly experimental, opt-in mechanism. Long-term equilibrium and owner desktop GPU performance require additional evaluation. See the linked report for evidence boundaries.
 
 ## Reef companions
 
@@ -20,8 +34,8 @@ Worlds v3 adds four small animated pixel-art companions: seahorses (upright hove
 Open **SCENES → Critter Cove** to load a dedicated fantasy aquarium with all sixteen companions present at the start: seahorse, starfish, angelfish, bug-eyed goldfish, puffer fish, clown loach, clown fish, microcrab, catfish, ratfish, furry mossball fish, Skunk Clown, Three-band Anemonefish, guppy, nanoshark and decactopus. Calm currents, clear swimming lanes, a flat seabed and sparse coral/kelp leave space for the full collection. The Cove starts with 23 residents across sixteen species, including small companion shoals. Species-specific timed routines, local homes, mixed-family shoaling, personal space, startle and curiosity use the normal steering and habitat gates. The Critters group exposes Sprite edge highlights; Cove also reduces water and terrain edge lighting. Predation and era retirements are disabled in this scene by default; all sixteen are also available through the ENV placement picker. The new catalogue tile uses a clearly identified source-sprite illustration; older scene screenshots are unchanged. This is a fantasy aquarium, not real-world mixed-species husbandry advice.
 
 ## Layout
-- `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v3 source
-- `xenocean-v3.html` — generated standalone distribution (not a second editable source)
+- `xenocean-src/core.html` and `xenocean-src/env/` — authoritative editable v6 source
+- `xenocean-v6.html` — generated standalone distribution (not a second editable source)
 - `xenocean.html` — unchanged legacy v2.0 compatibility application
 - `versions/` — every surviving incremental backup, numbered in order. Each `NN-pre-X` file is the state *before* step X was done.
 - `tools/plants/` — standalone plant-program modules and test harness (`node tools/plants/harness.js tools/plants/hilbert.js -1`)

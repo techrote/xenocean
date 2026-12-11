@@ -2,7 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json, os, sys
-html=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent/'xenocean-v3.html'
+html=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent/'xenocean-v6.html'
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  p=b.new_page(viewport={'width':1280,'height':800});errors=[];checks=[]
@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   assert v,(name,detail);checks.append(dict(test=name,**detail));print('PASS',name,file=sys.stderr,flush=True)
  def ev(js):return p.evaluate(js)
  state=ev('()=>({scene:XO.ENV.scene?.id,brush:XO.P.brush,nullField:Player.nullField,equipped:Player.equipped,ripples:XO.P.waterRipples,lab:document.body.classList.contains("lab-open"),eraser:document.querySelector("#tools [data-m=eraser]").getAttribute("aria-pressed")})')
- check(state['scene']=='trappist1e-terminator' and state['brush']==6 and state['nullField'] and state['equipped'] is None and not state['lab'] and state['eraser']=='true' and state['ripples']==0,'startup defaults',state=state)
+ check(state['scene']=='living-kelp-cathedral' and state['brush']==6 and state['nullField'] and state['equipped'] is None and not state['lab'] and state['eraser']=='true' and state['ripples']==0,'startup defaults',state=state)
  # Find a complete interior 13x13 patch of editable cells, seed with a known material for exact brush witness.
  pt=ev('''()=>{const {W,H,world,envRegion,envProt}=XO;for(let y=20;y<H-20;y++)for(let x=20;x<W-20;x++){let r=envRegion[x+y*W],ok=true;for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++)if(envProt[x+dx+(y+dy)*W]||envRegion[x+dx+(y+dy)*W]!==r)ok=false;if(ok){for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++)world[x+dx+(y+dy)*W]=XO.T.ROCK;XO.render();return [x,y];}}}''')
  def xy(pt):return p.evaluate('''([x,y])=>{const r=document.querySelector('#world').getBoundingClientRect();return [r.left+(x+.5)*r.width/XO.W,r.top+(y+.5)*r.height/XO.H]}''',pt)

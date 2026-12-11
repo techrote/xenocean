@@ -242,9 +242,11 @@ const ENV = (() => {
 // Test/debug handle. Read-mostly; tests may call step()/render() to drive deterministic ticks.
 globalThis.XO = {
   ENV, P, DEF, PARAMS, LOOKS, genome, crTypes, crActors, crEraRows,
+  product:globalThis.XO_PRODUCT||null,
   get W() { return W; }, get H() { return H; }, get N() { return N; },
   get world() { return world; }, get envSub() { return envSub; }, get envProt() { return envProt; }, get envRegion() { return envRegion; },
   get wet() { return wet; }, get sun() { return sun; }, get gene() { return gene; },
+  get vx() { return vx; }, get vy() { return vy; }, get age() { return age; },
   get sceneArt() { return envSceneArt; }, // render-only debug IDs, null in legacy mode
   get paused() { return paused; }, set paused(v) { paused = !!v; },
   get frame() { return frame; }, get rainTicks() { return rainTicks; },

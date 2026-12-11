@@ -1,0 +1,154 @@
+// Deterministic tests of the actual native creature code and organisms module.
+// The material grid is held static to isolate behavioural causes. Browser tests
+// separately exercise the complete falling-sand application and renderer.
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const src=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const core=fs.readFileSync(path.join(src,'core.html'),'utf8');
+const between=(a,b)=>{const i=core.indexOf(a),j=core.indexOf(b,i+a.length);if(i<0||j<0)throw Error('missing core boundary '+a);return core.slice(i,j);};
+const native=between('// ---------- critters (entities, not grid cells) ----------','function crTick(currentsActive)');
+const pose=between('function crPreparePose(c)','function crDraw()');
+const code=fs.readFileSync(path.join(src,'env/organisms.js'),'utf8');
+const maths=Object.create(Math);let rng=23;
+maths.random=()=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296;};
+const context={assert,console,Math:maths,Uint8Array,Uint16Array,Uint32Array,Int8Array,Int16Array,Int32Array,Float32Array,DataView,Set,Map,WeakMap,performance,resetRng:()=>{rng=23;},RESULTS:[]};
+const bootstrap=`
+const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
+const W=240,H=160,N=W*H,world=new Uint8Array(N),envProt=new Uint8Array(N),envSub=new Uint8Array(N),envRegion=new Uint8Array(N);
+const age=new Uint16Array(N),wet=new Uint8Array(N),sun=new Uint8Array(N),gene=new Uint8Array(N),vx=new Float32Array(N),vy=new Float32Array(N),moved=new Uint8Array(N);
+const ix=(x,y)=>x+y*W,inb=(x,y)=>x>=0&&x<W&&y>=0&&y<H,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=n=>Math.floor(Math.random()*n),hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const P={eraOn:0,crOn:1,crHunt:0,crFerocity:1,crSpeed:1,simHz:60,crGraze:1,crPoll:1,crDrain:0,crDrink:0,crCap:400,crSpawn:0};
+const radialPlants=()=>false,plantFrame=()=>({sx:1,sy:0}),toast=()=>{},set=(x,y,t)=>{if(inb(x,y)&&!envProt[ix(x,y)])world[ix(x,y)]=t;},burnTimer=new Uint8Array(N),burnIgnite=()=>{};
+let score=0,frame=0,envOrganisms=null,envLivingPhysics=null;
+const envEco={reefVisit:(c,x,y)=>!envProt[ix(x,y)],birth:()=>true,canMove:(a,b)=>!envProt[a]&&!envProt[b]};
+const nutrient=new Float32Array(N),chem=new Float32Array(N),light=new Float32Array(N);
+const events=new Map(),ledger=new Map();
+const fields={active:true,has:k=>['nutrient','chem','light'].includes(k),at:(k,x,y)=>({nutrient,chem,light})[k]?.[ix(clamp(Math.floor(x),0,W-1),clamp(Math.floor(y),0,H-1))]||0,
+ add:(k,x,y,d)=>{const a=({nutrient,chem,light})[k],i=ix(clamp(Math.floor(x),0,W-1),clamp(Math.floor(y),0,H-1)),v=a[i],n=clamp(v+d,0,1);a[i]=n;return a[i]-v;}};
+const ENV={seed:731,tick:0,simTime:0,scene:{id:'test-world',env:{living:{enabled:true}}},features:{abiotic:false},modules:{fields},speciesProfiles:new Map(),
+ hashSeed:(...xs)=>{let h=2166136261;for(const x of xs)for(const c of String(x)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h;},
+ account:(resource,delta,cause)=>ledger.set(resource,(ledger.get(resource)||0)+delta),
+ on:(e,fn)=>{if(!events.has(e))events.set(e,[]);events.get(e).push(fn);},register:(k,a)=>ENV.modules[k]=a};
+${native}
+${pose}
+(function(){'use strict';${code}\n})();
+const API=ENV.modules.organisms;
+const type=id=>crTypes.find(s=>s.id===id);
+const actor=(id,x=100,y=75)=>crMakeActor(typeof id==='string'?type(id):id,x,y,0,1);
+const reset=()=>{
+ resetRng();crActors.length=0;crEffects.length=0;world.fill(WATER);envProt.fill(0);vx.fill(0);vy.fill(0);nutrient.fill(.5);chem.fill(.25);light.fill(.75);
+ ENV.tick=0;ENV.simTime=0;ENV.scene={id:'test-world',env:{living:{enabled:true}}};P.crHunt=0;P.crSpeed=1;P.crCap=400;ledger.clear();API.reset();
+};
+const step=(n=1)=>{for(let k=0;k<n;k++){
+ const dt=1/P.simHz;ENV.tick++;ENV.simTime+=dt;for(const c of crActors)c.age+=dt;
+ crBuckets();API.beginTick(dt);for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,false);
+ for(const c of crActors)if(!c.dead&&!c.fade){crMove(c);API.afterMove(c,dt);}
+ for(const f of events.get('postStep')||[])f(dt);
+}};
+const check=(name,fn)=>{fn();RESULTS.push({name,pass:true});console.log('PASS',name);};
+`;
+vm.runInNewContext(bootstrap+`
+check('all sixteen companions have differentiated reusable profiles and unchanged silhouettes',()=>{
+ reset();const profiles=new Set();
+ for(const s of crTypes.filter(s=>s.reefCritter)){
+   const before=s.pixels.map(p=>[p.x,p.y]);const p=API.profileFor(s);assert.ok(p.role&&p.family&&p.wake);
+   profiles.add(JSON.stringify(p));assert.deepEqual(s.pixels.map(p=>[p.x,p.y]),before);
+ }
+ assert.equal(profiles.size,16);assert.equal(crTypes.filter(s=>s.reefCritter).length,16);
+});
+check('same initial organism travels a different measured trajectory when sensing is disabled',()=>{
+ function run(sensing){reset();API.setOption('social',false);API.setOption('resources',false);API.setOption('sensing',sensing);
+  vx.fill(.65);const c=actor('mossballfish',110,80);c.motionPhase=0;c.bendTicks=9999;crActors.push(c);step(360);return [c.x,c.y,c.living.flowU];}
+ const on=run(true),off=run(false);assert.ok(Math.hypot(on[0]-off[0],on[1]-off[1])>8,JSON.stringify({on,off}));assert.ok(on[2]>.6);assert.equal(off[2],0);
+});
+check('mixed clown-family affinity changes real relative trajectories and OFF clears cached influence',()=>{
+ function run(social){reset();API.setOption('social',social);API.setOption('sensing',false);API.setOption('resources',false);
+  const a=actor('clownfish',90,75),b=actor('skunkclown',116,75);a.motionPhase=b.motionPhase=0;a.bendTicks=b.bendTicks=9999;crActors.push(a,b);step(300);
+  return {a:[a.x,a.y],b:[b.x,b.y],mixed:API.snapshot().mixedDecisions};}
+ const on=run(true),off=run(false);assert.ok(on.mixed>0);assert.equal(off.mixed,0);assert.ok(Math.hypot(on.a[0]-off.a[0],on.a[1]-off.a[1])+Math.hypot(on.b[0]-off.b[0],on.b[1]-off.b[1])>3,JSON.stringify({on,off}));
+ API.setOption('social',false);for(const c of crActors)assert.equal(c.living.socialX,0);
+});
+check('local wet-refuge search rejects an inaccessible reservoir across a sealed wall',()=>{
+ reset();world.fill(EMPTY);for(let y=0;y<H;y++)for(let x=120;x<W;x++)world[ix(x,y)]=WATER;
+ for(let y=0;y<H;y++){world[ix(116,y)]=ROCK;envProt[ix(116,y)]=1;}
+ const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);
+ assert.equal(API.navigation.findRefuge(c),false);assert.equal(c.living.routeLength,0);
+ assert.equal(API.navigation.segmentOpen(c,100,75,140,75),false);
+ step(240);assert.ok(c.x<116-c.s.right,'native collision and steering keep fish on its side');
+});
+check('wet-refuge search finds a real route around a short obstruction',()=>{
+ reset();world.fill(EMPTY);for(let y=40;y<120;y++)for(let x=124;x<180;x++)world[ix(x,y)]=WATER;
+ for(let y=69;y<=80;y++){world[ix(113,y)]=ROCK;envProt[ix(113,y)]=1;}
+ const c=actor('pixelfry',100,75);crActors.push(c);API.beginTick(1/60);
+ assert.equal(API.navigation.findRefuge(c),true);assert.ok(c.living.routeLength>1);
+ let x=c.x,y=c.y;for(let j=0;j<c.living.routeLength;j++){const xx=c.living.route[2*j],yy=c.living.route[2*j+1];assert.ok(API.navigation.segmentOpen(c,x,y,xx,yy));x=xx;y=yy;}
+ assert.equal(world[ix(Math.floor(x),Math.floor(y))],WATER);
+});
+check('resource-driven feeding consumes actual field content and OFF removes the sink',()=>{
+ reset();const c=actor('driftjelly',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;c.living.mode='feed';c.living.activity='feed';c.living.commitUntil=99;c.living.nextDecision=99;
+ const initial=nutrient[ix(100,75)],h=c.living.hunger;
+ for(let n=0;n<120;n++)API.afterMove(c,1/60);
+ assert.ok(nutrient[ix(100,75)]<initial-.01);assert.ok(c.living.hunger<h);assert.ok(API.snapshot().resourceUptake>.01);
+ API.setOption('resources',false);const off=nutrient[ix(100,75)];for(let n=0;n<120;n++)API.afterMove(c,1/60);assert.equal(nutrient[ix(100,75)],off);
+ const s=API.snapshot();assert.ok(Math.abs(s.reserve+s.respired-s.initialReserve-s.resourceUptake)<1e-6);
+});
+check('protection prevents resource consumption and perception paths crossing protected terrain',()=>{
+ reset();const c=actor('catfish',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;c.living.mode='feed';envProt[ix(100,75)]=1;
+ const before=nutrient[ix(100,75)];API.afterMove(c,1);assert.equal(nutrient[ix(100,75)],before);assert.equal(API.navigation.anchorOpen(c,100,75),false);
+});
+check('native material meals satisfy appetite without charging environmental nutrients twice',()=>{
+ reset();const c=actor('mossmunch',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.7;c.living.mode='explore';
+ world[ix(101,75)]=FROND;P.crGraze=100;const energy=c.energy,before=nutrient[ix(100,75)];
+ crTouch(c,ix(101,75));assert.ok(c.energy>energy);API.afterMove(c,1/60);P.crGraze=1;
+ assert.ok(c.living.hunger<.65);assert.equal(nutrient[ix(100,75)],before);assert.equal(API.snapshot().resourceUptake,0);assert.equal(API.snapshot().nativeMeals,1);
+});
+check('switching sensing off cancels a committed refuge and does not perform another search',()=>{
+ reset();world.fill(EMPTY);const c=actor('guppy',100,75);crActors.push(c);step();assert.equal(c.living.mode,'refuge');
+ const before=API.snapshot().refugeQueries;API.setOption('sensing',false);ENV.simTime+=1;step();
+ assert.notEqual(c.living.mode,'refuge');assert.equal(API.snapshot().refugeQueries,before);assert.equal(c.living.routeLength,0);
+});
+check('retirement returns bounded nutrient or explicitly exports reserve with a closed organism account',()=>{
+ reset();API.setOption('lifecycle',true);const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);const before=nutrient[ix(100,75)];c.dead=true;
+ for(const f of events.get('postStep')||[])f(1/60);
+ assert.ok(nutrient[ix(100,75)]>before);assert.ok(API.snapshot().returned>0);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
+ reset();API.setOption('lifecycle',true);const p=actor('guppy',100,75);crActors.push(p);API.beginTick(1/60);envProt[ix(100,75)]=1;p.dead=true;
+ for(const f of events.get('postStep')||[])f(1/60);
+ assert.equal(API.snapshot().returned,0);assert.equal(API.snapshot().exported,.18);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
+});
+check('hysteresis keeps activities committed through small nutrient fluctuations',()=>{
+ reset();const c=actor('seahorse',100,75);crActors.push(c);step();c.living.fatigue=.1;c.living.hunger=.5;
+ const mode=c.living.mode;c.living.commitUntil=ENV.simTime+3;
+ for(let k=0;k<60;k++){c.living.hunger=k%2?.52:.54;c.living.nextDecision=-1;step();assert.equal(c.living.mode,mode);}
+});
+check('dense sampling is bounded and rotating windows do not permanently neglect a rare compatible neighbour',()=>{
+ reset();API.setOption('sensing',false);API.setOption('resources',false);
+ const base=type('pixelfry'),s={...base,id:'observer',livingProfile:{role:'school',family:'rare',social:1}},q={...base,id:'rare-friend',livingProfile:{role:'school',family:'rare'}},noise={...base,id:'unrelated',livingProfile:{role:'grazer',family:'unrelated',social:0}};
+ const c=actor(s,90,75);crActors.push(c,actor(q,111,75));for(let i=0;i<260;i++)crActors.push(actor(noise,111,75));
+ let noticed=0;for(let n=0;n<16;n++){ENV.tick++;ENV.simTime+=.2;API.beginTick(.02);c.living.nextDecision=-1;API.steer(c,.02);if(c.living.mixed)noticed++;}
+ const s0=API.snapshot();assert.ok(noticed>0&&noticed<16,JSON.stringify({noticed}));assert.ok(s0.peakCandidates<=72);assert.ok(s0.candidateVisits<=16*72);
+});
+check('optional lifecycle creates a native child with bounded population and explicit reserve transfer',()=>{
+ reset();API.setOption('lifecycle',true);const c=actor('guppy',100,75);c.age=40;c.energy=24;crActors.push(c);API.beginTick(1/60);
+ c.living.reserve=.5;c.living.hunger=.1;c.living.nextBreed=0;const before=c.living.reserve;
+ for(const f of events.get('postStep')||[])f(1/60);
+ assert.equal(crActors.length,2);assert.equal(crActors[1].s,c.s);assert.ok(Math.abs(c.living.reserve+crActors[1].living.reserve-before+.04)<1e-6);assert.equal(API.snapshot().births,1);
+ P.crCap=2;c.living.nextBreed=0;c.living.reserve=1;for(let n=0;n<20;n++)for(const f of events.get('postStep')||[])f(1/60);assert.equal(crActors.length,2);
+});
+check('scene reset removes temporary state, restores defaults and leaves historical scenes passive',()=>{
+ reset();const c=actor('guppy');crActors.push(c);step(5);assert.ok(c.living);API.setOption('social',false);
+ ENV.scene={id:'historical',env:{}};API.reset();assert.equal(c.living,undefined);assert.equal(API.isActive(),false);assert.equal(API.config.social,true);assert.equal(API.snapshot().tracked,0);
+ const x=c.x;step(30);assert.equal(c.living,undefined);assert.notEqual(c.x,x);
+});
+check('dense sustained population retains finite bounded native actor positions and bounded state',()=>{
+ reset();P.crCap=192;const ids=['guppy','clownfish','mossballfish','nanoshark','decactopus','pixelfry'];
+ for(let k=0;k<120;k++)crActors.push(actor(ids[k%ids.length],30+k%12*15,25+Math.floor(k/12)*10));
+ step(1200);for(const c of crActors){assert.ok(Number.isFinite(c.x+c.y+c.dx+c.dy+c.living.reserve));assert.ok(c.x>=c.s.ox&&c.x<=W-c.s.right);assert.ok(c.living.alarm>=0&&c.living.alarm<=1);}
+ assert.ok(API.snapshot().tracked<=120);assert.ok(API.snapshot().peakCandidates<=72);assert.ok(API.snapshot().peakNavNodes<=128);
+});
+console.log(JSON.stringify({passed:RESULTS.length,tests:RESULTS},null,2));
+`,context,{timeout:120000});

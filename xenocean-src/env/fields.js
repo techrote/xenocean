@@ -510,7 +510,9 @@ step = function () {
 const prevSteer = crSteer;
 crSteer = function (c, currentsActive) {
   const r = prevSteer(c, currentsActive);
-  if (F.active && F.physical && c.s.currentFollow) {
+  // Living profiles already sense actual liquid velocities. Applying the coarse
+  // field again would double their advection and bypass their sensing switch.
+  if (F.active && F.physical && c.s.currentFollow && !(typeof envOrganisms!=='undefined'&&envOrganisms?.handles(c))) {
     const f = flowAt(c.x, c.y), k = flowCfg.critter * c.s.currentFollow;
     c.dx += k * f.vx;
     if (c.s.kind !== 'crawler' && c.s.kind !== 'burrower') c.dy += k * f.vy;

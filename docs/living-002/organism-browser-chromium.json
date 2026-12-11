@@ -1,0 +1,260 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "htmlSha256": "d621f30eb59736ba8badc2f5bf9cafadcfa7dea65cc0a51cc639440127263eff",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "pass": true,
+  "errors": [],
+  "provenance": "Actual generated standalone candidate from the active shared integration checkout. The HTML SHA-256 authenticates the tested product; this early checkpoint is not the final exact-commit qualification.",
+  "tests": [
+    {
+      "name": "actual social ON/OFF comparison",
+      "pass": true,
+      "detail": {
+        "meanPositionDeltaCells": 64.71629011171181,
+        "samples": [
+          {
+            "enabled": true,
+            "msPerTick": 2.625777777777985,
+            "actors": 17,
+            "nutrientTotal": 589.7520128712058,
+            "uptake": 0,
+            "socialDecisions": 1331,
+            "flowResponses": 14577
+          },
+          {
+            "enabled": false,
+            "msPerTick": 1.9754444444448584,
+            "actors": 17,
+            "nutrientTotal": 589.7520128712058,
+            "uptake": 0,
+            "socialDecisions": 0,
+            "flowResponses": 14568
+          }
+        ]
+      }
+    },
+    {
+      "name": "actual sensing ON/OFF comparison",
+      "pass": true,
+      "detail": {
+        "meanPositionDeltaCells": 33.48025512022369,
+        "samples": [
+          {
+            "enabled": true,
+            "msPerTick": 1.699000000000621,
+            "actors": 17,
+            "nutrientTotal": 589.7520128712058,
+            "uptake": 0,
+            "socialDecisions": 0,
+            "flowResponses": 14568
+          },
+          {
+            "enabled": false,
+            "msPerTick": 1.727111111111525,
+            "actors": 17,
+            "nutrientTotal": 589.7520128712058,
+            "uptake": 0,
+            "socialDecisions": 0,
+            "flowResponses": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "actual resources ON/OFF comparison",
+      "pass": true,
+      "detail": {
+        "meanPositionDeltaCells": 0.045659701946231986,
+        "samples": [
+          {
+            "enabled": true,
+            "msPerTick": 1.778999999999586,
+            "actors": 17,
+            "nutrientTotal": 589.7239719033241,
+            "uptake": 0.032999999999996366,
+            "socialDecisions": 0,
+            "flowResponses": 14568
+          },
+          {
+            "enabled": false,
+            "msPerTick": 2.348999999999586,
+            "actors": 17,
+            "nutrientTotal": 589.7520128712058,
+            "uptake": 0,
+            "socialDecisions": 0,
+            "flowResponses": 14568
+          }
+        ]
+      }
+    },
+    {
+      "name": "continuous exhibition endurance",
+      "pass": true,
+      "detail": {
+        "ticks": 18000,
+        "simulatedSeconds": 300.0000000000558,
+        "initial": 16,
+        "final": 16,
+        "protectedChanges": 0
+      }
+    },
+    {
+      "name": "separate component instrumentation completed",
+      "pass": true,
+      "detail": {
+        "label": "Separately instrumented diagnostic; excludes rendering and is not a frame-time benchmark",
+        "count": 900,
+        "times": {
+          "beginTick": {
+            "ms": 1.3999999994412065,
+            "calls": 900,
+            "msPerTick": 0.0015555555549346739
+          },
+          "steer": {
+            "ms": 32.40000000409782,
+            "calls": 14400,
+            "msPerTick": 0.03600000000455313
+          },
+          "afterMove": {
+            "ms": 9.799999993294477,
+            "calls": 14400,
+            "msPerTick": 0.010888888881438309
+          }
+        }
+      }
+    },
+    {
+      "name": "no browser execution errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "endurance": {
+    "initial": 16,
+    "protectedChanges": 0,
+    "samples": [
+      {
+        "tick": 1800,
+        "seconds": 29.999999999999577,
+        "msPerTick": 1.829277777777364,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 0.4244664883074258,
+        "reserve": 3.177126541815217
+      },
+      {
+        "tick": 3600,
+        "seconds": 59.999999999997875,
+        "msPerTick": 1.671444444444755,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 0.7238555926536006,
+        "reserve": 3.3866989148575573
+      },
+      {
+        "tick": 5400,
+        "seconds": 89.99999999999618,
+        "msPerTick": 1.728444444444548,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 0.95723847877104,
+        "reserve": 3.5500669351397804
+      },
+      {
+        "tick": 7200,
+        "seconds": 119.99999999999447,
+        "msPerTick": 2.141111111111111,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 1.2947869082391468,
+        "reserve": 3.7863508357674824
+      },
+      {
+        "tick": 9000,
+        "seconds": 150.0000000000115,
+        "msPerTick": 2.109722222222222,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 1.5709251439946688,
+        "reserve": 3.979647600796365
+      },
+      {
+        "tick": 10800,
+        "seconds": 180.00000000003539,
+        "msPerTick": 1.892333333333437,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 1.8992956275781658,
+        "reserve": 4.209506939304834
+      },
+      {
+        "tick": 12600,
+        "seconds": 210.00000000005926,
+        "msPerTick": 2.126999999999793,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 2.2334214644583406,
+        "reserve": 4.443395025120974
+      },
+      {
+        "tick": 14400,
+        "seconds": 240.00000000008313,
+        "msPerTick": 2.681888888889096,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 2.5285115019330147,
+        "reserve": 4.649958051353263
+      },
+      {
+        "tick": 16200,
+        "seconds": 270.0000000000831,
+        "msPerTick": 2.1728888888884748,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 2.7806775348619124,
+        "reserve": 4.826474274403507
+      },
+      {
+        "tick": 18000,
+        "seconds": 300.0000000000558,
+        "msPerTick": 1.8517777777778812,
+        "actors": 16,
+        "tracked": 16,
+        "finite": true,
+        "uptake": 3.072528018457937,
+        "reserve": 5.030769612920742
+      }
+    ]
+  },
+  "hookTiming": {
+    "label": "Separately instrumented diagnostic; excludes rendering and is not a frame-time benchmark",
+    "count": 900,
+    "times": {
+      "beginTick": {
+        "ms": 1.3999999994412065,
+        "calls": 900,
+        "msPerTick": 0.0015555555549346739
+      },
+      "steer": {
+        "ms": 32.40000000409782,
+        "calls": 14400,
+        "msPerTick": 0.03600000000455313
+      },
+      "afterMove": {
+        "ms": 9.799999993294477,
+        "calls": 14400,
+        "msPerTick": 0.010888888881438309
+      }
+    }
+  }
+}

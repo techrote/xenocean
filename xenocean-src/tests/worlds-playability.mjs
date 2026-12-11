@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
+import {EXPECTED_SCENES} from './catalogue.mjs';
 const [engine='chromium',mode='fallback']=process.argv.slice(2);
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const application=path.resolve(process.env.XO_APPLICATION||'xenocean-v3.html'),out=path.resolve(process.env.XO_EVIDENCE||'ci-evidence');
+const application=path.resolve(process.env.XO_APPLICATION||'xenocean-v6.html'),out=path.resolve(process.env.XO_EVIDENCE||'ci-evidence');
 fs.mkdirSync(out,{recursive:true});
 const browser=await pw[engine].launch(mode==='webgl'&&engine==='chromium'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
 const page=await browser.newPage({viewport:{width:1000,height:760},deviceScaleFactor:1});
@@ -21,12 +22,12 @@ try{
  await page.goto(pathToFileURL(application).href);
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  const defaults=await page.evaluate(()=>({scene:XO.ENV.scene?.id,brush:XO.P.brush,nullField:Player.nullField,equipped:Player.equipped,ripples:XO.P.waterRipples}));
- assert.deepEqual(defaults,{scene:'trappist1e-terminator',brush:6,nullField:true,equipped:null,ripples:0});evidence.cases.push({name:'new default scene and direct tool',...defaults});
+ assert.deepEqual(defaults,{scene:'living-kelp-cathedral',brush:6,nullField:true,equipped:null,ripples:0});evidence.cases.push({name:'new default scene and direct tool',...defaults});
  await page.goto(pathToFileURL(application).href+'?scene=factory');
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});
  const initial=await page.evaluate(()=>({modules:Object.keys(XO.ENV.modules),scenes:XO.ENV.modules.scenes.list().map(s=>s.id),scene:XO.ENV.scene,waterVisible:!document.querySelector('#waterOverlay').hidden}));
- assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),["enceladus-vents","europa-abyss","titan-kraken","trappist1e-terminator","lhs1140b-eyeball","toi270d-continuum","lua-facility","lua-crustdust","aquatic-luminous-abyss","aquatic-spectral-reef","aquatic-tidal-estuary","aquatic-plankton-weather","aquatic-submerged-facility","aquatic-vortex-garden","aquatic-critter-cove"].sort());
+ assert.equal(initial.scene,null);assert.deepEqual([...initial.scenes].sort(),[...EXPECTED_SCENES].sort());
  for(const m of ['fields','devices','ecology','eras','fluids','dry','optics','scenes'])assert.ok(initial.modules.includes(m),m);
  assert.equal(initial.waterVisible,mode==='webgl');evidence.cases.push({name:'legacy boot',...initial});
  // Exercise actual registered spectacle definitions through a witness API.
@@ -89,7 +90,7 @@ try{
  await page.keyboard.press('l');
  const galleryHash=await page.evaluate(()=>XO.ENV.hashWorld());
  await page.locator('#xu-scenes').click();
- await page.waitForFunction(()=>document.querySelectorAll('.xo-scene-tile img').length===15&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0));
+ await page.waitForFunction(count=>document.querySelectorAll('.xo-scene-tile img').length===count&&[...document.querySelectorAll('.xo-scene-tile img')].every(i=>i.complete&&i.naturalWidth>0),EXPECTED_SCENES.length);
  assert.equal(await page.evaluate(()=>XO.ENV.hashWorld()),galleryHash);
  await page.screenshot({path:path.join(out,engine+'-'+mode+'-catalogue.png')});
  assert.equal(await page.getByRole('button',{name:'Load Critter Cove',exact:true}).count(),1);
