@@ -81,7 +81,7 @@ let navStamp=0;
 const metrics={};
 const stateActors=new Map();
 const speciesPopulation=new Map();
-function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,homeReturns:0,schoolRejoins:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
+function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,detourRoutes:0,detourReversals:0,homeReturns:0,schoolRejoins:0,foodSearches:0,patchReturns:0,foodDepletions:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
 const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
@@ -103,6 +103,7 @@ function setOption(key,value){
     const l=c.living;l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;
     if(key==='social'&&!value){l.socialX=l.socialY=0;l.neighbours=l.mixed=0;l.schoolSeen=-Infinity;}
     if(key==='sensing'&&!value){l.flowU=l.flowV=l.disturbanceX=l.disturbanceY=0;l.routeLength=0;l.alarm=0;}
+    if(key==='resources'&&!value){l.foodSeen=-Infinity;l.foodSearching=l.followingFood=false;}
   }
   return true;
 }
@@ -118,6 +119,8 @@ function initialise(c,reserve=.18,transferred=false){
     schoolX:c.x,schoolY:c.y,schoolVX:0,schoolVY:0,schoolSeen:-Infinity,returning:false,rejoining:false,
     trail:new Float32Array(24),trailCount:0,trailCursor:0,nextTrail:0,blockedX:c.x,blockedY:c.y,blockedUntil:0,
     exploreX:c.x,exploreY:c.y,exploreUntil:0,
+    detourSide:(h&1)?1:-1,detourUntil:0,
+    foodX:c.x,foodY:c.y,foodSeen:-Infinity,foodValue:0,localFood:0,foodSearching:false,followingFood:false,
     reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0}};
   stateActors.set(id,c);
   if(!transferred){metrics.initialReserve+=reserve;ENV.account('organism.reserve',reserve,'organisms:admission');}
@@ -180,6 +183,19 @@ function sample(c,l){
   l.flowU=clamp(Number(l.sample.u)||0,-2,2);l.flowV=clamp(Number(l.sample.v)||0,-2,2);
   l.nutrient=Math.max(0,Number(l.sample.nutrient)||0);l.disturbance=clamp01(Number(l.sample.disturbance)||0);
   l.disturbanceX=clamp(Number(l.sample.disturbanceX)||0,-1,1);l.disturbanceY=clamp(Number(l.sample.disturbanceY)||0,-1,1);
+  if(config.resources){
+    const p=profileFor(c.s),light=p.forage==='photo'?clamp01(fieldAt('light',c.x,c.y)):1;
+    l.localFood=fieldAt(p.forage==='chem'?'chem':'nutrient',c.x,c.y)*light;
+    const nearMemory=Math.hypot(c.x-l.foodX,c.y-l.foodY)<8;
+    // Only a place actually perceived is remembered. We do not inspect its
+    // remote field again until the actor physically returns to that patch.
+    if(l.localFood>.055&&(nearMemory||l.localFood>=l.foodValue*.8||ENV.simTime-l.foodSeen>60)){
+      if(l.followingFood&&nearMemory){metrics.patchReturns++;l.followingFood=false;}
+      l.foodX=c.x;l.foodY=c.y;l.foodSeen=ENV.simTime;l.foodValue=l.localFood;
+    }else if(nearMemory&&l.localFood<.015&&Number.isFinite(l.foodSeen)){
+      l.foodSeen=-Infinity;l.foodValue=0;l.followingFood=false;metrics.foodDepletions++;
+    }
+  }else l.localFood=0;
 }
 function materialOpen(c,t){return crOpen(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
 // The native exact hard-box query rejects structural obstacles inside the
@@ -229,12 +245,14 @@ function recentVisit(l,x,y){
 function findRoute(c,l,purpose,tx=c.x,ty=c.y){
   if(navBudget<=0||ENV.simTime<l.nextNav)return false;
   l.nextNav=ENV.simTime+.6+(l.id%5)*.07;
-  const refuge=purpose==='refuge',escape=purpose==='escape';
+  const refuge=purpose==='refuge',escape=purpose==='escape',aquatic=profileFor(c.s).aquatic;
   if(refuge)metrics.refugeQueries++;else metrics.routeQueries++;
   const side=17,mid=8,origin=mid+mid*side,stride=4;
   const x0=c.x,y0=c.y,d0=Math.hypot(tx-x0,ty-y0);
   const disturbanceAt=ENV.modules.livingPhysics?.disturbanceAt;
-  let tail=1,head=0,found=-1,visited=0,best=-Infinity;
+  let tail=1,head=0,found=-1,visited=0,best=-Infinity,bestGain=0;
+  let detourPositive=-1,detourNegative=-1,positiveScore=-Infinity,negativeScore=-Infinity;
+  const detourEligible=!refuge&&!escape&&d0>6;
   navStamp=(navStamp+1)>>>0;if(navStamp===0){navVisited.fill(0);navStamp=1;}
   navQueue[0]=origin;navVisited[origin]=navStamp;navParent[origin]=-1;navDepth[origin]=0;
   while(head<tail&&visited<NAV_CAP&&navBudget>0){
@@ -242,10 +260,16 @@ function findRoute(c,l,purpose,tx=c.x,ty=c.y){
     visited++;navBudget--;
     if(q!==origin){
       if(refuge&&wetEnough(c,x,y)){found=q;break;}
-      if(!refuge){
+      if(!refuge&&(!escape||!aquatic||world[ix(Math.floor(x),Math.floor(y))]===WATER)){
         const gain=d0-Math.hypot(tx-x,ty-y),quiet=escape&&disturbanceAt?l.disturbance-disturbanceAt(x,y):0;
         const score=gain*(escape?.35:1)+quiet*36-navDepth[q]*.45-recentVisit(l,x,y)*(purpose==='home'?.15:1.1);
-        if(score>best){best=score;found=q;}
+        if(score>best){best=score;found=q;bestGain=gain;}
+        if(detourEligible){
+          const tangent=((x-x0)*(y0-ty)+(y-y0)*(tx-x0))/d0;
+          const cost=gain*.12-navDepth[q]*.25-recentVisit(l,x,y)*.8;
+          if(tangent>6&&tangent*.85+cost>positiveScore){positiveScore=tangent*.85+cost;detourPositive=q;}
+          if(tangent<-6&&-tangent*.85+cost>negativeScore){negativeScore=-tangent*.85+cost;detourNegative=q;}
+        }
         if(!escape&&Math.hypot(tx-x,ty-y)<3)break;
       }
     }
@@ -261,6 +285,15 @@ function findRoute(c,l,purpose,tx=c.x,ty=c.y){
     }
   }
   metrics.navNodes+=visited;metrics.peakNavNodes=Math.max(metrics.peakNavNodes,visited);
+  // A distance-only local objective cannot leave a deep U-shaped alcove: its
+  // necessary first trip is away from home. Retain one tangential side across
+  // several bounded queries, reverse at a real dead end, and release it as
+  // soon as the direct approach becomes clear. No obstacle is modified.
+  if(detourEligible&&(bestGain<5||ENV.simTime<l.detourUntil&&bestGain<18)){
+    const preferred=l.detourSide>0?detourPositive:detourNegative,alternative=l.detourSide>0?detourNegative:detourPositive;
+    if(preferred>=0){found=preferred;best=1;l.detourUntil=ENV.simTime+25;metrics.detourRoutes++;}
+    else if(alternative>=0){found=alternative;best=1;l.detourSide=-l.detourSide;l.detourUntil=ENV.simTime+25;metrics.detourRoutes++;metrics.detourReversals++;}
+  }
   if(found<0||!refuge&&best<.25){l.routeLength=0;return false;}
   if(!l.route)l.route=new Float32Array(2*NAV_CAP);
   let n=0,q=found;
@@ -371,7 +404,8 @@ function chooseMode(c,l,p){
   // A territorial trip remains a trip after a brief interruption. Arrival,
   // real hunger or danger can release it; a periodic idle cycle cannot.
   if(l.returning&&homeDistance<7){l.returning=false;metrics.homeReturns++;l.commitUntil=0;}
-  if(!emergency&&l.returning&&l.hunger<.82&&l.fatigue<.9){
+  const biologicalBreak=config.resources&&(l.hunger>.72||c.energy<8||l.mode==='feed'&&l.hunger>.3)||l.fatigue>.8||l.mode==='rest'&&l.fatigue>.25;
+  if(!emergency&&l.returning&&!biologicalBreak){
     if(l.mode!=='return'){l.mode=l.activity='return';l.since=ENV.simTime;metrics.modeChanges++;}
     return;
   }
@@ -381,7 +415,7 @@ function chooseMode(c,l,p){
   if(config.sensing&&p.aquatic&&l.wet<.34)mode='refuge';
   else if(config.sensing&&l.alarm>.28)mode=p.shelter>.7?'shelter':'evade';
   else if(l.fatigue>.78-.2*p.rest||(l.mode==='rest'&&l.fatigue>.25))mode='rest';
-  else if(config.resources&&(l.hunger>.53||c.energy<10))mode='feed';
+  else if(config.resources&&(l.hunger>.53||c.energy<10||l.mode==='feed'&&l.hunger>.3))mode='feed';
   else if(config.sensing&&p.territory>.45&&homeDistance>18+36*(1-p.territory))mode='return';
   else if(config.social&&p.role==='school'&&!l.neighbours&&ENV.simTime-l.schoolSeen<12)mode='rejoin';
   else if(p.role==='filter')mode=part<.7?'filter':'drift';
@@ -403,12 +437,17 @@ function chooseGoal(c,l,p){
   const ground=c.s.kind==='crawler',home=l.mode==='return'||l.mode==='hover'||l.mode==='rest';
   const escape=config.sensing&&(l.mode==='shelter'||l.mode==='evade');
   const rejoin=config.social&&l.mode==='rejoin';
-  const purpose=l.mode==='refuge'?'refuge':escape?'escape':home?'home':rejoin?'school':'explore';
-  if(l.routePurpose!==purpose)l.routeLength=0;
+  const foodLow=config.resources&&l.mode==='feed'&&l.localFood<.04;
+  const rememberedFood=foodLow&&ENV.simTime-l.foodSeen<60&&Math.hypot(c.x-l.foodX,c.y-l.foodY)>8;
+  const purpose=l.mode==='refuge'?'refuge':escape?'escape':home?'home':rejoin?'school':rememberedFood?'food':'explore';
+  if(foodLow&&!l.foodSearching)metrics.foodSearches++;
+  l.foodSearching=foodLow;l.followingFood=rememberedFood;
+  if(l.mode==='feed')l.activity=foodLow?'forage':'feed';
+  if(l.routePurpose!==purpose){l.routeLength=0;l.detourUntil=0;l.routePurpose=purpose;}
   if(config.sensing&&followRoute(c,l))return;
   if(config.sensing&&purpose==='refuge'&&findRefuge(c,l)&&followRoute(c,l))return;
   const curious=(.7+.6*l.exploration)*p.curiosity;
-  const exploring=!home&&!escape&&!rejoin&&(l.mode==='explore'||l.mode==='patrol'||l.mode==='inspect'||l.mode==='browse');
+  const exploring=!home&&!escape&&!rejoin&&!rememberedFood&&(foodLow||l.mode==='explore'||l.mode==='patrol'||l.mode==='inspect'||l.mode==='browse');
   if(exploring&&(ENV.simTime>=l.exploreUntil||Math.hypot(l.exploreX-c.x,l.exploreY-c.y)<8)){
     const angle=(l.id*.61803398875+l.decision*.271828+l.exploration)*TAU;
     const distance=38+48*curious;
@@ -417,22 +456,27 @@ function chooseGoal(c,l,p){
     l.exploreUntil=ENV.simTime+18+12*l.exploration;
   }
   let tx=home?l.homeX:exploring?l.exploreX:c.x,ty=home?l.homeY:exploring?l.exploreY:c.y;
+  if(rememberedFood){tx=l.foodX;ty=l.foodY;}
   if(rejoin){
     const elapsed=Math.min(3,Math.max(0,ENV.simTime-l.schoolSeen));
     tx=l.schoolX+clamp(l.schoolVX*60*elapsed,-12,12);ty=l.schoolY+clamp(l.schoolVY*60*elapsed,-12,12);
   }
   if(escape){
-    const d=Math.hypot(l.threatX,l.threatY)||1;
-    tx=c.x+l.threatX/d*24;ty=ground?c.y:c.y+l.threatY/d*24;
+    const d=Math.hypot(l.threatX,l.threatY);
+    tx=c.x+(d>.01?l.threatX/d:Math.cos(c.heading))*24;
+    ty=ground?c.y:c.y+(d>.01?l.threatY/d:Math.sin(c.heading))*24;
   }
   if(ground)ty=c.y;
   const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
-  let ax=home||rejoin?tx:c.x,ay=home||rejoin?ty:c.y;
-  if((home||rejoin)&&d>24){ax=c.x+dx*24/d;ay=c.y+dy*24/d;}
+  const approach=home||rejoin||rememberedFood;
+  let ax=approach?tx:c.x,ay=approach?ty:c.y;
+  if(approach&&d>24){ax=c.x+dx*24/d;ay=c.y+dy*24/d;}
+  const directApproach=approach&&segmentOpen(c,c.x,c.y,ax,ay);
+  if(directApproach)l.detourUntil=0;
   // Search only when the intended direct approach is actually obstructed or
   // a current disturbance has no immediate clear exit. Each path is cached.
   if(config.sensing&&!ground&&d>5&&
-      ((home||rejoin)&&!segmentOpen(c,c.x,c.y,ax,ay)||escape&&(Math.hypot(l.threatX,l.threatY)<.15||!segmentOpen(c,c.x,c.y,tx,ty)))){
+      (approach&&!directApproach||escape&&(Math.hypot(l.threatX,l.threatY)<.15||!segmentOpen(c,c.x,c.y,tx,ty)))){
     if(findRoute(c,l,purpose,tx,ty)&&followRoute(c,l))return;
   }
   const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
@@ -446,7 +490,7 @@ function chooseGoal(c,l,p){
     const y=ground?c.y:clamp(ay+Math.sin(angle)*r*.7,c.s.oy,H-1-c.s.bottom);
     if(!anchorOpen(c,x,y)||!segmentOpen(c,c.x,c.y,x,y))continue;
     let score=-Math.abs(y-depth)/Math.max(24,H)*.4+Math.cos(angle-c.heading)*.18;
-    if(home||rejoin)score-=Math.hypot(x-tx,y-ty)*(rejoin||l.returning?.065:.03);
+    if(approach)score-=Math.hypot(x-tx,y-ty)*(rejoin||rememberedFood||l.returning?.065:.03);
     else score+=Math.min(20,Math.hypot(x-c.x,y-c.y))*.012;
     if(exploring)score+=(d-Math.hypot(x-tx,y-ty))*.03-recentVisit(l,x,y)*(.18+.18*l.exploration);
     if(config.sensing){
@@ -513,7 +557,7 @@ function steer(c,dt=stepDt){
     sx+=.18*(Math.max(0,margin-(c.x-c.s.ox))-Math.max(0,margin-(W-1-c.s.right-c.x)));
     if(!ground){
       sy+=.18*(Math.max(0,margin-(c.y-c.s.oy))-Math.max(0,margin-(H-1-c.s.bottom-c.y)));
-      if(l.mode!=='refuge'&&l.mode!=='evade'&&l.mode!=='shelter'){
+      if(!l.routeLength&&l.mode!=='refuge'&&l.mode!=='evade'&&l.mode!=='shelter'){
         const lo=clamp(p.depth[0]*H,c.s.oy,H-1-c.s.bottom),hi=clamp(p.depth[1]*H,lo,H-1-c.s.bottom);
         sy+=clamp((clamp(c.y,lo,hi)-c.y)*.11,-1.4,1.4);
       }
@@ -655,6 +699,7 @@ function inspect(c){
     neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,homeDistance:Math.hypot(c.x-l.homeX,c.y-l.homeY),
     temperament:{boldness:l.boldness,sociability:l.sociability,exploration:l.exploration},routePurpose:l.routeLength?l.routePurpose:null,
     schoolMemorySeconds:Math.max(0,12-(ENV.simTime-l.schoolSeen)),recentPlaces:l.trailCount,
+    localFood:l.localFood,foodMemorySeconds:Math.max(0,60-(ENV.simTime-l.foodSeen)),followingFood:l.followingFood,
     reserve:l.reserve,births:l.births,readiness:clamp01((l.reserve-.16)/.12)*clamp01(c.energy/18)*clamp01(c.age/30),commitRemaining:Math.max(0,l.commitUntil-ENV.simTime),routeRemaining:Math.max(0,l.routeLength-l.routeIndex)};
 }
 function nearest(x,y,r=18){let best=null,d2=r*r;for(const c of stateActors.values())if(!c.dead&&!c.fade){const q=(c.x-x)**2+(c.y-y)**2;if(q<d2){d2=q;best=c;}}return best?inspect(best):null;}

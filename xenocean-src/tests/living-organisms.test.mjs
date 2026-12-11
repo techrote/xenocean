@@ -111,6 +111,22 @@ check('wet-refuge search finds a real route around a short obstruction',()=>{
  let x=c.x,y=c.y;for(let j=0;j<c.living.routeLength;j++){const xx=c.living.route[2*j],yy=c.living.route[2*j+1];assert.ok(API.navigation.segmentOpen(c,x,y,xx,yy));x=xx;y=yy;}
  assert.equal(world[ix(Math.floor(x),Math.floor(y))],WATER);
 });
+check('a zero local alarm gradient can still reach quieter native water around an obstruction',()=>{
+ const previous=ENV.modules.livingPhysics;
+ try{
+  reset();API.setOption('social',false);API.setOption('resources',false);
+  const disturbanceAt=(x,y)=>x>=124?0:1;
+  ENV.modules.livingPhysics={disturbanceAt,sample:(c,o)=>Object.assign(o,{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:disturbanceAt(c.x,c.y),disturbanceX:0,disturbanceY:0,nutrient:0})};
+  const s={...type('pixelfry'),id:'quiet-water-resident',livingProfile:{role:'shelter',territory:0,social:0,shelter:.9,depth:[.05,.95]}};
+  const c=actor(s,100,75);crActors.push(c);
+  for(let y=69;y<=80;y++){world[ix(113,y)]=ROCK;envProt[ix(113,y)]=1;}
+  let arrival=null,overlaps=0;
+  for(let k=0;k<600;k++){step();if(arrival===null&&c.x>=124)arrival=ENV.simTime;
+   for(const q of s.pixels){const i=crPixelIndex(s,c.x,c.y,c.facing<0,q);if(i>=0&&envProt[i])overlaps++;}}
+  assert.ok(arrival!==null,JSON.stringify({x:c.x,y:c.y,stats:API.snapshot()}));assert.equal(overlaps,0);
+  return {quieterWaterArrival:arrival,protectedOverlaps:overlaps,routesFound:API.snapshot().routesFound,peakQueryNodes:API.snapshot().peakNavNodes};
+ }finally{if(previous)ENV.modules.livingPhysics=previous;else delete ENV.modules.livingPhysics;}
+});
 check('resource-driven feeding consumes actual field content and OFF removes the sink',()=>{
  reset();const c=actor('driftjelly',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;c.living.mode='feed';c.living.activity='feed';c.living.commitUntil=99;c.living.nextDecision=99;
  const initial=nutrient[ix(100,75)],h=c.living.hunger;
@@ -118,6 +134,33 @@ check('resource-driven feeding consumes actual field content and OFF removes the
  assert.ok(nutrient[ix(100,75)]<initial-.01);assert.ok(c.living.hunger<h);assert.ok(API.snapshot().resourceUptake>.01);
  API.setOption('resources',false);const off=nutrient[ix(100,75)];for(let n=0;n<120;n++)API.afterMove(c,1/60);assert.equal(nutrient[ix(100,75)],off);
  const s=API.snapshot();assert.ok(Math.abs(s.reserve+s.respired-s.initialReserve-s.resourceUptake)<1e-6);
+});
+check('a hungry displaced resident returns to a genuinely observed feeding patch',()=>{
+ reset();API.setOption('social',false);nutrient.fill(0);
+ for(let y=63;y<=87;y++)for(let x=68;x<=92;x++)nutrient[ix(x,y)]=.35;
+ const c=actor('guppy',80,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;step();
+ assert.ok(c.living.foodSeen>=0);const before=API.snapshot().resourceUptake;
+ c.x=140;c.living.lastX=140;c.living.nextDecision=-1;c.living.goalUntil=0;c.living.commitUntil=0;c.living.hunger=.9;
+ let closest=Infinity,sawSearch=false;
+ for(let k=0;k<1800;k++){step();closest=Math.min(closest,Math.hypot(c.x-80,c.y-75));sawSearch||=c.living.activity==='forage';}
+ assert.ok(sawSearch);assert.ok(closest<12,JSON.stringify({closest,stats:API.snapshot()}));assert.ok(API.snapshot().resourceUptake>before+.02);
+ assert.ok(API.snapshot().patchReturns>0);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
+ return {closestDistance:closest,resourceUptake:API.snapshot().resourceUptake-before,patchReturns:API.snapshot().patchReturns,reserveResidual:API.snapshot().reserveResidual};
+});
+check('local depletion starts bounded exploration and replenishment resumes real feeding',()=>{
+ reset();API.setOption('social',false);const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;step();
+ const observedX=c.living.foodX;nutrient.fill(0);c.living.nextDecision=-1;c.living.goalUntil=0;step();
+ assert.ok(API.snapshot().foodDepletions>0);assert.equal(c.living.foodSeen,-Infinity);
+ const start={x:c.x,y:c.y};step(600);const travelled=Math.hypot(c.x-start.x,c.y-start.y);assert.ok(travelled>8);
+ const before=API.snapshot().resourceUptake;nutrient.fill(.4);step(300);assert.ok(API.snapshot().resourceUptake>before+.01);
+ API.setOption('resources',false);const off=API.snapshot().resourceUptake;step(120);assert.equal(API.snapshot().resourceUptake,off);assert.equal(API.inspect(c).foodMemorySeconds,0);
+ return {originalObservedPatchX:observedX,searchDisplacement:travelled,depletionEvents:API.snapshot().foodDepletions,replenishedUptake:off-before,disabledUptake:API.snapshot().resourceUptake-off};
+});
+check('an interrupted territorial return allows a complete feeding cycle before resuming',()=>{
+ reset();API.setOption('social',false);const c=actor('seahorse',70,75);crActors.push(c);API.beginTick(1/60);c.x=130;c.living.lastX=130;
+ c.living.returning=true;c.living.hunger=.9;c.living.mode='return';c.living.nextDecision=-1;
+ step();assert.equal(c.living.mode,'feed');c.living.hunger=.6;c.living.commitUntil=0;c.living.nextDecision=-1;step();assert.equal(c.living.mode,'feed');
+ c.living.hunger=.25;c.living.commitUntil=0;c.living.nextDecision=-1;step();assert.equal(c.living.mode,'return');assert.ok(c.living.returning);
 });
 check('protection prevents resource consumption and perception paths crossing protected terrain',()=>{
  reset();const c=actor('catfish',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;c.living.mode='feed';envProt[ix(100,75)]=1;
@@ -174,6 +217,25 @@ check('an interrupted cached route is rejected and subsequent movement respects 
  const initial=c.x;c.living.mode='return';c.living.homeX=120;c.living.homeY=75;c.living.returning=true;c.living.nextDecision=-1;
  step(360);assert.ok(c.x<tx-c.s.right,JSON.stringify({initial,x:c.x,tx}));assert.ok(API.snapshot().routeBlocked>0);
  return {initialX:initial,finalX:c.x,wallX:tx,blockedRoutes:API.snapshot().routeBlocked};
+});
+check('bounded local detours escape a deep alcove before returning to the remembered territory',()=>{
+ const rows=[];
+ for(const preferredSide of [-1,1]){
+  reset();API.setOption('social',false);API.setOption('resources',false);
+  const s={...type('pixelfry'),id:'alcove-resident',livingProfile:{role:'shelter',territory:.95,social:0,rest:.1,depth:[.05,.95]}};
+  const c=actor(s,70,75);crActors.push(c);API.beginTick(1/60);c.x=116;c.living.lastX=116;c.living.detourSide=preferredSide;
+  for(let y=38;y<=112;y++)for(const x of [96,138]){world[ix(x,y)]=ROCK;envProt[ix(x,y)]=1;}
+  for(let x=96;x<=138;x++){world[ix(x,112)]=ROCK;envProt[ix(x,112)]=1;}
+  let closest=Infinity,overlaps=0,firstArrival=null;
+  for(let k=0;k<4800;k++){step();const distance=Math.hypot(c.x-70,c.y-75);closest=Math.min(closest,distance);
+   if(firstArrival===null&&distance<8)firstArrival=ENV.simTime;
+   for(const q of s.pixels){const i=crPixelIndex(s,c.x,c.y,c.facing<0,q);if(i>=0&&envProt[i])overlaps++;}}
+  assert.ok(closest<8,JSON.stringify({preferredSide,closest,x:c.x,y:c.y,stats:API.snapshot()}));assert.equal(overlaps,0);
+  assert.ok(API.snapshot().peakNavNodes<=128);
+  rows.push({preferredSide,seconds:ENV.simTime,initialDistance:46,closestDistance:closest,firstArrival,finalDistance:Math.hypot(c.x-70,c.y-75),protectedOverlaps:overlaps,
+    routeQueries:API.snapshot().routeQueries,routesFound:API.snapshot().routesFound,detourRoutes:API.snapshot().detourRoutes,detourReversals:API.snapshot().detourReversals,homeReturns:API.snapshot().homeReturns,peakQueryNodes:API.snapshot().peakNavNodes});
+ }
+ return {rows};
 });
 check('a separated school resident uses a finite last-seen location and physically rejoins',()=>{
  reset();API.setOption('resources',false);

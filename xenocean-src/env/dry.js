@@ -133,13 +133,13 @@ function freshState() {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
       waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0,
-      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0},
+      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0, localPlans:0, localPlanNodes:0, localPlanDeferred:0, localSpoilDeposits:0, serviceEnergy:0, serviceRecoveries:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
     cellRes: new Uint8Array(N), fract: new Uint8Array(N), rest: new Uint8Array(N), surfY: new Int16Array(W).fill(-1),
     critMask: new Uint8Array(N), hiddenCells: [], rng: ENV.rng(ENV.hashSeed('dry', ENV.seed, W, H)), dims: [W, H], built: false,
-    diag: {support: false, cost: false, territory: false, paths: false, veins: false}, authoredReliefTick:-1, authoredReliefProbes:0,
+    diag: {support: false, cost: false, territory: false, paths: false, veins: false}, authoredReliefTick:-1, authoredReliefProbes:0, localPlanTick:-1, localPlanBudget:0,
   });
   const cs = 4; st.cs = cs; st.fw = Math.ceil(W / cs); st.fh = Math.ceil(H / cs);
   st.support = new Float32Array(st.fw * st.fh).fill(1); st.costG = new Float32Array(st.fw * st.fh); st.light = new Float32Array(st.fw * st.fh);
@@ -374,6 +374,7 @@ function faceCost(c, sx, sy) {
   const probe = (x, y) => {
     if (!inb(x, y)) return -1; const i = ix(x, y);
     if (!regionFlag[envRegion[i]]) return -1;
+    if(c.dr.authored&&envEco&&!envEco.canMove(ix(Math.floor(c.x),Math.floor(c.y)),i))return -1;
     const k = costOf(i); if (k < 0 || k > mc * Math.max(1, DP.hardness)) return -1;
     if (k > 0) { FACE[FACE_N++] = i; cost += k; }
     return 0;
@@ -445,6 +446,62 @@ function layNode(c) {
   if (ln && segmentOpen(ln.x, ln.y, c.x, c.y, 1)) link(d.lay, id);
   d.lay = id;
 }
+function authoredGripAt(c,x,y) {
+  const s=c.s,x0=x-s.ox,y0=y-s.oy,reach=colonyOf(c)?.gripReach||0;
+  const solid=(xx,yy)=>inb(xx,yy)&&dryXY(xx,yy)&&isSolid(world[ix(xx,yy)]);
+  for(let r=0;r<=reach;r++){
+    for(let xx=x0;xx<x0+s.w;xx++)if(solid(xx,y0+s.h+r)||solid(xx,y0-1-r))return true;
+    for(let yy=y0;yy<y0+s.h;yy++)if(solid(x0-1-r,yy)||solid(x0+s.w+r,yy))return true;
+  }return false;
+}
+function authoredOpen(c,x,y) {
+  if(!footprintOpen(c.s,x+.5,y+.5))return false;
+  const anchor=ix(Math.floor(c.x),Math.floor(c.y));if(!envEco)return true;
+  for(let yy=y-c.s.oy;yy<y-c.s.oy+c.s.h;yy++)for(let xx=x-c.s.ox;xx<x-c.s.ox+c.s.w;xx++)if(!envEco.canMove(anchor,ix(xx,yy)))return false;
+  return true;
+}
+function authoredRouteStep(c,tx,ty) {
+  const d=c.dr,x=Math.floor(c.x),y=Math.floor(c.y),key=tx+','+ty;
+  if(d.localGoal!==key){d.localGoal=key;d.localPath=null;d.localAfter=0;}
+  const cached=()=>{
+    while(d.localPath?.length&&d.localPath[0][0]===x&&d.localPath[0][1]===y)d.localPath.shift();
+    const p=d.localPath?.[0];if(!p)return null;
+    if(Math.abs(p[0]-x)+Math.abs(p[1]-y)!==1||!authoredOpen(c,p[0],p[1])){d.localPath=null;return null;}
+    return [p[0]-x,p[1]-y];
+  };
+  let step=cached();if(step)return step;
+  if(ENV.simTime<(d.localAfter||0))return null;
+  if(st.localPlanTick!==ENV.tick){st.localPlanTick=ENV.tick;st.localPlanBudget=384;}
+  if(st.localPlanBudget<96){st.stats.localPlanDeferred++;return null;}
+  d.localAfter=ENV.simTime+.4;
+  // Search only a bounded local patch of genuinely open native body poses.
+  // Unsupported poses may fall, but cannot propel horizontally through air.
+  // Excavation remains a separate finite-inventory action in tryStep.
+  const radius=24,maxNodes=128,region=envRegion[ix(x,y)],reach=colonyOf(c)?.gripReach||0,
+    marker=d.way[0]?.[2]>=0,h=(xx,yy)=>Math.abs(xx+.5-tx)+Math.abs(yy+.5-ty),
+    nodes=[{x,y,g:0,h:h(x,y),prev:-1,open:true,grip:true}],seen=new Map([[ix(x,y),0]]);
+  let best=0,visits=0,finished=false;
+  while(visits<maxNodes&&visits<st.localPlanBudget){
+    let n=-1,score=Infinity;
+    for(let j=0;j<nodes.length;j++)if(nodes[j].open){const f=nodes[j].g+nodes[j].h*1.08;if(f<score){score=f;n=j;}}
+    if(n<0)break;const a=nodes[n];a.open=false;visits++;
+    if(a.h<nodes[best].h)best=n;
+    if(a.h<1||(marker&&Math.abs(a.x+.5-tx)<=c.s.ox+reach&&Math.abs(a.y+.5-ty)<=c.s.oy+reach&&segmentOpen(a.x+.5,a.y+.5,tx,ty,0))){best=n;finished=true;break;}
+    for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]]){
+      if(!a.grip&&dy!==1)continue;
+      const xx=a.x+dx,yy=a.y+dy;
+      if(!inb(xx,yy)||Math.abs(xx-x)>radius||Math.abs(yy-y)>radius||envRegion[ix(xx,yy)]!==region)continue;
+      const k=ix(xx,yy);if(seen.has(k)||!authoredOpen(c,xx,yy))continue;
+      const grip=authoredGripAt(c,xx,yy);if(!grip&&dy<0)continue;
+      const j=nodes.length;seen.set(k,j);nodes.push({x:xx,y:yy,g:a.g+1,h:h(xx,yy),prev:n,open:true,grip});
+      if(nodes.length>=maxNodes*3)break;
+    }
+  }
+  st.localPlanBudget-=visits;st.stats.localPlans++;st.stats.localPlanNodes+=visits;
+  if(best===0||(!finished&&nodes[best].h>=nodes[0].h))return null;
+  const path=[];for(let n=best;n>0;n=nodes[n].prev)path.push([nodes[n].x,nodes[n].y]);
+  d.localPath=path.reverse();return cached();
+}
 // advance one step toward (tx,ty). returns 1 moved, 0 digging, -1 blocked/stuck, -2 full, 2 arrived
 function advance(c, tx, ty) {
   const d = c.dr, dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
@@ -456,6 +513,10 @@ function advance(c, tx, ty) {
   if(d.authored && d.way[0]?.[2]>=0){
     const reach=colonyOf(c)?.gripReach||0;
     if(adx<=c.s.ox+reach && ady<=c.s.oy+reach && segmentOpen(c.x,c.y,tx,ty,0))return 2;
+  }
+  if(d.authored){
+    const p=authoredRouteStep(c,tx,ty);
+    if(p){const r=tryStep(c,p[0],p[1]);if(r===1){d.stuck=Math.max(0,d.stuck-1);layNode(c);}return r;}
   }
   if (d.axisN <= 0) { d.axis = R() < adx / (adx + ady + 1e-9) ? 0 : 1; d.axisN = 2 + ((R() * 3) | 0); }
   let sx = 0, sy = 0;
@@ -478,7 +539,7 @@ function advance(c, tx, ty) {
 }
 
 // ---------- tasks ----------
-function setWay(c, pts, mode, task) { const d = c.dr; d.way = pts; d.mode = mode; d.task = task || null; d.stuck = 0; d.idleT = 0; }
+function setWay(c, pts, mode, task) { const d = c.dr; d.way = pts; d.mode = mode; d.task = task || null; d.stuck = 0; d.idleT = 0;d.localGoal=null;d.localPath=null; }
 function nodePts(path) { return path ? path.map(id => [st.nodes[id].x, st.nodes[id].y, id]) : []; }
 function travelTo(c, x, y, mode, task) { // graph route to the node nearest the target, then a direct (digging) leg
   const from = nearestNode(c.x, c.y, 14, n => !n.buried), to = nearestNode(x, y, 30, n => !n.buried);
@@ -524,7 +585,7 @@ function decide(c) {
   if (d.role === 'ex' || d.role === 'scout' || d.role === 'build') {
     // colony targets: seams found by scouts, chamber plans, re-excavation after disturbance
     let tgt = null;
-    if (d.role !== 'scout') {
+    if (d.role !== 'scout' || d.authored) {
       let bd = Infinity;
       for (const t of col.targets) { if (t.done || (t.who && t.who !== c && !t.who.dead && t.who.dr?.task === t)) continue; const dd = (t.x - c.x) ** 2 + (t.y - c.y) ** 2; if (dd < bd) { bd = dd; tgt = t; } }
     }
@@ -542,7 +603,7 @@ function planUnload(c, col) {
   for (const sid of col.spoil) { const n = st.nodes[sid]; if (n.buried) continue; const dd = (n.x - c.x) ** 2 + (n.y - c.y) ** 2; if (dd < bd) { bd = dd; site = sid; } }
   const hasOre = d.inv.some(v => itemR(v) > 0);
   if (hasOre) { const n = st.nodes[col.nest]; travelTo(c, n.x, n.y, 'deliver'); return; }
-  if (site >= 0 && (d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
+  if (site >= 0 && (d.authored || d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
   const e = st.nodes[col.entrance]; travelTo(c, e.x, e.y, 'unload');
 }
 function rememberAuthoredTask(c) {
@@ -556,6 +617,47 @@ function resumeAuthoredTask(c) {
   const r=d.resume;d.resume=null;
   if(r.task?.done)return false;
   setWay(c,r.way,r.mode,r.task);return true;
+}
+function reviewAuthoredTask(c) {
+  const d=c.dr,col=colonyOf(c);if(!d.authored||!col||ENV.simTime<(d.reviewAfter||0))return;
+  d.reviewAfter=ENV.simTime+.5;
+  const returning=['deliver','unload','backfill','rest','flee'].includes(d.mode);
+  const nest=st.nodes[col.nest],reserve=Math.min(16,7+Math.hypot(c.x-nest.x,c.y-nest.y)*.055);
+  // A finite spoil return can be interrupted by the need to recharge. Waiting
+  // until it ends starves workers on long/blocked return routes beside a full
+  // nest. Preserve their actual inventory and original interrupted work.
+  if(d.mode!=='rest'&&d.mode!=='flee'&&c.energy<reserve&&col.store>1){rememberAuthoredTask(c);travelTo(c,nest.x,nest.y,'rest');return;}
+  if(!returning&&d.inv.length>=d.cap*.9){rememberAuthoredTask(c);planUnload(c,col);return;}
+  if(!returning&&d.inv.some(v=>itemR(v)>0)&&d.inv.length>=Math.max(2,Math.floor(d.cap*.65))){rememberAuthoredTask(c);planUnload(c,col);return;}
+  // A discovered real resource supersedes an unproductive exploratory intent.
+  // Otherwise a worker may keep trying to visit a floating point indefinitely.
+  if(!returning&&d.task?.kind!=='seam'&&['ex','scout'].includes(d.role)&&col.targets.some(t=>t.kind==='seam'&&!t.done&&(!t.who||t.who===c||t.who.dead))){
+    if(d.task?.who===c)d.task.who=null;d.way=[];d.mode='idle';decide(c);return;
+  }
+  if(d.mode==='dig'&&d.task?.kind==='seam'&&!invFull(c)){
+    const s=c.s,x0=Math.floor(c.x)-s.ox-2,y0=Math.floor(c.y)-s.oy-2;
+    for(let y=y0;y<y0+s.h+4;y++)for(let x=x0;x<x0+s.w+4;x++){
+      if(!dryXY(x,y))continue;const i=ix(x,y);
+      if(world[i]===ROCK&&isMineral(envSub[i])&&costOf(i)>=0&&segmentOpen(c.x,c.y,x,y,1)){d.way=[];return;}
+    }
+  }
+  const w=d.way[0];if(!w)return;
+  const key=w[0]+','+w[1],dist=Math.hypot(w[0]-c.x,w[1]-c.y);
+  if(d.progressGoal!==key||dist<(d.progressBest??Infinity)-.75){d.progressGoal=key;d.progressBest=dist;d.progressAt=ENV.simTime;return;}
+  if(ENV.simTime-(d.progressAt||0)<3)return;
+  d.progressAt=ENV.simTime;d.localPath=null;d.localAfter=0;d.axisN=0;d.detourT=0;st.stats.reroutes++;
+  if(d.task?.kind==='explore'||d.mode==='patrol'||d.mode==='scout'){
+    if(d.task?.who===c)d.task.who=null;d.way=[];d.mode='idle';
+  }
+}
+function rechargeAuthored(c,dt) {
+  const d=c.dr,col=colonyOf(c);if(!d.authored||!col||col.store<=0||!(d.mode==='rest'||d.dormant||c.energy<7))return;
+  const n=st.nodes[col.nest],reach=col.gripReach||0;
+  if(Math.abs(c.x-n.x)>c.s.ox+reach||Math.abs(c.y-n.y)>c.s.oy+reach||!segmentOpen(c.x,c.y,n.x,n.y,0))return;
+  if(d.mode!=='rest'){rememberAuthoredTask(c);setWay(c,[],'rest');}
+  const amount=Math.min(Math.max(0,36-c.energy),col.store,2.5*dt);
+  if(amount>0){col.store-=amount;c.energy+=amount;st.stats.serviceEnergy+=amount;d.servicedTick=ENV.tick;}
+  if(d.dormant&&c.energy>=8){d.dormant=false;st.stats.serviceRecoveries++;}
 }
 function planBuild(c, col) {
   const d = c.dr, era = st.era?.id;
@@ -598,12 +700,12 @@ function workAt(c) {
     case 'deliver': {
       let res = 0; for (let k = 0; k < d.inv.length; k++) { const r = itemR(d.inv[k]); if (r) { res += r; d.inv[k] = encode(itemT(d.inv[k]), itemS(d.inv[k]), 0); } }
       if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
-      if (d.inv.length && col) { const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload'); return true; }
+      if (d.inv.length && col) { if(d.authored)planUnload(c,col);else {const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload');} return true; }
       return false;
     }
     case 'rest': {
       if (!col) return false;
-      const want = Math.min(36 - c.energy, col.store, 2.5 / 60 * 60 * (1 / Math.max(1, P.simHz)) * 60);
+      const want = d.authored&&d.servicedTick===ENV.tick?0:Math.min(36 - c.energy, col.store, 2.5 / 60 * 60 * (1 / Math.max(1, P.simHz)) * 60);
       if (want > 0) { col.store -= want; c.energy += want; }
       return c.energy < 30 && col.store > .1; // stay while recharging
     }
@@ -693,6 +795,7 @@ function relieveAuthoredPayload(c) {
 function backfill(c, col) {
   const d = c.dr, site = d.task?.site; if (!d.inv.length) return false;
   const n = st.nodes[site]; if (!n) return false;
+  if(d.authored&&n.authoredSpill)return fillAuthoredSpoil(c,col,n);
   // fill the dead-end branch tip: nearest empty cells around the site node that are not under this actor
   const s = c.s, x0 = Math.floor(c.x) - s.ox, y0 = Math.floor(c.y) - s.oy;
   for (let k = 0; k < 24; k++) {
@@ -705,6 +808,34 @@ function backfill(c, col) {
   n.buried = true; col.spoil = col.spoil.filter(id => id !== site);
   for (const eid of n.edges) st.edges[eid].broken = true;
   return false;
+}
+function fillAuthoredSpoil(c,col,n) {
+  const d=c.dr;if(ENV.simTime<(d.spillAfter||0))return true;
+  d.spillAfter=ENV.simTime+.08;
+  let payload=-1;for(let k=d.inv.length-1;k>=0;k--)if(!itemR(d.inv[k])){payload=k;break;}
+  if(payload<0){planUnload(c,col);return 'go';}
+  const s=c.s,x0=Math.floor(c.x)-s.ox,y0=Math.floor(c.y)-s.oy,x1=x0+s.w-1,y1=y0+s.h-1,
+    side=Math.sign(n.pit[0]-c.x)||-1,region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
+  for(let r=1;r<=6;r++)for(let down=0;down<5;down++){
+    const x=side<0?x0-r:x1+r,y=y1-2+down;
+    if(!inb(x,y)||actorOverlap(x,y))continue;const i=ix(x,y);
+    if(world[i]!==EMPTY||envProt[i]||envRegion[i]!==region)continue;
+    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(x-c.x),Math.abs(y-c.y))));let clear=true;
+    for(let k=1;k<=steps;k++){
+      const xx=Math.floor(c.x+(x-c.x)*k/steps),yy=Math.floor(c.y+(y-c.y)*k/steps);
+      if(xx>=x0&&xx<=x1&&yy>=y0&&yy<=y1)continue;
+      if(!inb(xx,yy)){clear=false;break;}const q=ix(xx,yy);
+      if(world[q]!==EMPTY||envProt[q]||envRegion[q]!==region){clear=false;break;}
+    }
+    if(!clear)continue;
+    depositItem(i,d.inv.splice(payload,1)[0],side*.10,.04);st.stats.localSpoilDeposits++;d.spillBlocked=0;
+    return d.inv.length>0;
+  }
+  // A filled or inaccessible alcove is finite storage, not a hidden sink.
+  // Leave its material in place and return to another real disposal route.
+  d.spillBlocked=(d.spillBlocked||0)+1;
+  if(d.spillBlocked<24)return true;
+  n.buried=true;col.spoil=col.spoil.filter(id=>id!==n.id);d.spillBlocked=0;return false;
 }
 function tend(c, col) {
   if (!col) return false;
@@ -791,7 +922,7 @@ function mineSeam(c, col, t) {
   }
   const s = c.s, x0 = Math.floor(c.x) - s.ox - 2, y0 = Math.floor(c.y) - s.oy - 2;
   let found = 0;
-  for (let y = y0; y < y0 + s.h + 4 && !invFull(c); y++) for (let x = x0; x < x0 + s.w + 4 && !invFull(c); x++) {
+  for (let y = y0; y < y0 + s.h + 4 && !invFull(c) && (!d.authored||found<2); y++) for (let x = x0; x < x0 + s.w + 4 && !invFull(c); x++) {
     if (!dryXY(x, y)) continue; const i = ix(x, y); if (world[i] !== ROCK || !isMineral(envSub[i])) continue;
     if(d.authored){
       const cost=costOf(i);if(cost<0||cost>d.maxCost*Math.max(1,DP.hardness))continue;
@@ -804,7 +935,7 @@ function mineSeam(c, col, t) {
   // seam beyond reach: step toward any remaining seam cell near the target
   for (let k = 0; k < 30; k++) {
     const x = Math.round(t.x + (R() - .5) * 16), y = Math.round(t.y + (R() - .5) * 10);
-    if (dryXY(x, y) && world[ix(x, y)] === ROCK && isMineral(envSub[ix(x, y)])) { d.way = [[x, y, -1]]; return 'go'; }
+    if (dryXY(x, y) && world[ix(x, y)] === ROCK && isMineral(envSub[ix(x, y)]) && (!d.authored||costOf(ix(x,y))>=0)) { d.way = [[x, y, -1]]; return 'go'; }
   }
   t.done = true; return false;
 }
@@ -817,8 +948,10 @@ function dryTick(c) {
   const T = tempAt(c.x, c.y), [lo, hi] = d.temp, stress = 1 + 3 * Math.max(0, lo - T, T - hi);
   const era = st.era; const act = d.dormant ? .04 : (era?.id === 'dormancy' ? .45 : 1);
   energyUse(c, .09 * stress * act * dt, 'metabolism');
+  rechargeAuthored(c,dt);
   if (!d.dormant && c.energy < 2.2) { d.dormant = true; d.mode = 'dormant'; ring(c.x, c.y, .25, 'comm'); }
   if (d.dormant) { if (c.energy >= 8) { d.dormant = false; d.mode = 'idle'; } else { c.vx = c.vy = 0; return; } }
+  reviewAuthoredTask(c);
   if (era?.id === 'dormancy' && d.role !== 'nurse' && c.energy < 20 && d.mode !== 'rest' && R() < .01) { const col = colonyOf(c); if (col) { const n = st.nodes[col.nest]; travelTo(c, n.x, n.y, 'rest'); } }
   // self-rescue: material (e.g. collapse rubble) inside the footprint is dug out, never teleported through
   const s = c.s, x0 = Math.floor(c.x) - s.ox, y0 = Math.floor(c.y) - s.oy;
@@ -839,7 +972,7 @@ function dryTick(c) {
       }
       // Retain accumulated work until the next tick can afford this grain.
       if (d.work < k) break rescueScan;
-      d.work -= k; d.inv.push(excavateCell(i));
+      d.work -= k; d.inv.push(excavateCell(i));if(d.authored)energyUse(c,.012*k,'dig');
     }
     if (d.work < 0) d.work = 0;
     if (!d.rescueCount) st.stats.rescues++; d.rescueCount = (d.rescueCount || 0) + 1;
@@ -1577,6 +1710,13 @@ function adoptAuthoredRegion(regionIdx, opts = {}) {
       store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
     col.authored=true;
     col.gripReach=Math.round(bound(item.gripReach??opts.gripReach,0,2,2));
+    for(const site of (Array.isArray(item.spoilSites)?item.spoilSites:[]).slice(0,4)){
+      const dock=point(site?.dock,0),pit=point(site?.pit,0);if(!dock||!pit){refused.push({colony:k,reason:'spoil dock or pit is not existing open dry space'});continue;}
+      const n=node(dock,'spoil');if(n<0)continue;const sn=st.nodes[n];sn.kind='spoil';sn.authoredSpill=true;sn.pit=pit;col.spoil.push(n);
+      let nearest=-1,best=24;
+      for(const q of localNodes){if(q===n)continue;const nn=st.nodes[q],dist=Math.hypot(nn.x-dock[0],nn.y-dock[1]);if(dist<best&&openLine(dock,[nn.x,nn.y])){nearest=q;best=dist;}}
+      if(nearest>=0)link(n,nearest,1);
+    }
     const collector=point(item.collector,3);
     if(collector){
       const n=node(collector,'collector');

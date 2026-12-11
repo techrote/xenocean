@@ -6,6 +6,7 @@ const F=()=>ENV.modules.fields;
 const colonies=new Map(),programs=new Map();
 const cfg={enabled:true,maxColonies:24,maxPathNodes:2048,maxPlacementsPerTick:8};
 const metrics={};let sequence=0,budgetTick=-1,placements=0,visits=0,seen=new Uint32Array(0),parents=new Int32Array(0),stamp=0;
+const limit=(v,d,lo,hi)=>Number.isFinite(Number(v))?clamp(Math.floor(Number(v)),lo,hi):d;
 const defs={
   kelp:{name:'Tideglass ribbon kelp',seed:'#56b794',every:22,height:52,spread:16,tissue:FROND,root:REED,cost:.0014,light:.018},
   fan:{name:'Veinlight branching fan',seed:'#c58bab',every:26,height:34,spread:28,tissue:CORAL,root:CORAL,cost:.0016,light:.012},
@@ -70,7 +71,8 @@ function pathToAir(start,c){
   function push(i){let at=heap.length;heap.push(i);scores.push(score(i));while(at){const p=(at-1)>>1;if(scores[p]<=scores[at])break;[heap[p],heap[at]]=[heap[at],heap[p]];[scores[p],scores[at]]=[scores[at],scores[p]];at=p;}}
   function pop(){const i=heap[0],last=heap.pop(),v=scores.pop();if(heap.length){heap[0]=last;scores[0]=v;let at=0;for(;;){let b=at,l=at*2+1,r=l+1;if(l<heap.length&&scores[l]<scores[b])b=l;if(r<heap.length&&scores[r]<scores[b])b=r;if(b===at)break;[heap[b],heap[at]]=[heap[at],heap[b]];[scores[b],scores[at]]=[scores[at],scores[b]];at=b;}}return i;}
   let examined=0,finish=-1;metrics.pathQueries++;
-  while(heap.length&&examined<cfg.maxPathNodes){
+  const remaining=Math.min(cfg.maxPathNodes,cfg.maxPathNodes*2-visits);
+  while(heap.length&&examined<remaining){
     examined++;
     const i=pop();if(world[i]===EMPTY){finish=i;break;}
     const x=i%W,y=Math.floor(i/W);
@@ -117,7 +119,7 @@ function place(c,x,y,t){
   const tissueName=Object.keys(plantA.mats).find(name=>plantA.mats[name]===t);
   const substance=s.options.substances?.[tissueName]||s.substance;
   const sub=substance?ENV.SUB[String(substance).toUpperCase()]:undefined;
-  if(Number.isInteger(sub))envSub[i]=sub;
+  if(Number.isInteger(sub)&&ENV.substances[sub]?.type===t)envSub[i]=sub;
   let n=old;
   if(!n){n={dx:x-Math.round(c.x),dy:y-Math.round(c.y),t,parent:parent?key(c,c.x+parent.dx,c.y+parent.dy):null,cost:0,lost:false};s.nodes.set(k,n);}
   if(n.lost){metrics.regrowth++;n.lost=false;}
@@ -125,6 +127,7 @@ function place(c,x,y,t){
   c.cells++;c.idle=0;placements++;metrics.growth++;metrics.waterDisplaced+=path.length>1?1:0;metrics.displacementSteps+=path.length-1;
   metrics.resourceUptake+=uptake.used;metrics.tissueResource+=uptake.used;
   ENV.account('flora.nutrient',-uptake.used,'aquatic tissue growth');ENV.account('flora.tissueResource',uptake.used,'aquatic tissue growth');
+  ENV.account('field.nutrient',-uptake.used,'living flora uptake');
   s.lastGrowth=ENV.simTime;return true;
 }
 function audit(c){
@@ -140,6 +143,14 @@ function audit(c){
 function nativeStep(p,a){
   const s=p.s.aquatic,c=s.owner;if(!c||!cfg.enabled)return true;
   if(audit(c)||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
+  // Ribbon lamina develops in later native turns: each added side cell pays
+  // its own material-space/resource transaction. Never paint a whole blade.
+  s.turn++;
+  if(s.blades.length&&(s.turn%3!==0||s.tips.every(t=>t.done))){
+    const b=s.blades.shift(),x=Math.round(c.x)+b.x,y=Math.round(c.y)+b.y;
+    if(place(c,x,y,FROND))return true;
+    if(++b.tries<8&&!s.nodes.has(key(c,x,y)))s.blades.push(b);
+  }
   // One tip, bounded alternatives, one successful tissue placement per turn.
   const tip=s.tips[s.cursor++%s.tips.length];if(!tip||tip.done)return true;
   const f=F(),rx=Math.round(c.x),ry=Math.round(c.y),dir=s.direction,side=[-dir[1],dir[0]],n=tip.steps+1;
@@ -161,6 +172,11 @@ function nativeStep(p,a){
     const t=s.kind==='lumen'&&n%7===0?GLOW:tip.order?s.def.tissue:s.def.root;
     if(!place(c,rx+nx,ry+ny,t))continue;
     tip.x=nx;tip.y=ny;tip.steps++;tip.blocked=0;advanced=true;
+    if(s.kind==='kelp'&&!tip.order&&n>3&&n<s.height-2&&s.blades.length<48){
+      const twist=Math.sin(n*.24+s.phase)>=0?1:-1,width=n<s.height*.75&&n%4!==0?2:1;
+      for(let w=1;w<=width;w++)s.blades.push({x:nx+side[0]*twist*w,y:ny+side[1]*twist*w,tries:0});
+      if(n%3===0)s.blades.push({x:nx-side[0]*twist,y:ny-side[1]*twist,tries:0});
+    }
     const interval=s.kind==='fan'?7:s.kind==='filament'?5:s.kind==='seagrass'?5:9;
     if(!tip.order&&n%interval===0&&s.tips.length<12){
       const sign=((n/interval|0)&1)?-1:1,len=Math.max(3,Math.floor((s.height-n)*(s.kind==='fan'?.65:.26)));
@@ -174,8 +190,8 @@ function nativeStep(p,a){
 for(const [kind,d]of Object.entries(defs)){
   const prog={name:d.name,seed:d.seed,every:d.every,maxCells:420,aquatic:true,
     init(p){const o=p.s.options||{},v=o.direction||[0,-1],horizontal=Math.abs(v[0])>Math.abs(v[1]);
-      p.s.aquatic={kind,def:d,options:o,owner:null,nodes:new Map(),tips:[{x:0,y:0,ox:0,oy:0,steps:0,length:Math.max(6,Math.floor(o.height||d.height)),slope:0,order:0,blocked:0,done:false}],
-        direction:horizontal?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||-1],height:Math.max(6,Math.min(120,Math.floor(o.height||d.height))),spread:Math.max(4,Math.min(50,Math.floor(o.spread||d.spread))),
+      p.s.aquatic={kind,def:d,options:o,owner:null,nodes:new Map(),blades:[],turn:0,tips:[{x:0,y:0,ox:0,oy:0,steps:0,length:limit(o.height,d.height,6,120),slope:0,order:0,blocked:0,done:false}],
+        direction:horizontal?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||-1],height:limit(o.height,d.height,6,120),spread:limit(o.spread,d.spread,4,50),
         phase:Math.random()*Math.PI*2,cursor:0,audit:0,lastGrowth:ENV.simTime,substance:o.substance||null};
       const s=p.s.aquatic;
       if(kind==='seagrass')s.tips=[-.38,-.19,0,.19,.38].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*(1-Math.abs(slope)*.5)),slope,order:1,blocked:0,done:false}));
@@ -186,7 +202,11 @@ for(const [kind,d]of Object.entries(defs)){
 function admit(c){
   if(colonies.size>=cfg.maxColonies)return false;
   const s=state(c);s.owner=c;s.id=++sequence;
+  if(!s.options.direction){const f=plantFrame(c.x,c.y);s.direction=Math.abs(f.ux)>Math.abs(f.uy)?[Math.sign(f.ux),0]:[0,Math.sign(f.uy)];}
   if(!place(c,Math.round(c.x),Math.round(c.y),s.def.root))return false;
+  // Stagger native growth clocks so equally aged colonies do not all compete
+  // for the first frame's bounded displacement budget on every growth turn.
+  c.acc=((s.id*.61803398875)%1)*c.every;
   colonies.set(s.id,c);metrics.rootAdmissions++;return true;
 }
 function plant(x,y,o={}){

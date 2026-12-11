@@ -28,11 +28,13 @@ try{
       E.modules.optics.setTier(2);for(let k=0;k<8;k++)XO.render();
       const g=document.createElement('canvas').getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');
       const o=E.overlay.canvas,a=o.getContext('2d').getImageData(0,0,o.width,o.height).data;let overlayPixels=0;for(let k=3;k<a.length;k+=4)if(a[k])overlayPixels++;
-      return {id,name:E.scene.name,scene:E.scene.id,actors:XO.crActors.filter(c=>!c.dead&&!c.fade).length,worldHash:E.hashWorld(),
-        art:E.modules.livingArt.snapshot(),physics:E.modules.livingPhysics.snapshot(),optics:E.modules.optics.stats(),overlayPixels,
+      return {id,name:E.scene.name,scene:E.scene.id,product:XO.product,actors:XO.crActors.filter(c=>!c.dead&&!c.fade).length,worldHash:E.hashWorld(),
+        art:E.modules.livingArt.snapshot(),physics:E.modules.livingPhysics.snapshot(),flora:E.modules.livingFlora?.snapshot(),optics:E.modules.optics.stats(),overlayPixels,
         renderer:g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):'Canvas only',
         reducedFlash:E.features.reducedFlash,disco:E.features.disco};
     },{id,seed,ticks});
+    row.pass=row.scene===id&&row.reducedFlash&&!row.disco&&row.actors>0;
+    if(!report.boot)report.boot={product:row.product,renderer:row.renderer};
     const hide=await page.addStyleTag({content:'[id^="xu-"],#xc-hot,#bar,#live{display:none!important;opacity:0!important;visibility:hidden!important}'});
     await page.waitForTimeout(60);
     const file=path.join(out,id+'.png');await page.locator('#world').screenshot({path:file});
@@ -45,7 +47,7 @@ try{
     console.log(JSON.stringify({id,actors:row.actors,overlayPixels:row.overlayPixels,plumeCells:row.art.plumeCells}));
     await page.close();
   }
-  report.pass=report.errors.length===0&&report.rows.length===ids.length;
+  report.pass=report.errors.length===0&&report.rows.length===ids.length&&report.rows.every(r=>r.pass);
 }catch(e){report.pass=false;report.failure=e.stack||String(e);console.error(report.failure);}
 finally{fs.writeFileSync(path.join(out,'gallery.json'),JSON.stringify(report,null,2)+'\n');await browser.close();}
 if(!report.pass)process.exitCode=1;

@@ -13,10 +13,11 @@ const args=process.argv.slice(2),arg=(key,def)=>{const i=args.indexOf(key);retur
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const input=path.resolve(arg('--captures','ci-evidence/living-scenes'));
 const output=path.resolve(arg('--out',path.join(root,'xenocean-src/env/living-previews.js')));
-const report=JSON.parse(fs.readFileSync(path.join(input,'scenes.json'),'utf8'));
+const reportPath=path.join(input,fs.existsSync(path.join(input,'gallery.json'))?'gallery.json':'scenes.json');
+const report=JSON.parse(fs.readFileSync(reportPath,'utf8'));
 assert.equal(report.pass,true,'captures must come from a passing runtime qualification');
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const browser=await pw.chromium.launch({args:['--no-sandbox']});
+const browser=await pw.chromium.launch({executablePath:process.env.XO_CHROMIUM||undefined,args:['--no-sandbox']});
 const page=await browser.newPage();
 const images={},captures=[];
 try{

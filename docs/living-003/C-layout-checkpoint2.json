@@ -1,0 +1,585 @@
+{
+  "htmlSha256": "1d01263320613474105a3aa92bfad27a6410e59a855e2552b8f69197262f4d99",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "pass": true,
+  "cases": 48,
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 16,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 15,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 16,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 16,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 16,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 16,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-vent-basin",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-migration-corridor",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 17,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-silt-garden",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 12,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 11,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 8,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 8,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 10,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 10,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 10,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-regolith-colony",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 10,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-research-station",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        192,
+        120
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        384,
+        240
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 71237,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    },
+    {
+      "id": "living-colonial-gardens",
+      "grid": [
+        512,
+        320
+      ],
+      "seed": 12345,
+      "pass": true,
+      "actors": 13,
+      "invalid": 0,
+      "overlap": 0
+    }
+  ]
+}

@@ -30,12 +30,19 @@ jobs:
           node xenocean-src/build.mjs --out xenocean-v6.html --check
           node xenocean-src/tests/living-organisms.test.mjs
           node xenocean-src/tests/living-physics.test.mjs
+          git rev-parse HEAD > SOURCE-COMMIT.txt
+          git rev-parse HEAD^{tree} > SOURCE-TREE.txt
+          sha256sum xenocean-v6.html > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Xenocean-v6-Living-Worlds-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             xenocean-v6.html
             docs/living-002/
+            docs/living-003/
+            SOURCE-COMMIT.txt
+            SOURCE-TREE.txt
+            SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
   browser:
@@ -73,6 +80,15 @@ jobs:
           node tools/qualification/living-ui-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/ui-${{ matrix.engine }}
           node tools/qualification/living-device-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/devices-${{ matrix.engine }}
           node tools/qualification/living-art-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/art-${{ matrix.engine }}
+      - name: Qualify native aquatic growth, haulage and exhibition completion
+        shell: bash
+        run: |
+          node tools/qualification/living-flora-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-${{ matrix.engine }}.json
+          node xenocean-src/tests/living-causality-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/causality-${{ matrix.engine }}.json
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-haulage.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/haulage-${{ matrix.engine }}.json
+          node tools/qualification/living-exhibition-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/exhibition-${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

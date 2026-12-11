@@ -206,7 +206,7 @@ function mount(host){
         '\nActual liquid: '+(world[i]===WATER?'yes':sample?.wet?'nearby':'no')+' · local velocity: '+fmt(sample?.u)+', '+fmt(sample?.v)+
         '\nNutrient: '+fmt(field?.at?.('nutrient',x,y))+' · light: '+fmt(field?.at?.('light',x,y))+
         '\nTemperature: '+fmt(field?.at?.('temp',x,y))+' · chemical: '+fmt(field?.at?.('chem',x,y))+
-        (intelligent?'\nNeighbours: '+(actor.living.neighbours??0)+' · mixed: '+(actor.living.mixed??0):'');
+        (intelligent?'\nNeighbours: '+(actor.living?.neighbours??0)+' · mixed: '+(actor.living?.mixed??0):'');
     }else inspect.textContent='Select an organism or a patch of habitat.';
     const counts=new Map();let n=0;for(const c of crActors)if(!c.dead&&!c.fade){counts.set(c.s.name,(counts.get(c.s.name)||0)+1);n++;}
     population.textContent='Population '+n+' · '+counts.size+' species\n'+[...counts].sort((a,b)=>b[1]-a[1]).map(([name,count])=>name+' '+count).join(' · ');

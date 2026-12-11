@@ -7,9 +7,9 @@ function node(tag,text,parent){const e=document.createElement(tag);if(text!=null
 function say(message){if(status)status.textContent=message;}
 function armHide(){clearTimeout(hideTimer);if(!active)return;hideTimer=setTimeout(()=>{
   if(bar?.querySelector('details[open]'))return;
-  quiet=true;document.body.classList.add('xo-exhibit-quiet');
+  quiet=true;if(bar)bar.inert=true;document.body.classList.add('xo-exhibit-quiet');
 },Math.max(2,preferences.hideSeconds)*1000);}
-function reveal(){if(!active)return;quiet=false;document.body.classList.remove('xo-exhibit-quiet');armHide();}
+function reveal(){if(!active)return;quiet=false;if(bar)bar.inert=false;document.body.classList.remove('xo-exhibit-quiet');armHide();}
 function setLab(on){const b=document.getElementById('xu-lab');if(document.body.classList.contains('lab-open')!==on)b?.click();}
 function resetClock(){simulationAccumulator=0;lastLoopAt=0;lastRenderAt=performance.now();}
 function lightRestore(){const f=ENV.modules.fields;if(saved?.light&&f)f.setLight(saved.light);lastLight=-Infinity;}
@@ -52,7 +52,7 @@ function configure(patch={}){
   if(typeof patch.pauseHidden==='boolean')preferences.pauseHidden=patch.pauseHidden;
   if(Number.isFinite(patch.hideSeconds))preferences.hideSeconds=clamp(patch.hideSeconds,2,30);
   try{localStorage.setItem('xenoceanExhibitionV1',JSON.stringify(preferences));}catch{}
-  sync();return {...preferences};
+  sync();if(active)reveal();return {...preferences};
 }
 function sync(){
   const l=document.getElementById('xo-exhibit-lighting'),h=document.getElementById('xo-exhibit-hidden');
@@ -99,6 +99,7 @@ function mount(){
 }
 function observe(e){
   if(!active||!e.target.closest?.('#stage'))return;
+  if(e.type==='pointermove'||e.type==='wheel')reveal();
   e.preventDefault();e.stopImmediatePropagation();diag.blockedGestures++;
   if(e.type==='pointerdown'&&e.button===0){
     const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
@@ -112,6 +113,7 @@ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','cont
 window.addEventListener('pointermove',()=>reveal(),{passive:true});
 window.addEventListener('keydown',e=>{
   if(!active)return;
+  reveal();
   const field=e.target.closest?.('input,select,textarea,[contenteditable]');if(field&&e.key!=='Escape')return;
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();exit({lab:false});}
   else if(e.key.toLowerCase()==='l'){e.preventDefault();e.stopImmediatePropagation();exit({lab:true});}

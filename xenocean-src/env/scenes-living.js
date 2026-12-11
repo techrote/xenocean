@@ -26,6 +26,9 @@ defineSub('living_grass',FROND,[62,126,117],['flora'],{grain:.04});
 defineSub('living_fan',CORAL,[147,86,139],['flora'],{grain:.045});
 defineSub('living_fan_tip',FROND,[164,136,176],['flora'],{grain:.035});
 defineSub('living_filament',TENDRIL,[103,140,166],['flora'],{grain:.025});
+defineSub('living_reed',REED,[59,122,109],['flora'],{grain:.035});
+defineSub('living_lumen_vine',VINE,[111,151,176],['flora'],{grain:.025});
+defineSub('living_cold_lumen',GLOW,[167,199,211],['flora','bioluminescent'],{emissive:.26,grain:.02});
 defineSub('living_ice_deep',ROCK,[106,149,177],['ice','solid'],{detail:'ice',grain:.03,detailAmt:.6});
 defineSub('living_ice_lit',ROCK,[142,183,201],['ice','solid'],{detail:'ice',grain:.025,detailAmt:.45});
 defineSub('living_vent_crest',ROCK,[165,112,76],['rock','mineral'],{detail:'mineral',grain:.09,detailAmt:.6});
@@ -45,6 +48,7 @@ const wetProfile=(rgb,overrides={})=>({surface:.075,haze:.07,atten:.30,rgb,nutri
 const source=(field,x,y,rate,budget,region,r=.10)=>({field,x,y,rate,budget,region,r});
 const habitats=[];
 let dryOverrides=null;
+let floraReceipt={scene:null,requested:0,accepted:0,roots:[]};
 function restoreDrySettings(){if(!dryOverrides)return;const D=ENV.modules.dry;if(D)for(const [key,value]of Object.entries(dryOverrides))D.set(key,value);dryOverrides=null;}
 ENV.on('sceneUnload',restoreDrySettings,-20);ENV.on('reset',restoreDrySettings,-20);
 function habitat(d){
@@ -218,6 +222,37 @@ function surfaceTint(c,types,key,depth=1){
     }
   }
 }
+function livingRoots(c,specs){
+  c.after(()=>{
+    floraReceipt={scene:c.scene.id,requested:specs.length,accepted:0,roots:[]};
+    const F=ENV.modules.livingFlora;if(!F?.plant)return;
+    for(const s of specs.slice(0,24)){
+      const x0=c.X(s.u),start=c.Y(s.v??.50),ceiling=s.direction?.[1]>0;
+      let result=null,target=null,attempts=0;
+      // Bounded native root admission searches the actual post-load substrate.
+      // Bodies and region/protection policies are checked by the flora writer.
+      for(let radius=0;radius<=Math.max(4,Math.round(c.W*.018))&&!result?.ok&&attempts<4;radius++){
+        for(const side of radius?[-1,1]:[1]){
+          const x=x0+radius*side;if(x<1||x>=c.W-1)continue;
+          const end=Math.min(c.H-2,start+Math.round(c.H*(s.range??.48)));
+          for(let y=Math.max(1,start);y<=end;y++){
+            const i=x+y*c.W,anchor=i+(ceiling?-c.W:c.W);
+            if(world[i]!==WATER&&world[i]!==EMPTY||envProt[i]||![SOIL,SAND,ROCK].includes(world[anchor]))continue;
+            const palettes={kelp:{REED:'living_reed',FROND:'living_ribbon'},fan:{CORAL:'living_fan'},
+              filament:{VINE:'living_vine',TENDRIL:'living_filament'},seagrass:{REED:'living_reed',FROND:'living_grass'},
+              lumen:{VINE:'living_lumen_vine',GLOW:'living_cold_lumen'}};
+            if(attempts++>=4)break;
+            const r=F.plant(x,y,{kind:s.kind,maxCells:s.maxCells??140,height:Math.max(8,Math.round(c.H*(s.height??.16))),direction:s.direction||[s.lean??0,-1],substances:palettes[s.kind]});
+            if(r?.ok){result=r;target=[x,y];break;}
+          }
+          if(result?.ok)break;
+        }
+      }
+      if(result?.ok)floraReceipt.accepted++;
+      floraReceipt.roots.push({kind:s.kind,ok:!!result?.ok,...(target?{at:target,id:result.id}:{reason:'No eligible bounded substrate attachment'})});
+    }
+  });
+}
 function admit(c,placements,region){
   const reserved=new Uint8Array(c.N);
   const fits=(s,x,y,r)=>{
@@ -286,6 +321,8 @@ habitat({
       ['seahorse',.24,.47],['seahorse',.76,.51],['clownfish',.31,.66],['clownfish',.64,.68],['lanternbell',.40,.65],['lanternbell',.61,.56],
       ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true]],r);
     causticLight(c,72);externalSupplyNote(c);
+    livingRoots(c,[{u:.43,kind:'seagrass',height:.07,maxCells:90},{u:.64,kind:'fan',height:.13},{u:.80,kind:'lumen',height:.16},
+      {u:.31,kind:'kelp',height:.26},{u:.29,kind:'filament',height:.10},{u:.07,kind:'kelp',height:.31},{u:.92,kind:'kelp',height:.25}]);
   }
 });
 
@@ -327,6 +364,8 @@ habitat({
       for(let k=0;k<Math.min(2,vents.length);k++)D.place('vent',{...c.scene.env.devices[k],id:vents[k].id,...mouths[k],region:'emberwell'});
     });
     c.light((x,y)=>.18+mouths.reduce((a,p)=>a+.40*Math.exp(-Math.hypot(x/c.W-p.x,y/c.H-p.y)*8),0),60);
+    livingRoots(c,[{u:.08,kind:'filament',height:.12},{u:.21,kind:'lumen',height:.12},{u:.42,kind:'fan',height:.13},
+      {u:.60,kind:'filament',height:.11},{u:.85,kind:'lumen',height:.15},{u:.94,kind:'fan',height:.10}]);
   }
 });
 
@@ -347,6 +386,7 @@ habitat({
     base(c,u=>.92-.05*Math.exp(-Math.pow((u-.16)/.14,2))-.04*Math.exp(-Math.pow((u-.85)/.12,2)),'living_sand',.018);
     c.ellipse(.52,.67,.055,.10,ROCK,'living_basalt',{jag:.22});
     c.ellipse(.48,.84,.045,.06,ROCK,'living_basalt',{jag:.16});
+    c.polygon([[.49,.70],[.54,.73],[.54,.79],[.52,.86],[.51,.915],[.47,.915],[.48,.82]],ROCK,'living_basalt');
     surfaceTint(c,['living_basalt'],'living_fossil',1);
     const r=wet(c,'migration',[0,.06,1,.96],wetProfile([18,74,111],{surface:.06,haze:.035,atten:.20,count:36,nutrient:.54}));
     laceFan(c,.11,.10,.85);fan(c,.88,null,.09);frond(c,.025,.20,0,1);frond(c,.975,.25,0,1);
@@ -356,6 +396,8 @@ habitat({
     for(let k=0;k<5;k++)list.push(['ribbonray',.15+k*.16,.50+(k%2)*.07]);
     for(let k=0;k<4;k++)list.push(['angelfish',.24+k*.16,.72-(k%2)*.06]);
     list.push(['nanoshark',.62,.18],['lanternbell',.82,.63]);admit(c,list,r);causticLight(c,70);
+    livingRoots(c,[{u:.06,kind:'kelp',height:.17},{u:.19,kind:'seagrass',height:.06,maxCells:90},
+      {u:.77,kind:'seagrass',height:.05,maxCells:90},{u:.91,kind:'fan',height:.09}]);
   }
 });
 
@@ -391,6 +433,8 @@ habitat({
       ['microcrab',.47,.80,true],['microcrab',.72,.80,true],['starfish',.91,.80,true],
       ['catfish',.28,.69],['catfish',.65,.68],['ratfish',.54,.51],['lanternbell',.22,.36],['lanternbell',.77,.37]],r);
     c.light(()=>.22,52);
+    livingRoots(c,[{u:.07,kind:'lumen',height:.09},{u:.32,kind:'filament',height:.08},
+      {u:.43,kind:'seagrass',height:.05,maxCells:90},{u:.63,kind:'fan',height:.06},{u:.94,kind:'filament',height:.10}]);
   }
 });
 
@@ -421,13 +465,17 @@ habitat({
       if(q%29<.8)c.layers.sub[i]=ENV.SUB.LIVING_ICE_LIT;
       else if(q%29>25)c.layers.sub[i]=ENV.SUB.LIVING_ICE_DEEP;
     }
-    const r=wet(c,'reservoir',[0,.10,1,.96],wetProfile([22,55,94],{surface:.10,haze:.05,atten:.31,nutrient:.58,temp:.35,chem:.32,kinds:[1,0,3],count:45,surfaceLight:false}));
+    // A real trapped-air expansion space lies beneath the ice roof. Growing
+    // submerged tissue can displace water into it through connected liquid.
+    const r=wet(c,'reservoir',[0,.15,1,.96],wetProfile([22,55,94],{surface:.15,haze:.05,atten:.31,nutrient:.58,temp:.35,chem:.32,kinds:[1,0,3],count:45,surfaceLight:false}));
     filament(c,.15,null,.12);filament(c,.82,null,.13);laceFan(c,.22,.075,.55);
     meadow(c,.41,.045,.04,5);meadow(c,.60,.045,.035,5);
     for(const u of [.39,.63])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.35)});
     admit(c,[['lanternbell',.19,.36],['lanternbell',.80,.39],['ribbonray',.30,.51],['ribbonray',.69,.57],
       ['seahorse',.18,.66],['seahorse',.85,.69],['guppy',.36,.30],['guppy',.67,.28],['guppy',.61,.76],['ratfish',.43,.80],['siltcomb',.68,.87,true]],r);
     causticLight(c,38);
+    livingRoots(c,[{u:.16,kind:'lumen',height:.12},{u:.35,kind:'filament',height:.08},
+      {u:.63,kind:'lumen',height:.10},{u:.86,kind:'filament',height:.14}]);
   }
 });
 
@@ -456,6 +504,10 @@ habitat({
     c.region({id:'vacuum',name:'Vacuum',kind:'vacuum',bbox:[0,0,1,.38],policy:DRY},{where:(t,x,y)=>y<c.Y(surface(x/(c.W-1))),bbox:[0,0,1,.50]});
     const nests=[[.24,.65],[.68,.66]];
     for(const [u,v]of nests){c.carve(u,v,.092,Math.max(.065,10/c.H));c.tunnel([[c.X(u-.10),c.Y(v+.02)],[c.X(u),c.Y(v)],[c.X(u+.12),c.Y(v-.025)]],Math.max(4,Math.round(c.H*.018)),{region:r});}
+    // Finite local spoil alcoves are real excavated volumes below the approach
+    // lip. Native workers must reach the dock and deposit carried grains into
+    // connected empty space; a full pit cannot accept an unlimited inventory.
+    for(const [u,v]of nests)c.carve(u-.115,v+.075,.045,.055,{region:r});
     // Native bodies retain their pixel footprint at every world size. These
     // entrance apertures admit the broad excavators rather than only a point.
     const entranceRadius=Math.max(6,Math.round(c.H*.026));
@@ -494,9 +546,9 @@ habitat({
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
     const colonies=[
       {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
-        collector:[c.X(.37),c.Y(.40)],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
+        collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
       {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
-        collector:[c.X(.78),c.Y(.37)],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
+        collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
     ];
     c.after(()=>{
       const D=ENV.modules.dry;if(!D?.adoptAuthoredRegion)throw new Error('Authored dry adoption is unavailable');
@@ -555,6 +607,8 @@ habitat({
     admit(c,[['currentmender',.20,.34],['currentmender',.35,.57],['guppy',.25,.48],['guppy',.36,.38],['clownfish',.18,.65],['seahorse',.35,.70],['siltcomb',.26,.80,true]],a);
     admit(c,[['currentmender',.67,.34],['currentmender',.81,.57],['lanternbell',.64,.61],['lanternbell',.86,.34],['guppy',.73,.48],['siltcomb',.78,.80,true]],b);
     c.light((x,y)=>.28+.3*(x/c.W<.5),45);
+    livingRoots(c,[{u:.12,kind:'kelp',height:.19},{u:.29,kind:'seagrass',height:.06,maxCells:90},
+      {u:.61,kind:'filament',height:.11},{u:.87,kind:'lumen',height:.15}]);
   }
 });
 
@@ -602,7 +656,14 @@ habitat({
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
       ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true]],r);
     causticLight(c,68);
+    livingRoots(c,[{u:.12,v:.18,range:.15,kind:'fan',height:.09},{u:.47,v:.28,range:.16,kind:'lumen',height:.10},
+      {u:.85,v:.16,range:.15,kind:'seagrass',height:.07,maxCells:90},
+      {u:.16,v:.27,range:.13,kind:'filament',height:.14,direction:[-.15,1]},
+      {u:.50,v:.37,range:.13,kind:'filament',height:.16,direction:[.12,1]},
+      {u:.82,v:.25,range:.13,kind:'lumen',height:.15,direction:[.1,1]},
+      {u:.10,kind:'kelp',height:.16},{u:.77,kind:'fan',height:.09}]);
   }
 });
 
-ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral'});
+ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
+ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});

@@ -1,0 +1,272 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "htmlSha256": "df925b17db2d2a82f7403b6d76eb1e0e718a76925aa3baa11d0d28ee2c4be188",
+  "checks": [
+    {
+      "name": "real Exhibit button enters safe clean mode",
+      "pass": true,
+      "data": {
+        "s": {
+          "active": true,
+          "quiet": false,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 5
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        },
+        "lab": "none",
+        "detail": 0,
+        "autofit": 0,
+        "rate": 0,
+        "enabled": false,
+        "disco": false
+      }
+    },
+    {
+      "name": "casual click drag and context gestures leave material and residents intact",
+      "pass": true,
+      "data": {
+        "before": {
+          "world": 742410176,
+          "count": 16,
+          "flora": 4,
+          "nutrient": 2990.6944187805057
+        },
+        "after": {
+          "world": 742410176,
+          "count": 16,
+          "flora": 4,
+          "nutrient": 2990.6944187805057
+        }
+      }
+    },
+    {
+      "name": "controls hide and leave keyboard tab order",
+      "pass": true,
+      "data": {
+        "opacity": "0",
+        "inert": true
+      }
+    },
+    {
+      "name": "pointer movement restores controls",
+      "pass": true
+    },
+    {
+      "name": "display resize preserves native grid and world",
+      "pass": true,
+      "data": {
+        "grid": [
+          384,
+          240
+        ],
+        "world": 742410176,
+        "s": {
+          "active": true,
+          "quiet": false,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 16,
+          "observations": 1,
+          "resizes": 1,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "name": "fullscreen action is usable or reports browser refusal",
+      "pass": true,
+      "data": {
+        "fullscreen": true
+      }
+    },
+    {
+      "name": "optional lighting changes the native light field slowly",
+      "pass": true,
+      "data": {
+        "base": 0.85,
+        "after": 0.84971875272058,
+        "updates": 3
+      }
+    },
+    {
+      "name": "visibility handler pauses and restores prior running state",
+      "pass": true,
+      "data": {
+        "hidden": {
+          "active": true,
+          "quiet": false,
+          "preferences": {
+            "lighting": true,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": true,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 1,
+          "resumptions": 0,
+          "blockedGestures": 16,
+          "observations": 1,
+          "resizes": 1,
+          "lightingUpdates": 3
+        },
+        "shown": {
+          "active": true,
+          "quiet": false,
+          "preferences": {
+            "lighting": true,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": false,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 1,
+          "resumptions": 1,
+          "blockedGestures": 16,
+          "observations": 1,
+          "resizes": 1,
+          "lightingUpdates": 3
+        }
+      }
+    },
+    {
+      "name": "destructive rebuild has an explicit in-app recovery choice",
+      "pass": true
+    },
+    {
+      "name": "Lab exit restores ordinary controls and preferences",
+      "pass": true,
+      "data": {
+        "s": {
+          "active": false,
+          "quiet": false,
+          "preferences": {
+            "lighting": true,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 1,
+          "hiddenPauses": 1,
+          "resumptions": 1,
+          "blockedGestures": 16,
+          "observations": 1,
+          "resizes": 1,
+          "lightingUpdates": 3
+        },
+        "lab": true,
+        "detail": 1,
+        "autofit": 1,
+        "rate": 1,
+        "expected": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "Escape returns to ordinary Player",
+      "pass": true
+    },
+    {
+      "name": "exhibition controls fit narrow display",
+      "pass": true,
+      "data": {
+        "x": 12,
+        "y": 529.09375,
+        "width": 366,
+        "height": 306.90625
+      }
+    },
+    {
+      "name": "actual browser process suspension resumes without bulk catch-up",
+      "pass": true,
+      "data": {
+        "before": {
+          "tick": 39,
+          "time": 1282.9000000003725
+        },
+        "after": {
+          "tick": 40,
+          "time": 2727.9000000003725,
+          "finite": true,
+          "s": {
+            "active": true,
+            "quiet": false,
+            "preferences": {
+              "lighting": false,
+              "pauseHidden": true,
+              "hideSeconds": 5
+            },
+            "hidden": false,
+            "paused": false,
+            "grid": [
+              384,
+              240
+            ],
+            "entries": 1,
+            "exits": 0,
+            "hiddenPauses": 0,
+            "resumptions": 0,
+            "blockedGestures": 0,
+            "observations": 0,
+            "resizes": 0,
+            "lightingUpdates": 0
+          }
+        },
+        "ownedProcesses": 6,
+        "scope": "SIGSTOP/SIGCONT of the harness-owned Chromium process tree; synthetic visibility is tested separately; no uninterrupted OS execution guarantee"
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

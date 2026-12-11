@@ -2954,7 +2954,7 @@ function crReefRoutine(c,ground,top,bottom){
 }
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
-  c.prey=null;c.rolled=false;
+  c.prey=null;c.rolled=false;c.forageI=-1;
   const hunt=!!(P.crHunt&&s.hunt);
   if(!hunt){c.huntPhase='';c.huntTarget=null;c.huntTime=0;c.huntCooldown=0;}
   else c.huntCooldown=Math.max(0,c.huntCooldown-dt);
@@ -3056,7 +3056,7 @@ function crSteer(c,currentsActive){
     const x=Math.round(c.x+r*Math.cos(a)),y=Math.round(c.y+r*Math.sin(a));
     if(!inb(x,y)||!s.food.has(world[ix(x,y)]))continue;
     const dx=x-c.x,dy=y-c.y,d2=dx*dx+dy*dy;
-    if(d2<best){best=d2;tx=dx;ty=dy;}
+    if(d2<best){best=d2;tx=dx;ty=dy;c.forageI=ix(x,y);}
   }
 
   const ground=s.kind==='crawler',urgent=fleeing||best<Infinity;
@@ -3221,6 +3221,7 @@ function crSteer(c,currentsActive){
 
 function crTouch(c,i){
   if(i<0||c.rolled)return;
+  if(envProt[i]||(envEco&&!envEco.canMove(ix(Math.floor(c.x),Math.floor(c.y)),i)))return;
   const s=c.s,t=world[i];
   if(!crPlants.has(t))return;
   const x=i%W,y=Math.floor(i/W);
@@ -3229,6 +3230,7 @@ function crTouch(c,i){
     if(Math.random()>=s.effectRate*P.crGraze)return;
     if(t===BLOOM)set(x,y,FROND,gene[i]);
     else set(x,y,EMPTY);
+    if(world[i]!== (t===BLOOM?FROND:EMPTY))return;
     if(t===VINE||t===TENDRIL){
       // Dense vine meshes: also bite up to two connected cells of the same material.
       const nearby=[];
@@ -3258,11 +3260,12 @@ function crTouch(c,i){
       const j=(start+k)%9,px=x+j%3-1,py=y+Math.floor(j/3)-1;
       if(!inb(px,py))continue;
       const pi=ix(px,py);
-      if(world[pi]===FROND){set(px,py,BLOOM,gene[pi]);found=true;break;}
+      if(world[pi]===FROND&&!envProt[pi]){set(px,py,BLOOM,gene[pi]);found=world[pi]===BLOOM;if(found)break;}
     }
     if(!found)return;
   }else return;
   c.energy=Math.min(36,c.energy+2);
+  c.nativeMeals=(c.nativeMeals||0)+1;
   score++;
 }
 
@@ -3971,7 +3974,7 @@ function plantSpawn(x,y,g,options){
   {const c=globalThis.crCensus;if(c&&!prog.aquatic){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
   if(plantInst.length>=28){if(prog.aquatic)return;plantInst.shift();}
   const p={x,y,g,prog,s:{},cells:0,max:Math.min(420,Math.floor((prog.maxCells||400)*.7)),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
-  if(prog.aquatic){p.max=Math.min(420,Math.max(8,Math.floor(options?.maxCells||160)));p.s.options=options||{};}
+  if(prog.aquatic){const limit=Number(options?.maxCells);p.max=Number.isFinite(limit)?Math.min(420,Math.max(8,Math.floor(limit))):160;p.s.options=options||{};}
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};

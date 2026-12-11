@@ -16,7 +16,10 @@ try{for(const mode of ['growth','dark','depleted','sealed','protected','obstacle
   try{await page.goto(pathToFileURL(file).href+'?scene=factory');
     const row=await page.evaluate(mode=>{
       const X=XO,E=X.ENV,F=E.modules.fields,L=E.modules.livingFlora,T=X.T;
-      const load=E.modules.scenes.load('living-kelp-cathedral',{seed:91243,locks:'override',silent:true,override:{autoFit:0,gridW:192,gridH:120,crOn:0,crSpawn:0,crOutbreakShare:0,pbrOn:0}});if(!load.ok)throw Error(JSON.stringify(load));
+      // A dedicated native scene avoids retaining Kelp's authored root
+      // controllers when fixture material arrays are installed below.
+      E.modules.scenes.define({id:'living-flora-fixture',version:1,name:'Native aquatic flora fixture',cls:'EXPERIMENTAL',fluid:'water',policy:{dry:false,liquidAllowed:true,aquaticSpawn:true,containment:false,energy:'any'},env:{light:{mode:'top',intensity:1,ambient:1},sources:[],living:{enabled:false}},build(){}});
+      const load=E.modules.scenes.load('living-flora-fixture',{seed:91243,locks:'override',silent:true,override:{autoFit:0,gridW:192,gridH:120,crOn:0,crSpawn:0,crOutbreakShare:0,pbrOn:0}});if(!load.ok)throw Error(JSON.stringify(load));
       E.modules.livingPhysics.enable(false);E.modules.organisms.setOption('enabled',false);X.crActors.length=0;
       for(const s of F.sources())F.removeSource(s.id);
       for(const name of ['nutrient','chem','temp'])Object.assign(F.def(name),{diffuse:0,decay:0,advect:false,leak:0,leach:0});

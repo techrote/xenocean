@@ -66,6 +66,9 @@
       "file": "living-ui.js"
     },
     {
+      "file": "living-flora-ui.js"
+    },
+    {
       "file": "scene-previews.js"
     },
     {
