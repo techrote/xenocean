@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 297e49bbc67874488b5945b3694e486946421724f7d2fdf1f7d212a6604e72f4. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 5a1d1e17b15920ce3e22a123e5a7b46e17f34887e0717f142d432242eac0642d. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"297e49bbc67874488b5945b3694e486946421724f7d2fdf1f7d212a6604e72f4","modules":24});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"5a1d1e17b15920ce3e22a123e5a7b46e17f34887e0717f142d432242eac0642d","modules":26});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -3953,23 +3953,27 @@ function growPlant(x,y,g){
 const plantA={
   get W(){return W;},get H(){return H;},
   mats:{STEM,FROND,VINE,TENDRIL,REED,CORAL,CRYSTAL,THORN,GLOW,PETAL,LILY,POD,BLOOM,CACTUS,FUNGUS},
-  empty:(x,y)=>empty(Math.round(x),Math.round(y)),
+  empty:(x,y)=>plantCur?.prog?.aquatic&&ENV?.modules?.livingFlora
+    ?ENV.modules.livingFlora.canPlace(plantCur,Math.round(x),Math.round(y))
+    :empty(Math.round(x),Math.round(y)),
   at:(x,y)=>{x=Math.round(x);y=Math.round(y);return inb(x,y)?world[ix(x,y)]:ROCK;},
   put:(x,y,t)=>{
     const c=plantCur;if(!c||c.cells>=c.max)return false;
     x=Math.round(x);y=Math.round(y);
+    if(c.prog.aquatic&&ENV?.modules?.livingFlora)return ENV.modules.livingFlora.place(c,x,y,t);
     if(!inb(x,y)||world[ix(x,y)]!==EMPTY)return false;
     set(x,y,t,c.g);c.cells++;c.idle=0;return true;
   },
   rand:n=>rand(n)
 };
-function plantSpawn(x,y,g){
+function plantSpawn(x,y,g,options){
   const prog=genome[g].prog;
   // Restraint: keep programmed plants sparse and small so the tank never becomes one giant mass.
-  if(plantInst.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11))return;
-  {const c=globalThis.crCensus;if(c){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
-  if(plantInst.length>=28)plantInst.shift();
+  if(plantInst.some(q=>Math.abs(q.x-x)<(prog.aquatic?4:11)&&Math.abs(q.y-y)<(prog.aquatic?4:11)))return;
+  {const c=globalThis.crCensus;if(c&&!prog.aquatic){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
+  if(plantInst.length>=28){if(prog.aquatic)return;plantInst.shift();}
   const p={x,y,g,prog,s:{},cells:0,max:Math.min(420,Math.floor((prog.maxCells||400)*.7)),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  if(prog.aquatic){p.max=Math.min(420,Math.max(8,Math.floor(options?.maxCells||160)));p.s.options=options||{};}
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};
@@ -3985,8 +3989,11 @@ function plantSpawn(x,y,g){
     empty:(u,v)=>plantA.empty(wx(u,v),wy(u,v)),
     ground(u){for(let v=0;v<this.H;v++)if(!crOpen(this.at(u,v)))return v;return this.H;}};
   plantCur=p;
-  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){return;}
+  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){plantCur=null;return;}
   plantInst.push(p);
+  plantCur=null;
+  if(prog.aquatic&&ENV?.modules?.livingFlora&&!ENV.modules.livingFlora.admit(p)){plantInst.pop();return;}
+  return p;
 }
 function plantTick(){
   for(let k=plantInst.length-1;k>=0;k--){
@@ -3996,7 +4003,7 @@ function plantTick(){
     while(alive&&p.acc>=p.every&&guard++<3){
       p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
       try{alive=p.prog.step(p.localPlan,p.view)!==false;}catch(e){alive=false;}
-      if(p.cells>=p.max||p.idle>60)alive=false;
+      if(!p.prog.aquatic&&(p.cells>=p.max||p.idle>60))alive=false;
     }
     if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
   }
@@ -10064,7 +10071,8 @@ function freshState() {
   Object.assign(st, {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
-      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0},
+      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0,
+      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
@@ -10098,13 +10106,14 @@ function excavateCell(i) { // cell -> inventory item (loose form)
   let item;
   if (t === ROCK) item = encode(LT[s] || SOIL, LT[s] ? LS[s] : SUB.loose, isMineral(s) ? st.cellRes[i] : 0);
   else item = encode(t, s, 0);
+  st.stats.oreCollected += itemR(item);
   writeCell(i, EMPTY, 0);
   st.stats.excavated++;
   return item;
 }
 function depositItem(i, item, vxv = 0, vyv = 0) {
   const t = itemT(item); writeCell(i, t, itemS(item)); vx[i] = vxv; vy[i] = vyv;
-  if (itemR(item)) ENV.account('dry-mineral', -itemR(item), 'spilled-with-spoil');
+  if (itemR(item)) { ENV.account('dry-mineral', -itemR(item), 'spilled-with-spoil'); st.stats.mineralSpilled += itemR(item); }
   st.stats.deposited++;
 }
 const isSolid = t => t !== EMPTY && t !== WATER;
@@ -10379,6 +10388,14 @@ function layNode(c) {
 function advance(c, tx, ty) {
   const d = c.dr, dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
   if (adx < 1 && ady < 1) return 2;
+  // A graph marker is a service point, not an invisible platform. Authored
+  // workers can touch it with their native body/short articulated limbs while
+  // remaining on real support. Requiring their centres to occupy a point in
+  // mid-air caused perpetual climb/fall cycles in otherwise open chambers.
+  if(d.authored && d.way[0]?.[2]>=0){
+    const reach=colonyOf(c)?.gripReach||0;
+    if(adx<=c.s.ox+reach && ady<=c.s.oy+reach && segmentOpen(c.x,c.y,tx,ty,0))return 2;
+  }
   if (d.axisN <= 0) { d.axis = R() < adx / (adx + ady + 1e-9) ? 0 : 1; d.axisN = 2 + ((R() * 3) | 0); }
   let sx = 0, sy = 0;
   if (d.detourT > 0) { d.detourT--; if (d.axis === 0) sy = d.detour; else sx = d.detour; }
@@ -10467,6 +10484,18 @@ function planUnload(c, col) {
   if (site >= 0 && (d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
   const e = st.nodes[col.entrance]; travelTo(c, e.x, e.y, 'unload');
 }
+function rememberAuthoredTask(c) {
+  const d=c.dr;
+  if(d.authored&&!d.resume&&!['unload','deliver','backfill','rest','fetch'].includes(d.mode))
+    d.resume={task:d.task,mode:d.mode,way:d.way.slice()};
+}
+function resumeAuthoredTask(c) {
+  const d=c.dr;
+  if(!d.authored||d.inv.length||!d.resume)return false;
+  const r=d.resume;d.resume=null;
+  if(r.task?.done)return false;
+  setWay(c,r.way,r.mode,r.task);return true;
+}
 function planBuild(c, col) {
   const d = c.dr, era = st.era?.id;
   // 1) filament: extend conducting network from collectors / nest
@@ -10507,7 +10536,7 @@ function workAt(c) {
     case 'backfill': return backfill(c, col);
     case 'deliver': {
       let res = 0; for (let k = 0; k < d.inv.length; k++) { const r = itemR(d.inv[k]); if (r) { res += r; d.inv[k] = encode(itemT(d.inv[k]), itemS(d.inv[k]), 0); } }
-      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
+      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
       if (d.inv.length && col) { const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload'); return true; }
       return false;
     }
@@ -10574,6 +10603,10 @@ function relieveAuthoredPayload(c) {
   // Actors deferred by the shared budget retain eligibility for the next tick;
   // applying a cooldown here would synchronize and privilege the cast prefix.
   if(st.authoredReliefProbes>=64)return false;
+  // Retain finite mineral cargo for the colony. Local clearance uses ordinary
+  // carried spoil first; a full ore load must find a real return route.
+  let payload=-1;for(let k=d.inv.length-1;k>=0;k--)if(!itemR(d.inv[k])){payload=k;break;}
+  if(payload<0)return false;
   const s=c.s,x0=Math.floor(c.x)-s.ox,y0=Math.floor(c.y)-s.oy,x1=x0+s.w-1,y1=y0+s.h-1;
   const toward=Math.sign((d.way[0]?.[0]??c.x+c.facing)-c.x)||c.facing||1,region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
   for(let k=0;k<24&&st.authoredReliefProbes<64;k++){
@@ -10590,7 +10623,7 @@ function relieveAuthoredPayload(c) {
       if(envProt[q]||envRegion[q]!==region||world[q]!==EMPTY){clear=false;break;}
     }
     if(!clear)continue;
-    depositItem(i,d.inv.pop(),side*.26*Math.min(1.6,DP.eject),-.24*Math.min(1.6,DP.eject));
+    depositItem(i,d.inv.splice(payload,1)[0],side*.26*Math.min(1.6,DP.eject),-.24*Math.min(1.6,DP.eject));
     st.stats.ejected++;st.stats.authoredRelief++;d.reliefAt=ENV.simTime+.08;
     return true;
   }
@@ -10692,10 +10725,18 @@ function carve(c, col) {
 }
 function mineSeam(c, col, t) {
   const d = c.dr; // excavate adjacent seam cells into the payload (finite resource units travel with the item)
+  if(d.authored && (invFull(c)||d.inv.some(v=>itemR(v)>0)&&d.inv.length>=Math.max(2,Math.floor(d.cap*.65)))){
+    rememberAuthoredTask(c);planUnload(c,col);return 'go';
+  }
   const s = c.s, x0 = Math.floor(c.x) - s.ox - 2, y0 = Math.floor(c.y) - s.oy - 2;
   let found = 0;
   for (let y = y0; y < y0 + s.h + 4 && !invFull(c); y++) for (let x = x0; x < x0 + s.w + 4 && !invFull(c); x++) {
     if (!dryXY(x, y)) continue; const i = ix(x, y); if (world[i] !== ROCK || !isMineral(envSub[i])) continue;
+    if(d.authored){
+      const cost=costOf(i);if(cost<0||cost>d.maxCost*Math.max(1,DP.hardness))continue;
+      if(d.work<cost){d.work+=d.power*DP.digRate*.055;return true;}
+      d.work-=cost;energyUse(c,.012*cost,'dig');
+    }
     d.inv.push(excavateCell(i)); found++; if (found >= 2) break;
   }
   if (found) return true;
@@ -10731,7 +10772,8 @@ function dryTick(c) {
       if (!inb(x, y)) continue; const i = ix(x, y); if (!isSolid(world[i])) continue; const k = costOf(i);
       if (k < 0 || d.inv.length >= soft) {
         // hard material or full: bounded local repair (nearest free pose within 3 cells)
-        const p = findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.rescueCount = 0; d.work = 0; return; }
+        const p = d.authored ? null : findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.rescueCount = 0; d.work = 0; return; }
+        if(d.authored&&!d.blockedRescue){st.stats.blockedRescues++;d.blockedRescue=true;}
         d.work = 0; break rescueScan;
       }
       // Retain accumulated work until the next tick can afford this grain.
@@ -10742,7 +10784,7 @@ function dryTick(c) {
     if (!d.rescueCount) st.stats.rescues++; d.rescueCount = (d.rescueCount || 0) + 1;
     return;
   }
-  if (d.rescue) { d.rescue = false; d.rescueCount = 0; }
+  if (d.rescue) { d.rescue = false; d.rescueCount = 0;d.blockedRescue=false; }
   // low-g fall when nothing is gripped
   if (!contact(c)) {
     d.fall = Math.min(1.2, d.fall + .025);
@@ -10758,7 +10800,7 @@ function dryTick(c) {
       else if (r) { d.idleT++; return; }
       else d.mode = 'idle';
     }
-    if (!d.way.length) { decide(c); if (!d.way.length) { d.idleT++; return; } }
+    if (!d.way.length) { if(!resumeAuthoredTask(c))decide(c); if (!d.way.length) { d.idleT++; return; } }
   }
   // advance along waypoints at species speed; digging is rate-limited by power
   d.prog += s.speed * P.crSpeed * (era?.speed || 1) * 2.2;
@@ -10771,8 +10813,9 @@ function dryTick(c) {
     if (r === 1) { d.prog -= 1; moves++; energyUse(c, .004, 'metabolism'); if (d.prog < 1) break; continue; }
     if (r === -2) { // payload full mid-dig: unload first, then resume the task
       const col = colonyOf(c), task = d.task, mode = d.mode, way = d.way.slice();
+      if(d.authored)rememberAuthoredTask(c);
       if(d.authored)relieveAuthoredPayload(c);
-      if (col) { planUnload(c, col); d.resume = {task, mode, way}; }
+      if (col) { planUnload(c, col); if(!d.authored)d.resume = {task, mode, way}; }
       break;
     }
     if (r === -1 && d.stuck > 40) { st.stats.reroutes++; if (d.task) d.task.done = d.task.kind === 'explore' ? true : d.task.done; if (d.task && d.task.kind !== 'explore') d.task.who = null; d.way.length = 0; d.mode = 'idle'; d.stuck = 0; }
@@ -14906,7 +14949,7 @@ const config = {...DEFAULTS};
 const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
-const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
+const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,rejoin:.92,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
 const STROKE_RATE=Object.freeze({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
 const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
@@ -14975,12 +15018,12 @@ let counts=new Int32Array(0),starts=new Int32Array(0),writeAt=new Int32Array(0),
 let cols=0,rows=0,live=0,indexedTick=-1;
 const qBuckets=new Int32Array(81),qCount=new Int32Array(81),qUsed=new Int32Array(81),qStart=new Int32Array(81);
 const roundedValue=new Float32Array(1),roundedBits=new Uint32Array(roundedValue.buffer);
-const navQueue=new Int16Array(289),navParent=new Int16Array(289),navVisited=new Uint32Array(289);
+const navQueue=new Int16Array(289),navParent=new Int16Array(289),navDepth=new Int16Array(289),navVisited=new Uint32Array(289);
 let navStamp=0;
 const metrics={};
 const stateActors=new Map();
 const speciesPopulation=new Map();
-function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
+function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,homeReturns:0,schoolRejoins:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
 const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
@@ -15000,8 +15043,8 @@ function setOption(key,value){
   // A disabled subsystem loses its cached influence immediately.
   for(const c of stateActors.values())if(c.living){
     const l=c.living;l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;
-    if(key==='social'&&!value){l.socialX=l.socialY=0;l.neighbours=l.mixed=0;}
-    if(key==='sensing'&&!value){l.flowU=l.flowV=0;l.routeLength=0;l.alarm=0;}
+    if(key==='social'&&!value){l.socialX=l.socialY=0;l.neighbours=l.mixed=0;l.schoolSeen=-Infinity;}
+    if(key==='sensing'&&!value){l.flowU=l.flowV=l.disturbanceX=l.disturbanceY=0;l.routeLength=0;l.alarm=0;}
   }
   return true;
 }
@@ -15009,11 +15052,15 @@ function setConfig(patch){for(const [k,v] of Object.entries(patch||{}))setOption
 function initialise(c,reserve=.18,transferred=false){
   const id=++serial,p=profileFor(c.s),h=ENV.hashSeed(ENV.seed,c.s.id,id);
   const l=c.living={id,role:p.role,activity:'explore',mode:'explore',since:ENV.simTime,commitUntil:0,nextDecision:-1,decision:0,
+    boldness:((h>>>1)&255)/255,sociability:((h>>>9)&255)/255,exploration:((h>>>17)&255)/255,
     hunger:.22+(h%101)/500,fatigue:.06+((h>>>9)%101)/500,alarm:0,effort:0,turn:0,strokePhase:c.motionPhase||0,
     homeX:c.x,homeY:c.y,goalX:c.x,goalY:c.y,goalScore:0,goalUntil:0,neighbours:0,mixed:0,socialX:0,socialY:0,threatX:0,threatY:0,
-    wet:1,flowU:0,flowV:0,nutrient:0,disturbance:0,propulsionX:0,propulsionY:0,driveX:c.vx||0,driveY:c.vy||0,
-    lastX:c.x,lastY:c.y,stall:0,routeLength:0,routeIndex:0,route:null,nextNav:0,nextBreed:ENV.simTime+45+(h%25),
-    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,nutrient:0}};
+    wet:1,flowU:0,flowV:0,nutrient:0,disturbance:0,disturbanceX:0,disturbanceY:0,propulsionX:0,propulsionY:0,driveX:c.vx||0,driveY:c.vy||0,
+    lastX:c.x,lastY:c.y,stall:0,routeLength:0,routeIndex:0,route:null,routePurpose:'',nextNav:0,nextBreed:ENV.simTime+45+(h%25),
+    schoolX:c.x,schoolY:c.y,schoolVX:0,schoolVY:0,schoolSeen:-Infinity,returning:false,rejoining:false,
+    trail:new Float32Array(24),trailCount:0,trailCursor:0,nextTrail:0,blockedX:c.x,blockedY:c.y,blockedUntil:0,
+    exploreX:c.x,exploreY:c.y,exploreUntil:0,
+    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0}};
   stateActors.set(id,c);
   if(!transferred){metrics.initialReserve+=reserve;ENV.account('organism.reserve',reserve,'organisms:admission');}
   return l;
@@ -15068,12 +15115,13 @@ function sample(c,l){
       const xx=x+k*r,yy=y+j*r;if(!inb(xx,yy))continue;const i=ix(xx,yy);
       if(world[i]!==WATER)continue;wet++;u+=vx[i]||0;v+=vy[i]||0;gx+=k;gy+=j;
     }
-    o.wet=o.fraction=wet/9;o.u=wet?u/wet:0;o.v=wet?v/wet:0;o.gx=gx/9;o.gy=gy/9;o.disturbance=0;
+    o.wet=o.fraction=wet/9;o.u=wet?u/wet:0;o.v=wet?v/wet:0;o.gx=gx/9;o.gy=gy/9;o.disturbance=o.disturbanceX=o.disturbanceY=0;
     o.nutrient=fieldAt('nutrient',c.x,c.y);
   }
   l.wet=clamp01(Number(l.sample.wet??l.sample.fraction)||0);
   l.flowU=clamp(Number(l.sample.u)||0,-2,2);l.flowV=clamp(Number(l.sample.v)||0,-2,2);
   l.nutrient=Math.max(0,Number(l.sample.nutrient)||0);l.disturbance=clamp01(Number(l.sample.disturbance)||0);
+  l.disturbanceX=clamp(Number(l.sample.disturbanceX)||0,-1,1);l.disturbanceY=clamp(Number(l.sample.disturbanceY)||0,-1,1);
 }
 function materialOpen(c,t){return crOpen(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
 // The native exact hard-box query rejects structural obstacles inside the
@@ -15107,45 +15155,73 @@ function wetEnough(c,x,y){
   }
   return n>=3;
 }
-// Bounded local breadth-first search. Every link checks the actual geometry,
-// including intermediate cells; a wet sample across a sealed wall is rejected.
-function findRefuge(c,l){
+function recentVisit(l,x,y){
+  let cost=0;
+  for(let k=0;k<l.trailCount;k++){
+    const age=ENV.simTime-l.trail[k*3+2];if(age>40)continue;
+    const d2=(x-l.trail[k*3])**2+(y-l.trail[k*3+1])**2;
+    if(d2<196)cost+=(1-d2/196)*(1-age/40);
+  }
+  if(ENV.simTime<l.blockedUntil){const d2=(x-l.blockedX)**2+(y-l.blockedY)**2;if(d2<100)cost+=3*(1-d2/100);}
+  return cost;
+}
+// Every admitted link checks native geometry and region policy. Queries stay
+// local, share one population budget, and retain their actual waypoints. This
+// is also used when a remembered home lies behind a short obstruction.
+function findRoute(c,l,purpose,tx=c.x,ty=c.y){
   if(navBudget<=0||ENV.simTime<l.nextNav)return false;
-  l.nextNav=ENV.simTime+.6+(l.id%5)*.07;metrics.refugeQueries++;
+  l.nextNav=ENV.simTime+.6+(l.id%5)*.07;
+  const refuge=purpose==='refuge',escape=purpose==='escape';
+  if(refuge)metrics.refugeQueries++;else metrics.routeQueries++;
   const side=17,mid=8,origin=mid+mid*side,stride=4;
-  const x0=c.x,y0=c.y;let tail=1,head=0,found=-1,visited=0;
+  const x0=c.x,y0=c.y,d0=Math.hypot(tx-x0,ty-y0);
+  const disturbanceAt=ENV.modules.livingPhysics?.disturbanceAt;
+  let tail=1,head=0,found=-1,visited=0,best=-Infinity;
   navStamp=(navStamp+1)>>>0;if(navStamp===0){navVisited.fill(0);navStamp=1;}
-  navQueue[0]=origin;navVisited[origin]=navStamp;navParent[origin]=-1;
+  navQueue[0]=origin;navVisited[origin]=navStamp;navParent[origin]=-1;navDepth[origin]=0;
   while(head<tail&&visited<NAV_CAP&&navBudget>0){
     const q=navQueue[head++],qx=q%side,qy=Math.floor(q/side),x=x0+(qx-mid)*stride,y=y0+(qy-mid)*stride;
     visited++;navBudget--;
-    if(q!==origin&&wetEnough(c,x,y)){found=q;break;}
+    if(q!==origin){
+      if(refuge&&wetEnough(c,x,y)){found=q;break;}
+      if(!refuge){
+        const gain=d0-Math.hypot(tx-x,ty-y),quiet=escape&&disturbanceAt?l.disturbance-disturbanceAt(x,y):0;
+        const score=gain*(escape?.35:1)+quiet*36-navDepth[q]*.45-recentVisit(l,x,y)*(purpose==='home'?.15:1.1);
+        if(score>best){best=score;found=q;}
+        if(!escape&&Math.hypot(tx-x,ty-y)<3)break;
+      }
+    }
     const rotation=(l.id+l.decision)%4;
     for(let k=0;k<4;k++){
       const d=(k+rotation)%4,xx=qx+(d===0?1:d===1?-1:0),yy=qy+(d===2?1:d===3?-1:0);
       if(xx<0||xx>=side||yy<0||yy>=side)continue;
       const n=xx+yy*side;if(navVisited[n]===navStamp)continue;
-      navVisited[n]=navStamp;
       const nx=x0+(xx-mid)*stride,ny=y0+(yy-mid)*stride;
       if(!segmentOpen(c,x,y,nx,ny))continue;
-      navParent[n]=q;navQueue[tail++]=n;
+      // A failed edge does not poison the node: another side may reach it.
+      navVisited[n]=navStamp;navParent[n]=q;navDepth[n]=navDepth[q]+1;navQueue[tail++]=n;
     }
   }
   metrics.navNodes+=visited;metrics.peakNavNodes=Math.max(metrics.peakNavNodes,visited);
-  if(found<0){l.routeLength=0;return false;}
+  if(found<0||!refuge&&best<.25){l.routeLength=0;return false;}
   if(!l.route)l.route=new Float32Array(2*NAV_CAP);
   let n=0,q=found;
   while(q!==origin&&q>=0&&n<NAV_CAP){l.route[2*n]=x0+(q%side-mid)*stride;l.route[2*n+1]=y0+(Math.floor(q/side)-mid)*stride;n++;q=navParent[q];}
   // Reverse to a forward route. The first waypoint is always reachable.
   for(let a=0,b=n-1;a<b;a++,b--){let v=l.route[2*a];l.route[2*a]=l.route[2*b];l.route[2*b]=v;v=l.route[2*a+1];l.route[2*a+1]=l.route[2*b+1];l.route[2*b+1]=v;}
-  l.routeLength=n;l.routeIndex=0;metrics.refugeFound++;
+  l.routeLength=n;l.routeIndex=0;l.routePurpose=purpose;
+  if(refuge)metrics.refugeFound++;else metrics.routesFound++;
   return true;
 }
+function findRefuge(c,l){return findRoute(c,l,'refuge');}
 function followRoute(c,l){
   if(!l.routeLength)return false;
-  while(l.routeIndex+1<l.routeLength&&Math.hypot(l.route[l.routeIndex*2]-c.x,l.route[l.routeIndex*2+1]-c.y)<3)l.routeIndex++;
+  while(Math.hypot(l.route[l.routeIndex*2]-c.x,l.route[l.routeIndex*2+1]-c.y)<2.5){
+    if(l.routeIndex+1===l.routeLength){l.routeLength=0;metrics.routeArrivals++;return false;}
+    l.routeIndex++;
+  }
   const x=l.route[2*l.routeIndex],y=l.route[2*l.routeIndex+1];
-  if(!segmentOpen(c,c.x,c.y,x,y)){l.routeLength=0;return false;}
+  if(!segmentOpen(c,c.x,c.y,x,y)){l.routeLength=0;metrics.routeBlocked++;l.nextNav=ENV.simTime;return false;}
   l.goalX=x;l.goalY=y;return true;
 }
 function visibleNeighbour(c,o){
@@ -15175,7 +15251,7 @@ function neighbours(c,l,p){
   if(!buckets)return;
   const stride=Math.max(1,Math.floor(CAP/buckets));
   for(let k=0;k<buckets;k++)qStart[k]=(l.id+l.decision*stride+qBuckets[k])%qCount[k];
-  let seen=0,remaining=true,sx=0,sy=0,ax=0,ay=0,weight=0,sepX=0,sepY=0,threat=0,interest=null,interestD=Infinity;
+  let seen=0,remaining=true,sx=0,sy=0,ax=0,ay=0,cx=0,cy=0,cvx=0,cvy=0,weight=0,sepX=0,sepY=0,threat=0,interest=null,interestD=Infinity;
   // Round-robin cells prevent a crowded first bucket consuming the whole cap.
   // Within each bucket a rotating contiguous window eventually visits everyone.
   const first=(l.id+l.decision)%buckets;
@@ -15199,14 +15275,21 @@ function neighbours(c,l,p){
       const same=o.s===c.s,affinity=same?1:q.family===p.family?.72:((p.role==='school'&&q.role==='filter')||(p.role==='filter'&&q.role==='school'))?.25:0;
       if(affinity&&d>spacing*.7){
         const w=affinity*(1-d/range),v=Math.hypot(o.vx,o.vy)||1;
-        sx+=ox*w;sy+=oy*w;ax+=(o.vx||0)/v*w;ay+=(o.vy||0)/v*w;weight+=w;l.neighbours++;if(!same)l.mixed++;
+        sx+=ox*w;sy+=oy*w;ax+=(o.vx||0)/v*w;ay+=(o.vy||0)/v*w;
+        cx+=o.x*w;cy+=o.y*w;cvx+=(o.vx||0)*w;cvy+=(o.vy||0)*w;weight+=w;l.neighbours++;if(!same)l.mixed++;
       }
       // Cleaners escort a larger host, while curious patrol fish inspect an
       // unfamiliar neighbour from outside its personal-space radius.
       if(d>spacing+3&&d<30&&d<interestD&&((p.curiosity>.6&&!same)||(p.role==='scavenger'&&q.family==='host'))){interest=o;interestD=d;}
     }
   }
-  if(weight>0){l.socialX=p.social*(sx/weight*.8+ax/weight*.55);l.socialY=p.social*(sy/weight*.8+ay/weight*.55);metrics.socialDecisions++;if(l.mixed)metrics.mixedDecisions++;}
+  if(weight>0){
+    const bond=p.social*(.7+.6*l.sociability);
+    l.socialX=bond*(sx/weight*.8+ax/weight*.55);l.socialY=bond*(sy/weight*.8+ay/weight*.55);
+    l.schoolX=cx/weight;l.schoolY=cy/weight;l.schoolVX=cvx/weight;l.schoolVY=cvy/weight;l.schoolSeen=ENV.simTime;
+    if(l.rejoining){l.rejoining=false;metrics.schoolRejoins++;l.commitUntil=0;}
+    metrics.socialDecisions++;if(l.mixed)metrics.mixedDecisions++;
+  }
   if(interest){l.socialX+=(interest.x-c.x)/interestD*p.curiosity*.4;l.socialY+=(interest.y-c.y)/interestD*p.curiosity*.4;}
   l.socialX=clamp(l.socialX+sepX,-2,2);l.socialY=clamp(l.socialY+sepY,-2,2);
   l.alarm=Math.max(l.alarm,threat);metrics.candidateVisits+=seen;metrics.peakCandidates=Math.max(metrics.peakCandidates,seen);
@@ -15226,13 +15309,23 @@ function floorAt(x,y){
 }
 function chooseMode(c,l,p){
   const emergency=config.sensing&&((p.aquatic&&l.wet<.34)||l.alarm>.36);
+  const homeDistance=Math.hypot(c.x-l.homeX,c.y-l.homeY);
+  // A territorial trip remains a trip after a brief interruption. Arrival,
+  // real hunger or danger can release it; a periodic idle cycle cannot.
+  if(l.returning&&homeDistance<7){l.returning=false;metrics.homeReturns++;l.commitUntil=0;}
+  if(!emergency&&l.returning&&l.hunger<.82&&l.fatigue<.9){
+    if(l.mode!=='return'){l.mode=l.activity='return';l.since=ENV.simTime;metrics.modeChanges++;}
+    return;
+  }
   if(!emergency&&ENV.simTime<l.commitUntil)return;
-  const phase=(ENV.simTime+(l.id%13)*1.37)/p.period,part=phase-Math.floor(phase);
+  const phase=(ENV.simTime+(l.id%13)*1.37)/(p.period*(.85+.3*l.exploration)),part=phase-Math.floor(phase);
   let mode='explore';
   if(config.sensing&&p.aquatic&&l.wet<.34)mode='refuge';
   else if(config.sensing&&l.alarm>.28)mode=p.shelter>.7?'shelter':'evade';
   else if(l.fatigue>.78-.2*p.rest||(l.mode==='rest'&&l.fatigue>.25))mode='rest';
   else if(config.resources&&(l.hunger>.53||c.energy<10))mode='feed';
+  else if(config.sensing&&p.territory>.45&&homeDistance>18+36*(1-p.territory))mode='return';
+  else if(config.social&&p.role==='school'&&!l.neighbours&&ENV.simTime-l.schoolSeen<12)mode='rejoin';
   else if(p.role==='filter')mode=part<.7?'filter':'drift';
   else if(p.role==='engineer')mode=part<.72?'circulate':'inspect';
   else if(p.role==='symbiont')mode=part<.65?'bask':'drift';
@@ -15243,25 +15336,51 @@ function chooseMode(c,l,p){
   else if(p.role==='school')mode=config.social&&l.neighbours?'school':Math.abs(p.flow)>.4?'ride':'explore';
   else mode=part<.7?'browse':'explore';
   if(mode!==l.mode){l.since=ENV.simTime;metrics.modeChanges++;}
-  l.mode=l.activity=mode;l.commitUntil=ENV.simTime+(emergency?.45:mode==='rest'?2:1.8+((l.id+l.decision)%7)*.3);
+  l.mode=l.activity=mode;
+  if(mode==='return'&&homeDistance>9)l.returning=true;
+  if(mode==='rejoin')l.rejoining=true;
+  l.commitUntil=ENV.simTime+(emergency?.45:mode==='rest'?2:1.8+((l.id+l.decision)%7)*.3);
 }
 function chooseGoal(c,l,p){
-  if(config.sensing&&l.mode==='refuge'){
-    if(followRoute(c,l))return;
-    if(findRefuge(c,l)&&followRoute(c,l))return;
-  }else l.routeLength=0;
   const ground=c.s.kind==='crawler',home=l.mode==='return'||l.mode==='hover'||l.mode==='rest';
-  const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
-  let ax=home?l.homeX:c.x,ay=home?l.homeY:c.y;
-  if(home){
-    // A current or user intervention can displace a territorial resident well
-    // beyond the local segment query. Approach the remembered territory with
-    // reachable waypoints instead of rejecting every distant home candidate.
-    const hx=ax-c.x,hy=ground?0:ay-c.y,d=Math.hypot(hx,hy);
-    if(d>24){ax=c.x+hx*24/d;ay=ground?c.y:c.y+hy*24/d;}
+  const escape=config.sensing&&(l.mode==='shelter'||l.mode==='evade');
+  const rejoin=config.social&&l.mode==='rejoin';
+  const purpose=l.mode==='refuge'?'refuge':escape?'escape':home?'home':rejoin?'school':'explore';
+  if(l.routePurpose!==purpose)l.routeLength=0;
+  if(config.sensing&&followRoute(c,l))return;
+  if(config.sensing&&purpose==='refuge'&&findRefuge(c,l)&&followRoute(c,l))return;
+  const curious=(.7+.6*l.exploration)*p.curiosity;
+  const exploring=!home&&!escape&&!rejoin&&(l.mode==='explore'||l.mode==='patrol'||l.mode==='inspect'||l.mode==='browse');
+  if(exploring&&(ENV.simTime>=l.exploreUntil||Math.hypot(l.exploreX-c.x,l.exploreY-c.y)<8)){
+    const angle=(l.id*.61803398875+l.decision*.271828+l.exploration)*TAU;
+    const distance=38+48*curious;
+    l.exploreX=clamp(c.x+Math.cos(angle)*distance,c.s.ox+4,W-5-c.s.right);
+    l.exploreY=ground?c.y:clamp(c.y+Math.sin(angle)*distance*.7,c.s.oy+4,H-5-c.s.bottom);
+    l.exploreUntil=ENV.simTime+18+12*l.exploration;
   }
+  let tx=home?l.homeX:exploring?l.exploreX:c.x,ty=home?l.homeY:exploring?l.exploreY:c.y;
+  if(rejoin){
+    const elapsed=Math.min(3,Math.max(0,ENV.simTime-l.schoolSeen));
+    tx=l.schoolX+clamp(l.schoolVX*60*elapsed,-12,12);ty=l.schoolY+clamp(l.schoolVY*60*elapsed,-12,12);
+  }
+  if(escape){
+    const d=Math.hypot(l.threatX,l.threatY)||1;
+    tx=c.x+l.threatX/d*24;ty=ground?c.y:c.y+l.threatY/d*24;
+  }
+  if(ground)ty=c.y;
+  const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
+  let ax=home||rejoin?tx:c.x,ay=home||rejoin?ty:c.y;
+  if((home||rejoin)&&d>24){ax=c.x+dx*24/d;ay=c.y+dy*24/d;}
+  // Search only when the intended direct approach is actually obstructed or
+  // a current disturbance has no immediate clear exit. Each path is cached.
+  if(config.sensing&&!ground&&d>5&&
+      ((home||rejoin)&&!segmentOpen(c,c.x,c.y,ax,ay)||escape&&(Math.hypot(l.threatX,l.threatY)<.15||!segmentOpen(c,c.x,c.y,tx,ty)))){
+    if(findRoute(c,l,purpose,tx,ty)&&followRoute(c,l))return;
+  }
+  const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
   let best=-Infinity,bx=c.x,by=c.y;
   const depth=(p.depth[0]+p.depth[1])*.5*H;
+  const disturbanceAt=ENV.modules.livingPhysics?.disturbanceAt;
   for(let k=0;k<10;k++){
     const angle=(l.id*.61803398875+l.decision*.38196601125+k*.61803398875)*TAU;
     const r=k===0?0:radius*(.45+.55*(k%3)/2);
@@ -15269,13 +15388,14 @@ function chooseGoal(c,l,p){
     const y=ground?c.y:clamp(ay+Math.sin(angle)*r*.7,c.s.oy,H-1-c.s.bottom);
     if(!anchorOpen(c,x,y)||!segmentOpen(c,c.x,c.y,x,y))continue;
     let score=-Math.abs(y-depth)/Math.max(24,H)*.4+Math.cos(angle-c.heading)*.18;
-    if(home)score-=Math.hypot(x-l.homeX,y-l.homeY)*.05;
+    if(home||rejoin)score-=Math.hypot(x-tx,y-ty)*(rejoin||l.returning?.065:.03);
     else score+=Math.min(20,Math.hypot(x-c.x,y-c.y))*.012;
+    if(exploring)score+=(d-Math.hypot(x-tx,y-ty))*.03-recentVisit(l,x,y)*(.18+.18*l.exploration);
     if(config.sensing){
       if(p.aquatic)score+=world[ix(Math.floor(x),Math.floor(y))]===WATER?.7:-1.5;
       if(p.shelter>.3||l.mode==='shelter'||l.mode==='rest')score+=shelterAt(x,y)*(l.mode==='shelter'?3:p.shelter);
       if(p.role==='scavenger'||p.role==='burrower')score+=floorAt(x,y)*1.35;
-      if(l.mode==='evade'||l.mode==='shelter')score+=((x-c.x)*l.threatX+(y-c.y)*l.threatY)*.12;
+      if(escape){score+=((x-c.x)*l.threatX+(y-c.y)*l.threatY)*.12;if(disturbanceAt)score-=disturbanceAt(x,y)*3;}
     }
     if(config.resources&&(l.mode==='feed'||l.mode==='filter'||l.mode==='browse'||l.mode==='bask'||l.mode==='sift')){
       score+=fieldAt(p.forage==='chem'?'chem':'nutrient',x,y)*(l.mode==='feed'?6:2);
@@ -15284,16 +15404,26 @@ function chooseGoal(c,l,p){
     }
     if(score>best){best=score;bx=x;by=y;}
   }
+  if(config.sensing&&exploring&&!ground&&ENV.simTime<l.blockedUntil&&findRoute(c,l,'explore',tx,ty)&&followRoute(c,l))return;
   l.goalX=bx;l.goalY=by;l.goalScore=Number.isFinite(best)?best:0;
 }
+
 function decide(c,l,p){
   if(config.sensing||config.resources)sample(c,l);
-  else{l.flowU=l.flowV=l.disturbance=0;l.wet=1;l.nutrient=0;}
-  if(config.sensing)l.alarm=Math.max(l.alarm,l.disturbance*(p.shelter>.5?.65:.35));
-  neighbours(c,l,p);const oldMode=l.mode;chooseMode(c,l,p);
+  else{l.flowU=l.flowV=l.disturbance=l.disturbanceX=l.disturbanceY=0;l.wet=1;l.nutrient=0;}
+  if(config.sensing)l.alarm=Math.max(l.alarm,l.disturbance*(p.shelter>.5?.65:.35)*(1.1-.2*l.boldness));
+  neighbours(c,l,p);
+  if(config.sensing&&l.disturbance>.03){
+    // Physics supplies a four-probe vector toward quieter reachable material.
+    // A disturbance therefore has a legible escape direction, while the same
+    // threat steering and native collision still handle the actual movement.
+    const d=Math.hypot(l.disturbanceX,l.disturbanceY),k=d>1?1/d:1;
+    l.threatX+=l.disturbanceX*k;l.threatY+=l.disturbanceY*k;
+  }
+  const oldMode=l.mode;chooseMode(c,l,p);
   // Perception refreshes faster than intentions. Re-picking a random waypoint
   // at perception frequency makes a lively organism merely jitter in place.
-  if(oldMode!==l.mode||l.mode==='refuge'||ENV.simTime>=l.goalUntil||Math.hypot(l.goalX-c.x,l.goalY-c.y)<3||!anchorOpen(c,l.goalX,l.goalY)){
+  if(oldMode!==l.mode||l.mode==='refuge'||ENV.simTime>=l.goalUntil||Math.hypot(l.goalX-c.x,l.goalY-c.y)<3||!anchorOpen(c,l.goalX,l.goalY)||config.sensing&&!segmentOpen(c,c.x,c.y,l.goalX,l.goalY)){
     chooseGoal(c,l,p);l.goalUntil=ENV.simTime+clamp(p.period*.4,3,9);
   }
   l.decision++;l.nextDecision=ENV.simTime+.15+(l.id%7)*.009;metrics.decisions++;
@@ -15310,11 +15440,11 @@ function steer(c,dt=stepDt){
   // Preserve the native hunter's committed wind-up, strike and recovery.
   if(c.prey||c.huntPhase){l.activity=c.huntPhase||'hunt';l.propulsionX=beforeX;l.propulsionY=beforeY;l.effort=clamp01(Math.hypot(beforeX,beforeY)/Math.max(.05,c.s.speed*P.crSpeed));return;}
   let dx=l.goalX-c.x,dy=ground?0:l.goalY-c.y,d=Math.hypot(dx,dy),sx=d>.5?dx/d:Math.cos(c.heading)*.2,sy=d>.5?dy/d:0;
-  let pace=MODE_PACE[l.mode]||.85;
+  let pace=(MODE_PACE[l.mode]||.85)*(.9+.2*l.boldness);
   if((l.mode==='rest'||l.mode==='hover')&&d<5)pace*=.4;
-  if(config.social){sx+=l.socialX*.75;sy+=l.socialY*.75;}
+  if(config.social){const influence=l.routeLength?.16:.75;sx+=l.socialX*influence;sy+=l.socialY*influence;}
   if(config.sensing){
-    if(l.alarm>.1){sx+=l.threatX*3;sy+=l.threatY*3;}
+    if(l.alarm>.1&&!l.routeLength){sx+=l.threatX*3;sy+=l.threatY*3;}
     if(p.aquatic&&l.wet<.55){sx+=(l.sample.gx||0)*1.8;sy+=(l.sample.gy||0)*1.8;}
     if(Math.hypot(l.flowU,l.flowV)>.02)metrics.flowResponses++;
     sx+=l.flowU*p.flow*.8;sy+=l.flowV*p.flow*.8;
@@ -15335,7 +15465,8 @@ function steer(c,dt=stepDt){
   let px=sx/len*base*pace*rhythm,py=ground?0:sy/len*base*pace*rhythm;
   // Look ahead using current material geometry. Steering slows before a wall;
   // the native entering-edge collision query still performs the final check.
-  if(config.sensing&&!anchorOpen(c,c.x+px*10,c.y+py*10)){
+  const lookAhead=l.routeLength?4:10;
+  if(config.sensing&&!anchorOpen(c,c.x+px*lookAhead,c.y+py*lookAhead)){
     const a=Math.atan2(py,px),side=((l.id+l.decision)&1)?1:-1;
     let clear=false;
     for(const turn of AVOID_TURNS){
@@ -15383,7 +15514,14 @@ function afterMove(c,dt=stepDt){
   dt=clamp(Number(dt)||stepDt,1/240,.1);
   const moved=Math.hypot(c.x-l.lastX,c.y-l.lastY);
   l.stall=Math.hypot(l.propulsionX,l.propulsionY)>.04&&moved<.008?l.stall+dt:Math.max(0,l.stall-dt*2);
-  if(l.stall>.6){l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;l.routeLength=0;l.stall=0;}
+  if(l.stall>.6){
+    l.blockedX=l.goalX;l.blockedY=l.goalY;l.blockedUntil=ENV.simTime+12;
+    l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;l.routeLength=0;l.nextNav=ENV.simTime;l.stall=0;metrics.routeBlocked++;
+  }
+  if(ENV.simTime>=l.nextTrail&&(l.trailCount===0||moved>.001)){
+    const k=l.trailCursor*3;l.trail[k]=c.x;l.trail[k+1]=c.y;l.trail[k+2]=ENV.simTime;
+    l.trailCursor=(l.trailCursor+1)%8;l.trailCount=Math.min(8,l.trailCount+1);l.nextTrail=ENV.simTime+4;
+  }
   l.lastX=c.x;l.lastY=c.y;
   // Native material grazing and predation already award native energy. They
   // also satisfy appetite, without inventing a second payment for that meal.
@@ -15455,7 +15593,10 @@ function inspect(c){
   const active=isActive();
   return {id:l.id,species:c.s.id,name:c.s.name,role:p.role,family:p.family,activity:active?l.activity:'native movement',mode:active?l.mode:'native',dormant:!active,x:c.x,y:c.y,
     energy:c.energy,age:c.age,hunger:l.hunger,fatigue:l.fatigue,alarm:l.alarm,effort:l.effort,wet:l.wet,
-    flowU:l.flowU,flowV:l.flowV,nutrient:l.nutrient,neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,
+    flowU:l.flowU,flowV:l.flowV,nutrient:l.nutrient,disturbance:l.disturbance,disturbanceX:l.disturbanceX,disturbanceY:l.disturbanceY,
+    neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,homeDistance:Math.hypot(c.x-l.homeX,c.y-l.homeY),
+    temperament:{boldness:l.boldness,sociability:l.sociability,exploration:l.exploration},routePurpose:l.routeLength?l.routePurpose:null,
+    schoolMemorySeconds:Math.max(0,12-(ENV.simTime-l.schoolSeen)),recentPlaces:l.trailCount,
     reserve:l.reserve,births:l.births,readiness:clamp01((l.reserve-.16)/.12)*clamp01(c.energy/18)*clamp01(c.age/30),commitRemaining:Math.max(0,l.commitUntil-ENV.simTime),routeRemaining:Math.max(0,l.routeLength-l.routeIndex)};
 }
 function nearest(x,y,r=18){let best=null,d2=r*r;for(const c of stateActors.values())if(!c.dead&&!c.fade){const q=(c.x-x)**2+(c.y-y)**2;if(q<d2){d2=q;best=c;}}return best?inspect(best):null;}
@@ -15472,7 +15613,8 @@ ENV.on('sceneLoaded',reset,40);ENV.on('sceneUnload',reset,-20);ENV.on('alloc',re
 ENV.on('postStep',finishStep,35);
 const api={version:1,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,inspect,nearest,snapshot,reset,
   // Bounded geometric diagnostics are useful for reproducible laboratory tests.
-  navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c))}};
+  navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c)),
+    findLocalRoute:(c,x,y,purpose='home')=>findRoute(c,c.living||initialise(c),purpose,x,y)}};
 envOrganisms=api;ENV.register('organisms',api);
 
 })();
@@ -15798,6 +15940,216 @@ envLivingPhysics=api;
 
 })();
 
+// ===== env module: living-flora.js =====
+(function(){'use strict';
+// Living Worlds 003: explicitly aquatic native programmed plants.
+// New tissue occupies the same material arrays as historical plants. Every
+// displaced water cell follows a bounded connected-water path to real EMPTY.
+// No hidden water reservoir, decorative growth layer, or global pathfinder.
+const F=()=>ENV.modules.fields;
+const colonies=new Map(),programs=new Map();
+const cfg={enabled:true,maxColonies:24,maxPathNodes:2048,maxPlacementsPerTick:8};
+const metrics={};let sequence=0,budgetTick=-1,placements=0,visits=0,seen=new Uint32Array(0),parents=new Int32Array(0),stamp=0;
+const defs={
+  kelp:{name:'Tideglass ribbon kelp',seed:'#56b794',every:22,height:52,spread:16,tissue:FROND,root:REED,cost:.0014,light:.018},
+  fan:{name:'Veinlight branching fan',seed:'#c58bab',every:26,height:34,spread:28,tissue:CORAL,root:CORAL,cost:.0016,light:.012},
+  filament:{name:'Currentlace filament colony',seed:'#71b5c1',every:18,height:23,spread:25,tissue:TENDRIL,root:VINE,cost:.0009,light:.010},
+  seagrass:{name:'Siltroot meadow grass',seed:'#94ae69',every:24,height:28,spread:12,tissue:FROND,root:REED,cost:.0011,light:.022},
+  lumen:{name:'Lanternvein luminous frond',seed:'#b3c6d4',every:30,height:31,spread:20,tissue:VINE,root:VINE,cost:.0015,light:.006}
+};
+function resetMetrics(){for(const k of ['growth','regrowth','waterDisplaced','displacementSteps','refusedSpace','refusedPolicy','refusedNutrient','refusedLight','refusedAttachment','pathQueries','pathVisits','peakPathVisits','resourceUptake','tissueResource','exportedResource','lostCells','rootAdmissions','budgetDeferred'])metrics[k]=0;}
+resetMetrics();
+function point(c,n){const x=Math.round(c.x+n.dx),y=Math.round(c.y+n.dy);return inb(x,y)?y*W+x:-1;}
+function key(c,x,y){return (x-Math.round(c.x))+','+(y-Math.round(c.y));}
+function state(c){return c.s.aquatic;}
+// Region admission is checked independently of global event anchors. The
+// native ecology gate remains authoritative for every biological write.
+function allowed(i,c){
+  if(i<0||i>=N||envProt[i]||ENV.features.abiotic)return false;
+  const root=Math.round(c.y)*W+Math.round(c.x),r=envRegion[root];
+  const policy=ENV.regionPolicy?.(envRegion[i])||ENV.regions[envRegion[i]]?.policy||ENV.policy;
+  if(policy?.dry||policy?.liquidAllowed===false)return false;
+  return (!envEco||envEco.writeAllowed(i,r))&&(!envEco||envEco.canMove(root,i));
+}
+function substrate(c){
+  const x=Math.round(c.x),y=Math.round(c.y),opts=state(c).options;
+  for(const [dx,dy]of [[0,1],[0,-1],[-1,0],[1,0]]){
+    const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;
+    const i=yy*W+xx,t=world[i];
+    if((t===SOIL||t===SAND||t===ROCK)&&(!opts.substrate||opts.substrate.includes(t)))return i;
+  }
+  return -1;
+}
+function live(c,n){const i=point(c,n);return i>=0&&world[i]===n.t&&gene[i]===c.g;}
+function supported(c,n){
+  const s=state(c);let guard=0;
+  while(n&&guard++<=c.max){if(!live(c,n))return false;if(n.parent===null)return substrate(c)>=0;n=s.nodes.get(n.parent);}
+  return false;
+}
+function neighbour(c,x,y){
+  const s=state(c);for(const [dx,dy]of [[0,1],[0,-1],[-1,0],[1,0],[-1,1],[1,1],[-1,-1],[1,-1]]){
+    const n=s.nodes.get(key(c,x+dx,y+dy));if(n&&supported(c,n))return n;
+  }return null;
+}
+function canPlace(c,x,y){
+  if(!cfg.enabled||!state(c)||!inb(x,y)||!allowed(y*W+x,c))return false;
+  for(const a of crActors){
+    if(a.dead||a.fade)continue;
+    const left=Math.floor(a.x)-a.s.ox,top=Math.floor(a.y)-a.s.oy;
+    if(x>=left&&x<left+a.s.w&&y>=top&&y<top+a.s.h)return false;
+  }
+  const t=world[y*W+x];
+  if(t===WATER)return true;
+  return t===EMPTY&&[[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>inb(x+dx,y+dy)&&world[(y+dy)*W+x+dx]===WATER);
+}
+function pathToAir(start,c){
+  if(world[start]===EMPTY)return [start];
+  if(seen.length!==N){seen=new Uint32Array(N);parents=new Int32Array(N);stamp=0;}
+  stamp=(stamp+1)>>>0;if(!stamp){seen.fill(0);stamp=1;}
+  // Best-first ascent follows hydrostatic displacement towards a free surface.
+  // A heap bounds obstacle detours without flood-filling the entire aquarium.
+  const heap=[start],scores=[0];seen[start]=stamp;parents[start]=-1;
+  const rootX=start%W,rootY=Math.floor(start/W),g=plantFrame(rootX,rootY);
+  const score=i=>{const x=i%W-rootX,y=Math.floor(i/W)-rootY;return -(x*g.ux+y*g.uy)+.07*Math.abs(x*g.sx+y*g.sy);};
+  function push(i){let at=heap.length;heap.push(i);scores.push(score(i));while(at){const p=(at-1)>>1;if(scores[p]<=scores[at])break;[heap[p],heap[at]]=[heap[at],heap[p]];[scores[p],scores[at]]=[scores[at],scores[p]];at=p;}}
+  function pop(){const i=heap[0],last=heap.pop(),v=scores.pop();if(heap.length){heap[0]=last;scores[0]=v;let at=0;for(;;){let b=at,l=at*2+1,r=l+1;if(l<heap.length&&scores[l]<scores[b])b=l;if(r<heap.length&&scores[r]<scores[b])b=r;if(b===at)break;[heap[b],heap[at]]=[heap[at],heap[b]];[scores[b],scores[at]]=[scores[at],scores[b]];at=b;}}return i;}
+  let examined=0,finish=-1;metrics.pathQueries++;
+  while(heap.length&&examined<cfg.maxPathNodes){
+    examined++;
+    const i=pop();if(world[i]===EMPTY){finish=i;break;}
+    const x=i%W,y=Math.floor(i/W);
+    for(const [dx,dy]of [[0,-1],[-1,0],[1,0],[0,1]]){
+      const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;
+      const j=yy*W+xx;if(seen[j]===stamp||!allowed(j,c)||(world[j]!==WATER&&world[j]!==EMPTY)||envEco&&!envEco.canMove(i,j))continue;
+      seen[j]=stamp;parents[j]=i;push(j);
+    }
+  }
+  metrics.pathVisits+=examined;metrics.peakPathVisits=Math.max(metrics.peakPathVisits,examined);visits+=examined;
+  if(finish<0)return null;
+  const path=[];for(let i=finish;i>=0;i=parents[i]){path.push(i);if(path.length>cfg.maxPathNodes)return null;}
+  return path.reverse();
+}
+function exchange(a,b){
+  // These are material-attached records. Protection and region ownership are
+  // spatial records and remain in place; every endpoint was checked above.
+  for(const ar of [world,age,wet,sun,gene,vx,vy,moved,burnTimer,envSub]){const v=ar[a];ar[a]=ar[b];ar[b]=v;}
+}
+function consumeAt(x,y,amount){
+  const f=F(),arr=f?.get?.('nutrient');if(!f?.active||!arr)return null;
+  const i=f.coarseIndex(x,y),before=arr[i];if(!Number.isFinite(before)||before<amount)return null;
+  arr[i]=before-amount;
+  return {arr,i,before,used:before-arr[i]};
+}
+function place(c,x,y,t){
+  const s=state(c);if(!s||!canPlace(c,x,y))return false;
+  if(budgetTick!==ENV.tick){budgetTick=ENV.tick;placements=0;visits=0;}
+  if(placements>=cfg.maxPlacementsPerTick||visits>=cfg.maxPathNodes*2){metrics.budgetDeferred++;return false;}
+  const i=y*W+x,k=key(c,x,y),root=k==='0,0',old=s.nodes.get(k);
+  const parent=root?null:neighbour(c,x,y);
+  if(substrate(c)<0||(!root&&!parent)){metrics.refusedAttachment++;return false;}
+  const f=F(),light=Math.max(0,Number(f?.at?.('light',x,y))||0);
+  if(!root&&light<s.def.light){metrics.refusedLight++;return false;}
+  const cost=s.def.cost*(t===GLOW?1.5:1),nutrient=f?.get?.('nutrient'),ci=f?.coarseIndex?.(c.x,c.y);
+  if(!f?.active||!nutrient||nutrient[ci]<cost){metrics.refusedNutrient++;return false;}
+  const path=pathToAir(i,c);if(!path){metrics.refusedSpace++;return false;}
+  const uptake=consumeAt(c.x,c.y,cost);if(!uptake){metrics.refusedNutrient++;return false;}
+  // Vacancy propagation moves each water cell one adjacent step. The reverse
+  // operation restores the exact records if the native biological writer refuses.
+  for(let z=path.length-1;z>0;z--)exchange(path[z],path[z-1]);
+  set(x,y,t,c.g);
+  if(world[i]!==t||gene[i]!==c.g){for(let z=1;z<path.length;z++)exchange(path[z-1],path[z]);uptake.arr[uptake.i]=uptake.before;metrics.refusedPolicy++;return false;}
+  const tissueName=Object.keys(plantA.mats).find(name=>plantA.mats[name]===t);
+  const substance=s.options.substances?.[tissueName]||s.substance;
+  const sub=substance?ENV.SUB[String(substance).toUpperCase()]:undefined;
+  if(Number.isInteger(sub))envSub[i]=sub;
+  let n=old;
+  if(!n){n={dx:x-Math.round(c.x),dy:y-Math.round(c.y),t,parent:parent?key(c,c.x+parent.dx,c.y+parent.dy):null,cost:0,lost:false};s.nodes.set(k,n);}
+  if(n.lost){metrics.regrowth++;n.lost=false;}
+  n.cost+=uptake.used;n.t=t;
+  c.cells++;c.idle=0;placements++;metrics.growth++;metrics.waterDisplaced+=path.length>1?1:0;metrics.displacementSteps+=path.length-1;
+  metrics.resourceUptake+=uptake.used;metrics.tissueResource+=uptake.used;
+  ENV.account('flora.nutrient',-uptake.used,'aquatic tissue growth');ENV.account('flora.tissueResource',uptake.used,'aquatic tissue growth');
+  s.lastGrowth=ENV.simTime;return true;
+}
+function audit(c){
+  const s=state(c),nodes=[...s.nodes.values()];let repairs=0;
+  for(let z=0;z<Math.min(8,nodes.length);z++){
+    const n=nodes[(s.audit++)%nodes.length];if(live(c,n))continue;
+    if(!n.lost){n.lost=true;c.cells=Math.max(0,c.cells-1);metrics.lostCells++;metrics.exportedResource+=n.cost;metrics.tissueResource-=n.cost;ENV.account('flora.exportedResource',n.cost);n.cost=0;}
+    if(repairs||n.parent!==null&&!supported(c,s.nodes.get(n.parent)))continue;
+    const i=point(c,n);if(i>=0&&place(c,i%W,Math.floor(i/W),n.t))repairs++;
+  }
+  return repairs;
+}
+function nativeStep(p,a){
+  const s=p.s.aquatic,c=s.owner;if(!c||!cfg.enabled)return true;
+  if(audit(c)||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
+  // One tip, bounded alternatives, one successful tissue placement per turn.
+  const tip=s.tips[s.cursor++%s.tips.length];if(!tip||tip.done)return true;
+  const f=F(),rx=Math.round(c.x),ry=Math.round(c.y),dir=s.direction,side=[-dir[1],dir[0]],n=tip.steps+1;
+  if(n>tip.length){tip.done=true;return true;}
+  const w=tip.order?tip.slope*n:Math.sin(n*.21+s.phase)*(s.kind==='kelp'?2:s.kind==='filament'?3:1.2);
+  const flowX=f?.flowAt?.(rx+tip.x,ry+tip.y)?.vx||0,flowY=f?.flowAt?.(rx+tip.x,ry+tip.y)?.vy||0;
+  const current=clamp((flowX*side[0]+flowY*side[1])*3,-1,1);
+  const idealX=tip.ox+dir[0]*n+side[0]*(w+current),idealY=tip.oy+dir[1]*n+side[1]*(w+current);
+  let dx=Math.sign(idealX-tip.x),dy=Math.sign(idealY-tip.y);
+  if(!dx&&!dy){dx=dir[0];dy=dir[1];}
+  let choices=[[dx,dy],[dir[0],dir[1]],[side[0],side[1]],[-side[0],-side[1]]];
+  // Low light biases growth toward the brighter adjacent candidate. Scores do
+  // not create photons or override obstacle, root, resource or region gates.
+  choices=choices.map(([xx,yy],order)=>({xx,yy,order,light:f?.at?.('light',rx+tip.x+xx,ry+tip.y+yy)||0})).sort((a,b)=>(b.light-a.light)*2+a.order-b.order);
+  let advanced=false;
+  for(const v of choices){
+    const nx=tip.x+v.xx,ny=tip.y+v.yy;
+    if(Math.abs(nx*side[0]+ny*side[1])>s.spread||Math.abs(nx*dir[0]+ny*dir[1])>s.height)continue;
+    const t=s.kind==='lumen'&&n%7===0?GLOW:tip.order?s.def.tissue:s.def.root;
+    if(!place(c,rx+nx,ry+ny,t))continue;
+    tip.x=nx;tip.y=ny;tip.steps++;tip.blocked=0;advanced=true;
+    const interval=s.kind==='fan'?7:s.kind==='filament'?5:s.kind==='seagrass'?5:9;
+    if(!tip.order&&n%interval===0&&s.tips.length<12){
+      const sign=((n/interval|0)&1)?-1:1,len=Math.max(3,Math.floor((s.height-n)*(s.kind==='fan'?.65:.26)));
+      s.tips.push({x:nx,y:ny,ox:nx,oy:ny,steps:0,length:len,slope:sign*(s.kind==='fan'?1.1:s.kind==='filament'?1.7:.8),order:1,blocked:0,done:false});
+    }
+    break;
+  }
+  if(!advanced&&++tip.blocked>18){tip.blocked=0;s.cursor++;}
+  return true;
+}
+for(const [kind,d]of Object.entries(defs)){
+  const prog={name:d.name,seed:d.seed,every:d.every,maxCells:420,aquatic:true,
+    init(p){const o=p.s.options||{},v=o.direction||[0,-1],horizontal=Math.abs(v[0])>Math.abs(v[1]);
+      p.s.aquatic={kind,def:d,options:o,owner:null,nodes:new Map(),tips:[{x:0,y:0,ox:0,oy:0,steps:0,length:Math.max(6,Math.floor(o.height||d.height)),slope:0,order:0,blocked:0,done:false}],
+        direction:horizontal?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||-1],height:Math.max(6,Math.min(120,Math.floor(o.height||d.height))),spread:Math.max(4,Math.min(50,Math.floor(o.spread||d.spread))),
+        phase:Math.random()*Math.PI*2,cursor:0,audit:0,lastGrowth:ENV.simTime,substance:o.substance||null};
+      const s=p.s.aquatic;
+      if(kind==='seagrass')s.tips=[-.38,-.19,0,.19,.38].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*(1-Math.abs(slope)*.5)),slope,order:1,blocked:0,done:false}));
+      if(kind==='filament')s.tips=[-1.65,1.65].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*.72),slope,order:1,blocked:0,done:false}));
+    },step:nativeStep};
+  prog.gid=genome.length;genome.push({name:d.name,seed:d.seed,prog});PLANT_PROGRAMS.push(prog);programs.set(kind,prog);
+}
+function admit(c){
+  if(colonies.size>=cfg.maxColonies)return false;
+  const s=state(c);s.owner=c;s.id=++sequence;
+  if(!place(c,Math.round(c.x),Math.round(c.y),s.def.root))return false;
+  colonies.set(s.id,c);metrics.rootAdmissions++;return true;
+}
+function plant(x,y,o={}){
+  x=Math.round(x);y=Math.round(y);const prog=programs.get(o.kind||'kelp');
+  if(!prog||!inb(x,y)||colonies.size>=cfg.maxColonies)return {ok:false,reason:'colony limit or invalid seed'};
+  const c=plantSpawn(x,y,prog.gid,o);if(!c)return {ok:false,reason:'native spacing or instance limit'};
+  return {ok:true,id:state(c).id,gene:c.g};
+}
+function reset(){colonies.clear();sequence=0;budgetTick=-1;resetMetrics();}
+ENV.on('sceneUnload',reset,-10);ENV.on('reset',reset,-10);
+const api={plant,admit,canPlace,place,config:cfg,setOption(k,v){if(k==='enabled')cfg.enabled=!!v;},
+  snapshot(){const rows=[];for(const [id,c]of colonies){const s=state(c);rows.push({id,kind:s.kind,x:c.x,y:c.y,cells:c.cells,max:c.max,attached:substrate(c)>=0,lastGrowth:s.lastGrowth,height:s.height});}
+    return {...metrics,enabled:cfg.enabled,colonies:rows,resourceResidual:metrics.resourceUptake-metrics.tissueResource-metrics.exportedResource,
+      limits:{pathNodes:cfg.maxPathNodes,placementsPerTick:cfg.maxPlacementsPerTick,colonies:cfg.maxColonies},waterReservoir:0};},
+  definitions:()=>Object.entries(defs).map(([kind,d])=>({kind,name:d.name,gene:programs.get(kind).gid}))};
+ENV.register('livingFlora',api);
+
+})();
+
 // ===== env module: scenes-living.js =====
 (function(){'use strict';
 // XENOCEAN v6 / Living Worlds — original deterministic environmental recipes.
@@ -15822,12 +16174,23 @@ defineSub('living_ice',ROCK,[125,167,190],['ice','solid'],{detail:'ice',grain:.0
 defineSub('living_gate',ROCK,[135,174,175],['solid','structure'],{detail:'metal',grain:.04,emissive:.08});
 defineSub('living_coolant',WATER,[28,94,92],['liquid'],{grain:.025,mix:.35});
 defineSub('living_haze',EMPTY,[18,30,45],['backdrop'],{grain:.03,mix:.7});
+defineSub('living_ribbon',FROND,[81,149,112],['flora'],{grain:.035});
+defineSub('living_ribbon_edge',FROND,[129,178,130],['flora'],{grain:.025});
+defineSub('living_grass',FROND,[62,126,117],['flora'],{grain:.04});
+defineSub('living_fan',CORAL,[147,86,139],['flora'],{grain:.045});
+defineSub('living_fan_tip',FROND,[164,136,176],['flora'],{grain:.035});
+defineSub('living_filament',TENDRIL,[103,140,166],['flora'],{grain:.025});
+defineSub('living_ice_deep',ROCK,[106,149,177],['ice','solid'],{detail:'ice',grain:.03,detailAmt:.6});
+defineSub('living_ice_lit',ROCK,[142,183,201],['ice','solid'],{detail:'ice',grain:.025,detailAmt:.45});
+defineSub('living_vent_crest',ROCK,[165,112,76],['rock','mineral'],{detail:'mineral',grain:.09,detailAmt:.6});
+defineSub('living_raft',ROCK,[84,118,105],['rock','solid'],{grain:.08});
+defineSub('living_raft_edge',ROCK,[116,145,119],['rock','solid'],{grain:.06});
 
 const WET={dry:false,liquidAllowed:true,aquaticSpawn:true,burrowSpawn:false,containment:false,energy:'any'};
 const DRY={dry:true,liquidAllowed:false,aquaticSpawn:false,burrowSpawn:true,containment:true,energy:'dry'};
 const baseParams={gravityMode:0,gravSolid:.055,gravWater:.018,coolantTrickleOn:0,coolantEvapRate:0,crDrink:0,
   crOn:1,crCap:68,crSpawn:.004,crDrain:0,crHunt:0,eraOn:0,crSpeed:.85,fireOn:0,plasmaOn:0,
-  pixelTheme:0,waterQuality:2,waterStrength:.38,pbrOn:0,crRimLight:.42,
+  pixelTheme:0,waterQuality:2,waterStrength:.38,pbrOn:0,crRimLight:.48,detailStrength:.18,
   surfaceEdge:.12,surfaceStrength:.42,shoreFoamStrength:.10,waterEdgeStrength:.12,waterHighlightStrength:.55,
   currentCoolantWeight:.6,currentSeedWeight:.5,currentSedimentWeight:.12,growthMul:.42};
 const living={enabled:true,social:true,sensing:true,resources:true,lifecycle:false,wakes:true,sediment:false,resourceTransport:true};
@@ -15942,6 +16305,73 @@ function fan(c,u,v,radius,kind='coral'){
     lumen(c,xx,yy,g);
   }
 }
+function ribbon(c,u,height,lean=0){
+  const x0=c.X(u),y0=c.soilAt(x0,c.Y(.25));if(y0==null)return;
+  const g=c.genome('Dragonfold kelp'),len=Math.max(9,Math.round(c.H*height)),phase=c.rng.float()*6.28;
+  // The broad twisted blade has a continuous native midrib and a tapered edge.
+  // Its silhouette is material, not an optical sway displacing collision ink.
+  let px=x0,py=y0;
+  for(let j=0;j<len;j++){
+    const q=j/len,x=x0+lean*j+Math.sin(q*7+phase)*q*c.W*.012,y=y0-j;
+    line(c,px,py,x,y,STEM,'living_stem',g);px=x;py=y;
+    const half=Math.max(0,Math.sin(q*Math.PI)**.7*c.W*.007*(.45+.55*Math.abs(Math.sin(q*7+phase))));
+    for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++)if(Math.abs(dx)<=half+.25)
+      plantCell(c,x+dx,y,FROND,dx>half-.8?'living_ribbon_edge':'living_ribbon',g);
+  }
+  lumen(c,px,py,g);
+}
+function meadow(c,u,spread,height,count=7,start=.45){
+  const g=c.genome('signal reed');
+  for(let k=0;k<count;k++){
+    const q=count===1?.5:k/(count-1),x=c.X(u+(q-.5)*spread),y=c.soilAt(x,c.Y(start));if(y==null)continue;
+    const len=Math.max(3,c.H*height*(.55+.45*c.rng.float())),lean=(q-.5)*1.1;
+    let px=x,py=y;
+    for(let j=0;j<len;j++){
+      const f=j/len,xx=x+lean*j+Math.sin(f*3+k)*f*1.5,yy=y-j;
+      line(c,px,py,xx,yy,FROND,'living_grass',g);px=xx;py=yy;
+      if(j<len*.65)plantCell(c,xx+1,yy,FROND,'living_grass',g);
+    }
+  }
+}
+function laceFan(c,u,height,spread=1){
+  const x=c.X(u),y=c.soilAt(x,c.Y(.35));if(y==null)return;
+  const g=c.genome('xenocoral'),len=Math.max(8,c.H*height),n=7;
+  for(let k=0;k<n;k++){
+    const a=-Math.PI*.86+k/(n-1)*Math.PI*.72,reach=len*(.72+.28*Math.sin((k+1)*Math.PI/(n+1)));
+    let px=x,py=y;
+    for(let j=0;j<=reach;j++){
+      const q=j/reach,xx=x+Math.cos(a)*j*spread+Math.sin(q*3)*Math.sign(k-3)*2,yy=y+Math.sin(a)*j;
+      line(c,px,py,xx,yy,CORAL,'living_fan',g);px=xx;py=yy;
+      if(j>reach*.27&&j%Math.max(3,Math.round(c.H*.018))===0){
+        const turn=(k<3?-1:1)*.65,twig=reach*(.10+.12*Math.sin(q*Math.PI));
+        line(c,xx,yy,xx+Math.cos(a+turn)*twig,yy+Math.sin(a+turn)*twig,FROND,'living_fan_tip',g);
+      }
+    }
+    if(k%2===0)lumen(c,px,py,g);
+  }
+}
+function filament(c,u,v,height,hanging=false){
+  const x=c.X(u),y=v==null?c.soilAt(x,c.Y(.3)):c.Y(v);if(y==null)return;
+  const g=c.genome('coilvine'),sign=hanging?1:-1;
+  for(let k=-2;k<=2;k++){
+    const len=Math.max(5,c.H*height*(.75+.25*c.rng.float()));let px=x,py=y;
+    for(let j=0;j<len;j++){
+      const q=j/len,xx=x+k*q*2.4+Math.sin(q*5+k)*q*2,yy=y+sign*j;
+      line(c,px,py,xx,yy,TENDRIL,'living_filament',g);px=xx;py=yy;
+      if(j>len*.45&&j%7===0)line(c,xx,yy,xx+k*.65,yy+sign*2,FROND,'living_fan_tip',g);
+    }
+    if(k%2===0)lumen(c,px,py,g);
+  }
+}
+function surfaceTint(c,types,key,depth=1){
+  const ids=new Set(types.map(s=>ENV.SUB[s.toUpperCase()]));
+  for(let y=1;y<c.H-1;y++)for(let x=1;x<c.W-1;x++){
+    const i=x+y*c.W;if(c.layers.world[i]!==ROCK||!ids.has(c.layers.sub[i]))continue;
+    if(c.layers.world[i-c.W]===EMPTY||c.layers.world[i-c.W]===WATER){
+      for(let k=0;k<depth;k++){const j=i+k*c.W;if(j<c.N&&c.layers.world[j]===ROCK&&ids.has(c.layers.sub[j]))c.layers.sub[j]=ENV.SUB[key.toUpperCase()];}
+    }
+  }
+}
 function admit(c,placements,region){
   const reserved=new Uint8Array(c.N);
   const fits=(s,x,y,r)=>{
@@ -16001,7 +16431,9 @@ habitat({
       [.225,.40,-.04,1],[.285,.24,.04,0],
       [.77,.34,.02,1],[.87,.64,-.07,0,{at:.40,side:-1,span:.11,rise:.18}],[.955,.45,-.05,0]
     ])frond(c,u,h,l,v,crown);
-    fan(c,.35,null,.145);fan(c,.69,null,.095);fan(c,.22,null,.075,'tendril');
+    for(const [u,h,l]of [[.065,.29,.045],[.195,.38,-.025],[.815,.27,.025],[.925,.34,-.045]])ribbon(c,u,h,l);
+    laceFan(c,.35,.145,.85);fan(c,.69,null,.095);filament(c,.22,null,.085);
+    meadow(c,.39,.055,.035,6);meadow(c,.63,.075,.045,8);meadow(c,.80,.04,.05,5);
     c.ellipse(.065,.84,.035,.025,ROCK,'living_fossil',{jag:.3});
     c.ellipse(.94,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
     admit(c,[['ribbonray',.36,.25],['ribbonray',.48,.31],['ribbonray',.61,.25],['guppy',.40,.48],['guppy',.49,.53],['guppy',.58,.46],
@@ -16029,8 +16461,11 @@ habitat({
     base(c,u=>.89+.025*Math.sin(u*9),'living_silt',.05);
     const towers=[];
     for(const [u,h,w]of [[.30,.28,.032],[.71,.34,.036],[.12,.13,.026]])towers.push(c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true}));
+    for(const [u,h,w]of [[.27,.12,.018],[.74,.15,.017],[.78,.07,.02]])c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true});
+    surfaceTint(c,['mineral'],'living_vent_crest',2);
     const r=wet(c,'emberwell',[0,.075,1,.95],wetProfile([39,41,72],{surface:.075,haze:.16,atten:.42,temp:.6,chem:.65,kinds:[1,1,3],count:64,surfaceLight:false}));
-    for(const [u,h]of [[.045,.12],[.43,.15],[.59,.11],[.91,.14]])fan(c,u,null,h,'tendril');
+    for(const [u,h]of [[.045,.12],[.43,.15],[.59,.11],[.91,.14]])laceFan(c,u,h,.7);
+    filament(c,.17,null,.10);filament(c,.85,null,.085);
     for(const u of [.2,.82])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.7)});
     admit(c,[['lanternbell',.18,.40],['lanternbell',.45,.33],['lanternbell',.79,.30],['lanternbell',.87,.53],
       ['sparkshrimp',.42,.62],['sparkshrimp',.52,.66],['sparkshrimp',.60,.56],['sparkshrimp',.11,.66],
@@ -16065,8 +16500,11 @@ habitat({
   build(c){
     base(c,u=>.92-.05*Math.exp(-Math.pow((u-.16)/.14,2))-.04*Math.exp(-Math.pow((u-.85)/.12,2)),'living_sand',.018);
     c.ellipse(.52,.67,.055,.10,ROCK,'living_basalt',{jag:.22});
+    c.ellipse(.48,.84,.045,.06,ROCK,'living_basalt',{jag:.16});
+    surfaceTint(c,['living_basalt'],'living_fossil',1);
     const r=wet(c,'migration',[0,.06,1,.96],wetProfile([18,74,111],{surface:.06,haze:.035,atten:.20,count:36,nutrient:.54}));
-    fan(c,.11,null,.10);fan(c,.88,null,.09);frond(c,.025,.20,0,1);frond(c,.975,.25,0,1);
+    laceFan(c,.11,.10,.85);fan(c,.88,null,.09);frond(c,.025,.20,0,1);frond(c,.975,.25,0,1);
+    meadow(c,.21,.11,.045,9);meadow(c,.75,.08,.04,7);ribbon(c,.94,.18,-.04);
     const list=[];
     for(let k=0;k<6;k++)list.push(['guppy',.13+k*.125,.29+(k%2)*.07]);
     for(let k=0;k<5;k++)list.push(['ribbonray',.15+k*.16,.50+(k%2)*.07]);
@@ -16095,9 +16533,13 @@ habitat({
     for(const [u,rx,ry]of [[.16,.035,.12],[.25,.032,.075],[.78,.038,.10],[.88,.028,.15]]){
       c.ellipse(u,.79,rx,ry,ROCK,'living_fossil',{jag:.12});
       c.ellipse(u+.008,.79,rx*.65,ry*.82,EMPTY,0);
+      // Broken fossil crescents remain embedded in the bed, with worn open
+      // tips instead of a repeated row of perfect oval rings.
+      c.polygon([[u,.79-ry*.95],[u+rx,.79-ry*.72],[u+rx,.79+ry*.10],[u+.006,.79-ry*.20]],EMPTY,0);
     }
     const r=wet(c,'silt',[0,.08,1,.96],wetProfile([32,37,69],{surface:.08,haze:.17,atten:.44,nutrient:.60,temp:.36,chem:.45,kinds:[1,3,2],count:40,surfaceLight:false}));
-    fan(c,.045,null,.09,'tendril');fan(c,.96,null,.10,'tendril');
+    filament(c,.045,null,.09);filament(c,.96,null,.10);laceFan(c,.31,.07,.8);
+    meadow(c,.42,.06,.028,7);meadow(c,.64,.055,.035,7);
     for(const u of [.33,.67])c.colony(c.X(u),null,{g:c.genome('spore tower'),style:'mat',size:Math.round(c.H*.3)});
     admit(c,[['siltcomb',.12,.80,true],['siltcomb',.37,.80,true],['siltcomb',.57,.80,true],['siltcomb',.82,.80,true],
       ['microcrab',.47,.80,true],['microcrab',.72,.80,true],['starfish',.91,.80,true],
@@ -16121,11 +16563,21 @@ habitat({
       palette:{deep:[20,56,84],shaft:[142,207,221]},exposure:1.20,shafts:.18,bloom:.48}},
   build(c){
     base(c,.92,'lhs_silt',.025);
-    c.iceRoof({base:.12,amp:.025,freq:6,sub:'living_ice',protect:true});
+    c.iceRoof({base:.12,amp:.025,freq:6,sub:'living_ice',deepSub:'living_ice_deep',protect:true,drips:.08});
     c.polygon([[.45,.10],[.58,.10],[.57,.28],[.54,.45],[.56,.59],[.52,.69],[.47,.60],[.49,.40],[.44,.26]],ROCK,'living_ice',{protect:true});
     for(const [u,v,rx,ry]of [[.03,.60,.05,.25],[.97,.68,.06,.20],[.30,.91,.08,.04],[.72,.90,.1,.05]])c.ellipse(u,v,rx,ry,ROCK,'living_ice',{jag:.12,protect:true});
+    // Substances tint existing native ice; geometry and protected cells stay
+    // authoritative. Inclined mineral seams reveal the vault's frozen layers.
+    const ice=ENV.SUB.LIVING_ICE;
+    for(let y=0;y<c.H;y++)for(let x=0;x<c.W;x++){
+      const i=x+y*c.W;if(c.layers.sub[i]!==ice||c.layers.world[i]!==ROCK)continue;
+      const q=y+x*.14+Math.sin(x*.025+y*.007)*9+Math.sin(x*.08)*2;
+      if(q%29<.8)c.layers.sub[i]=ENV.SUB.LIVING_ICE_LIT;
+      else if(q%29>25)c.layers.sub[i]=ENV.SUB.LIVING_ICE_DEEP;
+    }
     const r=wet(c,'reservoir',[0,.10,1,.96],wetProfile([22,55,94],{surface:.10,haze:.05,atten:.31,nutrient:.58,temp:.35,chem:.32,kinds:[1,0,3],count:45,surfaceLight:false}));
-    fan(c,.15,null,.12,'tendril');fan(c,.82,null,.13,'tendril');
+    filament(c,.15,null,.12);filament(c,.82,null,.13);laceFan(c,.22,.075,.55);
+    meadow(c,.41,.045,.04,5);meadow(c,.60,.045,.035,5);
     for(const u of [.39,.63])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.35)});
     admit(c,[['lanternbell',.19,.36],['lanternbell',.80,.39],['ribbonray',.30,.51],['ribbonray',.69,.57],
       ['seahorse',.18,.66],['seahorse',.85,.69],['guppy',.36,.30],['guppy',.67,.28],['guppy',.61,.76],['ratfish',.43,.80],['siltcomb',.68,.87,true]],r);
@@ -16178,7 +16630,19 @@ habitat({
       }
       if(adjacent)lining.push([x,y,roof?'crd_reinforced':'crd_compact']);
     }
-    for(const [x,y,s]of lining)c.setCell(x,y,ROCK,s,{region:r});
+    for(const [x,y,s]of lining){
+      c.setCell(x,y,ROCK,s,{region:r});
+      if(s!=='crd_reinforced')continue;
+      // A thick load-bearing arch is actual high-cohesion material, not an
+      // invisible no-collapse region. It does not fill an open travel cell.
+      for(let k=1;k<6;k++){
+        const yy=y-k,i=x+yy*c.W;if(yy<0||c.layers.region[i]!==r||c.layers.prot[i]||c.layers.world[i]!==ROCK||!cohesive.has(c.layers.sub[i]))break;
+        c.setCell(x,yy,ROCK,'crd_reinforced',{region:r});
+      }
+    }
+    // Exposed finite seams make the first productive haul visible near each
+    // chamber; the seven distant veins remain exploration destinations.
+    for(const [u,v]of nests)c.ellipse(u+.032,v+.061,.016,.014,ROCK,'crd_ore',{jag:.18,only:t=>t===ROCK,region:r});
     // Adopt the already staged cavities without changing a material cell.
     // Existing dry authority owns finite stores, excavation, hauling and support.
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
@@ -16240,7 +16704,8 @@ habitat({
     // Gate inventory is initialized by the native device module in these EMPTY
     // authored cells. Opening retracts real structure into its finite housing.
     c.cellRect(c.X(.5),gateY,c.X(.5),gateY+gateHeight-1,EMPTY,0,{force:true,region:channel});
-    frond(c,.10,.27,.01,1);frond(c,.40,.23,-.02,1);fan(c,.60,null,.10,'tendril');fan(c,.90,null,.12,'tendril');
+    frond(c,.10,.27,.01,1);ribbon(c,.40,.23,-.02);filament(c,.60,null,.10);laceFan(c,.90,.12,.65);
+    meadow(c,.30,.065,.045,7);meadow(c,.70,.055,.035,6);
     admit(c,[['currentmender',.20,.34],['currentmender',.35,.57],['guppy',.25,.48],['guppy',.36,.38],['clownfish',.18,.65],['seahorse',.35,.70],['siltcomb',.26,.80,true]],a);
     admit(c,[['currentmender',.67,.34],['currentmender',.81,.57],['lanternbell',.64,.61],['lanternbell',.86,.34],['guppy',.73,.48],['siltcomb',.78,.80,true]],b);
     c.light((x,y)=>.28+.3*(x/c.W<.5),45);
@@ -16264,7 +16729,8 @@ habitat({
     base(c,.93,'sediment',.03);
     const rafts=[[.18,.27,.105],[.48,.37,.09],[.80,.25,.11]];
     for(const [u,v,rx]of rafts){
-      c.ellipse(u,v,rx,.028,ROCK,'living_fossil',{jag:.25,protect:true});
+      c.ellipse(u,v,rx,.028,ROCK,'living_raft',{jag:.18,protect:true});
+      c.polygon([[u-rx*.60,v+.012],[u+rx*.45,v+.014],[u+rx*.20,v+.062],[u-rx*.22,v+.045]],ROCK,'living_raft',{protect:true});
       // Loose growth substrate sits on the real top of the protected raft.
       // Starting inside the rock would make soilAt skip to the distant seabed.
       for(let x=c.X(u-rx*.62);x<=c.X(u+rx*.62);x++){
@@ -16272,6 +16738,7 @@ habitat({
         if(x%11===0)c.seed(x,y-1,c.genome('plasma moss'),35);
       }
     }
+    surfaceTint(c,['living_raft'],'living_raft_edge',1);
     const r=wet(c,'gardens',[0,.055,1,.96],wetProfile([21,73,82],{surface:.055,haze:.055,atten:.26,count:54,nutrient:.62,kinds:[0,0,2,3]}));
     for(const [u,v]of rafts){
       const g=c.genome('coilvine');
@@ -16281,8 +16748,11 @@ habitat({
         lumen(c,x+Math.sin(len*.17+k)*2,y+len,g);
       }
       c.colony(c.X(u),c.Y(v-.07),{g:c.genome('plasma moss'),style:'mat',size:Math.round(c.H*.6)});
+      meadow(c,u,.08,.045,9,Math.max(.05,v-.10));
+      filament(c,u-.045,v+.026,.125,true);filament(c,u+.04,v+.025,.10,true);
     }
-    frond(c,.04,.23,0,1);frond(c,.96,.30,-.03,1);fan(c,.57,null,.10);
+    frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
+    meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
       ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true]],r);
     causticLight(c,68);
@@ -16920,6 +17390,145 @@ function mount(host) {
 }
 ENV.on('ui',hosts=>mount(hosts?.env));mount(document.getElementById('envHost'));
 ENV.register('env-ui',{mount,setFieldView,getFieldView:()=>fieldsView});
+
+})();
+
+// ===== env module: exhibition.js =====
+(function(){'use strict';
+// Optional presentation shell. Simulation, materials, actors and ordinary
+// Player/Lab remain owned by their native modules. No catch-up after suspension.
+const preferences={lighting:false,pauseHidden:true,hideSeconds:5};
+let active=false,saved=null,hideTimer=0,hiddenPause=null,lastLight=-Infinity,lightingClock=0,bar=null,status=null,quiet=false;
+const diag={entries:0,exits:0,hiddenPauses:0,resumptions:0,blockedGestures:0,observations:0,resizes:0,lightingUpdates:0};
+function node(tag,text,parent){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(parent)parent.append(e);return e;}
+function say(message){if(status)status.textContent=message;}
+function armHide(){clearTimeout(hideTimer);if(!active)return;hideTimer=setTimeout(()=>{
+  if(bar?.querySelector('details[open]'))return;
+  quiet=true;document.body.classList.add('xo-exhibit-quiet');
+},Math.max(2,preferences.hideSeconds)*1000);}
+function reveal(){if(!active)return;quiet=false;document.body.classList.remove('xo-exhibit-quiet');armHide();}
+function setLab(on){const b=document.getElementById('xu-lab');if(document.body.classList.contains('lab-open')!==on)b?.click();}
+function resetClock(){simulationAccumulator=0;lastLoopAt=0;lastRenderAt=performance.now();}
+function lightRestore(){const f=ENV.modules.fields;if(saved?.light&&f)f.setLight(saved.light);lastLight=-Infinity;}
+function enter({fullscreen=false}={}){
+  if(active)return {ok:true,active};
+  const f=ENV.modules.fields;
+  saved={lab:document.body.classList.contains('lab-open'),autoRate:Player.autoRate,autoFit:P.autoFit,detailOn:P.detailOn,
+    light:f?{...f.light,k:{...f.light.k}}:null,disco:ENV.features.disco,reducedFlash:ENV.features.reducedFlash};
+  active=true;diag.entries++;lightingClock=0;lastLight=-Infinity;
+  closeDrop();envPointerDisarm();envPointerRelease();down=false;Player.resetScene();PlayerUI.cancelGesture();
+  Player.autoRate=0;PlayerUI.setEnabled(false);P.autoFit=0;setParam('detailOn',0);
+  ENV.setFeature('disco',false);ENV.setFeature('reducedFlash',true);
+  document.body.classList.add('xo-exhibition');document.getElementById('xu-exhibition')?.setAttribute('aria-pressed','true');
+  ENV.modules.livingUI?.clear();fit();resetClock();reveal();
+  say('Exhibition · click a resident to observe · Escape returns to Player');
+  if(fullscreen)requestFullscreen();
+  return {ok:true,active};
+}
+function exit({lab}={}){
+  if(!active)return {ok:true,active:false};
+  lightRestore();active=false;diag.exits++;clearTimeout(hideTimer);quiet=false;
+  document.body.classList.remove('xo-exhibition','xo-exhibit-quiet');document.getElementById('xu-exhibition')?.setAttribute('aria-pressed','false');
+  Player.autoRate=saved.autoRate;P.autoFit=saved.autoFit;setParam('detailOn',saved.detailOn);
+  ENV.setFeature('disco',saved.disco);ENV.setFeature('reducedFlash',saved.reducedFlash);
+  if(hiddenPause!==null){paused=hiddenPause;hiddenPause=null;}
+  setLab(lab??saved.lab);PlayerUI.setEnabled(!document.body.classList.contains('lab-open'));
+  resetClock();fit();saved=null;
+  if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+  document.getElementById(lab?'xu-lab':'xu-exhibition')?.focus();
+  return {ok:true,active:false};
+}
+function requestFullscreen(){
+  if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>say('Use the browser fullscreen control to leave fullscreen.'));return;}
+  const promise=document.documentElement.requestFullscreen?.();
+  if(promise?.catch)promise.catch(()=>say('Fullscreen was declined. Exhibition remains available; use the browser fullscreen control.'));
+  else if(!promise)say('Use the browser fullscreen control for this exhibition.');
+}
+function configure(patch={}){
+  if(typeof patch.lighting==='boolean'){preferences.lighting=patch.lighting;if(!preferences.lighting)lightRestore();}
+  if(typeof patch.pauseHidden==='boolean')preferences.pauseHidden=patch.pauseHidden;
+  if(Number.isFinite(patch.hideSeconds))preferences.hideSeconds=clamp(patch.hideSeconds,2,30);
+  try{localStorage.setItem('xenoceanExhibitionV1',JSON.stringify(preferences));}catch{}
+  sync();return {...preferences};
+}
+function sync(){
+  const l=document.getElementById('xo-exhibit-lighting'),h=document.getElementById('xo-exhibit-hidden');
+  if(l)l.checked=preferences.lighting;if(h)h.checked=preferences.pauseHidden;
+}
+function mount(){
+  if(bar)return;
+  try{const p=JSON.parse(localStorage.getItem('xenoceanExhibitionV1')||'{}');if(typeof p.lighting==='boolean')preferences.lighting=p.lighting;if(typeof p.pauseHidden==='boolean')preferences.pauseHidden=p.pauseHidden;}catch{}
+  const style=node('style',null,document.head);style.textContent=`
+    #xu-exhibition{position:fixed;left:254px;top:max(8px,env(safe-area-inset-top));z-index:25;border-radius:20px;padding:6px 10px;font-size:11px;letter-spacing:.7px;color:#c7ded2}
+    #xo-exhibit-bar{display:none;position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border:1px solid #617d7166;border-radius:12px;background:#07130ee8;box-shadow:0 3px 20px #0008;color:#cee2d9;transition:opacity .35s}
+    #xo-exhibit-bar .xe-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    #xo-exhibit-bar button{border:1px solid #426459;border-radius:6px;background:#0c2119;color:#d6e7e0;padding:7px 10px;font:inherit;cursor:pointer}
+    #xo-exhibit-bar button:focus-visible,#xo-exhibit-bar summary:focus-visible{outline:2px solid #b2d6c6;outline-offset:2px}
+    #xo-exhibit-bar p{font-size:11px;line-height:1.6;margin:7px 0 0;max-width:650px;color:#abc6ba}
+    #xo-exhibit-bar details{font-size:11px;line-height:1.7;margin:6px 0 0}
+    #xo-exhibit-bar summary{cursor:pointer;width:max-content;padding:4px 0}
+    #xo-exhibit-bar label{display:block;margin:7px 0}#xo-exhibit-bar input{accent-color:#94c6ae;vertical-align:middle;margin-right:7px}
+    body.xo-exhibition #xo-exhibit-bar{display:block}
+    body.xo-exhibition #bar,body.xo-exhibition #xu-lab,body.xo-exhibition #xu-scenes,body.xo-exhibition #xu-living,body.xo-exhibition #xu-exhibition,body.xo-exhibition #hint,body.xo-exhibition #xc-hot,body.xo-exhibition .xu-belt,body.xo-exhibition .xu-deck,body.xo-exhibition #xu-belt,body.xo-exhibition #xu-deck,body.xo-exhibition .xu-pad,body.xo-exhibition #cellDetail{display:none!important}
+    body.xo-exhibition #stage{border:0;background:#030b09;touch-action:none}
+    body.xo-exhibit-quiet #xo-exhibit-bar{opacity:0;pointer-events:none}
+    body.xo-exhibit-quiet #stage{cursor:none}
+    @media(max-width:540px){#xu-exhibition{left:auto;right:10px;font-size:10px;padding:6px 8px}#xo-exhibit-bar{bottom:8px;padding:8px;max-height:70vh;overflow:auto}}
+    @media(prefers-reduced-motion:reduce){#xo-exhibit-bar{transition:none}}
+  `;
+  const quick=node('button','EXHIBIT',document.body);quick.id='xu-exhibition';quick.className='xu-glass';quick.type='button';quick.title='Clean exhibition with safe observation clicks';quick.setAttribute('aria-pressed','false');quick.onclick=()=>enter();
+  bar=node('section',null,document.body);bar.id='xo-exhibit-bar';bar.setAttribute('aria-label','Exhibition controls');
+  const actions=node('div',null,bar);actions.className='xe-actions';
+  const btn=(text,id,fn)=>{const b=node('button',text,actions);b.id=id;b.type='button';b.onclick=fn;return b;};
+  btn('Fullscreen','xo-exhibit-fullscreen',requestFullscreen);
+  btn('Pause','xo-exhibit-pause',()=>{paused=!paused;resetClock();document.getElementById('xo-exhibit-pause').textContent=paused?'Resume':'Pause';reveal();});
+  btn('Player','xo-exhibit-player',()=>exit({lab:false}));btn('Lab','xo-exhibit-lab',()=>exit({lab:true}));
+  const details=node('details',null,bar);node('summary','Exhibition settings',details);
+  function toggle(id,text,key){const label=node('label',null,details),input=node('input',null,label);input.type='checkbox';input.id=id;label.append(document.createTextNode(text));input.onchange=()=>configure({[key]:input.checked});}
+  toggle('xo-exhibit-lighting','Slow lighting variation (ten-minute cycle)','lighting');toggle('xo-exhibit-hidden','Pause while this tab is hidden','pauseHidden');
+  node('p','The current grid stays fixed when the display resizes. Observation clicks do not paint, erase, feed or disturb the habitat. Player and Lab restore ordinary controls. Browser or operating-system suspension can still stop execution.',details);
+  const rebuild=node('button','Rebuild this habitat from its seed',details);rebuild.type='button';rebuild.id='xo-exhibit-rebuild';
+  const confirm=node('div',null,details);confirm.hidden=true;node('p','Rebuilding replaces the current habitat and residents. Continue?',confirm);
+  const yes=node('button','Rebuild habitat',confirm),no=node('button','Keep current habitat',confirm);yes.type=no.type='button';
+  rebuild.onclick=()=>{confirm.hidden=false;no.focus();};no.onclick=()=>{confirm.hidden=true;rebuild.focus();};yes.onclick=()=>{confirm.hidden=true;const r=ENV.modules.scenes.rebuild();say(r?.ok?'Habitat rebuilt from its seed.':'The habitat could not be rebuilt.');};
+  status=node('p','',bar);status.id='xo-exhibit-status';status.setAttribute('role','status');
+  details.addEventListener('toggle',reveal);bar.addEventListener('focusin',reveal);sync();
+}
+function observe(e){
+  if(!active||!e.target.closest?.('#stage'))return;
+  e.preventDefault();e.stopImmediatePropagation();diag.blockedGestures++;
+  if(e.type==='pointerdown'&&e.button===0){
+    const r=cvs.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+    if(x>=0&&x<W&&y>=0&&y<H){say(ENV.modules.livingUI?.inspectAt(x,y)||'Observing this habitat.');diag.observations++;}
+    Player.cancel();down=false;reveal();
+  }
+}
+// Window capture precedes the ordinary material/Player/ENV handlers. This is
+// input ownership, not a late undo of a destructive interaction.
+for(const type of ['pointerdown','pointermove','pointerup','pointercancel','contextmenu','wheel'])window.addEventListener(type,observe,{capture:true,passive:false});
+window.addEventListener('pointermove',()=>reveal(),{passive:true});
+window.addEventListener('keydown',e=>{
+  if(!active)return;
+  const field=e.target.closest?.('input,select,textarea,[contenteditable]');if(field&&e.key!=='Escape')return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();exit({lab:false});}
+  else if(e.key.toLowerCase()==='l'){e.preventDefault();e.stopImmediatePropagation();exit({lab:true});}
+  else if(e.key===' '&&!e.repeat&&!e.target.closest?.('button,summary')){e.preventDefault();e.stopImmediatePropagation();document.getElementById('xo-exhibit-pause')?.click();}
+  else if(!['Tab','Shift','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.stopImmediatePropagation();reveal();}
+},{capture:true});
+document.addEventListener('visibilitychange',()=>{
+  if(!active)return;
+  if(document.hidden&&preferences.pauseHidden&&hiddenPause===null){hiddenPause=paused;paused=true;diag.hiddenPauses++;}
+  else if(!document.hidden){if(hiddenPause!==null){paused=hiddenPause;hiddenPause=null;diag.resumptions++;}resetClock();reveal();}
+});
+window.addEventListener('resize',()=>{if(active){diag.resizes++;fit();}});
+ENV.on('postStep',dt=>{
+  if(!active)return;lightingClock+=dt;
+  if(preferences.lighting&&ENV.simTime-lastLight>=5){
+    const f=ENV.modules.fields;if(f&&saved?.light){const factor=.94+.06*Math.cos(lightingClock*2*Math.PI/600);f.setLight({...saved.light,intensity:(saved.light.intensity??1)*factor});lastLight=ENV.simTime;diag.lightingUpdates++;}
+  }
+},140);
+ENV.on('sceneLoaded',()=>{if(!active)return;const f=ENV.modules.fields;saved.light=f?{...f.light,k:{...f.light.k}}:null;lastLight=-Infinity;lightingClock=0;Player.autoRate=0;P.autoFit=0;setParam('detailOn',0);ENV.setFeature('disco',false);ENV.setFeature('reducedFlash',true);reveal();},150);
+mount();ENV.register('exhibition',{enter,exit,configure,reveal,snapshot:()=>({active,quiet,preferences:{...preferences},hidden:document.hidden,paused,grid:[W,H],...diag})});
 
 })();
 

@@ -10,7 +10,7 @@ const args=process.argv.slice(2),arg=(k,d)=>{const i=args.indexOf(k);return i<0?
 const files={v4:path.resolve(arg('--baseline')),v6:path.resolve(arg('--candidate','xenocean-v6.html'))};
 const out=path.resolve(arg('--out','ci-evidence/living-compatibility.json')),engine=arg('--engine','chromium'),ticks=+arg('--ticks','240');
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const browser=await pw[engine].launch();
+const browser=await pw[engine].launch(engine==='chromium'&&process.env.XO_CHROMIUM?{executablePath:process.env.XO_CHROMIUM}:{});
 const report={engine,version:browser.version(),ticks,grid:[384,240],method:'Same initial RNG and monotonic browser clock. Each native step advances the controlled clock by 1/simHz; this synchronizes the historical wall-clock plasma current phase. This is a compatibility comparison, not a timing benchmark.',files:Object.fromEntries(Object.entries(files).map(([k,f])=>[k,{name:path.basename(f),sha256:createHash('sha256').update(fs.readFileSync(f)).digest('hex')}])),rows:[],errors:[]};
 const ids=arg('--scenes')?arg('--scenes').split(','):RETAINED_SCENES;
 report.caseIDs=ids;

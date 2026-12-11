@@ -132,7 +132,8 @@ function freshState() {
   Object.assign(st, {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
-      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0},
+      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0,
+      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
@@ -166,13 +167,14 @@ function excavateCell(i) { // cell -> inventory item (loose form)
   let item;
   if (t === ROCK) item = encode(LT[s] || SOIL, LT[s] ? LS[s] : SUB.loose, isMineral(s) ? st.cellRes[i] : 0);
   else item = encode(t, s, 0);
+  st.stats.oreCollected += itemR(item);
   writeCell(i, EMPTY, 0);
   st.stats.excavated++;
   return item;
 }
 function depositItem(i, item, vxv = 0, vyv = 0) {
   const t = itemT(item); writeCell(i, t, itemS(item)); vx[i] = vxv; vy[i] = vyv;
-  if (itemR(item)) ENV.account('dry-mineral', -itemR(item), 'spilled-with-spoil');
+  if (itemR(item)) { ENV.account('dry-mineral', -itemR(item), 'spilled-with-spoil'); st.stats.mineralSpilled += itemR(item); }
   st.stats.deposited++;
 }
 const isSolid = t => t !== EMPTY && t !== WATER;
@@ -447,6 +449,14 @@ function layNode(c) {
 function advance(c, tx, ty) {
   const d = c.dr, dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
   if (adx < 1 && ady < 1) return 2;
+  // A graph marker is a service point, not an invisible platform. Authored
+  // workers can touch it with their native body/short articulated limbs while
+  // remaining on real support. Requiring their centres to occupy a point in
+  // mid-air caused perpetual climb/fall cycles in otherwise open chambers.
+  if(d.authored && d.way[0]?.[2]>=0){
+    const reach=colonyOf(c)?.gripReach||0;
+    if(adx<=c.s.ox+reach && ady<=c.s.oy+reach && segmentOpen(c.x,c.y,tx,ty,0))return 2;
+  }
   if (d.axisN <= 0) { d.axis = R() < adx / (adx + ady + 1e-9) ? 0 : 1; d.axisN = 2 + ((R() * 3) | 0); }
   let sx = 0, sy = 0;
   if (d.detourT > 0) { d.detourT--; if (d.axis === 0) sy = d.detour; else sx = d.detour; }
@@ -535,6 +545,18 @@ function planUnload(c, col) {
   if (site >= 0 && (d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
   const e = st.nodes[col.entrance]; travelTo(c, e.x, e.y, 'unload');
 }
+function rememberAuthoredTask(c) {
+  const d=c.dr;
+  if(d.authored&&!d.resume&&!['unload','deliver','backfill','rest','fetch'].includes(d.mode))
+    d.resume={task:d.task,mode:d.mode,way:d.way.slice()};
+}
+function resumeAuthoredTask(c) {
+  const d=c.dr;
+  if(!d.authored||d.inv.length||!d.resume)return false;
+  const r=d.resume;d.resume=null;
+  if(r.task?.done)return false;
+  setWay(c,r.way,r.mode,r.task);return true;
+}
 function planBuild(c, col) {
   const d = c.dr, era = st.era?.id;
   // 1) filament: extend conducting network from collectors / nest
@@ -575,7 +597,7 @@ function workAt(c) {
     case 'backfill': return backfill(c, col);
     case 'deliver': {
       let res = 0; for (let k = 0; k < d.inv.length; k++) { const r = itemR(d.inv[k]); if (r) { res += r; d.inv[k] = encode(itemT(d.inv[k]), itemS(d.inv[k]), 0); } }
-      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
+      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
       if (d.inv.length && col) { const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload'); return true; }
       return false;
     }
@@ -642,6 +664,10 @@ function relieveAuthoredPayload(c) {
   // Actors deferred by the shared budget retain eligibility for the next tick;
   // applying a cooldown here would synchronize and privilege the cast prefix.
   if(st.authoredReliefProbes>=64)return false;
+  // Retain finite mineral cargo for the colony. Local clearance uses ordinary
+  // carried spoil first; a full ore load must find a real return route.
+  let payload=-1;for(let k=d.inv.length-1;k>=0;k--)if(!itemR(d.inv[k])){payload=k;break;}
+  if(payload<0)return false;
   const s=c.s,x0=Math.floor(c.x)-s.ox,y0=Math.floor(c.y)-s.oy,x1=x0+s.w-1,y1=y0+s.h-1;
   const toward=Math.sign((d.way[0]?.[0]??c.x+c.facing)-c.x)||c.facing||1,region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
   for(let k=0;k<24&&st.authoredReliefProbes<64;k++){
@@ -658,7 +684,7 @@ function relieveAuthoredPayload(c) {
       if(envProt[q]||envRegion[q]!==region||world[q]!==EMPTY){clear=false;break;}
     }
     if(!clear)continue;
-    depositItem(i,d.inv.pop(),side*.26*Math.min(1.6,DP.eject),-.24*Math.min(1.6,DP.eject));
+    depositItem(i,d.inv.splice(payload,1)[0],side*.26*Math.min(1.6,DP.eject),-.24*Math.min(1.6,DP.eject));
     st.stats.ejected++;st.stats.authoredRelief++;d.reliefAt=ENV.simTime+.08;
     return true;
   }
@@ -760,10 +786,18 @@ function carve(c, col) {
 }
 function mineSeam(c, col, t) {
   const d = c.dr; // excavate adjacent seam cells into the payload (finite resource units travel with the item)
+  if(d.authored && (invFull(c)||d.inv.some(v=>itemR(v)>0)&&d.inv.length>=Math.max(2,Math.floor(d.cap*.65)))){
+    rememberAuthoredTask(c);planUnload(c,col);return 'go';
+  }
   const s = c.s, x0 = Math.floor(c.x) - s.ox - 2, y0 = Math.floor(c.y) - s.oy - 2;
   let found = 0;
   for (let y = y0; y < y0 + s.h + 4 && !invFull(c); y++) for (let x = x0; x < x0 + s.w + 4 && !invFull(c); x++) {
     if (!dryXY(x, y)) continue; const i = ix(x, y); if (world[i] !== ROCK || !isMineral(envSub[i])) continue;
+    if(d.authored){
+      const cost=costOf(i);if(cost<0||cost>d.maxCost*Math.max(1,DP.hardness))continue;
+      if(d.work<cost){d.work+=d.power*DP.digRate*.055;return true;}
+      d.work-=cost;energyUse(c,.012*cost,'dig');
+    }
     d.inv.push(excavateCell(i)); found++; if (found >= 2) break;
   }
   if (found) return true;
@@ -799,7 +833,8 @@ function dryTick(c) {
       if (!inb(x, y)) continue; const i = ix(x, y); if (!isSolid(world[i])) continue; const k = costOf(i);
       if (k < 0 || d.inv.length >= soft) {
         // hard material or full: bounded local repair (nearest free pose within 3 cells)
-        const p = findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.rescueCount = 0; d.work = 0; return; }
+        const p = d.authored ? null : findPose(s, c.x, c.y, 3); if (p) { c.x = p[0]; c.y = p[1]; st.stats.rescues++; d.rescue = false; d.rescueCount = 0; d.work = 0; return; }
+        if(d.authored&&!d.blockedRescue){st.stats.blockedRescues++;d.blockedRescue=true;}
         d.work = 0; break rescueScan;
       }
       // Retain accumulated work until the next tick can afford this grain.
@@ -810,7 +845,7 @@ function dryTick(c) {
     if (!d.rescueCount) st.stats.rescues++; d.rescueCount = (d.rescueCount || 0) + 1;
     return;
   }
-  if (d.rescue) { d.rescue = false; d.rescueCount = 0; }
+  if (d.rescue) { d.rescue = false; d.rescueCount = 0;d.blockedRescue=false; }
   // low-g fall when nothing is gripped
   if (!contact(c)) {
     d.fall = Math.min(1.2, d.fall + .025);
@@ -826,7 +861,7 @@ function dryTick(c) {
       else if (r) { d.idleT++; return; }
       else d.mode = 'idle';
     }
-    if (!d.way.length) { decide(c); if (!d.way.length) { d.idleT++; return; } }
+    if (!d.way.length) { if(!resumeAuthoredTask(c))decide(c); if (!d.way.length) { d.idleT++; return; } }
   }
   // advance along waypoints at species speed; digging is rate-limited by power
   d.prog += s.speed * P.crSpeed * (era?.speed || 1) * 2.2;
@@ -839,8 +874,9 @@ function dryTick(c) {
     if (r === 1) { d.prog -= 1; moves++; energyUse(c, .004, 'metabolism'); if (d.prog < 1) break; continue; }
     if (r === -2) { // payload full mid-dig: unload first, then resume the task
       const col = colonyOf(c), task = d.task, mode = d.mode, way = d.way.slice();
+      if(d.authored)rememberAuthoredTask(c);
       if(d.authored)relieveAuthoredPayload(c);
-      if (col) { planUnload(c, col); d.resume = {task, mode, way}; }
+      if (col) { planUnload(c, col); if(!d.authored)d.resume = {task, mode, way}; }
       break;
     }
     if (r === -1 && d.stuck > 40) { st.stats.reroutes++; if (d.task) d.task.done = d.task.kind === 'explore' ? true : d.task.done; if (d.task && d.task.kind !== 'explore') d.task.who = null; d.way.length = 0; d.mode = 'idle'; d.stuck = 0; }

@@ -16,7 +16,7 @@ const selection=arg('--selection','all');
 const sizes=arg('--sizes','192x120,384x240,512x320,768x480').split(',').map(v=>v.split('x').map(Number));
 const files={v4:arg('--baseline'),v6:arg('--candidate','xenocean-v6.html'),v5:arg('--donor')};
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const browser=await pw[engine].launch(engine==='chromium'?{args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+const browser=await pw[engine].launch(engine==='chromium'?{...(process.env.XO_CHROMIUM?{executablePath:process.env.XO_CHROMIUM}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
 const report={engine,version:browser.version(),ticks,warm,repetitions,sizes,tier,renderCount,files:{},rows:[],errors:[],host:{cpus:os.cpus().length,model:os.cpus()[0]?.model,loadAtStart:os.loadavg()},method:'Fresh page and seeded initial scene for every repetition; paired v4/v6 order reverses on alternate repetitions. Warm-up precedes direct native step timings. Rendering is measured separately with a disclosed fixed optical tier (2 by default) so adaptive degradation cannot improve the result silently. Authored PBR, water and other features are retained; effective settings and actual renderer are recorded. Cloud host contention and software graphics limit transfer to a physical desktop.'};
 for(const [key,file]of Object.entries(files))if(file)report.files[key]={name:path.basename(file),sha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex')};
 const retained=['aquatic-critter-cove','aquatic-spectral-reef','lua-crustdust'];

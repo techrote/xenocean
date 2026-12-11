@@ -20,12 +20,23 @@ defineSub('living_ice',ROCK,[125,167,190],['ice','solid'],{detail:'ice',grain:.0
 defineSub('living_gate',ROCK,[135,174,175],['solid','structure'],{detail:'metal',grain:.04,emissive:.08});
 defineSub('living_coolant',WATER,[28,94,92],['liquid'],{grain:.025,mix:.35});
 defineSub('living_haze',EMPTY,[18,30,45],['backdrop'],{grain:.03,mix:.7});
+defineSub('living_ribbon',FROND,[81,149,112],['flora'],{grain:.035});
+defineSub('living_ribbon_edge',FROND,[129,178,130],['flora'],{grain:.025});
+defineSub('living_grass',FROND,[62,126,117],['flora'],{grain:.04});
+defineSub('living_fan',CORAL,[147,86,139],['flora'],{grain:.045});
+defineSub('living_fan_tip',FROND,[164,136,176],['flora'],{grain:.035});
+defineSub('living_filament',TENDRIL,[103,140,166],['flora'],{grain:.025});
+defineSub('living_ice_deep',ROCK,[106,149,177],['ice','solid'],{detail:'ice',grain:.03,detailAmt:.6});
+defineSub('living_ice_lit',ROCK,[142,183,201],['ice','solid'],{detail:'ice',grain:.025,detailAmt:.45});
+defineSub('living_vent_crest',ROCK,[165,112,76],['rock','mineral'],{detail:'mineral',grain:.09,detailAmt:.6});
+defineSub('living_raft',ROCK,[84,118,105],['rock','solid'],{grain:.08});
+defineSub('living_raft_edge',ROCK,[116,145,119],['rock','solid'],{grain:.06});
 
 const WET={dry:false,liquidAllowed:true,aquaticSpawn:true,burrowSpawn:false,containment:false,energy:'any'};
 const DRY={dry:true,liquidAllowed:false,aquaticSpawn:false,burrowSpawn:true,containment:true,energy:'dry'};
 const baseParams={gravityMode:0,gravSolid:.055,gravWater:.018,coolantTrickleOn:0,coolantEvapRate:0,crDrink:0,
   crOn:1,crCap:68,crSpawn:.004,crDrain:0,crHunt:0,eraOn:0,crSpeed:.85,fireOn:0,plasmaOn:0,
-  pixelTheme:0,waterQuality:2,waterStrength:.38,pbrOn:0,crRimLight:.42,
+  pixelTheme:0,waterQuality:2,waterStrength:.38,pbrOn:0,crRimLight:.48,detailStrength:.18,
   surfaceEdge:.12,surfaceStrength:.42,shoreFoamStrength:.10,waterEdgeStrength:.12,waterHighlightStrength:.55,
   currentCoolantWeight:.6,currentSeedWeight:.5,currentSedimentWeight:.12,growthMul:.42};
 const living={enabled:true,social:true,sensing:true,resources:true,lifecycle:false,wakes:true,sediment:false,resourceTransport:true};
@@ -140,6 +151,73 @@ function fan(c,u,v,radius,kind='coral'){
     lumen(c,xx,yy,g);
   }
 }
+function ribbon(c,u,height,lean=0){
+  const x0=c.X(u),y0=c.soilAt(x0,c.Y(.25));if(y0==null)return;
+  const g=c.genome('Dragonfold kelp'),len=Math.max(9,Math.round(c.H*height)),phase=c.rng.float()*6.28;
+  // The broad twisted blade has a continuous native midrib and a tapered edge.
+  // Its silhouette is material, not an optical sway displacing collision ink.
+  let px=x0,py=y0;
+  for(let j=0;j<len;j++){
+    const q=j/len,x=x0+lean*j+Math.sin(q*7+phase)*q*c.W*.012,y=y0-j;
+    line(c,px,py,x,y,STEM,'living_stem',g);px=x;py=y;
+    const half=Math.max(0,Math.sin(q*Math.PI)**.7*c.W*.007*(.45+.55*Math.abs(Math.sin(q*7+phase))));
+    for(let dx=-Math.ceil(half);dx<=Math.ceil(half);dx++)if(Math.abs(dx)<=half+.25)
+      plantCell(c,x+dx,y,FROND,dx>half-.8?'living_ribbon_edge':'living_ribbon',g);
+  }
+  lumen(c,px,py,g);
+}
+function meadow(c,u,spread,height,count=7,start=.45){
+  const g=c.genome('signal reed');
+  for(let k=0;k<count;k++){
+    const q=count===1?.5:k/(count-1),x=c.X(u+(q-.5)*spread),y=c.soilAt(x,c.Y(start));if(y==null)continue;
+    const len=Math.max(3,c.H*height*(.55+.45*c.rng.float())),lean=(q-.5)*1.1;
+    let px=x,py=y;
+    for(let j=0;j<len;j++){
+      const f=j/len,xx=x+lean*j+Math.sin(f*3+k)*f*1.5,yy=y-j;
+      line(c,px,py,xx,yy,FROND,'living_grass',g);px=xx;py=yy;
+      if(j<len*.65)plantCell(c,xx+1,yy,FROND,'living_grass',g);
+    }
+  }
+}
+function laceFan(c,u,height,spread=1){
+  const x=c.X(u),y=c.soilAt(x,c.Y(.35));if(y==null)return;
+  const g=c.genome('xenocoral'),len=Math.max(8,c.H*height),n=7;
+  for(let k=0;k<n;k++){
+    const a=-Math.PI*.86+k/(n-1)*Math.PI*.72,reach=len*(.72+.28*Math.sin((k+1)*Math.PI/(n+1)));
+    let px=x,py=y;
+    for(let j=0;j<=reach;j++){
+      const q=j/reach,xx=x+Math.cos(a)*j*spread+Math.sin(q*3)*Math.sign(k-3)*2,yy=y+Math.sin(a)*j;
+      line(c,px,py,xx,yy,CORAL,'living_fan',g);px=xx;py=yy;
+      if(j>reach*.27&&j%Math.max(3,Math.round(c.H*.018))===0){
+        const turn=(k<3?-1:1)*.65,twig=reach*(.10+.12*Math.sin(q*Math.PI));
+        line(c,xx,yy,xx+Math.cos(a+turn)*twig,yy+Math.sin(a+turn)*twig,FROND,'living_fan_tip',g);
+      }
+    }
+    if(k%2===0)lumen(c,px,py,g);
+  }
+}
+function filament(c,u,v,height,hanging=false){
+  const x=c.X(u),y=v==null?c.soilAt(x,c.Y(.3)):c.Y(v);if(y==null)return;
+  const g=c.genome('coilvine'),sign=hanging?1:-1;
+  for(let k=-2;k<=2;k++){
+    const len=Math.max(5,c.H*height*(.75+.25*c.rng.float()));let px=x,py=y;
+    for(let j=0;j<len;j++){
+      const q=j/len,xx=x+k*q*2.4+Math.sin(q*5+k)*q*2,yy=y+sign*j;
+      line(c,px,py,xx,yy,TENDRIL,'living_filament',g);px=xx;py=yy;
+      if(j>len*.45&&j%7===0)line(c,xx,yy,xx+k*.65,yy+sign*2,FROND,'living_fan_tip',g);
+    }
+    if(k%2===0)lumen(c,px,py,g);
+  }
+}
+function surfaceTint(c,types,key,depth=1){
+  const ids=new Set(types.map(s=>ENV.SUB[s.toUpperCase()]));
+  for(let y=1;y<c.H-1;y++)for(let x=1;x<c.W-1;x++){
+    const i=x+y*c.W;if(c.layers.world[i]!==ROCK||!ids.has(c.layers.sub[i]))continue;
+    if(c.layers.world[i-c.W]===EMPTY||c.layers.world[i-c.W]===WATER){
+      for(let k=0;k<depth;k++){const j=i+k*c.W;if(j<c.N&&c.layers.world[j]===ROCK&&ids.has(c.layers.sub[j]))c.layers.sub[j]=ENV.SUB[key.toUpperCase()];}
+    }
+  }
+}
 function admit(c,placements,region){
   const reserved=new Uint8Array(c.N);
   const fits=(s,x,y,r)=>{
@@ -199,7 +277,9 @@ habitat({
       [.225,.40,-.04,1],[.285,.24,.04,0],
       [.77,.34,.02,1],[.87,.64,-.07,0,{at:.40,side:-1,span:.11,rise:.18}],[.955,.45,-.05,0]
     ])frond(c,u,h,l,v,crown);
-    fan(c,.35,null,.145);fan(c,.69,null,.095);fan(c,.22,null,.075,'tendril');
+    for(const [u,h,l]of [[.065,.29,.045],[.195,.38,-.025],[.815,.27,.025],[.925,.34,-.045]])ribbon(c,u,h,l);
+    laceFan(c,.35,.145,.85);fan(c,.69,null,.095);filament(c,.22,null,.085);
+    meadow(c,.39,.055,.035,6);meadow(c,.63,.075,.045,8);meadow(c,.80,.04,.05,5);
     c.ellipse(.065,.84,.035,.025,ROCK,'living_fossil',{jag:.3});
     c.ellipse(.94,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
     admit(c,[['ribbonray',.36,.25],['ribbonray',.48,.31],['ribbonray',.61,.25],['guppy',.40,.48],['guppy',.49,.53],['guppy',.58,.46],
@@ -227,8 +307,11 @@ habitat({
     base(c,u=>.89+.025*Math.sin(u*9),'living_silt',.05);
     const towers=[];
     for(const [u,h,w]of [[.30,.28,.032],[.71,.34,.036],[.12,.13,.026]])towers.push(c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true}));
+    for(const [u,h,w]of [[.27,.12,.018],[.74,.15,.017],[.78,.07,.02]])c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true});
+    surfaceTint(c,['mineral'],'living_vent_crest',2);
     const r=wet(c,'emberwell',[0,.075,1,.95],wetProfile([39,41,72],{surface:.075,haze:.16,atten:.42,temp:.6,chem:.65,kinds:[1,1,3],count:64,surfaceLight:false}));
-    for(const [u,h]of [[.045,.12],[.43,.15],[.59,.11],[.91,.14]])fan(c,u,null,h,'tendril');
+    for(const [u,h]of [[.045,.12],[.43,.15],[.59,.11],[.91,.14]])laceFan(c,u,h,.7);
+    filament(c,.17,null,.10);filament(c,.85,null,.085);
     for(const u of [.2,.82])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.7)});
     admit(c,[['lanternbell',.18,.40],['lanternbell',.45,.33],['lanternbell',.79,.30],['lanternbell',.87,.53],
       ['sparkshrimp',.42,.62],['sparkshrimp',.52,.66],['sparkshrimp',.60,.56],['sparkshrimp',.11,.66],
@@ -263,8 +346,11 @@ habitat({
   build(c){
     base(c,u=>.92-.05*Math.exp(-Math.pow((u-.16)/.14,2))-.04*Math.exp(-Math.pow((u-.85)/.12,2)),'living_sand',.018);
     c.ellipse(.52,.67,.055,.10,ROCK,'living_basalt',{jag:.22});
+    c.ellipse(.48,.84,.045,.06,ROCK,'living_basalt',{jag:.16});
+    surfaceTint(c,['living_basalt'],'living_fossil',1);
     const r=wet(c,'migration',[0,.06,1,.96],wetProfile([18,74,111],{surface:.06,haze:.035,atten:.20,count:36,nutrient:.54}));
-    fan(c,.11,null,.10);fan(c,.88,null,.09);frond(c,.025,.20,0,1);frond(c,.975,.25,0,1);
+    laceFan(c,.11,.10,.85);fan(c,.88,null,.09);frond(c,.025,.20,0,1);frond(c,.975,.25,0,1);
+    meadow(c,.21,.11,.045,9);meadow(c,.75,.08,.04,7);ribbon(c,.94,.18,-.04);
     const list=[];
     for(let k=0;k<6;k++)list.push(['guppy',.13+k*.125,.29+(k%2)*.07]);
     for(let k=0;k<5;k++)list.push(['ribbonray',.15+k*.16,.50+(k%2)*.07]);
@@ -293,9 +379,13 @@ habitat({
     for(const [u,rx,ry]of [[.16,.035,.12],[.25,.032,.075],[.78,.038,.10],[.88,.028,.15]]){
       c.ellipse(u,.79,rx,ry,ROCK,'living_fossil',{jag:.12});
       c.ellipse(u+.008,.79,rx*.65,ry*.82,EMPTY,0);
+      // Broken fossil crescents remain embedded in the bed, with worn open
+      // tips instead of a repeated row of perfect oval rings.
+      c.polygon([[u,.79-ry*.95],[u+rx,.79-ry*.72],[u+rx,.79+ry*.10],[u+.006,.79-ry*.20]],EMPTY,0);
     }
     const r=wet(c,'silt',[0,.08,1,.96],wetProfile([32,37,69],{surface:.08,haze:.17,atten:.44,nutrient:.60,temp:.36,chem:.45,kinds:[1,3,2],count:40,surfaceLight:false}));
-    fan(c,.045,null,.09,'tendril');fan(c,.96,null,.10,'tendril');
+    filament(c,.045,null,.09);filament(c,.96,null,.10);laceFan(c,.31,.07,.8);
+    meadow(c,.42,.06,.028,7);meadow(c,.64,.055,.035,7);
     for(const u of [.33,.67])c.colony(c.X(u),null,{g:c.genome('spore tower'),style:'mat',size:Math.round(c.H*.3)});
     admit(c,[['siltcomb',.12,.80,true],['siltcomb',.37,.80,true],['siltcomb',.57,.80,true],['siltcomb',.82,.80,true],
       ['microcrab',.47,.80,true],['microcrab',.72,.80,true],['starfish',.91,.80,true],
@@ -319,11 +409,21 @@ habitat({
       palette:{deep:[20,56,84],shaft:[142,207,221]},exposure:1.20,shafts:.18,bloom:.48}},
   build(c){
     base(c,.92,'lhs_silt',.025);
-    c.iceRoof({base:.12,amp:.025,freq:6,sub:'living_ice',protect:true});
+    c.iceRoof({base:.12,amp:.025,freq:6,sub:'living_ice',deepSub:'living_ice_deep',protect:true,drips:.08});
     c.polygon([[.45,.10],[.58,.10],[.57,.28],[.54,.45],[.56,.59],[.52,.69],[.47,.60],[.49,.40],[.44,.26]],ROCK,'living_ice',{protect:true});
     for(const [u,v,rx,ry]of [[.03,.60,.05,.25],[.97,.68,.06,.20],[.30,.91,.08,.04],[.72,.90,.1,.05]])c.ellipse(u,v,rx,ry,ROCK,'living_ice',{jag:.12,protect:true});
+    // Substances tint existing native ice; geometry and protected cells stay
+    // authoritative. Inclined mineral seams reveal the vault's frozen layers.
+    const ice=ENV.SUB.LIVING_ICE;
+    for(let y=0;y<c.H;y++)for(let x=0;x<c.W;x++){
+      const i=x+y*c.W;if(c.layers.sub[i]!==ice||c.layers.world[i]!==ROCK)continue;
+      const q=y+x*.14+Math.sin(x*.025+y*.007)*9+Math.sin(x*.08)*2;
+      if(q%29<.8)c.layers.sub[i]=ENV.SUB.LIVING_ICE_LIT;
+      else if(q%29>25)c.layers.sub[i]=ENV.SUB.LIVING_ICE_DEEP;
+    }
     const r=wet(c,'reservoir',[0,.10,1,.96],wetProfile([22,55,94],{surface:.10,haze:.05,atten:.31,nutrient:.58,temp:.35,chem:.32,kinds:[1,0,3],count:45,surfaceLight:false}));
-    fan(c,.15,null,.12,'tendril');fan(c,.82,null,.13,'tendril');
+    filament(c,.15,null,.12);filament(c,.82,null,.13);laceFan(c,.22,.075,.55);
+    meadow(c,.41,.045,.04,5);meadow(c,.60,.045,.035,5);
     for(const u of [.39,.63])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.35)});
     admit(c,[['lanternbell',.19,.36],['lanternbell',.80,.39],['ribbonray',.30,.51],['ribbonray',.69,.57],
       ['seahorse',.18,.66],['seahorse',.85,.69],['guppy',.36,.30],['guppy',.67,.28],['guppy',.61,.76],['ratfish',.43,.80],['siltcomb',.68,.87,true]],r);
@@ -376,7 +476,19 @@ habitat({
       }
       if(adjacent)lining.push([x,y,roof?'crd_reinforced':'crd_compact']);
     }
-    for(const [x,y,s]of lining)c.setCell(x,y,ROCK,s,{region:r});
+    for(const [x,y,s]of lining){
+      c.setCell(x,y,ROCK,s,{region:r});
+      if(s!=='crd_reinforced')continue;
+      // A thick load-bearing arch is actual high-cohesion material, not an
+      // invisible no-collapse region. It does not fill an open travel cell.
+      for(let k=1;k<6;k++){
+        const yy=y-k,i=x+yy*c.W;if(yy<0||c.layers.region[i]!==r||c.layers.prot[i]||c.layers.world[i]!==ROCK||!cohesive.has(c.layers.sub[i]))break;
+        c.setCell(x,yy,ROCK,'crd_reinforced',{region:r});
+      }
+    }
+    // Exposed finite seams make the first productive haul visible near each
+    // chamber; the seven distant veins remain exploration destinations.
+    for(const [u,v]of nests)c.ellipse(u+.032,v+.061,.016,.014,ROCK,'crd_ore',{jag:.18,only:t=>t===ROCK,region:r});
     // Adopt the already staged cavities without changing a material cell.
     // Existing dry authority owns finite stores, excavation, hauling and support.
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
@@ -438,7 +550,8 @@ habitat({
     // Gate inventory is initialized by the native device module in these EMPTY
     // authored cells. Opening retracts real structure into its finite housing.
     c.cellRect(c.X(.5),gateY,c.X(.5),gateY+gateHeight-1,EMPTY,0,{force:true,region:channel});
-    frond(c,.10,.27,.01,1);frond(c,.40,.23,-.02,1);fan(c,.60,null,.10,'tendril');fan(c,.90,null,.12,'tendril');
+    frond(c,.10,.27,.01,1);ribbon(c,.40,.23,-.02);filament(c,.60,null,.10);laceFan(c,.90,.12,.65);
+    meadow(c,.30,.065,.045,7);meadow(c,.70,.055,.035,6);
     admit(c,[['currentmender',.20,.34],['currentmender',.35,.57],['guppy',.25,.48],['guppy',.36,.38],['clownfish',.18,.65],['seahorse',.35,.70],['siltcomb',.26,.80,true]],a);
     admit(c,[['currentmender',.67,.34],['currentmender',.81,.57],['lanternbell',.64,.61],['lanternbell',.86,.34],['guppy',.73,.48],['siltcomb',.78,.80,true]],b);
     c.light((x,y)=>.28+.3*(x/c.W<.5),45);
@@ -462,7 +575,8 @@ habitat({
     base(c,.93,'sediment',.03);
     const rafts=[[.18,.27,.105],[.48,.37,.09],[.80,.25,.11]];
     for(const [u,v,rx]of rafts){
-      c.ellipse(u,v,rx,.028,ROCK,'living_fossil',{jag:.25,protect:true});
+      c.ellipse(u,v,rx,.028,ROCK,'living_raft',{jag:.18,protect:true});
+      c.polygon([[u-rx*.60,v+.012],[u+rx*.45,v+.014],[u+rx*.20,v+.062],[u-rx*.22,v+.045]],ROCK,'living_raft',{protect:true});
       // Loose growth substrate sits on the real top of the protected raft.
       // Starting inside the rock would make soilAt skip to the distant seabed.
       for(let x=c.X(u-rx*.62);x<=c.X(u+rx*.62);x++){
@@ -470,6 +584,7 @@ habitat({
         if(x%11===0)c.seed(x,y-1,c.genome('plasma moss'),35);
       }
     }
+    surfaceTint(c,['living_raft'],'living_raft_edge',1);
     const r=wet(c,'gardens',[0,.055,1,.96],wetProfile([21,73,82],{surface:.055,haze:.055,atten:.26,count:54,nutrient:.62,kinds:[0,0,2,3]}));
     for(const [u,v]of rafts){
       const g=c.genome('coilvine');
@@ -479,8 +594,11 @@ habitat({
         lumen(c,x+Math.sin(len*.17+k)*2,y+len,g);
       }
       c.colony(c.X(u),c.Y(v-.07),{g:c.genome('plasma moss'),style:'mat',size:Math.round(c.H*.6)});
+      meadow(c,u,.08,.045,9,Math.max(.05,v-.10));
+      filament(c,u-.045,v+.026,.125,true);filament(c,u+.04,v+.025,.10,true);
     }
-    frond(c,.04,.23,0,1);frond(c,.96,.30,-.03,1);fan(c,.57,null,.10);
+    frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
+    meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
       ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true]],r);
     causticLight(c,68);

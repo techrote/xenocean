@@ -1,0 +1,337 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "3d112f45af8e5f54efd56bf780a89886a49815161b621f2059be2ee2a11b6759",
+  "checks": [
+    {
+      "name": "Native bloom-lineage pixels retain authored living colour",
+      "actual": {
+        "before": 2977964455,
+        "after": 2977964455,
+        "blooms": 2133,
+        "changed": 2133,
+        "greenGain": 37260,
+        "totalDifference": 230714
+      },
+      "pass": true
+    },
+    {
+      "name": "Native open vents change real heat and chemical fields",
+      "actual": {
+        "closed": {
+          "scene": "living-vent-basin",
+          "art": {
+            "active": true,
+            "enabled": true,
+            "flora": true,
+            "plumes": true,
+            "turbidity": true,
+            "plantCells": 1611,
+            "luminousCells": 22,
+            "plumeCells": 134,
+            "turbidCells": 268,
+            "renderMs": 1.035701909894709,
+            "cacheMs": 1.599999999627471,
+            "ventWindows": 2
+          },
+          "sources": [
+            {
+              "id": "src6",
+              "field": "temp",
+              "x": 0.32114882506527415,
+              "y": 0.5313807531380753,
+              "r": 0.055,
+              "rCells": null,
+              "rate": 0.72,
+              "budget": 6000,
+              "spent": 0.3619770070258745,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0,
+              "cycle": null,
+              "lastDelta": 0,
+              "exhausted": false,
+              "cause": "vent:vent-1"
+            },
+            {
+              "id": "src7",
+              "field": "chem",
+              "x": 0.32114882506527415,
+              "y": 0.5313807531380753,
+              "r": 0.055,
+              "rCells": null,
+              "rate": 0.65,
+              "budget": 6000,
+              "spent": 0.32678479800947,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0,
+              "cycle": null,
+              "lastDelta": 0,
+              "exhausted": false,
+              "cause": "vent:vent-1"
+            },
+            {
+              "id": "src8",
+              "field": "temp",
+              "x": 0.7023498694516971,
+              "y": 0.4686192468619247,
+              "r": 0.05,
+              "rCells": null,
+              "rate": 0.65,
+              "budget": 6000,
+              "spent": 0.19097856603912414,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0,
+              "cycle": null,
+              "lastDelta": 0,
+              "exhausted": false,
+              "cause": "vent:vent-2"
+            },
+            {
+              "id": "src9",
+              "field": "chem",
+              "x": 0.7023498694516971,
+              "y": 0.4686192468619247,
+              "r": 0.05,
+              "rCells": null,
+              "rate": 0.72,
+              "budget": 6000,
+              "spent": 0.21154548853564517,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0,
+              "cycle": null,
+              "lastDelta": 0,
+              "exhausted": false,
+              "cause": "vent:vent-2"
+            }
+          ],
+          "vents": [
+            {
+              "id": "vent-1",
+              "x": 0.32114882506527415,
+              "y": 0.5606694560669456,
+              "state": "off",
+              "level": 0,
+              "plume": 0,
+              "region": 1
+            },
+            {
+              "id": "vent-2",
+              "x": 0.7023498694516971,
+              "y": 0.49372384937238495,
+              "state": "off",
+              "level": 0,
+              "plume": 0,
+              "region": 1
+            }
+          ],
+          "field": {
+            "temp": 3059.1880463063717,
+            "chem": 2158.96460872665
+          }
+        },
+        "open": {
+          "scene": "living-vent-basin",
+          "art": {
+            "active": true,
+            "enabled": true,
+            "flora": true,
+            "plumes": true,
+            "turbidity": true,
+            "plantCells": 1611,
+            "luminousCells": 22,
+            "plumeCells": 3799,
+            "turbidCells": 135,
+            "renderMs": 0.4406245978960377,
+            "cacheMs": 0.40000000037252903,
+            "ventWindows": 2
+          },
+          "sources": [
+            {
+              "id": "src6",
+              "field": "temp",
+              "x": 0.32114882506527415,
+              "y": 0.5313807531380753,
+              "r": 0.055,
+              "rCells": null,
+              "rate": 0.72,
+              "budget": 6000,
+              "spent": 36.73045107991027,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0.6748403660434432,
+              "cycle": null,
+              "lastDelta": 0.7488350868966641,
+              "exhausted": false,
+              "cause": "vent:vent-1"
+            },
+            {
+              "id": "src7",
+              "field": "chem",
+              "x": 0.32114882506527415,
+              "y": 0.5313807531380753,
+              "r": 0.055,
+              "rCells": null,
+              "rate": 0.65,
+              "budget": 6000,
+              "spent": 35.42897364645285,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0.6748403660434432,
+              "cycle": null,
+              "lastDelta": 0.8566836118663749,
+              "exhausted": false,
+              "cause": "vent:vent-1"
+            },
+            {
+              "id": "src8",
+              "field": "temp",
+              "x": 0.7023498694516971,
+              "y": 0.4686192468619247,
+              "r": 0.05,
+              "rCells": null,
+              "rate": 0.65,
+              "budget": 6000,
+              "spent": 20.436362469768596,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0.6748403660434432,
+              "cycle": null,
+              "lastDelta": 0.4655270447048613,
+              "exhausted": false,
+              "cause": "vent:vent-2"
+            },
+            {
+              "id": "src9",
+              "field": "chem",
+              "x": 0.7023498694516971,
+              "y": 0.4686192468619247,
+              "r": 0.05,
+              "rCells": null,
+              "rate": 0.72,
+              "budget": 6000,
+              "spent": 22.886588999295306,
+              "region": 1,
+              "strict": true,
+              "enabled": true,
+              "scale": 0.6748403660434432,
+              "cycle": null,
+              "lastDelta": 0.5435096226451489,
+              "exhausted": false,
+              "cause": "vent:vent-2"
+            }
+          ],
+          "vents": [
+            {
+              "id": "vent-1",
+              "x": 0.32114882506527415,
+              "y": 0.5606694560669456,
+              "state": "venting",
+              "level": 1,
+              "plume": 0.6748403660434432,
+              "region": 1
+            },
+            {
+              "id": "vent-2",
+              "x": 0.7023498694516971,
+              "y": 0.49372384937238495,
+              "state": "venting",
+              "level": 1,
+              "plume": 0.6748403660434432,
+              "region": 1
+            }
+          ],
+          "field": {
+            "temp": 3114.897902548313,
+            "chem": 2211.851848572099
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Thermal plume pixels derive from the actual changed field",
+      "actual": {
+        "before": 3677758948,
+        "after": 3677758948,
+        "changedWater": 2934,
+        "redGain": 12718,
+        "difference": 20166,
+        "art": {
+          "active": true,
+          "enabled": true,
+          "flora": true,
+          "plumes": false,
+          "turbidity": true,
+          "plantCells": 1611,
+          "luminousCells": 22,
+          "plumeCells": 0,
+          "turbidCells": 135,
+          "renderMs": 0.2414328202885023,
+          "cacheMs": 0.40000000037252903,
+          "ventWindows": 2
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Living art is pixel-inactive in historical scenes",
+      "actual": {
+        "difference": 0,
+        "active": false,
+        "art": {
+          "active": false,
+          "enabled": true,
+          "flora": true,
+          "plumes": true,
+          "turbidity": true,
+          "plantCells": 0,
+          "luminousCells": 0,
+          "plumeCells": 0,
+          "turbidCells": 0,
+          "renderMs": 0,
+          "cacheMs": 0,
+          "ventWindows": 0
+        },
+        "reducedFlash": true,
+        "disco": false
+      },
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "floraLoad": {
+    "scene": "living-kelp-cathedral",
+    "art": {
+      "active": true,
+      "enabled": true,
+      "flora": true,
+      "plumes": true,
+      "turbidity": true,
+      "plantCells": 5968,
+      "luminousCells": 58,
+      "plumeCells": 0,
+      "turbidCells": 36,
+      "renderMs": 0.8561420729016119,
+      "cacheMs": 0.8000000007450581,
+      "ventWindows": 0
+    },
+    "sources": [],
+    "vents": [],
+    "field": {
+      "temp": 2648.590262621641,
+      "chem": 1057.1437382361814
+    }
+  },
+  "pass": true
+}

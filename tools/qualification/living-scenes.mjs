@@ -12,7 +12,7 @@ const out=path.resolve(arg('--out','ci-evidence/living-scenes')),ticks=+arg('--t
 const [width,height]=arg('--grid','384x240').split('x').map(Number);
 fs.mkdirSync(out,{recursive:true});
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const browser=await pw[engine].launch(engine==='chromium'?{args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+const browser=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.XO_CHROMIUM||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
 const page=await browser.newPage({viewport:{width:1440,height:960},deviceScaleFactor:1});
 const errors=[],rows=[],report={engine,version:browser.version(),htmlSha256:createHash('sha256').update(fs.readFileSync(html)).digest('hex'),grid:[width,height],ticks,rows,errors};
 page.on('pageerror',e=>errors.push(e.stack||e.message));

@@ -10,12 +10,12 @@ Decisions combine a species profile, actual local material conditions, nearby or
 
 | Capability | Implemented effect |
 |---|---|
-| Social movement | Cohesion, alignment, personal space, compatible mixed-family association and limited cleaner/host following. |
+| Social movement | Cohesion, alignment, personal space, compatible mixed-family association and limited cleaner/host following. Separated schools retain a twelve-second last-seen location and can physically reform. |
 | Current response | Senses actual native liquid velocity; downstream drifters are carried while upstream profiles steer against it. |
 | Habitat awareness | Checks current material geometry, depth preference, plant/terrain shelter, floor proximity and ecological region access. |
 | Wet refuge | Searches a bounded local lattice and validates every connecting segment against real terrain. An isolated wet point across a wall is not accepted as a route. |
 | Resource seeking | Nutrient or chemical-resource gradients affect feeding destinations. Feeding consumes the existing environmental field. Photosymbiotic profiles additionally require local illumination. |
-| Internal state | Hunger affects feeding; fatigue affects rest; disturbance and nearby threats affect avoidance and shelter. Activity commitments prevent rapid switching. |
+| Internal state | Hunger affects feeding; fatigue affects rest; disturbance and nearby threats affect avoidance and shelter. Activity commitments prevent rapid switching. Stable individual boldness, sociability and exploration vary responses within a species. |
 | Animation | Existing tails, fins, bells, flexible bodies and articulated companions respond to smoothed propulsion effort. Collision silhouettes remain unchanged. |
 | Optional lifecycle | A nourished native organism can produce a native offspring at a valid nearby footprint. Reserve maintenance and starvation matter when this experiment is enabled. |
 
@@ -77,7 +77,7 @@ envOrganisms.pose(actor)
 
 The organism module builds a compact typed-array index over native actors. It samples at most 72 candidates per decision. Nonempty spatial cells are visited in round-robin order, and each cell's contiguous candidate window rotates between decisions. This avoids a dense first cell or a fixed linked-list head permanently excluding actors later in that cell.
 
-Wet-refuge planning visits at most 128 lattice nodes per query and 512 per simulation tick across the population. The search has a local reach of roughly 32 cells and caches a route. It does not run a full-grid search for each organism. Ordinary goals use bounded local proposals and several-second commitments. If a territorial resident is displaced far from its remembered home, it approaches through local intermediate goals, each checked against the actual terrain. The normal hot path does not create arrays or objects for each query; actor state and occasional refuge routes are allocated when needed.
+Wet-refuge, obstructed territorial return, local escape and reunion planning share at most 128 lattice nodes per query and 512 per simulation tick across the population. The search has a local reach of roughly 32 cells and caches a route. It does not run a full-grid search for each organism. Ordinary goals use bounded local proposals and several-second commitments. Eight recent actual locations and a short blocked-goal memory discourage repeated dead ends. Exploration retains a more distant direction without sensing or searching the whole grid. Cached routes are invalidated when native terrain blocks the next segment. If a territorial resident is displaced far from its remembered home, it retains the return task until arrival or a biological/emergency interruption and approaches through local intermediate goals, each checked against the actual terrain. The normal hot path does not create arrays or objects for each query; actor state and occasional refuge routes are allocated when needed.
 
 Hard obstacles use the native exact hard-box test, with centre/tip checks for protected cells, plants and ecological access. Segment checks advance at most one cell per sample. Social and threat perception also obey ecological region access and a bounded visibility ray, so adjacent residents cannot attract or alarm each other through an opaque divider. A gentle depth and edge preference prevents social alignment from continually pressing a school against the tank boundary. This is a conservative planning approximation; the existing movement collision code makes the final decision.
 

@@ -21,3 +21,9 @@ Native programmed plant writer admits only EMPTY. Aquatic extension must displac
 ## Immediate actions
 
 Implement aquatic-only native writer and differentiated morphology programs; correct complete native haulage; recover/review unpublished organism response work; polish existing eight habitats; implement optional non-destructive exhibition shell. Publish implementation checkpoints every 10–20 minutes. Keep detailed evidence in files and summaries compact.
+
+## Integrated development checkpoint (11 December, 17:55 UTC)
+
+Local integration includes A1/A2 disturbance causality, persistent local routes, stable temperament and school memory; B1 conservative cargo/task preservation and removal of authored rescue relocation; C1 all eight native habitat refinements and physical reinforced arches. Parent added an aquatic-only native programmed-plant writer and five resource/light-sensitive morphologies. Nine actual browser flora fixtures pass at their recorded intermediate HTML hash (208 native tissue cells, constant water, exact displacement records, 0.267650306 nutrient uptake, zero flora ledger residual, blocked/protected refusals and real tissue regrowth). Subsequent morphology refinement is being requalified.
+
+A controlled native dry fixture has demonstrated four deliveries; authored Regolith has its first real delivery but repeated productive hauling remains in progress. C2 live flora anchor authoring and A3 depletion/replenishment/multi-seed ecology are active. Parent's optional exhibition module is implemented and undergoing actual controls/suspension/resize testing. The retained fifteen-world exact v4 comparison is running. No final-candidate or physical GPU acceptance is claimed.

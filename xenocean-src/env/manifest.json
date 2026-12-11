@@ -54,6 +54,9 @@
       "file": "living-physics.js"
     },
     {
+      "file": "living-flora.js"
+    },
+    {
       "file": "scenes-living.js"
     },
     {
@@ -73,6 +76,9 @@
     },
     {
       "file": "env-ui.js"
+    },
+    {
+      "file": "exhibition.js"
     }
   ]
 }

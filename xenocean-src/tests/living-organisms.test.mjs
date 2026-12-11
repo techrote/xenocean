@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 
 const src=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const core=fs.readFileSync(path.join(src,'core.html'),'utf8');
@@ -51,7 +52,7 @@ const step=(n=1)=>{for(let k=0;k<n;k++){
  for(const c of crActors)if(!c.dead&&!c.fade){crMove(c);API.afterMove(c,dt);}
  for(const f of events.get('postStep')||[])f(dt);
 }};
-const check=(name,fn)=>{fn();RESULTS.push({name,pass:true});console.log('PASS',name);};
+const check=(name,fn)=>{const evidence=fn();RESULTS.push({name,pass:true,...(evidence?{evidence}:{})});console.log('PASS',name);};
 `;
 vm.runInNewContext(bootstrap+`
 check('all sixteen companions have differentiated reusable profiles and unchanged silhouettes',()=>{
@@ -91,6 +92,16 @@ check('social affinity and threat perception do not act through an opaque divide
  reset();const a=actor('clownfish',95,75),b=actor('skunkclown',125,75),hunter=actor('nanoshark',128,85);
  for(let y=0;y<H;y++)world[ix(112,y)]=ROCK;
  crActors.push(a,b,hunter);step();assert.equal(a.living.neighbours,0);assert.equal(a.living.mixed,0);assert.equal(a.living.socialX,0);assert.equal(a.living.alarm,0);
+});
+check('disturbance escape follows the accessible quieter direction and sensing OFF removes it',()=>{
+ const previous=ENV.modules.livingPhysics;
+ try{
+  function run(direction,sensing){reset();API.setOption('social',false);API.setOption('resources',false);API.setOption('sensing',sensing);
+   ENV.modules.livingPhysics={sample:(c,o)=>Object.assign(o,{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:1,disturbanceX:direction,disturbanceY:0,nutrient:.5})};
+   const c=actor('pufferfish',120,75);c.heading=0;crActors.push(c);step(240);return {x:c.x,y:c.y,alarm:c.living.alarm,tx:c.living.threatX};}
+  const left=run(-1,true),right=run(1,true),off=run(-1,false);
+  assert.ok(left.x<115&&right.x>125,JSON.stringify({left,right,off}));assert.ok(left.tx<0&&right.tx>0);assert.equal(off.alarm,0);assert.equal(off.tx,0);
+ }finally{if(previous)ENV.modules.livingPhysics=previous;else delete ENV.modules.livingPhysics;}
 });
 check('wet-refuge search finds a real route around a short obstruction',()=>{
  reset();world.fill(EMPTY);for(let y=40;y<120;y++)for(let x=124;x<180;x++)world[ix(x,y)]=WATER;
@@ -135,6 +146,50 @@ check('a territorial organism displaced by a current returns through reachable i
  step();assert.ok(c.living.goalX<c.x-15,JSON.stringify({x:c.x,goal:c.living.goalX}));
  assert.ok(API.navigation.segmentOpen(c,c.x,c.y,c.living.goalX,c.living.goalY));
  const x=c.x;step(300);assert.ok(c.x<x-10,JSON.stringify({start:x,end:c.x}));assert.equal(c.living.homeX,52);
+});
+check('stable temperaments distinguish residents of the same species without random-state drift',()=>{
+ function run(){reset();crActors.push(actor('guppy',85,75),actor('guppy',110,75));API.beginTick(1/60);return crActors.map(c=>API.inspect(c).temperament);}
+ const a=run(),b=run();assert.deepEqual(a,b);assert.notDeepEqual(a[0],a[1]);
+ for(const t of a)for(const v of Object.values(t))assert.ok(v>=0&&v<=1);
+ return {temperaments:a,exactReplay:true};
+});
+check('a remembered territory is reached around native terrain, with no protected crossing',()=>{
+ reset();API.setOption('social',false);API.setOption('resources',false);
+ const s={...type('pixelfry'),id:'territorial-fry',livingProfile:{role:'shelter',territory:.95,social:0,rest:.1,depth:[.05,.95]}};
+ const c=actor(s,70,75);crActors.push(c);API.beginTick(1/60);c.x=112;c.living.lastX=112;
+ for(let y=65;y<=85;y++){world[ix(96,y)]=ROCK;envProt[ix(96,y)]=1;}
+ let closest=Infinity,overlaps=0;
+ for(let k=0;k<1800;k++){step();closest=Math.min(closest,Math.hypot(c.x-70,c.y-75));for(const q of s.pixels){const i=crPixelIndex(s,c.x,c.y,c.facing<0,q);if(i>=0&&envProt[i])overlaps++;}}
+ assert.ok(closest<8,JSON.stringify({closest,x:c.x,y:c.y,stats:API.snapshot()}));assert.equal(overlaps,0);
+ assert.ok(API.snapshot().routesFound>0);assert.ok(API.snapshot().homeReturns>0);assert.equal(c.living.homeX,70);
+ return {seconds:ENV.simTime,initialDistance:42,closestDistance:closest,finalDistance:Math.hypot(c.x-70,c.y-75),protectedOverlaps:overlaps,
+   routeQueries:API.snapshot().routeQueries,routesFound:API.snapshot().routesFound,homeReturns:API.snapshot().homeReturns,peakQueryNodes:API.snapshot().peakNavNodes};
+});
+check('an interrupted cached route is rejected and subsequent movement respects new terrain',()=>{
+ reset();API.setOption('social',false);API.setOption('resources',false);
+ const c=actor('pixelfry',90,75);crActors.push(c);API.beginTick(1/60);
+ assert.ok(API.navigation.findLocalRoute(c,120,75));assert.ok(c.living.routeLength>0);
+ const tx=c.living.route[0],ty=c.living.route[1];
+ for(let y=0;y<H;y++){world[ix(Math.floor(tx),y)]=ROCK;envProt[ix(Math.floor(tx),y)]=1;}
+ const initial=c.x;c.living.mode='return';c.living.homeX=120;c.living.homeY=75;c.living.returning=true;c.living.nextDecision=-1;
+ step(360);assert.ok(c.x<tx-c.s.right,JSON.stringify({initial,x:c.x,tx}));assert.ok(API.snapshot().routeBlocked>0);
+ return {initialX:initial,finalX:c.x,wallX:tx,blockedRoutes:API.snapshot().routeBlocked};
+});
+check('a separated school resident uses a finite last-seen location and physically rejoins',()=>{
+ reset();API.setOption('resources',false);
+ const c=actor('guppy',90,75),friend=actor('guppy',112,75);crActors.push(c,friend);step();
+ assert.ok(c.living.schoolSeen>=0);c.x=165;c.living.lastX=165;c.living.nextDecision=-1;c.living.commitUntil=0;
+ let nearest=Infinity,sawRejoin=false;
+ for(let k=0;k<720;k++){step();nearest=Math.min(nearest,Math.hypot(c.x-friend.x,c.y-friend.y));sawRejoin||=c.living.mode==='rejoin';}
+ assert.ok(sawRejoin);assert.ok(nearest<35,JSON.stringify({nearest,c:[c.x,c.y],friend:[friend.x,friend.y]}));
+ assert.ok(API.snapshot().schoolRejoins>0);API.setOption('social',false);assert.equal(API.inspect(c).schoolMemorySeconds,0);
+ return {seconds:ENV.simTime,closestDistance:nearest,schoolRejoins:API.snapshot().schoolRejoins,memoryClearedOnDisable:true};
+});
+check('shared route work and per-resident exploration memory remain bounded',()=>{
+ reset();for(let k=0;k<24;k++)crActors.push(actor('pixelfry',60+k%4*35,35+Math.floor(k/4)*18));API.beginTick(1/60);
+ const before=API.snapshot().navNodes;for(const c of crActors)API.navigation.findLocalRoute(c,c.x+25,c.y+15);
+ assert.ok(API.snapshot().navNodes-before<=512);assert.ok(API.snapshot().peakNavNodes<=128);
+ step(3600);for(const c of crActors)assert.ok(c.living.trailCount<=8&&c.living.trail.length===24);
 });
 check('propulsion affects the visible fin pose while authored collision pixels remain unchanged',()=>{
  reset();const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);const pixels=c.s.pixels.map(p=>crPixelIndex(c.s,c.x,c.y,false,p));
@@ -182,3 +237,9 @@ check('dense sustained population retains finite bounded native actor positions 
 });
 console.log(JSON.stringify({passed:RESULTS.length,tests:RESULTS},null,2));
 `,context,{timeout:120000});
+const outputArg=process.argv.indexOf('--out');
+if(outputArg>=0){
+ const out=path.resolve(process.argv[outputArg+1]);fs.mkdirSync(path.dirname(out),{recursive:true});
+ fs.writeFileSync(out,JSON.stringify({method:'Actual extracted native steering, movement and collision with deterministic static material fixtures; no rendered overlays or substitute movement engine.',
+   inputSha256:createHash('sha256').update(core+'\0'+code).digest('hex'),passed:context.RESULTS.length,tests:context.RESULTS},null,2)+'\n');
+}

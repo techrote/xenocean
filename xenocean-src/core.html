@@ -3951,23 +3951,27 @@ function growPlant(x,y,g){
 const plantA={
   get W(){return W;},get H(){return H;},
   mats:{STEM,FROND,VINE,TENDRIL,REED,CORAL,CRYSTAL,THORN,GLOW,PETAL,LILY,POD,BLOOM,CACTUS,FUNGUS},
-  empty:(x,y)=>empty(Math.round(x),Math.round(y)),
+  empty:(x,y)=>plantCur?.prog?.aquatic&&ENV?.modules?.livingFlora
+    ?ENV.modules.livingFlora.canPlace(plantCur,Math.round(x),Math.round(y))
+    :empty(Math.round(x),Math.round(y)),
   at:(x,y)=>{x=Math.round(x);y=Math.round(y);return inb(x,y)?world[ix(x,y)]:ROCK;},
   put:(x,y,t)=>{
     const c=plantCur;if(!c||c.cells>=c.max)return false;
     x=Math.round(x);y=Math.round(y);
+    if(c.prog.aquatic&&ENV?.modules?.livingFlora)return ENV.modules.livingFlora.place(c,x,y,t);
     if(!inb(x,y)||world[ix(x,y)]!==EMPTY)return false;
     set(x,y,t,c.g);c.cells++;c.idle=0;return true;
   },
   rand:n=>rand(n)
 };
-function plantSpawn(x,y,g){
+function plantSpawn(x,y,g,options){
   const prog=genome[g].prog;
   // Restraint: keep programmed plants sparse and small so the tank never becomes one giant mass.
-  if(plantInst.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11))return;
-  {const c=globalThis.crCensus;if(c){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
-  if(plantInst.length>=28)plantInst.shift();
+  if(plantInst.some(q=>Math.abs(q.x-x)<(prog.aquatic?4:11)&&Math.abs(q.y-y)<(prog.aquatic?4:11)))return;
+  {const c=globalThis.crCensus;if(c&&!prog.aquatic){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
+  if(plantInst.length>=28){if(prog.aquatic)return;plantInst.shift();}
   const p={x,y,g,prog,s:{},cells:0,max:Math.min(420,Math.floor((prog.maxCells||400)*.7)),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  if(prog.aquatic){p.max=Math.min(420,Math.max(8,Math.floor(options?.maxCells||160)));p.s.options=options||{};}
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};
@@ -3983,8 +3987,11 @@ function plantSpawn(x,y,g){
     empty:(u,v)=>plantA.empty(wx(u,v),wy(u,v)),
     ground(u){for(let v=0;v<this.H;v++)if(!crOpen(this.at(u,v)))return v;return this.H;}};
   plantCur=p;
-  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){return;}
+  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){plantCur=null;return;}
   plantInst.push(p);
+  plantCur=null;
+  if(prog.aquatic&&ENV?.modules?.livingFlora&&!ENV.modules.livingFlora.admit(p)){plantInst.pop();return;}
+  return p;
 }
 function plantTick(){
   for(let k=plantInst.length-1;k>=0;k--){
@@ -3994,7 +4001,7 @@ function plantTick(){
     while(alive&&p.acc>=p.every&&guard++<3){
       p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
       try{alive=p.prog.step(p.localPlan,p.view)!==false;}catch(e){alive=false;}
-      if(p.cells>=p.max||p.idle>60)alive=false;
+      if(!p.prog.aquatic&&(p.cells>=p.max||p.idle>60))alive=false;
     }
     if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
   }

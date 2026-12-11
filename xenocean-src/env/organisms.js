@@ -7,7 +7,7 @@ const config = {...DEFAULTS};
 const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
-const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
+const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,rejoin:.92,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
 const STROKE_RATE=Object.freeze({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
 const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
@@ -76,12 +76,12 @@ let counts=new Int32Array(0),starts=new Int32Array(0),writeAt=new Int32Array(0),
 let cols=0,rows=0,live=0,indexedTick=-1;
 const qBuckets=new Int32Array(81),qCount=new Int32Array(81),qUsed=new Int32Array(81),qStart=new Int32Array(81);
 const roundedValue=new Float32Array(1),roundedBits=new Uint32Array(roundedValue.buffer);
-const navQueue=new Int16Array(289),navParent=new Int16Array(289),navVisited=new Uint32Array(289);
+const navQueue=new Int16Array(289),navParent=new Int16Array(289),navDepth=new Int16Array(289),navVisited=new Uint32Array(289);
 let navStamp=0;
 const metrics={};
 const stateActors=new Map();
 const speciesPopulation=new Map();
-function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
+function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,homeReturns:0,schoolRejoins:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
 const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
@@ -101,8 +101,8 @@ function setOption(key,value){
   // A disabled subsystem loses its cached influence immediately.
   for(const c of stateActors.values())if(c.living){
     const l=c.living;l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;
-    if(key==='social'&&!value){l.socialX=l.socialY=0;l.neighbours=l.mixed=0;}
-    if(key==='sensing'&&!value){l.flowU=l.flowV=0;l.routeLength=0;l.alarm=0;}
+    if(key==='social'&&!value){l.socialX=l.socialY=0;l.neighbours=l.mixed=0;l.schoolSeen=-Infinity;}
+    if(key==='sensing'&&!value){l.flowU=l.flowV=l.disturbanceX=l.disturbanceY=0;l.routeLength=0;l.alarm=0;}
   }
   return true;
 }
@@ -110,11 +110,15 @@ function setConfig(patch){for(const [k,v] of Object.entries(patch||{}))setOption
 function initialise(c,reserve=.18,transferred=false){
   const id=++serial,p=profileFor(c.s),h=ENV.hashSeed(ENV.seed,c.s.id,id);
   const l=c.living={id,role:p.role,activity:'explore',mode:'explore',since:ENV.simTime,commitUntil:0,nextDecision:-1,decision:0,
+    boldness:((h>>>1)&255)/255,sociability:((h>>>9)&255)/255,exploration:((h>>>17)&255)/255,
     hunger:.22+(h%101)/500,fatigue:.06+((h>>>9)%101)/500,alarm:0,effort:0,turn:0,strokePhase:c.motionPhase||0,
     homeX:c.x,homeY:c.y,goalX:c.x,goalY:c.y,goalScore:0,goalUntil:0,neighbours:0,mixed:0,socialX:0,socialY:0,threatX:0,threatY:0,
-    wet:1,flowU:0,flowV:0,nutrient:0,disturbance:0,propulsionX:0,propulsionY:0,driveX:c.vx||0,driveY:c.vy||0,
-    lastX:c.x,lastY:c.y,stall:0,routeLength:0,routeIndex:0,route:null,nextNav:0,nextBreed:ENV.simTime+45+(h%25),
-    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,nutrient:0}};
+    wet:1,flowU:0,flowV:0,nutrient:0,disturbance:0,disturbanceX:0,disturbanceY:0,propulsionX:0,propulsionY:0,driveX:c.vx||0,driveY:c.vy||0,
+    lastX:c.x,lastY:c.y,stall:0,routeLength:0,routeIndex:0,route:null,routePurpose:'',nextNav:0,nextBreed:ENV.simTime+45+(h%25),
+    schoolX:c.x,schoolY:c.y,schoolVX:0,schoolVY:0,schoolSeen:-Infinity,returning:false,rejoining:false,
+    trail:new Float32Array(24),trailCount:0,trailCursor:0,nextTrail:0,blockedX:c.x,blockedY:c.y,blockedUntil:0,
+    exploreX:c.x,exploreY:c.y,exploreUntil:0,
+    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0}};
   stateActors.set(id,c);
   if(!transferred){metrics.initialReserve+=reserve;ENV.account('organism.reserve',reserve,'organisms:admission');}
   return l;
@@ -169,12 +173,13 @@ function sample(c,l){
       const xx=x+k*r,yy=y+j*r;if(!inb(xx,yy))continue;const i=ix(xx,yy);
       if(world[i]!==WATER)continue;wet++;u+=vx[i]||0;v+=vy[i]||0;gx+=k;gy+=j;
     }
-    o.wet=o.fraction=wet/9;o.u=wet?u/wet:0;o.v=wet?v/wet:0;o.gx=gx/9;o.gy=gy/9;o.disturbance=0;
+    o.wet=o.fraction=wet/9;o.u=wet?u/wet:0;o.v=wet?v/wet:0;o.gx=gx/9;o.gy=gy/9;o.disturbance=o.disturbanceX=o.disturbanceY=0;
     o.nutrient=fieldAt('nutrient',c.x,c.y);
   }
   l.wet=clamp01(Number(l.sample.wet??l.sample.fraction)||0);
   l.flowU=clamp(Number(l.sample.u)||0,-2,2);l.flowV=clamp(Number(l.sample.v)||0,-2,2);
   l.nutrient=Math.max(0,Number(l.sample.nutrient)||0);l.disturbance=clamp01(Number(l.sample.disturbance)||0);
+  l.disturbanceX=clamp(Number(l.sample.disturbanceX)||0,-1,1);l.disturbanceY=clamp(Number(l.sample.disturbanceY)||0,-1,1);
 }
 function materialOpen(c,t){return crOpen(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
 // The native exact hard-box query rejects structural obstacles inside the
@@ -208,45 +213,73 @@ function wetEnough(c,x,y){
   }
   return n>=3;
 }
-// Bounded local breadth-first search. Every link checks the actual geometry,
-// including intermediate cells; a wet sample across a sealed wall is rejected.
-function findRefuge(c,l){
+function recentVisit(l,x,y){
+  let cost=0;
+  for(let k=0;k<l.trailCount;k++){
+    const age=ENV.simTime-l.trail[k*3+2];if(age>40)continue;
+    const d2=(x-l.trail[k*3])**2+(y-l.trail[k*3+1])**2;
+    if(d2<196)cost+=(1-d2/196)*(1-age/40);
+  }
+  if(ENV.simTime<l.blockedUntil){const d2=(x-l.blockedX)**2+(y-l.blockedY)**2;if(d2<100)cost+=3*(1-d2/100);}
+  return cost;
+}
+// Every admitted link checks native geometry and region policy. Queries stay
+// local, share one population budget, and retain their actual waypoints. This
+// is also used when a remembered home lies behind a short obstruction.
+function findRoute(c,l,purpose,tx=c.x,ty=c.y){
   if(navBudget<=0||ENV.simTime<l.nextNav)return false;
-  l.nextNav=ENV.simTime+.6+(l.id%5)*.07;metrics.refugeQueries++;
+  l.nextNav=ENV.simTime+.6+(l.id%5)*.07;
+  const refuge=purpose==='refuge',escape=purpose==='escape';
+  if(refuge)metrics.refugeQueries++;else metrics.routeQueries++;
   const side=17,mid=8,origin=mid+mid*side,stride=4;
-  const x0=c.x,y0=c.y;let tail=1,head=0,found=-1,visited=0;
+  const x0=c.x,y0=c.y,d0=Math.hypot(tx-x0,ty-y0);
+  const disturbanceAt=ENV.modules.livingPhysics?.disturbanceAt;
+  let tail=1,head=0,found=-1,visited=0,best=-Infinity;
   navStamp=(navStamp+1)>>>0;if(navStamp===0){navVisited.fill(0);navStamp=1;}
-  navQueue[0]=origin;navVisited[origin]=navStamp;navParent[origin]=-1;
+  navQueue[0]=origin;navVisited[origin]=navStamp;navParent[origin]=-1;navDepth[origin]=0;
   while(head<tail&&visited<NAV_CAP&&navBudget>0){
     const q=navQueue[head++],qx=q%side,qy=Math.floor(q/side),x=x0+(qx-mid)*stride,y=y0+(qy-mid)*stride;
     visited++;navBudget--;
-    if(q!==origin&&wetEnough(c,x,y)){found=q;break;}
+    if(q!==origin){
+      if(refuge&&wetEnough(c,x,y)){found=q;break;}
+      if(!refuge){
+        const gain=d0-Math.hypot(tx-x,ty-y),quiet=escape&&disturbanceAt?l.disturbance-disturbanceAt(x,y):0;
+        const score=gain*(escape?.35:1)+quiet*36-navDepth[q]*.45-recentVisit(l,x,y)*(purpose==='home'?.15:1.1);
+        if(score>best){best=score;found=q;}
+        if(!escape&&Math.hypot(tx-x,ty-y)<3)break;
+      }
+    }
     const rotation=(l.id+l.decision)%4;
     for(let k=0;k<4;k++){
       const d=(k+rotation)%4,xx=qx+(d===0?1:d===1?-1:0),yy=qy+(d===2?1:d===3?-1:0);
       if(xx<0||xx>=side||yy<0||yy>=side)continue;
       const n=xx+yy*side;if(navVisited[n]===navStamp)continue;
-      navVisited[n]=navStamp;
       const nx=x0+(xx-mid)*stride,ny=y0+(yy-mid)*stride;
       if(!segmentOpen(c,x,y,nx,ny))continue;
-      navParent[n]=q;navQueue[tail++]=n;
+      // A failed edge does not poison the node: another side may reach it.
+      navVisited[n]=navStamp;navParent[n]=q;navDepth[n]=navDepth[q]+1;navQueue[tail++]=n;
     }
   }
   metrics.navNodes+=visited;metrics.peakNavNodes=Math.max(metrics.peakNavNodes,visited);
-  if(found<0){l.routeLength=0;return false;}
+  if(found<0||!refuge&&best<.25){l.routeLength=0;return false;}
   if(!l.route)l.route=new Float32Array(2*NAV_CAP);
   let n=0,q=found;
   while(q!==origin&&q>=0&&n<NAV_CAP){l.route[2*n]=x0+(q%side-mid)*stride;l.route[2*n+1]=y0+(Math.floor(q/side)-mid)*stride;n++;q=navParent[q];}
   // Reverse to a forward route. The first waypoint is always reachable.
   for(let a=0,b=n-1;a<b;a++,b--){let v=l.route[2*a];l.route[2*a]=l.route[2*b];l.route[2*b]=v;v=l.route[2*a+1];l.route[2*a+1]=l.route[2*b+1];l.route[2*b+1]=v;}
-  l.routeLength=n;l.routeIndex=0;metrics.refugeFound++;
+  l.routeLength=n;l.routeIndex=0;l.routePurpose=purpose;
+  if(refuge)metrics.refugeFound++;else metrics.routesFound++;
   return true;
 }
+function findRefuge(c,l){return findRoute(c,l,'refuge');}
 function followRoute(c,l){
   if(!l.routeLength)return false;
-  while(l.routeIndex+1<l.routeLength&&Math.hypot(l.route[l.routeIndex*2]-c.x,l.route[l.routeIndex*2+1]-c.y)<3)l.routeIndex++;
+  while(Math.hypot(l.route[l.routeIndex*2]-c.x,l.route[l.routeIndex*2+1]-c.y)<2.5){
+    if(l.routeIndex+1===l.routeLength){l.routeLength=0;metrics.routeArrivals++;return false;}
+    l.routeIndex++;
+  }
   const x=l.route[2*l.routeIndex],y=l.route[2*l.routeIndex+1];
-  if(!segmentOpen(c,c.x,c.y,x,y)){l.routeLength=0;return false;}
+  if(!segmentOpen(c,c.x,c.y,x,y)){l.routeLength=0;metrics.routeBlocked++;l.nextNav=ENV.simTime;return false;}
   l.goalX=x;l.goalY=y;return true;
 }
 function visibleNeighbour(c,o){
@@ -276,7 +309,7 @@ function neighbours(c,l,p){
   if(!buckets)return;
   const stride=Math.max(1,Math.floor(CAP/buckets));
   for(let k=0;k<buckets;k++)qStart[k]=(l.id+l.decision*stride+qBuckets[k])%qCount[k];
-  let seen=0,remaining=true,sx=0,sy=0,ax=0,ay=0,weight=0,sepX=0,sepY=0,threat=0,interest=null,interestD=Infinity;
+  let seen=0,remaining=true,sx=0,sy=0,ax=0,ay=0,cx=0,cy=0,cvx=0,cvy=0,weight=0,sepX=0,sepY=0,threat=0,interest=null,interestD=Infinity;
   // Round-robin cells prevent a crowded first bucket consuming the whole cap.
   // Within each bucket a rotating contiguous window eventually visits everyone.
   const first=(l.id+l.decision)%buckets;
@@ -300,14 +333,21 @@ function neighbours(c,l,p){
       const same=o.s===c.s,affinity=same?1:q.family===p.family?.72:((p.role==='school'&&q.role==='filter')||(p.role==='filter'&&q.role==='school'))?.25:0;
       if(affinity&&d>spacing*.7){
         const w=affinity*(1-d/range),v=Math.hypot(o.vx,o.vy)||1;
-        sx+=ox*w;sy+=oy*w;ax+=(o.vx||0)/v*w;ay+=(o.vy||0)/v*w;weight+=w;l.neighbours++;if(!same)l.mixed++;
+        sx+=ox*w;sy+=oy*w;ax+=(o.vx||0)/v*w;ay+=(o.vy||0)/v*w;
+        cx+=o.x*w;cy+=o.y*w;cvx+=(o.vx||0)*w;cvy+=(o.vy||0)*w;weight+=w;l.neighbours++;if(!same)l.mixed++;
       }
       // Cleaners escort a larger host, while curious patrol fish inspect an
       // unfamiliar neighbour from outside its personal-space radius.
       if(d>spacing+3&&d<30&&d<interestD&&((p.curiosity>.6&&!same)||(p.role==='scavenger'&&q.family==='host'))){interest=o;interestD=d;}
     }
   }
-  if(weight>0){l.socialX=p.social*(sx/weight*.8+ax/weight*.55);l.socialY=p.social*(sy/weight*.8+ay/weight*.55);metrics.socialDecisions++;if(l.mixed)metrics.mixedDecisions++;}
+  if(weight>0){
+    const bond=p.social*(.7+.6*l.sociability);
+    l.socialX=bond*(sx/weight*.8+ax/weight*.55);l.socialY=bond*(sy/weight*.8+ay/weight*.55);
+    l.schoolX=cx/weight;l.schoolY=cy/weight;l.schoolVX=cvx/weight;l.schoolVY=cvy/weight;l.schoolSeen=ENV.simTime;
+    if(l.rejoining){l.rejoining=false;metrics.schoolRejoins++;l.commitUntil=0;}
+    metrics.socialDecisions++;if(l.mixed)metrics.mixedDecisions++;
+  }
   if(interest){l.socialX+=(interest.x-c.x)/interestD*p.curiosity*.4;l.socialY+=(interest.y-c.y)/interestD*p.curiosity*.4;}
   l.socialX=clamp(l.socialX+sepX,-2,2);l.socialY=clamp(l.socialY+sepY,-2,2);
   l.alarm=Math.max(l.alarm,threat);metrics.candidateVisits+=seen;metrics.peakCandidates=Math.max(metrics.peakCandidates,seen);
@@ -327,13 +367,23 @@ function floorAt(x,y){
 }
 function chooseMode(c,l,p){
   const emergency=config.sensing&&((p.aquatic&&l.wet<.34)||l.alarm>.36);
+  const homeDistance=Math.hypot(c.x-l.homeX,c.y-l.homeY);
+  // A territorial trip remains a trip after a brief interruption. Arrival,
+  // real hunger or danger can release it; a periodic idle cycle cannot.
+  if(l.returning&&homeDistance<7){l.returning=false;metrics.homeReturns++;l.commitUntil=0;}
+  if(!emergency&&l.returning&&l.hunger<.82&&l.fatigue<.9){
+    if(l.mode!=='return'){l.mode=l.activity='return';l.since=ENV.simTime;metrics.modeChanges++;}
+    return;
+  }
   if(!emergency&&ENV.simTime<l.commitUntil)return;
-  const phase=(ENV.simTime+(l.id%13)*1.37)/p.period,part=phase-Math.floor(phase);
+  const phase=(ENV.simTime+(l.id%13)*1.37)/(p.period*(.85+.3*l.exploration)),part=phase-Math.floor(phase);
   let mode='explore';
   if(config.sensing&&p.aquatic&&l.wet<.34)mode='refuge';
   else if(config.sensing&&l.alarm>.28)mode=p.shelter>.7?'shelter':'evade';
   else if(l.fatigue>.78-.2*p.rest||(l.mode==='rest'&&l.fatigue>.25))mode='rest';
   else if(config.resources&&(l.hunger>.53||c.energy<10))mode='feed';
+  else if(config.sensing&&p.territory>.45&&homeDistance>18+36*(1-p.territory))mode='return';
+  else if(config.social&&p.role==='school'&&!l.neighbours&&ENV.simTime-l.schoolSeen<12)mode='rejoin';
   else if(p.role==='filter')mode=part<.7?'filter':'drift';
   else if(p.role==='engineer')mode=part<.72?'circulate':'inspect';
   else if(p.role==='symbiont')mode=part<.65?'bask':'drift';
@@ -344,25 +394,51 @@ function chooseMode(c,l,p){
   else if(p.role==='school')mode=config.social&&l.neighbours?'school':Math.abs(p.flow)>.4?'ride':'explore';
   else mode=part<.7?'browse':'explore';
   if(mode!==l.mode){l.since=ENV.simTime;metrics.modeChanges++;}
-  l.mode=l.activity=mode;l.commitUntil=ENV.simTime+(emergency?.45:mode==='rest'?2:1.8+((l.id+l.decision)%7)*.3);
+  l.mode=l.activity=mode;
+  if(mode==='return'&&homeDistance>9)l.returning=true;
+  if(mode==='rejoin')l.rejoining=true;
+  l.commitUntil=ENV.simTime+(emergency?.45:mode==='rest'?2:1.8+((l.id+l.decision)%7)*.3);
 }
 function chooseGoal(c,l,p){
-  if(config.sensing&&l.mode==='refuge'){
-    if(followRoute(c,l))return;
-    if(findRefuge(c,l)&&followRoute(c,l))return;
-  }else l.routeLength=0;
   const ground=c.s.kind==='crawler',home=l.mode==='return'||l.mode==='hover'||l.mode==='rest';
-  const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
-  let ax=home?l.homeX:c.x,ay=home?l.homeY:c.y;
-  if(home){
-    // A current or user intervention can displace a territorial resident well
-    // beyond the local segment query. Approach the remembered territory with
-    // reachable waypoints instead of rejecting every distant home candidate.
-    const hx=ax-c.x,hy=ground?0:ay-c.y,d=Math.hypot(hx,hy);
-    if(d>24){ax=c.x+hx*24/d;ay=ground?c.y:c.y+hy*24/d;}
+  const escape=config.sensing&&(l.mode==='shelter'||l.mode==='evade');
+  const rejoin=config.social&&l.mode==='rejoin';
+  const purpose=l.mode==='refuge'?'refuge':escape?'escape':home?'home':rejoin?'school':'explore';
+  if(l.routePurpose!==purpose)l.routeLength=0;
+  if(config.sensing&&followRoute(c,l))return;
+  if(config.sensing&&purpose==='refuge'&&findRefuge(c,l)&&followRoute(c,l))return;
+  const curious=(.7+.6*l.exploration)*p.curiosity;
+  const exploring=!home&&!escape&&!rejoin&&(l.mode==='explore'||l.mode==='patrol'||l.mode==='inspect'||l.mode==='browse');
+  if(exploring&&(ENV.simTime>=l.exploreUntil||Math.hypot(l.exploreX-c.x,l.exploreY-c.y)<8)){
+    const angle=(l.id*.61803398875+l.decision*.271828+l.exploration)*TAU;
+    const distance=38+48*curious;
+    l.exploreX=clamp(c.x+Math.cos(angle)*distance,c.s.ox+4,W-5-c.s.right);
+    l.exploreY=ground?c.y:clamp(c.y+Math.sin(angle)*distance*.7,c.s.oy+4,H-5-c.s.bottom);
+    l.exploreUntil=ENV.simTime+18+12*l.exploration;
   }
+  let tx=home?l.homeX:exploring?l.exploreX:c.x,ty=home?l.homeY:exploring?l.exploreY:c.y;
+  if(rejoin){
+    const elapsed=Math.min(3,Math.max(0,ENV.simTime-l.schoolSeen));
+    tx=l.schoolX+clamp(l.schoolVX*60*elapsed,-12,12);ty=l.schoolY+clamp(l.schoolVY*60*elapsed,-12,12);
+  }
+  if(escape){
+    const d=Math.hypot(l.threatX,l.threatY)||1;
+    tx=c.x+l.threatX/d*24;ty=ground?c.y:c.y+l.threatY/d*24;
+  }
+  if(ground)ty=c.y;
+  const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
+  let ax=home||rejoin?tx:c.x,ay=home||rejoin?ty:c.y;
+  if((home||rejoin)&&d>24){ax=c.x+dx*24/d;ay=c.y+dy*24/d;}
+  // Search only when the intended direct approach is actually obstructed or
+  // a current disturbance has no immediate clear exit. Each path is cached.
+  if(config.sensing&&!ground&&d>5&&
+      ((home||rejoin)&&!segmentOpen(c,c.x,c.y,ax,ay)||escape&&(Math.hypot(l.threatX,l.threatY)<.15||!segmentOpen(c,c.x,c.y,tx,ty)))){
+    if(findRoute(c,l,purpose,tx,ty)&&followRoute(c,l))return;
+  }
+  const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
   let best=-Infinity,bx=c.x,by=c.y;
   const depth=(p.depth[0]+p.depth[1])*.5*H;
+  const disturbanceAt=ENV.modules.livingPhysics?.disturbanceAt;
   for(let k=0;k<10;k++){
     const angle=(l.id*.61803398875+l.decision*.38196601125+k*.61803398875)*TAU;
     const r=k===0?0:radius*(.45+.55*(k%3)/2);
@@ -370,13 +446,14 @@ function chooseGoal(c,l,p){
     const y=ground?c.y:clamp(ay+Math.sin(angle)*r*.7,c.s.oy,H-1-c.s.bottom);
     if(!anchorOpen(c,x,y)||!segmentOpen(c,c.x,c.y,x,y))continue;
     let score=-Math.abs(y-depth)/Math.max(24,H)*.4+Math.cos(angle-c.heading)*.18;
-    if(home)score-=Math.hypot(x-l.homeX,y-l.homeY)*.05;
+    if(home||rejoin)score-=Math.hypot(x-tx,y-ty)*(rejoin||l.returning?.065:.03);
     else score+=Math.min(20,Math.hypot(x-c.x,y-c.y))*.012;
+    if(exploring)score+=(d-Math.hypot(x-tx,y-ty))*.03-recentVisit(l,x,y)*(.18+.18*l.exploration);
     if(config.sensing){
       if(p.aquatic)score+=world[ix(Math.floor(x),Math.floor(y))]===WATER?.7:-1.5;
       if(p.shelter>.3||l.mode==='shelter'||l.mode==='rest')score+=shelterAt(x,y)*(l.mode==='shelter'?3:p.shelter);
       if(p.role==='scavenger'||p.role==='burrower')score+=floorAt(x,y)*1.35;
-      if(l.mode==='evade'||l.mode==='shelter')score+=((x-c.x)*l.threatX+(y-c.y)*l.threatY)*.12;
+      if(escape){score+=((x-c.x)*l.threatX+(y-c.y)*l.threatY)*.12;if(disturbanceAt)score-=disturbanceAt(x,y)*3;}
     }
     if(config.resources&&(l.mode==='feed'||l.mode==='filter'||l.mode==='browse'||l.mode==='bask'||l.mode==='sift')){
       score+=fieldAt(p.forage==='chem'?'chem':'nutrient',x,y)*(l.mode==='feed'?6:2);
@@ -385,16 +462,26 @@ function chooseGoal(c,l,p){
     }
     if(score>best){best=score;bx=x;by=y;}
   }
+  if(config.sensing&&exploring&&!ground&&ENV.simTime<l.blockedUntil&&findRoute(c,l,'explore',tx,ty)&&followRoute(c,l))return;
   l.goalX=bx;l.goalY=by;l.goalScore=Number.isFinite(best)?best:0;
 }
+
 function decide(c,l,p){
   if(config.sensing||config.resources)sample(c,l);
-  else{l.flowU=l.flowV=l.disturbance=0;l.wet=1;l.nutrient=0;}
-  if(config.sensing)l.alarm=Math.max(l.alarm,l.disturbance*(p.shelter>.5?.65:.35));
-  neighbours(c,l,p);const oldMode=l.mode;chooseMode(c,l,p);
+  else{l.flowU=l.flowV=l.disturbance=l.disturbanceX=l.disturbanceY=0;l.wet=1;l.nutrient=0;}
+  if(config.sensing)l.alarm=Math.max(l.alarm,l.disturbance*(p.shelter>.5?.65:.35)*(1.1-.2*l.boldness));
+  neighbours(c,l,p);
+  if(config.sensing&&l.disturbance>.03){
+    // Physics supplies a four-probe vector toward quieter reachable material.
+    // A disturbance therefore has a legible escape direction, while the same
+    // threat steering and native collision still handle the actual movement.
+    const d=Math.hypot(l.disturbanceX,l.disturbanceY),k=d>1?1/d:1;
+    l.threatX+=l.disturbanceX*k;l.threatY+=l.disturbanceY*k;
+  }
+  const oldMode=l.mode;chooseMode(c,l,p);
   // Perception refreshes faster than intentions. Re-picking a random waypoint
   // at perception frequency makes a lively organism merely jitter in place.
-  if(oldMode!==l.mode||l.mode==='refuge'||ENV.simTime>=l.goalUntil||Math.hypot(l.goalX-c.x,l.goalY-c.y)<3||!anchorOpen(c,l.goalX,l.goalY)){
+  if(oldMode!==l.mode||l.mode==='refuge'||ENV.simTime>=l.goalUntil||Math.hypot(l.goalX-c.x,l.goalY-c.y)<3||!anchorOpen(c,l.goalX,l.goalY)||config.sensing&&!segmentOpen(c,c.x,c.y,l.goalX,l.goalY)){
     chooseGoal(c,l,p);l.goalUntil=ENV.simTime+clamp(p.period*.4,3,9);
   }
   l.decision++;l.nextDecision=ENV.simTime+.15+(l.id%7)*.009;metrics.decisions++;
@@ -411,11 +498,11 @@ function steer(c,dt=stepDt){
   // Preserve the native hunter's committed wind-up, strike and recovery.
   if(c.prey||c.huntPhase){l.activity=c.huntPhase||'hunt';l.propulsionX=beforeX;l.propulsionY=beforeY;l.effort=clamp01(Math.hypot(beforeX,beforeY)/Math.max(.05,c.s.speed*P.crSpeed));return;}
   let dx=l.goalX-c.x,dy=ground?0:l.goalY-c.y,d=Math.hypot(dx,dy),sx=d>.5?dx/d:Math.cos(c.heading)*.2,sy=d>.5?dy/d:0;
-  let pace=MODE_PACE[l.mode]||.85;
+  let pace=(MODE_PACE[l.mode]||.85)*(.9+.2*l.boldness);
   if((l.mode==='rest'||l.mode==='hover')&&d<5)pace*=.4;
-  if(config.social){sx+=l.socialX*.75;sy+=l.socialY*.75;}
+  if(config.social){const influence=l.routeLength?.16:.75;sx+=l.socialX*influence;sy+=l.socialY*influence;}
   if(config.sensing){
-    if(l.alarm>.1){sx+=l.threatX*3;sy+=l.threatY*3;}
+    if(l.alarm>.1&&!l.routeLength){sx+=l.threatX*3;sy+=l.threatY*3;}
     if(p.aquatic&&l.wet<.55){sx+=(l.sample.gx||0)*1.8;sy+=(l.sample.gy||0)*1.8;}
     if(Math.hypot(l.flowU,l.flowV)>.02)metrics.flowResponses++;
     sx+=l.flowU*p.flow*.8;sy+=l.flowV*p.flow*.8;
@@ -436,7 +523,8 @@ function steer(c,dt=stepDt){
   let px=sx/len*base*pace*rhythm,py=ground?0:sy/len*base*pace*rhythm;
   // Look ahead using current material geometry. Steering slows before a wall;
   // the native entering-edge collision query still performs the final check.
-  if(config.sensing&&!anchorOpen(c,c.x+px*10,c.y+py*10)){
+  const lookAhead=l.routeLength?4:10;
+  if(config.sensing&&!anchorOpen(c,c.x+px*lookAhead,c.y+py*lookAhead)){
     const a=Math.atan2(py,px),side=((l.id+l.decision)&1)?1:-1;
     let clear=false;
     for(const turn of AVOID_TURNS){
@@ -484,7 +572,14 @@ function afterMove(c,dt=stepDt){
   dt=clamp(Number(dt)||stepDt,1/240,.1);
   const moved=Math.hypot(c.x-l.lastX,c.y-l.lastY);
   l.stall=Math.hypot(l.propulsionX,l.propulsionY)>.04&&moved<.008?l.stall+dt:Math.max(0,l.stall-dt*2);
-  if(l.stall>.6){l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;l.routeLength=0;l.stall=0;}
+  if(l.stall>.6){
+    l.blockedX=l.goalX;l.blockedY=l.goalY;l.blockedUntil=ENV.simTime+12;
+    l.nextDecision=-1;l.commitUntil=0;l.goalUntil=0;l.routeLength=0;l.nextNav=ENV.simTime;l.stall=0;metrics.routeBlocked++;
+  }
+  if(ENV.simTime>=l.nextTrail&&(l.trailCount===0||moved>.001)){
+    const k=l.trailCursor*3;l.trail[k]=c.x;l.trail[k+1]=c.y;l.trail[k+2]=ENV.simTime;
+    l.trailCursor=(l.trailCursor+1)%8;l.trailCount=Math.min(8,l.trailCount+1);l.nextTrail=ENV.simTime+4;
+  }
   l.lastX=c.x;l.lastY=c.y;
   // Native material grazing and predation already award native energy. They
   // also satisfy appetite, without inventing a second payment for that meal.
@@ -556,7 +651,10 @@ function inspect(c){
   const active=isActive();
   return {id:l.id,species:c.s.id,name:c.s.name,role:p.role,family:p.family,activity:active?l.activity:'native movement',mode:active?l.mode:'native',dormant:!active,x:c.x,y:c.y,
     energy:c.energy,age:c.age,hunger:l.hunger,fatigue:l.fatigue,alarm:l.alarm,effort:l.effort,wet:l.wet,
-    flowU:l.flowU,flowV:l.flowV,nutrient:l.nutrient,neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,
+    flowU:l.flowU,flowV:l.flowV,nutrient:l.nutrient,disturbance:l.disturbance,disturbanceX:l.disturbanceX,disturbanceY:l.disturbanceY,
+    neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,homeDistance:Math.hypot(c.x-l.homeX,c.y-l.homeY),
+    temperament:{boldness:l.boldness,sociability:l.sociability,exploration:l.exploration},routePurpose:l.routeLength?l.routePurpose:null,
+    schoolMemorySeconds:Math.max(0,12-(ENV.simTime-l.schoolSeen)),recentPlaces:l.trailCount,
     reserve:l.reserve,births:l.births,readiness:clamp01((l.reserve-.16)/.12)*clamp01(c.energy/18)*clamp01(c.age/30),commitRemaining:Math.max(0,l.commitUntil-ENV.simTime),routeRemaining:Math.max(0,l.routeLength-l.routeIndex)};
 }
 function nearest(x,y,r=18){let best=null,d2=r*r;for(const c of stateActors.values())if(!c.dead&&!c.fade){const q=(c.x-x)**2+(c.y-y)**2;if(q<d2){d2=q;best=c;}}return best?inspect(best):null;}
@@ -573,5 +671,6 @@ ENV.on('sceneLoaded',reset,40);ENV.on('sceneUnload',reset,-20);ENV.on('alloc',re
 ENV.on('postStep',finishStep,35);
 const api={version:1,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,inspect,nearest,snapshot,reset,
   // Bounded geometric diagnostics are useful for reproducible laboratory tests.
-  navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c))}};
+  navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c)),
+    findLocalRoute:(c,x,y,purpose='home')=>findRoute(c,c.living||initialise(c),purpose,x,y)}};
 envOrganisms=api;ENV.register('organisms',api);

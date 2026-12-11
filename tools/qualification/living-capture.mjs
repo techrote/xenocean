@@ -11,7 +11,7 @@ const engine=arg('--engine','chromium'),html=path.resolve(arg('--html','xenocean
 const seed=+arg('--seed','71237'),ticks=+arg('--ticks','360');
 fs.mkdirSync(out,{recursive:true});
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
-const browser=await pw[engine].launch(engine==='chromium'?{args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+const browser=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.XO_CHROMIUM||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
 const report={engine,version:browser.version(),htmlSha256:createHash('sha256').update(fs.readFileSync(html)).digest('hex'),seed,ticks,grid:[384,240],opticalTier:2,viewport:[1440,960],rows:[],errors:[]};
 const catalogue=['living-kelp-cathedral','living-vent-basin','living-migration-corridor','living-silt-garden','living-subglacial-reservoir','living-regolith-colony','living-research-station','living-colonial-gardens'];
 const selected=arg('--scene',null),ids=selected?catalogue.filter(id=>id===selected):catalogue;
