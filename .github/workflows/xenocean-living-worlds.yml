@@ -62,6 +62,17 @@ jobs:
         run: |
           node xenocean-src/build.mjs --out xenocean-v6.html --check
           node tools/qualification/living-scenes.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --all --ticks 480 --out ci-evidence/living-${{ matrix.engine }}
+      - name: Exercise actual living mechanisms and owner controls
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-organisms-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/organisms-${{ matrix.engine }}.json
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-physics-browser.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/physics-${{ matrix.engine }}.json
+          node tools/qualification/living-dry-fixtures.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-${{ matrix.engine }}.json
+          node tools/qualification/living-ui-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/ui-${{ matrix.engine }}
+          node tools/qualification/living-device-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/devices-${{ matrix.engine }}
+          node tools/qualification/living-art-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/art-${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

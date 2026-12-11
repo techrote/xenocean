@@ -38,14 +38,17 @@ try{
   const ids=args.includes('--all')?report.boot.scenes:report.boot.scenes.filter(id=>id.startsWith('living-'));
   assert.equal(report.boot.scenes.filter(id=>id.startsWith('living-')).length,8);
   if(!args.includes('--no-staging')){
-    report.staging=await page.evaluate(ids=>{
-      const S=XO.ENV.modules.scenes,rows=[];
-      const hash=c=>{let h=2166136261;for(const k of ['world','sub','prot','region','wet','sun','gene'])for(const v of c.layers[k])h=Math.imul(h^v,16777619);return h>>>0;};
-      for(const id of ids)for(const [w,h]of[[192,120],[384,240],[512,320]])for(const seed of [71237,12345]){
-        try{const a=S._stage(id,seed,w,h),b=S._stage(id,seed,w,h);rows.push({id,w,h,seed,a:hash(a),b:hash(b),warnings:a.warnings||[]});}
-        catch(e){rows.push({id,w,h,seed,error:e.message});}
-      }return rows;
-    },ids);
+    report.staging=[];
+    // Yield between stage pairs: hundreds of full grids must not share one
+    // synchronous browser task and retain all transient staging allocations.
+    for(const id of ids)for(const [w,h]of[[192,120],[384,240],[512,320]])for(const seed of [71237,12345]){
+      report.staging.push(await page.evaluate(({id,w,h,seed})=>{
+        const S=XO.ENV.modules.scenes;
+        const hash=c=>{let v=2166136261;for(const k of ['world','sub','prot','region','wet','sun','gene'])for(const n of c.layers[k])v=Math.imul(v^n,16777619);return v>>>0;};
+        try{const a=S._stage(id,seed,w,h),b=S._stage(id,seed,w,h);return {id,w,h,seed,a:hash(a),b:hash(b),warnings:a.warnings||[]};}
+        catch(e){return {id,w,h,seed,error:e.message};}
+      },{id,w,h,seed}));
+    }
     assert.ok(report.staging.every(r=>!r.error&&r.a===r.b),'deterministic staging');
   }
   for(const id of ids){
@@ -73,6 +76,9 @@ try{
     rows.push(row);
     if(row.load.ok){
       const hide=await page.addStyleTag({content:'#xu-belt,#xu-deck,#xu-guide,#xu-toast,#xu-notice{visibility:hidden!important}'});
+      // Simulation is stepped synchronously with rAF disabled. Allow the browser
+      // compositor to present cleared overlay layers before taking its screenshot.
+      await page.waitForTimeout(60);
       await page.locator('#world').screenshot({path:path.join(out,id+'.png')});
       await hide.evaluate(n=>n.remove());
       if(id==='living-kelp-cathedral')await page.screenshot({path:path.join(out,'living-worlds-interface.png')});

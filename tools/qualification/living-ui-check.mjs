@@ -64,6 +64,9 @@ try{
   await clickToggle('lifecycle');
   check('Lifecycle control changes the actual managed lifecycle option',await state(),s=>s.config.lifecycle&&s.inputs.lifecycle.checked);
   await clickToggle('lifecycle');
+  await open();if(!await page.locator('#xo-living-overlay').isVisible())await page.getByText('Model notes and observation overlays',{exact:true}).click();await page.locator('#xo-living-overlay').selectOption('nutrient');await step(60);
+  check('Living field overlay persists through native environment refresh',await page.evaluate(()=>({actual:XO.ENV.modules.fields.debugView,shared:XO.ENV.modules['env-ui'].getFieldView(),native:document.getElementById('xo-env-field').value,living:document.getElementById('xo-living-overlay').value})),r=>[r.actual,r.shared,r.native,r.living].every(v=>v==='nutrient'));
+  await page.locator('#xo-living-overlay').selectOption('none');
   await open();await page.locator('#xo-living-inspect').click();
   const target=await page.evaluate(()=>{const c=XO.crActors.find(c=>c.living?.id!=null&&c.x>XO.W*.3&&c.x<XO.W*.7);return {x:c.x,y:c.y,id:c.living.id,name:c.s.name};});
   const initialHash=await hash();await worldClick(target);
@@ -87,6 +90,9 @@ try{
   await load('living-colonial-gardens');await step(60);const freshInk=await overlayInk();
   await page.locator('#world').screenshot({path:path.join(out,'gardens-fresh.png')});
   await load('living-regolith-colony');await step(60);const dryInk=await overlayInk();
+  await open();await page.locator('#xo-living-inspect').click();
+  const dryTarget=await page.evaluate(()=>{const c=XO.crActors.find(c=>c.dr);return {x:c.x,y:c.y,name:c.s.name,species:c.s.id};}),dryHash=await hash();await worldClick(dryTarget);
+  check('Observation also follows native dry actors without a Living id',{before:dryHash,after:await hash(),target:dryTarget,selection:await page.evaluate(()=>XO.ENV.modules.livingUI.selection()),text:await page.locator('#xo-living-inspector').textContent()},r=>r.before===r.after&&r.selection.species===r.target.species&&r.text.includes(r.target.name));
   await load('living-colonial-gardens');await step(60);const transitionInk=await overlayInk();
   await page.locator('#world').screenshot({path:path.join(out,'gardens-after-dry.png')});
   check('Dry graph drawings are cleared in the actual wet-scene overlay',{freshInk,dryInk,transitionInk},r=>r.freshInk===0&&r.dryInk>0&&r.transitionInk===0);

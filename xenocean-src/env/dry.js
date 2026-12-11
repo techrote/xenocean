@@ -132,7 +132,7 @@ function freshState() {
   Object.assign(st, {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
-      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0},
+      waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
@@ -335,7 +335,7 @@ function tempAt(x, y) {
 function initActor(c, colId) {
   const p = PROF[c.s.id] || {role: c.s.kind === 'burrower' ? 'ex' : 'haul', power: .8, maxCost: 3, cap: 12, temp: [0, 1]};
   const col = colId != null ? st.colonies[colId] : nearestColony(c.x, c.y, envRegion[ix(c.x | 0, c.y | 0)]);
-  c.dr = {role: p.role, col: col ? col.id : -1, inv: [], cap: Math.max(2, Math.round(p.cap * DP.payload)), power: p.power, maxCost: p.maxCost,
+  c.dr = {role: p.role, col: col ? col.id : -1, authored:!!col?.authored, inv: [], cap: Math.max(2, Math.round(p.cap * DP.payload)), power: p.power, maxCost: p.maxCost,
     temp: p.temp, mode: 'idle', way: [], goal: null, task: null, work: 0, prog: 0, fall: 0, axis: 0, axisN: 0, detour: 0, detourT: 0, stuck: 0,
     lay: -1, dormant: false, idleT: 0, dug: 0, last: [c.x, c.y], born: ENV.tick};
   c.dr.lay = nearestNode(c.x, c.y, 10);
@@ -386,6 +386,18 @@ function contact(c) { // grip: any solid cell touching the footprint (below, sid
   for (let x = x0; x < x0 + s.w; x++) if (solidAt(x, y0 + s.h)) return 2;
   for (let y = y0; y < y0 + s.h; y++) if (solidAt(x0 - 1, y) || solidAt(x0 + s.w, y)) return 1;
   for (let x = x0; x < x0 + s.w; x++) if (solidAt(x, y0 - 1)) return 1;
+  // Authored colonies may give articulated limbs a short reach beyond the
+  // collision box. Without it a single upward step in a sloping passage can
+  // lose immediate contact and fall back forever before the sideways step.
+  // Require actual nearby solid, never a graph node or an invisible floor.
+  // Legacy colonies have no gripReach and keep the exact predecessor rule.
+  const reach=c.dr.authored?(colonyOf(c)?.gripReach||0):0;
+  if(!reach)return 0;
+  const gripAt=(x,y)=>inb(x,y)&&dryAt(ix(x,y))&&isSolid(world[ix(x,y)]);
+  for(let r=1;r<=reach;r++){
+    for(let x=x0;x<x0+s.w;x++)if(gripAt(x,y0+s.h+r)||gripAt(x,y0-1-r)){st.stats.gripAssists++;return 1;}
+    for(let y=y0;y<y0+s.h;y++)if(gripAt(x0-1-r,y)||gripAt(x0+s.w+r,y)){st.stats.gripAssists++;return 1;}
+  }
   return 0;
 }
 function invFull(c) { return c.dr.inv.length >= c.dr.cap; }
@@ -627,6 +639,9 @@ function relieveAuthoredPayload(c) {
   const d=c.dr,col=colonyOf(c);
   if(!col?.authored||d.inv.length<d.cap||ENV.simTime<(d.reliefAt||0))return false;
   if(st.authoredReliefTick!==ENV.tick){st.authoredReliefTick=ENV.tick;st.authoredReliefProbes=0;}
+  // Actors deferred by the shared budget retain eligibility for the next tick;
+  // applying a cooldown here would synchronize and privilege the cast prefix.
+  if(st.authoredReliefProbes>=64)return false;
   const s=c.s,x0=Math.floor(c.x)-s.ox,y0=Math.floor(c.y)-s.oy,x1=x0+s.w-1,y1=y0+s.h-1;
   const toward=Math.sign((d.way[0]?.[0]??c.x+c.facing)-c.x)||c.facing||1,region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
   for(let k=0;k<24&&st.authoredReliefProbes<64;k++){
@@ -777,7 +792,7 @@ function dryTick(c) {
   for (let y = y0; y < y0 + s.h; y++) for (let x = x0; x < x0 + s.w; x++) if (inb(x, y) && isSolid(world[ix(x, y)])) buried++;
   if (buried) {
     d.rescue = true;
-    relieveAuthoredPayload(c);
+    if(d.authored&&d.inv.length>=d.cap)relieveAuthoredPayload(c);
     const soft = d.cap + s.area;
     d.work += d.power * DP.digRate * .07;
     rescueScan: for (let y = y0; y < y0 + s.h && d.work > 0; y++) for (let x = x0; x < x0 + s.w && d.work > 0; x++) {
@@ -824,7 +839,7 @@ function dryTick(c) {
     if (r === 1) { d.prog -= 1; moves++; energyUse(c, .004, 'metabolism'); if (d.prog < 1) break; continue; }
     if (r === -2) { // payload full mid-dig: unload first, then resume the task
       const col = colonyOf(c), task = d.task, mode = d.mode, way = d.way.slice();
-      relieveAuthoredPayload(c);
+      if(d.authored)relieveAuthoredPayload(c);
       if (col) { planUnload(c, col); d.resume = {task, mode, way}; }
       break;
     }
@@ -1525,6 +1540,7 @@ function adoptAuthoredRegion(regionIdx, opts = {}) {
     const col=makeColony(home,entrance,{region:regionIdx,name:typeof item.name==='string'?item.name.slice(0,80):undefined,
       store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
     col.authored=true;
+    col.gripReach=Math.round(bound(item.gripReach??opts.gripReach,0,2,2));
     const collector=point(item.collector,3);
     if(collector){
       const n=node(collector,'collector');

@@ -1,0 +1,420 @@
+{
+  "engine": "firefox",
+  "file": "/workspace/scratch/7b1769a99e88/candidate-physics-grip2.html",
+  "sha256": "bf15702e3fd604a3d690b372280cf502e4263cad3a69115edf08d32d5ec1d3fb",
+  "product": {
+    "id": "xenocean-v6",
+    "title": "Xenocean v6 / Living Worlds",
+    "disposition": "Experimental / Draft / HOLD",
+    "defaultScene": "living-kelp-cathedral",
+    "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+    "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+    "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+    "sourceDigest": "750707fb57ae0cae6973d04c15589f998d3a5330b199ad97c62032a540b401c2",
+    "modules": 24
+  },
+  "time": "2026-12-11T16:27:18.044Z",
+  "scope": "Native engine, controlled dry fixtures and selected authored intervals; software browser, no physical GPU qualification or equilibrium claim",
+  "passed": 4,
+  "total": 4,
+  "results": [
+    {
+      "name": "articulated grip changes native stair trajectory without changing material",
+      "ok": true,
+      "data": [
+        {
+          "reach": 0,
+          "arrivedAt": null,
+          "final": [
+            106.5,
+            141.5
+          ],
+          "samples": [
+            [
+              0,
+              96.5,
+              142.5
+            ],
+            [
+              120,
+              106.5,
+              141.5
+            ],
+            [
+              240,
+              106.5,
+              141.5
+            ],
+            [
+              360,
+              106.5,
+              141.5
+            ],
+            [
+              480,
+              106.5,
+              141.5
+            ],
+            [
+              600,
+              106.5,
+              141.5
+            ]
+          ],
+          "initialMass": 38124,
+          "finalMass": 38124,
+          "stats": {
+            "excavated": 0,
+            "deposited": 0,
+            "slumped": 0,
+            "consolidated": 0,
+            "rescues": 0,
+            "reroutes": 0,
+            "ejected": 0,
+            "escaped": 0,
+            "waterRefused": 0,
+            "waterSeen": 0,
+            "pillars": 0,
+            "reinforced": 0,
+            "filamentBuilt": 0,
+            "lumen": 0,
+            "recruited": 0,
+            "deaths": 0,
+            "transfers": 0,
+            "seamsFound": 0,
+            "oreDelivered": 0,
+            "authoredRelief": 0,
+            "gripAssists": 0
+          }
+        },
+        {
+          "reach": 2,
+          "arrivedAt": 387,
+          "final": [
+            153.5,
+            134.5
+          ],
+          "samples": [
+            [
+              0,
+              96.5,
+              142.5
+            ],
+            [
+              120,
+              110.5,
+              140.5
+            ],
+            [
+              240,
+              128.5,
+              137.5
+            ],
+            [
+              360,
+              147.5,
+              134.5
+            ]
+          ],
+          "initialMass": 38124,
+          "finalMass": 38124,
+          "stats": {
+            "excavated": 0,
+            "deposited": 0,
+            "slumped": 0,
+            "consolidated": 0,
+            "rescues": 0,
+            "reroutes": 0,
+            "ejected": 0,
+            "escaped": 0,
+            "waterRefused": 0,
+            "waterSeen": 0,
+            "pillars": 0,
+            "reinforced": 0,
+            "filamentBuilt": 0,
+            "lumen": 0,
+            "recruited": 0,
+            "deaths": 0,
+            "transfers": 0,
+            "seamsFound": 0,
+            "oreDelivered": 0,
+            "authoredRelief": 0,
+            "gripAssists": 153
+          }
+        }
+      ]
+    },
+    {
+      "name": "articulated grip cannot suspend an actor in an empty cavity",
+      "ok": true,
+      "data": {
+        "start": [
+          96.5,
+          100.5
+        ],
+        "end": [
+          96.5,
+          109.5
+        ],
+        "initialMass": 36096,
+        "finalMass": 36096,
+        "gripAssists": 0
+      }
+    },
+    {
+      "name": "authored colony clearances and finite excavation at two grid sizes",
+      "ok": true,
+      "data": [
+        {
+          "grid": [
+            192,
+            120
+          ],
+          "ticks": 900,
+          "stagedDifferences": 0,
+          "initialOverlap": 0,
+          "initialActors": 8,
+          "finalActors": 8,
+          "invalid": 0,
+          "protectionChanges": 0,
+          "aggregateTravel": 112.46066965928975,
+          "initialMass": 11113,
+          "dry": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 8,
+            "roles": {
+              "ex": 2,
+              "scout": 2,
+              "haul": 2,
+              "build": 2
+            },
+            "dormant": 0,
+            "carried": 188,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 55.1,
+                "bank": 3,
+                "members": 4,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 55.1,
+                "bank": 3,
+                "members": 4,
+                "dormant": false,
+                "targets": 4,
+                "connected": true
+              }
+            ],
+            "nodes": 41,
+            "edges": 47,
+            "built": 45,
+            "broken": 2,
+            "pulses": 2,
+            "rings": 3,
+            "openSub": 2380,
+            "water": 0,
+            "mass": {
+              "cells": 10925,
+              "carried": 188,
+              "limbo": 0,
+              "total": 11113
+            },
+            "energy": {
+              "held": 276.638,
+              "expected": 276.638,
+              "residual": 0,
+              "collector": 24,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 12.48,
+              "dig": 0.482,
+              "build": 2.4,
+              "growth": 0,
+              "dissipated": 0,
+              "initial": 268
+            },
+            "stats": {
+              "excavated": 474,
+              "deposited": 286,
+              "slumped": 1,
+              "consolidated": 1249,
+              "rescues": 294,
+              "reroutes": 0,
+              "ejected": 286,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 3,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 0,
+              "seamsFound": 4,
+              "oreDelivered": 0,
+              "authoredRelief": 286,
+              "gripAssists": 1079
+            },
+            "seismic": null
+          },
+          "admission": [
+            {
+              "region": 1,
+              "colonies": 2,
+              "actors": 8,
+              "nodes": 38,
+              "collectors": 2,
+              "refused": [
+                {
+                  "colony": 0,
+                  "species": "grubzilla",
+                  "reason": "no nonoverlapping authored footprint"
+                },
+                {
+                  "colony": 1,
+                  "species": "ionbadger",
+                  "reason": "no nonoverlapping authored footprint"
+                }
+              ],
+              "unchanged": true
+            }
+          ]
+        },
+        {
+          "grid": [
+            384,
+            240
+          ],
+          "ticks": 3600,
+          "stagedDifferences": 0,
+          "initialOverlap": 0,
+          "initialActors": 10,
+          "finalActors": 10,
+          "invalid": 0,
+          "protectionChanges": 0,
+          "aggregateTravel": 188.8198603482652,
+          "initialMass": 47238,
+          "dry": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 485,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 81.7,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": false
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 89.4,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              }
+            ],
+            "nodes": 86,
+            "edges": 91,
+            "built": 75,
+            "broken": 31,
+            "pulses": 2,
+            "rings": 14,
+            "openSub": 6000,
+            "water": 0,
+            "mass": {
+              "cells": 46753,
+              "carried": 485,
+              "limbo": 0,
+              "total": 47238
+            },
+            "energy": {
+              "held": 343.546,
+              "expected": 343.546,
+              "residual": 0,
+              "collector": 95.366,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 59.172,
+              "dig": 1.738,
+              "build": 0.8,
+              "growth": 0,
+              "dissipated": 2.11,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 1294,
+              "deposited": 809,
+              "slumped": 951,
+              "consolidated": 6092,
+              "rescues": 554,
+              "reroutes": 0,
+              "ejected": 809,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 1,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 32,
+              "seamsFound": 0,
+              "oreDelivered": 0,
+              "authoredRelief": 809,
+              "gripAssists": 4763
+            },
+            "seismic": null
+          },
+          "admission": [
+            {
+              "region": 1,
+              "colonies": 2,
+              "actors": 10,
+              "nodes": 71,
+              "collectors": 2,
+              "refused": [],
+              "unchanged": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no browser errors",
+      "ok": true,
+      "data": []
+    }
+  ]
+}

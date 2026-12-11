@@ -1,0 +1,131 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "ticks": 240,
+  "grid": [
+    384,
+    240
+  ],
+  "method": "Same initial RNG and monotonic browser clock. Each native step advances the controlled clock by 1/simHz; this synchronizes the historical wall-clock plasma current phase. This is a compatibility comparison, not a timing benchmark.",
+  "files": {
+    "v4": {
+      "name": "baseline-v4.html",
+      "sha256": "c1e2662530ed485629527c82d40814b00f063e020eefe07f98c939fb10269aaa"
+    },
+    "v6": {
+      "name": "xenocean-v6.html",
+      "sha256": "0cb7696452eeaab85cdaa9f830f509755224307276b24fc92b7734aa2cc88447"
+    }
+  },
+  "errors": [],
+  "pass": true,
+  "rows": [
+    {
+      "id": "enceladus-vents",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "europa-abyss",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "titan-kraken",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "trappist1e-terminator",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "lhs1140b-eyeball",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "toi270d-continuum",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "lua-facility",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "lua-crustdust",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-luminous-abyss",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-spectral-reef",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-tidal-estuary",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-plankton-weather",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-submerged-facility",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-vortex-garden",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    },
+    {
+      "id": "aquatic-critter-cove",
+      "pass": true,
+      "sameStaging": true,
+      "sameInitial": true,
+      "sameFinal": true
+    }
+  ],
+  "stagedComparisons": 45,
+  "controlNote": "An initial free-running monotonic-clock comparison also differed for baseline versus itself; seven historical worlds use performance.now plasma currents. Synchronizing that native clock produced exact paired outcomes, without altering production code."
+}

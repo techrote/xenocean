@@ -29,6 +29,7 @@ const envEco={reefVisit:(c,x,y)=>!envProt[ix(x,y)],birth:()=>true,canMove:(a,b)=
 const nutrient=new Float32Array(N),chem=new Float32Array(N),light=new Float32Array(N);
 const events=new Map(),ledger=new Map();
 const fields={active:true,has:k=>['nutrient','chem','light'].includes(k),at:(k,x,y)=>({nutrient,chem,light})[k]?.[ix(clamp(Math.floor(x),0,W-1),clamp(Math.floor(y),0,H-1))]||0,
+ get:k=>({nutrient,chem,light})[k],coarseIndex:(x,y)=>ix(clamp(Math.floor(x),0,W-1),clamp(Math.floor(y),0,H-1)),
  add:(k,x,y,d)=>{const a=({nutrient,chem,light})[k],i=ix(clamp(Math.floor(x),0,W-1),clamp(Math.floor(y),0,H-1)),v=a[i],n=clamp(v+d,0,1);a[i]=n;return a[i]-v;}};
 const ENV={seed:731,tick:0,simTime:0,scene:{id:'test-world',env:{living:{enabled:true}}},features:{abiotic:false},modules:{fields},speciesProfiles:new Map(),
  hashSeed:(...xs)=>{let h=2166136261;for(const x of xs)for(const c of String(x)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h;},
@@ -61,6 +62,11 @@ check('all sixteen companions have differentiated reusable profiles and unchange
  }
  assert.equal(profiles.size,16);assert.equal(crTypes.filter(s=>s.reefCritter).length,16);
 });
+check('malformed optional capability coefficients are normalised before entering the hot path',()=>{
+ reset();const s={...type('guppy'),id:'profile-normalisation',livingProfile:{social:Infinity,flow:NaN,rest:-10,shelter:'invalid',territory:Infinity,depth:[NaN,-2],period:0,impulse:999}};
+ const p=API.profileFor(s);assert.ok(Number.isFinite(p.social+p.flow+p.rest+p.shelter+p.depth[0]+p.depth[1]));assert.ok(p.depth[1]>=p.depth[0]);assert.ok(Object.isFrozen(p)&&Object.isFrozen(p.depth));
+ const c=actor(s,100,75);crActors.push(c);step(120);assert.ok(Number.isFinite(c.x+c.y+c.dx+c.dy));
+});
 check('same initial organism travels a different measured trajectory when sensing is disabled',()=>{
  function run(sensing){reset();API.setOption('social',false);API.setOption('resources',false);API.setOption('sensing',sensing);
   vx.fill(.65);const c=actor('mossballfish',110,80);c.motionPhase=0;c.bendTicks=9999;crActors.push(c);step(360);return [c.x,c.y,c.living.flowU];}
@@ -80,6 +86,11 @@ check('local wet-refuge search rejects an inaccessible reservoir across a sealed
  assert.equal(API.navigation.findRefuge(c),false);assert.equal(c.living.routeLength,0);
  assert.equal(API.navigation.segmentOpen(c,100,75,140,75),false);
  step(240);assert.ok(c.x<116-c.s.right,'native collision and steering keep fish on its side');
+});
+check('social affinity and threat perception do not act through an opaque divider',()=>{
+ reset();const a=actor('clownfish',95,75),b=actor('skunkclown',125,75),hunter=actor('nanoshark',128,85);
+ for(let y=0;y<H;y++)world[ix(112,y)]=ROCK;
+ crActors.push(a,b,hunter);step();assert.equal(a.living.neighbours,0);assert.equal(a.living.mixed,0);assert.equal(a.living.socialX,0);assert.equal(a.living.alarm,0);
 });
 check('wet-refuge search finds a real route around a short obstruction',()=>{
  reset();world.fill(EMPTY);for(let y=40;y<120;y++)for(let x=124;x<180;x++)world[ix(x,y)]=WATER;
@@ -112,10 +123,29 @@ check('switching sensing off cancels a committed refuge and does not perform ano
  const before=API.snapshot().refugeQueries;API.setOption('sensing',false);ENV.simTime+=1;step();
  assert.notEqual(c.living.mode,'refuge');assert.equal(API.snapshot().refugeQueries,before);assert.equal(c.living.routeLength,0);
 });
+check('smooth habitat steering counters a school goal pressing into the outer corner',()=>{
+ reset();API.setOption('social',false);API.setOption('resources',false);const s=type('guppy'),c=actor('guppy',s.ox+1,s.oy+2);crActors.push(c);API.beginTick(1/60);
+ const l=c.living;l.goalX=s.ox-10;l.goalY=s.oy-10;l.nextDecision=99;l.mode='school';
+ for(let n=0;n<90;n++)API.steer(c,1/60);assert.ok(c.dx>0&&c.dy>0,JSON.stringify({dx:c.dx,dy:c.dy}));
+});
+check('a territorial organism displaced by a current returns through reachable intermediate goals',()=>{
+ reset();API.setOption('social',false);API.setOption('resources',false);
+ const c=actor('seahorse',52,75);crActors.push(c);API.beginTick(1/60);
+ c.x=160;c.heading=0;c.living.lastX=160;c.living.mode='return';c.living.activity='return';c.living.commitUntil=999;c.living.nextDecision=-1;c.living.goalUntil=0;
+ step();assert.ok(c.living.goalX<c.x-15,JSON.stringify({x:c.x,goal:c.living.goalX}));
+ assert.ok(API.navigation.segmentOpen(c,c.x,c.y,c.living.goalX,c.living.goalY));
+ const x=c.x;step(300);assert.ok(c.x<x-10,JSON.stringify({start:x,end:c.x}));assert.equal(c.living.homeX,52);
+});
+check('propulsion affects the visible fin pose while authored collision pixels remain unchanged',()=>{
+ reset();const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);const pixels=c.s.pixels.map(p=>crPixelIndex(c.s,c.x,c.y,false,p));
+ c.living.strokePhase=Math.PI/2;c.living.effort=0;crPreparePose(c);const rest=c.s.pixels.map(p=>crVisualIndex(c,p));
+ c.living.effort=1;crPreparePose(c);const swim=c.s.pixels.map(p=>crVisualIndex(c,p));
+ assert.notDeepEqual(swim,rest);assert.deepEqual(c.s.pixels.map(p=>crPixelIndex(c.s,c.x,c.y,false,p)),pixels);
+});
 check('retirement returns bounded nutrient or explicitly exports reserve with a closed organism account',()=>{
  reset();API.setOption('lifecycle',true);const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);const before=nutrient[ix(100,75)];c.dead=true;
  for(const f of events.get('postStep')||[])f(1/60);
- assert.ok(nutrient[ix(100,75)]>before);assert.ok(API.snapshot().returned>0);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
+ assert.ok(nutrient[ix(100,75)]>before);assert.ok(API.snapshot().returned>0);assert.ok(API.snapshot().exported>=0);assert.ok(API.snapshot().returned<=.18);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
  reset();API.setOption('lifecycle',true);const p=actor('guppy',100,75);crActors.push(p);API.beginTick(1/60);envProt[ix(100,75)]=1;p.dead=true;
  for(const f of events.get('postStep')||[])f(1/60);
  assert.equal(API.snapshot().returned,0);assert.equal(API.snapshot().exported,.18);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);

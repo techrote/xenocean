@@ -224,8 +224,9 @@ const types = {
       } else if (want === 1 && d.stock > 0) { // close: extend the gate downward; waits if a cell is occupied
         let k = n - 1; while (k >= 0 && world[d.cells[k]] === ROCK) k--;
         const i = d.cells[k];
-        if (i !== undefined && world[i] === EMPTY && !envProt[i]) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
-        else { d.jam++; d.state = 'jammed'; }
+        const actorHere = i !== undefined && gateActorAt(i);
+        if (i !== undefined && world[i] === EMPTY && !envProt[i] && !actorHere) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
+        else { d.jam++; d.state = actorHere ? 'organism in gate · waiting' : 'jammed'; }
       } else d.state = want ? 'closed' : 'open';
       d.pos = n ? d.present / n : 0;
     },
@@ -266,6 +267,17 @@ function shutterRect(d) {
   return {x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh};
 }
 function allowedGate(d, i) { return !envProt[i] && world[i] === EMPTY; }
+function gateActorAt(i) {
+  const x=i%W,y=(i-x)/W;
+  // Native collision bounds are authoritative. A conservative full sprite box
+  // also covers transparent holes and both facing directions during a turn.
+  for(const c of crActors){
+    if(c.dead||c.fade||!c.s)continue;
+    const left=Math.floor(c.x)-c.s.ox,top=Math.floor(c.y)-c.s.oy;
+    if(x>=left&&x<left+c.s.w&&y>=top&&y<top+c.s.h)return true;
+  }
+  return false;
+}
 function gateSet(d, i, solid) {
   if (solid) { envProt[i] = 0; set(i % W, (i / W) | 0, ROCK); envSub[i] = ENV.SUB[d.sub.toUpperCase()] || 0; envProt[i] = 1; d.owned.add(i); }
   else if (d.owned.has(i) && envProt[i] && world[i] === ROCK && envSub[i] === ENV.SUB[d.sub.toUpperCase()]) { envProt[i] = 0; set(i % W, (i / W) | 0, EMPTY); d.owned.delete(i); }

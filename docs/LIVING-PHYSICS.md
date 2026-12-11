@@ -15,6 +15,10 @@ recent local disturbance and existing environmental nutrient concentration.
 Sampling rejects water across a structural obstruction or a contained-region
 boundary. `sampleAt(x, y, output)` is available to point inspectors; a radius
 can also be supplied as the third argument, followed by the output object.
+When local disturbance is present, four bounded probes also return
+`disturbanceX` and `disturbanceY`: an unnormalized direction toward accessible,
+quieter space. A solid/protected obstruction or contained boundary blocks that
+probe. These are physical disturbance gradients, not a global navigation map.
 
 The organism profile supplies `wake`, `impulse` and `sediment` capabilities.
 Tail and jet propulsion push liquid opposite the organism's propulsion vector.
@@ -25,6 +29,11 @@ that state is absent or organism intelligence has been disabled. Dormant cached
 intelligence cannot continue imposing its old thrust direction or rest state.
 Resting or passively drifting animals therefore need not
 inject the same force as actively swimming animals.
+Slow active fins and stationkeeping can impart recoil even when net movement
+is nearly zero. A dense native test found that a fixed minimum displacement
+incorrectly excluded the Trenchleviathan's active slow paddling; eligibility now
+uses the organism's propulsion and effort, with native movement as fallback.
+Zero-effort rest still injects no new tail or fin impulse.
 
 Wake impulses are integrated over simulated seconds. The default budget is 512
 liquid-cell writes per tick. A rotating cast cursor resumes after exhausted
@@ -125,7 +134,7 @@ to a departing scene's actors is retained.
 ## Qualification scope
 
 Run `node xenocean-src/tests/living-physics.test.mjs` for isolated execution of
-the actual module against typed material records. The 18 witnesses
+the actual module against typed material records. The 20 witnesses
 cover real velocity sampling, thrust direction, disabling, protected material,
 contained regions, dense fairness, rate and grid-size comparisons, wet/dry
 record conservation, paired resource transfer and lifecycle cleanup.
@@ -140,6 +149,55 @@ not claims of physical GPU performance or complete ecological stability.
 
 Native-engine browser interaction, authored habitat outcomes and owner visual
 acceptance are reported separately in cumulative qualification evidence.
+
+## Dense native simulation cost
+
+`tools/qualification/living-dense-physics.mjs` admits additional organisms through
+the ordinary `PlayerAPI.critter` placement, footprint, ecology and species-limit
+checks. The initial dense development run admitted 240 animals in 262 attempts.
+It measures complete native simulation ticks separately from an instrumented
+behavioral/fairness diagnostic. It does not measure rendered frames.
+
+Initial Chromium software-browser measurements, after two simulated seconds of
+warmup and across four simulated seconds of samples:
+
+| Grid / population / rate | Mean complete tick | Mean coupling estimate |
+| --- | ---: | ---: |
+| 192×120 / 120 / 60 Hz | 2.63 ms | 0.131 ms |
+| 384×240 / 240 / 60 Hz | 8.51 ms | 0.284 ms |
+| 512×320 / 240 / 60 Hz | 11.15 ms | 0.275 ms |
+| 384×240 / 240 / 30 Hz | 7.35 ms | 0.262 ms |
+| 384×240 / 240 / 120 Hz | 8.49 ms | 0.169 ms |
+| 384×240 / 240 / 60 Hz, wakes disabled | 7.26 ms | 0.015 ms |
+
+Complete-tick values are direct elapsed samples. Coupling values are averages of
+the module's production rolling time estimate. They include the native liquid
+feedback path and local resource entrainment. The disabled comparison still runs
+organism intelligence, sensing and ordinary native physics. These short software
+runtime measurements establish scale and identify whether optimization is useful;
+they are not desktop frame-rate guarantees, long-term performance acceptance or
+physical GPU evidence. The measured coupling share did not justify a speculative
+hot-path rewrite.
+
+The deliberately small 27-write budget exposed the slow-fin eligibility defect
+above. After refinement, all 240 wet active animals received physical writes;
+the separate organism audit reported bounded 72-candidate neighborhoods, no
+repeatedly eligible actor permanently missing social exposure, and no persistent
+high-alarm individual over 900 native ticks. The initial failed diagnostic is
+retained alongside the corrected witness with their exact generated-file hashes.
+
+The mixed-target station witness admits 180 organisms, then explicitly drains
+one chamber and marks a water patch in the other as protected. Across 900 native
+steps it observes 108 dry individuals, 18 individuals inside protected water,
+and 74 repeatedly eligible wet individuals; every repeatedly eligible individual
+receives physical service despite the 27-write budget. Fifteen audited coupling
+hooks change 395 actual velocity cells, with zero protected or non-liquid writes.
+
+The initial sequential-load on/off comparison recorded an average 30.3-cell
+position difference and retained exactly 72,956 WATER cells in both cases.
+That result is exploratory: a later review identified possible retained-runtime
+state as a confound in sequential scene loads. A fresh-runtime OFF/OFF replay
+control is required before attributing this trajectory difference to coupling.
 
 ## Authored dry colony adoption
 
@@ -159,6 +217,16 @@ Optional `mineralUnits` declares a finite initial energy reserve on already
 authored native mineral seams and records that reserve in the existing ledger.
 Repeated adoption of the same authored region is idempotent.
 
+An optional `gripReach` of zero to two cells, default two, lets articulated limbs
+retain contact with nearby actual substrate while stepping through a slope.
+The native collision footprint stays unchanged. Without this short reach, an
+upward step could lose floor contact and fall back before the next sideways
+step, even along an open authored route. No solid within reach means ordinary
+native low-gravity falling. Historical colonies retain immediate-contact grip.
+The native stair fixture holds the material grid fixed: immediate contact stalled
+near x=106.5 through 720 steps, while two-cell grip reached x=153.5 at step 387.
+No material was excavated, created or moved in either stair run.
+
 Authored colonies can release one finite carried grain beside themselves when a
 full payload prevents excavation of a blocked return route. Each deposit must
 reach existing unprotected EMPTY space in the same region along a clear local
@@ -173,6 +241,20 @@ world plus carried substrate stayed exactly 47,763 cells and the native energy
 residual was zero. Some actors made further uphill progress, while others still
 struggled with continued slumping. This is evidence of physical transfer and
 improved escape from one deadlock, not a claim of stable autonomous haulage.
+
+After widening the authored entrance clearances, the focused dry fixture suite
+also recorded eight valid admitted animals at 192×120 and ten at 384×240.
+Staged material/protection/region arrays were unchanged by adoption. Over 900
+and 3,600 steps respectively, material totals stayed exactly 11,113 and 47,238;
+all animals remained finite, no protected cell changed, no WATER appeared, and
+native energy residuals were zero. The larger run included 809 real grain
+deposits and 32 payload transfers. Large crew members which cannot fit the
+smallest habitat are explicitly refused. Continued slump and route congestion
+remain limitations; local spill relief is not proof of reliable surface haulage.
+
+Run `tools/qualification/living-dry-fixtures.mjs` against a generated application
+for the controlled stair comparison, unsupported-cavity falling check and these
+two authored intervals. Reports include the exact generated-file digest.
 
 The native browser witness runner is
 `tools/qualification/living-physics-browser.mjs`. It compares actual generated

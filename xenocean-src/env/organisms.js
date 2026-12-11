@@ -7,6 +7,9 @@ const config = {...DEFAULTS};
 const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
+const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
+const STROKE_RATE=Object.freeze({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
+const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
 const roles = {
   school:{family:'pelagic',social:.9,flow:.28,forage:'nutrient',wake:'tail',impulse:.11,curiosity:.18,territory:0,shelter:.2,rest:.25,period:10},
@@ -56,21 +59,28 @@ function profileFor(s) {
   const explicit=s.livingProfile&&typeof s.livingProfile==='object'?s.livingProfile:{};
   const def=species[s.id]||{},role=explicit.role||def.role||(s.kind==='burrower'?'burrower':s.hunt?'patrol':s.kind==='crawler'?'scavenger':s.kind==='drifter'?'filter':s.schooling>.4?'school':'grazer');
   p={role,sediment:'none',...roles[role]||roles.grazer,...def,...explicit};
-  p.depth=Array.isArray(p.depth)?p.depth:(s.depth||[.1,.9]);
-  p.dry=s.kind==='burrower'||!!explicit.dry||!!ENV.speciesProfiles.get(s.id)?.dry;
+  const band=Array.isArray(p.depth)?p.depth:(s.depth||[.1,.9]);
+  const low=clamp(Number.isFinite(Number(band[0]))?Number(band[0]):s.depth?.[0]??.1,0,1);
+  const high=clamp(Number.isFinite(Number(band[1]))?Number(band[1]):s.depth?.[1]??.9,low,1);
+  p.depth=Object.freeze([low,high]);
+  p.dry=typeof explicit.dry==='boolean'?explicit.dry:s.kind==='burrower'||!!ENV.speciesProfiles.get(s.id)?.dry;
   p.aquatic=!p.dry&&s.kind!=='burrower';
   p.social=clamp(Number(p.social)||0,0,1.5);p.flow=clamp(Number(p.flow)||0,-1,1);
   p.period=clamp(Number(p.period)||12,4,60);p.impulse=clamp(Number(p.impulse)||0,0,1);
+  for(const key of ['territory','shelter','curiosity','rest'])p[key]=clamp(Number(p[key])||0,0,1);
+  p.family=typeof p.family==='string'&&p.family?p.family.slice(0,64):p.role;
   p=Object.freeze(p);profiles.set(s,p);return p;
 }
 let enabledScene=false,manualEnabled=null,serial=0,stepDt=1/60,navBudget=NAV_TOTAL,breedCursor=0;
 let counts=new Int32Array(0),starts=new Int32Array(0),writeAt=new Int32Array(0),members=new Int32Array(0);
 let cols=0,rows=0,live=0,indexedTick=-1;
 const qBuckets=new Int32Array(81),qCount=new Int32Array(81),qUsed=new Int32Array(81),qStart=new Int32Array(81);
+const roundedValue=new Float32Array(1),roundedBits=new Uint32Array(roundedValue.buffer);
 const navQueue=new Int16Array(289),navParent=new Int16Array(289),navVisited=new Uint32Array(289);
 let navStamp=0;
 const metrics={};
 const stateActors=new Map();
+const speciesPopulation=new Map();
 function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
@@ -78,7 +88,7 @@ const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
 function sceneOptions(){const v=ENV.scene?.env?.living;return v&&typeof v==='object'?v:{};}
 function reset(){
   for(const c of stateActors.values())delete c.living;
-  stateActors.clear();serial=0;breedCursor=0;indexedTick=-1;live=0;manualEnabled=null;
+  stateActors.clear();speciesPopulation.clear();serial=0;breedCursor=0;indexedTick=-1;live=0;manualEnabled=null;
   const v=ENV.scene?.env?.living;
   enabledScene=!!v&&(typeof v!=='object'||v.enabled!==false);
   Object.assign(config,DEFAULTS);
@@ -115,16 +125,16 @@ function beginTick(dt){
   cols=Math.ceil(W/CELL);rows=Math.ceil(H/CELL);const cells=cols*rows;
   if(counts.length!==cells){counts=new Int32Array(cells);starts=new Int32Array(cells+1);writeAt=new Int32Array(cells);}
   if(members.length<crActors.length)members=new Int32Array(Math.max(64,2**Math.ceil(Math.log2(crActors.length))));
-  counts.fill(0);live=0;
+  counts.fill(0);speciesPopulation.clear();live=0;
   for(let j=0;j<crActors.length;j++){
     const c=crActors[j];if(c.dead||c.fade||!profileFor(c.s)||!Number.isFinite(c.x+c.y))continue;
     if(!c.living)initialise(c);c.living.seenTick=ENV.tick;
     const b=clamp(Math.floor(c.x/CELL),0,cols-1)+clamp(Math.floor(c.y/CELL),0,rows-1)*cols;
-    counts[b]++;live++;
+    counts[b]++;speciesPopulation.set(c.s,(speciesPopulation.get(c.s)||0)+1);live++;
   }
   starts[0]=0;for(let b=0;b<cells;b++){starts[b+1]=starts[b]+counts[b];writeAt[b]=starts[b];}
   for(let j=0;j<crActors.length;j++){
-    const c=crActors[j];if(c.dead||c.fade||!c.living||!Number.isFinite(c.x+c.y))continue;
+    const c=crActors[j];if(c.dead||c.fade||!c.living||c.living.seenTick!==ENV.tick||!Number.isFinite(c.x+c.y))continue;
     const b=clamp(Math.floor(c.x/CELL),0,cols-1)+clamp(Math.floor(c.y/CELL),0,rows-1)*cols;
     members[writeAt[b]++]=j;
   }
@@ -132,6 +142,22 @@ function beginTick(dt){
 }
 function fieldAt(name,x,y){
   const f=ENV.modules.fields;return f?.active&&f.has?.(name)?Math.max(0,Number(f.at(name,x,y))||0):0;
+}
+function fieldWrite(f,name,x,y,amount){
+  // The historical fields.add returns its pre-Float32 arithmetic difference.
+  // Read the stored cell on both sides so this account includes quantisation.
+  const layer=f.get?.(name),index=layer&&f.coarseIndex?.(x,y);
+  if(layer&&Number.isInteger(index)&&index>=0&&index<layer.length){
+    const before=layer[index];f.add(name,x,y,amount);
+    const delta=layer[index]-before;
+    // Round toward no exchange when Float32 rounding would exceed the
+    // available reserve/rate budget. Nutrient/chemical fields are nonnegative.
+    if((amount>0&&delta>amount)||(amount<0&&delta<amount)){
+      roundedValue[0]=layer[index];roundedBits[0]+=amount>0?-1:1;layer[index]=roundedValue[0];
+    }
+    return layer[index]-before;
+  }
+  return f.add(name,x,y,amount);
 }
 function sample(c,l){
   const physics=ENV.modules.livingPhysics;
@@ -223,6 +249,20 @@ function followRoute(c,l){
   if(!segmentOpen(c,c.x,c.y,x,y)){l.routeLength=0;return false;}
   l.goalX=x;l.goalY=y;return true;
 }
+function visibleNeighbour(c,o){
+  const ax=Math.floor(c.x),ay=Math.floor(c.y),bx=Math.floor(o.x),by=Math.floor(o.y);
+  if(!inb(ax,ay)||!inb(bx,by))return false;
+  if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
+  // Visibility is a centre ray, not a movement grant. Hard terrain occludes
+  // affiliation/threat perception; kelp can still be seen through. The query
+  // length is bounded by the fixed 42-cell neighbourhood radius.
+  const n=Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay)));
+  for(let k=1;k<n;k++){
+    const x=Math.round(ax+(bx-ax)*k/n),y=Math.round(ay+(by-ay)*k/n),i=ix(x,y);
+    if(crCellFlags[world[i]]&2)return false;
+  }
+  return true;
+}
 function neighbours(c,l,p){
   l.socialX=l.socialY=l.threatX=l.threatY=0;l.neighbours=l.mixed=0;
   if((!config.social&&!config.sensing)||indexedTick!==ENV.tick)return;
@@ -247,7 +287,7 @@ function neighbours(c,l,p){
       remaining=true;const j=members[starts[qBuckets[k]]+(qStart[k]+qUsed[k]++)%qCount[k]],o=crActors[j];seen++;
       if(!o||o===c||o.dead||o.fade)continue;
       const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;if(d2>range*range)continue;
-      const d=Math.sqrt(d2),q=profileFor(o.s);if(!q)continue;
+      const d=Math.sqrt(d2),q=profileFor(o.s);if(!q||!visibleNeighbour(c,o))continue;
       const ox=d>.001?dx/d:(l.id<(o.living?.id||0)?1:-1),oy=d>.001?dy/d:0;
       const spacing=clamp((c.s.w+o.s.w)*.29+(c.s.h+o.s.h)*.10,4,18);
       if(config.sensing){
@@ -313,7 +353,14 @@ function chooseGoal(c,l,p){
   }else l.routeLength=0;
   const ground=c.s.kind==='crawler',home=l.mode==='return'||l.mode==='hover'||l.mode==='rest';
   const radius=(l.mode==='patrol'?40:p.role==='school'?30:p.role==='burrower'?20:22)*(1-p.territory*.35);
-  const ax=home?l.homeX:c.x,ay=home?l.homeY:c.y;
+  let ax=home?l.homeX:c.x,ay=home?l.homeY:c.y;
+  if(home){
+    // A current or user intervention can displace a territorial resident well
+    // beyond the local segment query. Approach the remembered territory with
+    // reachable waypoints instead of rejecting every distant home candidate.
+    const hx=ax-c.x,hy=ground?0:ay-c.y,d=Math.hypot(hx,hy);
+    if(d>24){ax=c.x+hx*24/d;ay=ground?c.y:c.y+hy*24/d;}
+  }
   let best=-Infinity,bx=c.x,by=c.y;
   const depth=(p.depth[0]+p.depth[1])*.5*H;
   for(let k=0;k<10;k++){
@@ -364,7 +411,7 @@ function steer(c,dt=stepDt){
   // Preserve the native hunter's committed wind-up, strike and recovery.
   if(c.prey||c.huntPhase){l.activity=c.huntPhase||'hunt';l.propulsionX=beforeX;l.propulsionY=beforeY;l.effort=clamp01(Math.hypot(beforeX,beforeY)/Math.max(.05,c.s.speed*P.crSpeed));return;}
   let dx=l.goalX-c.x,dy=ground?0:l.goalY-c.y,d=Math.hypot(dx,dy),sx=d>.5?dx/d:Math.cos(c.heading)*.2,sy=d>.5?dy/d:0;
-  let pace=({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35})[l.mode]||.85;
+  let pace=MODE_PACE[l.mode]||.85;
   if((l.mode==='rest'||l.mode==='hover')&&d<5)pace*=.4;
   if(config.social){sx+=l.socialX*.75;sy+=l.socialY*.75;}
   if(config.sensing){
@@ -372,6 +419,18 @@ function steer(c,dt=stepDt){
     if(p.aquatic&&l.wet<.55){sx+=(l.sample.gx||0)*1.8;sy+=(l.sample.gy||0)*1.8;}
     if(Math.hypot(l.flowU,l.flowV)>.02)metrics.flowResponses++;
     sx+=l.flowU*p.flow*.8;sy+=l.flowV*p.flow*.8;
+    // Social alignment must not pin an entire school against the tank edge.
+    // Restore a smooth habitat envelope inside this steering vector, since
+    // the native desired velocity is intentionally replaced for these actors.
+    const margin=6;
+    sx+=.18*(Math.max(0,margin-(c.x-c.s.ox))-Math.max(0,margin-(W-1-c.s.right-c.x)));
+    if(!ground){
+      sy+=.18*(Math.max(0,margin-(c.y-c.s.oy))-Math.max(0,margin-(H-1-c.s.bottom-c.y)));
+      if(l.mode!=='refuge'&&l.mode!=='evade'&&l.mode!=='shelter'){
+        const lo=clamp(p.depth[0]*H,c.s.oy,H-1-c.s.bottom),hi=clamp(p.depth[1]*H,lo,H-1-c.s.bottom);
+        sy+=clamp((clamp(c.y,lo,hi)-c.y)*.11,-1.4,1.4);
+      }
+    }
   }
   const len=Math.hypot(sx,sy)||1,base=Math.max(.01,c.s.speed*P.crSpeed),rhythm=clamp((c.speed||base)/base,.5,1.4);
   let px=sx/len*base*pace*rhythm,py=ground?0:sy/len*base*pace*rhythm;
@@ -380,8 +439,8 @@ function steer(c,dt=stepDt){
   if(config.sensing&&!anchorOpen(c,c.x+px*10,c.y+py*10)){
     const a=Math.atan2(py,px),side=((l.id+l.decision)&1)?1:-1;
     let clear=false;
-    for(const turn of [side*Math.PI/3,-side*Math.PI/3,side*Math.PI/2,-side*Math.PI/2,Math.PI]){
-      const x=Math.cos(a+turn),y=ground?0:Math.sin(a+turn);
+    for(const turn of AVOID_TURNS){
+      const x=Math.cos(a+turn*side),y=ground?0:Math.sin(a+turn*side);
       if(anchorOpen(c,c.x+x*5,c.y+y*5)){px=x*base*.55;py=y*base*.55;clear=true;break;}
     }
     if(!clear){px*=.1;py*=.1;}
@@ -401,7 +460,7 @@ function steer(c,dt=stepDt){
   l.turn=delta;c.heading+=clamp(delta,-c.s.turnRate*dt*60,c.s.turnRate*dt*60);
   const propulsion=Math.hypot(l.propulsionX,l.propulsionY);
   l.effort+=clamp01(1-Math.exp(-dt*5))*(clamp01(propulsion/base)-l.effort);
-  const strokeHz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2})[c.s.motion]||3;
+  const strokeHz=STROKE_RATE[c.s.motion]||3;
   l.strokePhase+=dt*strokeHz*(.35+.9*l.effort);c.reefAlarm=l.alarm;
 }
 function feed(c,l,p,dt){
@@ -413,7 +472,7 @@ function feed(c,l,p,dt){
   const light=p.forage==='photo'?clamp(fieldAt('light',c.x,c.y),0,1):1;
   const amount=Math.min(fieldAt(name,c.x,c.y),dt*(p.role==='filter'?.012:.008)*light);
   if(amount<=0)return;
-  const used=-f.add(name,c.x,c.y,-amount);if(!(used>0))return;
+  const used=-fieldWrite(f,name,c.x,c.y,-amount);if(!(used>0))return;
   ENV.account('field.'+name,-used,'organisms:feeding');
   const assimilated=Math.min(used*.7,Math.max(0,.8-l.reserve)),respired=used-assimilated;
   l.reserve+=assimilated;metrics.resourceUptake+=used;metrics.respired+=respired;
@@ -445,17 +504,25 @@ function afterMove(c,dt=stepDt){
 function releaseReserve(c,l){
   if(!(l.reserve>0))return;
   const f=ENV.modules.fields,x=clamp(Math.floor(c.x),0,W-1),y=clamp(Math.floor(c.y),0,H-1);
-  const amount=config.lifecycle&&f?.active&&f.has?.('nutrient')&&!envProt[ix(x,y)]?Math.max(0,f.add('nutrient',x,y,l.reserve)):0;
+  const amount=config.lifecycle&&f?.active&&f.has?.('nutrient')&&!envProt[ix(x,y)]?Math.max(0,fieldWrite(f,'nutrient',x,y,l.reserve)):0;
   if(amount){ENV.account('field.nutrient',amount,'organisms:decomposition');metrics.returned+=amount;}
   metrics.exported+=l.reserve-amount;ENV.account('organism.reserve',-l.reserve,'organisms:retirement');
   if(l.reserve>amount)ENV.account('organic.exported',l.reserve-amount,'organisms:retirement');
   l.reserve=0;
 }
+function birthFootprint(c,x,y){
+  for(const pixel of c.s.pixels){
+    const i=crPixelIndex(c.s,x,y,c.facing<0,pixel);
+    if(i<0||envProt[i]||!materialOpen(c,world[i]))return false;
+    if(envEco?.reefVisit&&!envEco.reefVisit(c,i%W,Math.floor(i/W)))return false;
+  }
+  return true;
+}
 function finishStep(){
   if(!isActive())return;
   // The map is bounded by live population plus actors awaiting this cleanup.
-  for(const [id,c] of stateActors)if(c.dead||ENV.tick-c.living.seenTick>1){
-    releaseReserve(c,c.living);stateActors.delete(id);metrics.deaths++;
+  for(const c of stateActors.values())if(c.dead||ENV.tick-c.living.seenTick>1){
+    releaseReserve(c,c.living);stateActors.delete(c.living.id);metrics.deaths++;
   }
   if(!config.lifecycle||!config.resources||!crActors.length)return;
   const cap=Math.max(0,Math.floor(P.crCap));if(crActors.length>=cap)return;
@@ -464,15 +531,15 @@ function finishStep(){
   const c=crActors[breedCursor++%crActors.length],l=c?.living;
   if(!l||c.dead||c.fade||c.age<30||ENV.simTime<l.nextBreed||l.hunger>.35||l.reserve<.28||c.energy<18)return;
   l.nextBreed=ENV.simTime+20;
-  let population=0;for(const o of crActors)if(!o.dead&&!o.fade&&o.s===c.s)population++;
+  const population=speciesPopulation.get(c.s)||0;
   if(population>=c.s.maxCount)return;
   for(let k=0;k<8;k++){
     const angle=(k+(l.id%8))*TAU/8,r=Math.max(c.s.w,c.s.h)+3,x=c.x+Math.cos(angle)*r,y=c.y+Math.sin(angle)*r;
-    if(!anchorOpen(c,x,y,profileFor(c.s).aquatic)||!segmentOpen(c,c.x,c.y,x,y)||envEco?.birth&&!envEco.birth(c.s,Math.floor(x),Math.floor(y),c.facing))continue;
+    if(!anchorOpen(c,x,y,profileFor(c.s).aquatic)||!segmentOpen(c,c.x,c.y,x,y)||!birthFootprint(c,x,y)||envEco?.birth&&!envEco.birth(c.s,Math.floor(x),Math.floor(y),c.facing))continue;
     const child=crMakeActor(c.s,x,y,c.heading,c.facing);child.energy=c.energy*.5;c.energy-=child.energy;l.observedEnergy=c.energy;
     l.reserve-=.2;const n=initialise(child,.16,true);n.hunger=.15;n.fatigue=0;n.homeX=x;n.homeY=y;
     metrics.respired+=.04;ENV.account('organism.reserve',-.04,'organisms:reproduction');ENV.account('organic.respired',.04,'organisms:reproduction');
-    crActors.push(child);l.births++;metrics.births++;l.nextBreed=ENV.simTime+75;break;
+    crActors.push(child);speciesPopulation.set(c.s,population+1);l.births++;metrics.births++;l.nextBreed=ENV.simTime+75;break;
   }
 }
 function pose(c){
@@ -486,7 +553,8 @@ function pose(c){
 function inspect(c){
   if(typeof c==='number')c=stateActors.get(c);if(!c||!c.living)return null;
   const l=c.living,p=profileFor(c.s);
-  return {id:l.id,species:c.s.id,name:c.s.name,role:p.role,family:p.family,activity:l.activity,mode:l.mode,x:c.x,y:c.y,
+  const active=isActive();
+  return {id:l.id,species:c.s.id,name:c.s.name,role:p.role,family:p.family,activity:active?l.activity:'native movement',mode:active?l.mode:'native',dormant:!active,x:c.x,y:c.y,
     energy:c.energy,age:c.age,hunger:l.hunger,fatigue:l.fatigue,alarm:l.alarm,effort:l.effort,wet:l.wet,
     flowU:l.flowU,flowV:l.flowV,nutrient:l.nutrient,neighbours:l.neighbours,mixed:l.mixed,goalX:l.goalX,goalY:l.goalY,
     reserve:l.reserve,births:l.births,readiness:clamp01((l.reserve-.16)/.12)*clamp01(c.energy/18)*clamp01(c.age/30),commitRemaining:Math.max(0,l.commitUntil-ENV.simTime),routeRemaining:Math.max(0,l.routeLength-l.routeIndex)};

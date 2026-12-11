@@ -17,6 +17,7 @@ defineSub('living_vine',VINE,[60,134,122],['flora'],{grain:.05});
 defineSub('living_coral',CORAL,[178,100,150],['flora']);
 defineSub('living_tendril',TENDRIL,[118,116,181],['flora']);
 defineSub('living_ice',ROCK,[125,167,190],['ice','solid'],{detail:'ice',grain:.06});
+defineSub('living_gate',ROCK,[135,174,175],['solid','structure'],{detail:'metal',grain:.04,emissive:.08});
 defineSub('living_coolant',WATER,[28,94,92],['liquid'],{grain:.025,mix:.35});
 defineSub('living_haze',EMPTY,[18,30,45],['backdrop'],{grain:.03,mix:.7});
 
@@ -38,7 +39,7 @@ ENV.on('sceneUnload',restoreDrySettings,-20);ENV.on('reset',restoreDrySettings,-
 function habitat(d){
   const def=SC.define({version:1,cls:'EXPERIMENTAL',evidence:'engineered',fluid:'water',look:'Midnight reef',
     location:'Xenocean · Living Worlds',policy:WET,params:baseParams,
-    notes:['Original speculative ecology in dimensionless simulation units.','Water, sediment and organisms use the native material and creature engines.','Exhibition defaults preserve the cast; finite environmental nutrient supplies are explicit.'],
+    notes:['Original speculative ecology in dimensionless simulation units.','Water, sediment and organisms use the native material and creature engines.','Managed large-organism lifecycle is off by default; native arrivals and microbial ecology continue. Finite nutrient supplies are explicit.'],
     target:{actors:[12,40],populated:[.04,.22]},...d,
     params:{...baseParams,...d.params},
     substances:{STEM:'living_stem',FROND:'living_frond',GLOW:'living_lumen',BLOOM:'living_bloom',VINE:'living_vine',CORAL:'living_coral',TENDRIL:'living_tendril',...d.substances},
@@ -90,7 +91,24 @@ function blade(c,x,y,side,reach,rise,width,g){
   }
   return [x+side*reach,y-rise];
 }
-function frond(c,u,height,lean=0,variant=0){
+function bough(c,x,y,side,span,rise,g,phase){
+  // A connected lateral crown. Its changing pitch makes a loose overhang and
+  // sheltered pockets without turning the swimming nave into a solid thicket.
+  const n=Math.max(8,Math.round(span)),spacing=Math.max(5,Math.round(c.H*.028));
+  let px=x,py=y;
+  for(let j=1;j<=n;j++){
+    const q=j/n,xx=x+side*span*q,yy=y-rise*Math.sin(q*Math.PI*.5)+Math.sin(q*3+phase)*q*1.5;
+    line(c,px,py,xx,yy,STEM,'living_stem',g);px=xx;py=yy;
+    if(j%spacing===0&&q<.94){
+      const k=(j/spacing)|0,leafSide=k%2?side:-side;
+      const reach=(3+c.W*.018*Math.sin(q*Math.PI))*(.85+.15*Math.sin(k+phase));
+      const tip=blade(c,xx,yy,leafSide,reach,c.H*.026,Math.max(.8,c.H*.006),g);
+      if(k%3===1)lumen(c,tip[0],tip[1],g);
+    }
+  }
+  lumen(c,px,py,g);
+}
+function frond(c,u,height,lean=0,variant=0,crown=null){
   const x0=c.X(u),y0=c.soilAt(x0,c.Y(.15));if(y0==null)return;
   const g=c.genome(variant?'signal reed':'neon fern'),len=Math.max(12,Math.round(c.H*height));
   const sway=.015*c.W*(.7+c.rng.float()*.6),phase=c.rng.float()*6.28;
@@ -106,6 +124,7 @@ function frond(c,u,height,lean=0,variant=0){
       const tip=blade(c,x,y,side,reach,len*(variant?.049:.061),Math.max(.9,c.H*.009)*(variant?.55:1),g);
       if(leaf%3===0)lumen(c,tip[0],tip[1],g);
     }
+    if(crown&&j===Math.round(len*crown.at))bough(c,x,y,crown.side,c.W*crown.span,len*crown.rise,g,phase);
   }
   lumen(c,px,py,g);
 }
@@ -150,7 +169,9 @@ function admit(c,placements,region){
     }
     if(!found){c.warn('No full footprint for '+id);continue;}
     c.critter(found[0],found[1],id,{region:r||undefined});
-    for(const p of s.pixels){const x=found[0]-s.ox+p.x,y=found[1]-s.oy+p.y;reserved[x+y*c.W]=1;}
+    // Reserve both poses, just as fits() checks both. Two asymmetric silhouettes
+    // may otherwise overlap immediately when one native actor turns around.
+    for(const p of s.pixels)for(const px of [p.x,s.w-1-p.x]){const x=found[0]-s.ox+px,y=found[1]-s.oy+p.y;reserved[x+y*c.W]=1;}
   }
 }
 function causticLight(c,strength=70){c.light((x,y)=>Math.max(0,1-y/c.H)*(.80+.15*Math.sin(x*.025)),strength);}
@@ -158,7 +179,7 @@ function externalSupplyNote(c){c.notice('Finite nutrient inlets are recorded in 
 
 habitat({
   id:'living-kelp-cathedral',name:'Kelp Cathedral',seed:6201201,variant:'Luminous fronds · mixed shoals · sheltered understory',
-  description:'A cathedral of tall jade fronds frames a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, and siltcombs work the soft bed. The side groves provide real obstacles and shelter. A finite nutrient seep supplies the exhibition.',
+  description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
   mechanism:'Mixed-species habitat selection and bidirectional wakes around a planted nave',
   features:['living-world','kelp','schooling','physical-wakes','nutrient-inlet','shelter'],
   spawn:{critters:{ribbonray:2.8,guppy:3,seahorse:1.2,clownfish:1.5,lanternbell:1.4,siltcomb:1.5,mossballfish:1,decactopus:.4},genomes:['neon fern','signal reed','Dragonfold kelp','xenocoral']},
@@ -166,15 +187,21 @@ habitat({
     circulation:[{x:.47,y:.48,r:.52,strength:.15}],
     sources:[source('nutrient',.12,.77,.055,180,'cathedral',.13)],
     light:{mode:'top',dir:[.18,1],color:[159,222,207],intensity:.85},
-    optics:{attenuation:.14,haze:.04,scatter:.12,particles:.05,caustics:.22},living:{sediment:true}},
+    optics:{attenuation:.14,haze:{density:.055,color:[31,96,78],top:.08,bottom:1,bands:0,drift:0},scatter:.12,particles:'none',caustics:.18,
+      palette:{deep:[11,58,62],haze:[31,96,78],shaft:[124,204,173]},exposure:1.18,shafts:.30,bloom:.50},living:{sediment:true}},
   build(c){
-    base(c,u=>.88-.035*Math.exp(-Math.pow((u-.10)/.12,2))-.025*Math.exp(-Math.pow((u-.89)/.1,2)),'sediment',.035);
+    base(c,u=>.90-.095*Math.exp(-Math.pow((u-.16)/.14,2))-.040*Math.exp(-Math.pow((u-.88)/.12,2))-.018*Math.exp(-Math.pow((u-.30)/.07,2)),'sediment',.035);
     const r=wet(c,'cathedral',[0,.075,1,.94],wetProfile([15,77,92],{count:58,nutrient:.62,atten:.28}));
-    // Side groves leave the central nave open at every supported grid size.
-    for(const [u,h,l,v]of [[.055,.50,.08,0],[.12,.64,.02,0],[.20,.48,-.05,1],[.78,.43,.03,1],[.865,.62,-.04,0],[.945,.50,-.06,0]])frond(c,u,h,l,v);
-    for(const u of [.29,.69])fan(c,u,null,.12);
-    c.ellipse(.07,.87,.035,.025,ROCK,'living_fossil',{jag:.3});
-    c.ellipse(.92,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
+    // Uneven heights, a broad left root bank and connected mid-height crowns
+    // create foreground, shelter and open water; the central nave stays clear.
+    for(const [u,h,l,v,crown]of [
+      [.04,.32,.05,1],[.09,.53,.09,0],[.155,.66,.03,0,{at:.43,side:1,span:.15,rise:.21}],
+      [.225,.40,-.04,1],[.285,.24,.04,0],
+      [.77,.34,.02,1],[.87,.64,-.07,0,{at:.40,side:-1,span:.11,rise:.18}],[.955,.45,-.05,0]
+    ])frond(c,u,h,l,v,crown);
+    fan(c,.35,null,.145);fan(c,.69,null,.095);fan(c,.22,null,.075,'tendril');
+    c.ellipse(.065,.84,.035,.025,ROCK,'living_fossil',{jag:.3});
+    c.ellipse(.94,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
     admit(c,[['ribbonray',.36,.25],['ribbonray',.48,.31],['ribbonray',.61,.25],['guppy',.40,.48],['guppy',.49,.53],['guppy',.58,.46],
       ['seahorse',.24,.47],['seahorse',.76,.51],['clownfish',.31,.66],['clownfish',.64,.68],['lanternbell',.40,.65],['lanternbell',.61,.56],
       ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true]],r);
@@ -191,20 +218,32 @@ habitat({
   env:{flow:'physical',flowParams:{beta:1.9,gain:.45,vmax:.28,speedK:1.0,critter:.2},
     circulation:[{x:.28,y:.47,r:.32,strength:.17},{x:.73,y:.50,r:.31,strength:-.17}],
     sources:[source('nutrient',.48,.75,.065,170,'emberwell',.13)],
-    devices:[{type:'vent',x:.31,y:.74,r:.055,heat:.72,chem:.65,label:'West mineral vent'},
-      {type:'vent',x:.70,y:.68,r:.05,heat:.65,chem:.72,label:'East mineral vent'}],
+    devices:[{type:'vent',x:.30,y:.60,r:.055,heat:.72,chem:.65,region:'emberwell',label:'West mineral vent'},
+      {type:'vent',x:.71,y:.54,r:.05,heat:.65,chem:.72,region:'emberwell',label:'East mineral vent'}],
     light:{mode:'none',color:[235,153,105],intensity:.2},
-    optics:{attenuation:.32,haze:.16,scatter:.16,particles:.08,caustics:0},living:{sediment:true}},
+    optics:{attenuation:.32,haze:{density:.14,color:[78,42,51],top:.22,bottom:1,bands:0,drift:0},scatter:.16,particles:'none',caustics:0,
+      palette:{deep:[35,23,48],haze:[78,42,51],particle:[190,134,97]},exposure:1.12,shafts:0,bloom:.65},living:{sediment:true}},
   build(c){
     base(c,u=>.89+.025*Math.sin(u*9),'living_silt',.05);
-    for(const [u,h,w]of [[.30,.28,.032],[.71,.34,.036],[.12,.13,.026]])c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true});
+    const towers=[];
+    for(const [u,h,w]of [[.30,.28,.032],[.71,.34,.036],[.12,.13,.026]])towers.push(c.chimney(u,{height:h,width:w,sub:'mineral',protectCore:true}));
     const r=wet(c,'emberwell',[0,.075,1,.95],wetProfile([39,41,72],{surface:.075,haze:.16,atten:.42,temp:.6,chem:.65,kinds:[1,1,3],count:64,surfaceLight:false}));
     for(const [u,h]of [[.045,.12],[.43,.15],[.59,.11],[.91,.14]])fan(c,u,null,h,'tendril');
     for(const u of [.2,.82])c.colony(c.X(u),null,{g:c.genome('glassroot'),style:'crystal',size:Math.round(c.H*.7)});
     admit(c,[['lanternbell',.18,.40],['lanternbell',.45,.33],['lanternbell',.79,.30],['lanternbell',.87,.53],
       ['sparkshrimp',.42,.62],['sparkshrimp',.52,.66],['sparkshrimp',.60,.56],['sparkshrimp',.11,.66],
       ['currentmender',.51,.44],['driftjelly',.19,.23],['catfish',.52,.77],['siltcomb',.45,.86,true],['siltcomb',.80,.84,true]],r);
-    c.light((x,y)=>.18+.45*Math.exp(-Math.hypot(x/c.W-.31,y/c.H-.73)*7)+.38*Math.exp(-Math.hypot(x/c.W-.70,y/c.H-.68)*7),60);
+    const mouths=towers.slice(0,2).map(t=>{
+      let min=c.H,sum=0,n=0;for(const i of t.cells){const y=Math.floor(i/c.W);if(y<min){min=y;sum=i%c.W;n=1;}else if(y===min){sum+=i%c.W;n++;}}
+      return {x:sum/Math.max(1,n)/(c.W-1),y:Math.max(1,min-2)/(c.H-1)};
+    });
+    c.after(()=>{
+      // Seeded chimneys lean and change height. Recreate each native vent at its
+      // actual open mouth through the device API, before any source has run.
+      const D=ENV.modules.devices,vents=D.list().filter(d=>d.type==='vent');
+      for(let k=0;k<Math.min(2,vents.length);k++)D.place('vent',{...c.scene.env.devices[k],id:vents[k].id,...mouths[k],region:'emberwell'});
+    });
+    c.light((x,y)=>.18+mouths.reduce((a,p)=>a+.40*Math.exp(-Math.hypot(x/c.W-p.x,y/c.H-p.y)*8),0),60);
   }
 });
 
@@ -219,7 +258,8 @@ habitat({
     circulation:[{x:.5,y:.47,r:.65,strength:.19}],
     sources:[source('nutrient',.06,.45,.05,220,'migration',.12)],
     light:{mode:'side',dir:[1,.24],color:[152,205,235],intensity:.95},
-    optics:{attenuation:.10,haze:.035,scatter:.08,particles:.02,caustics:.2}},
+    optics:{attenuation:.10,haze:{density:.035,color:[39,94,133],top:.1,bottom:1,bands:0,drift:0},scatter:.08,particles:'none',caustics:.15,
+      palette:{deep:[12,50,89],shaft:[150,201,233]},exposure:1.17,shafts:.33,bloom:.30}},
   build(c){
     base(c,u=>.92-.05*Math.exp(-Math.pow((u-.16)/.14,2))-.04*Math.exp(-Math.pow((u-.85)/.12,2)),'living_sand',.018);
     c.ellipse(.52,.67,.055,.10,ROCK,'living_basalt',{jag:.22});
@@ -244,7 +284,8 @@ habitat({
     circulation:[{x:.50,y:.47,r:.60,strength:.075}],
     sources:[source('nutrient',.50,.79,.032,140,'silt',.28)],
     light:{mode:'none',color:[155,150,210],intensity:.16},
-    optics:{attenuation:.30,haze:.16,scatter:.12,particles:.1,caustics:0},living:{sediment:true}},
+    optics:{attenuation:.30,haze:{density:.16,color:[67,46,82],top:.34,bottom:1,bands:0,drift:0},scatter:.12,particles:'none',caustics:0,
+      palette:{deep:[27,25,50],haze:[67,46,82]},exposure:1.23,shafts:0,bloom:.42},living:{sediment:true}},
   build(c){
     const bed=base(c,.94,'living_silt',.135);
     c.band(()=>.80,()=>.825,SAND,'living_sand',{only:t=>t===SOIL});
@@ -274,7 +315,8 @@ habitat({
     circulation:[{x:.27,y:.52,r:.31,strength:.12},{x:.75,y:.52,r:.3,strength:-.10}],
     sources:[source('nutrient',.13,.69,.042,180,'reservoir',.12),source('temp',.5,.20,-.04,200,'reservoir',.30)],
     light:{mode:'top',dir:[.1,1],color:[151,192,231],intensity:.35},
-    optics:{attenuation:.22,haze:.04,scatter:.12,particles:.02,caustics:.05}},
+    optics:{attenuation:.22,haze:{density:.055,color:[96,142,160],top:.12,bottom:1,bands:0,drift:0},scatter:.12,particles:'none',caustics:.04,
+      palette:{deep:[20,56,84],shaft:[142,207,221]},exposure:1.20,shafts:.18,bloom:.48}},
   build(c){
     base(c,.92,'lhs_silt',.025);
     c.iceRoof({base:.12,amp:.025,freq:6,sub:'living_ice',protect:true});
@@ -298,7 +340,9 @@ habitat({
   policy:DRY,params:{crCap:48,crSpawn:0,crDrain:0,crDrink:0,coolantTarget:0,coolantRate:0,rainPerTick:0,rainTicks:0,currentsOn:0,currentStrength:0,currentUpwell:0,gravSolid:.045,crSpeed:.85,growthMul:.2},
   spawn:{critters:{quasarmole:3,orbitgrub:3,ionbadger:1,dustmule:2,pillarpede:2,grubzilla:1},genomes:['glassroot','hex succulent']},
   habitat:{exclude:['vacuum','bedrock','structure']},
-  env:{light:{mode:'side',dir:[.9,.32],color:[225,203,172],intensity:.8},optics:{attenuation:0,haze:.02,scatter:.04,particles:0,caustics:0},living:{wakes:false,sediment:true,resourceTransport:false}},
+  env:{light:{mode:'side',dir:[.9,.32],color:[225,203,172],intensity:.8},
+    optics:{attenuation:0,haze:{density:.025,color:[124,110,100],top:0,bottom:.36,bands:0,drift:0},scatter:.04,particles:'none',caustics:0,
+      palette:{deep:[43,39,45]},exposure:1.08,shafts:.08,bloom:.25},living:{wakes:false,sediment:true,resourceTransport:false}},
   build(c){
     c.rect(0,0,1,1,EMPTY,'vacuum');
     const surface=c.curve(u=>.38+.065*Math.exp(-Math.pow((u-.40)/.14,2))-.04*Math.exp(-Math.pow((u-.78)/.10,2)),.008,7);
@@ -311,9 +355,12 @@ habitat({
     const r=c.region({id:'colony-regolith',name:'Dry colony regolith',kind:'regolith',bbox:[0,.28,1,.96],policy:DRY},{rect:[0,.28,1,.96]});
     c.region({id:'vacuum',name:'Vacuum',kind:'vacuum',bbox:[0,0,1,.38],policy:DRY},{where:(t,x,y)=>y<c.Y(surface(x/(c.W-1))),bbox:[0,0,1,.50]});
     const nests=[[.24,.65],[.68,.66]];
-    for(const [u,v]of nests){c.carve(u,v,.092,.065);c.tunnel([[c.X(u-.10),c.Y(v+.02)],[c.X(u),c.Y(v)],[c.X(u+.12),c.Y(v-.025)]],Math.max(4,Math.round(c.H*.018)),{region:r});}
-    c.tunnel([[c.X(.24),c.Y(.65)],[c.X(.32),c.Y(.52)],[c.X(.37),c.Y(.40)]],Math.max(3,Math.round(c.H*.018)),{region:r});
-    c.tunnel([[c.X(.68),c.Y(.66)],[c.X(.74),c.Y(.49)],[c.X(.78),c.Y(.37)]],Math.max(3,Math.round(c.H*.018)),{region:r});
+    for(const [u,v]of nests){c.carve(u,v,.092,Math.max(.065,10/c.H));c.tunnel([[c.X(u-.10),c.Y(v+.02)],[c.X(u),c.Y(v)],[c.X(u+.12),c.Y(v-.025)]],Math.max(4,Math.round(c.H*.018)),{region:r});}
+    // Native bodies retain their pixel footprint at every world size. These
+    // entrance apertures admit the broad excavators rather than only a point.
+    const entranceRadius=Math.max(6,Math.round(c.H*.026));
+    c.tunnel([[c.X(.24),c.Y(.65)],[c.X(.32),c.Y(.52)],[c.X(.37),c.Y(.40)]],entranceRadius,{region:r});
+    c.tunnel([[c.X(.68),c.Y(.66)],[c.X(.74),c.Y(.49)],[c.X(.78),c.Y(.37)]],entranceRadius,{region:r});
     // The entrance routes are established colony infrastructure. Compact their
     // actual material boundaries and reinforce the ceiling rather than relying
     // on a hidden no-collapse flag. Outer regolith remains native excavatable,
@@ -351,22 +398,24 @@ habitat({
 });
 
 habitat({
-  id:'living-research-station',name:'Xenobiological Station',seed:6201207,variant:'Culture chambers · transfer pumps · synthetic organisms',
-  description:'An abandoned environmental station remains inhabited. Two sealed culture chambers contain contrasting biological communities; paired transfer pumps circulate actual coolant within each chamber. Currentmenders hold against the flow while companion organisms feed in the planted pockets. The protected central service spine stays dry.',
-  mechanism:'Protected architecture, independently pumped habitats and living mechanical circulation',
-  features:['living-world','pumps','engineered','synthetic-organisms','protected-architecture'],
+  id:'living-research-station',name:'Xenobiological Station',seed:6201207,variant:'Culture chambers · return pumps · controlled transfer gate',
+  description:'An abandoned environmental station remains inhabited. Two culture chambers have real water surfaces and empty return plenums: pumps lift actual coolant, which falls back into the habitat. A retractable transfer gate joins the chambers for controlled mixing. Currentmenders patrol the flow; protected walls contain it. Open the gate and change lamps or pumps from Living controls.',
+  mechanism:'Conservative pump returns, a real retractable gate and living mechanical circulation',
+  features:['living-world','pumps','gate','engineered','synthetic-organisms','protected-architecture'],
   policy:DRY,params:{crSpawn:.002,crCap:52,currentSedimentWeight:0},
   spawn:{critters:{currentmender:3,guppy:2,clownfish:1,lanternbell:2,seahorse:1,siltcomb:1},genomes:['signal reed','glassroot','xenocoral']},
   env:{flow:'physical',flowParams:{vmax:.18,speedK:.65,gain:.2,critter:.15},
     devices:[
-      {type:'pump',x:.13,y:.75,to:{x:.36,y:.31},r:.035,rate:12,region:'station-west',label:'West return pump'},
-      {type:'pump',x:.87,y:.75,to:{x:.64,y:.31},r:.035,rate:12,region:'station-east',label:'East return pump'},
-      {type:'lamp',x:.24,y:.20,r:.30,intensity:.8,region:'station-west',label:'Culture lamp'},
-      {type:'lamp',x:.76,y:.20,r:.25,intensity:.5,region:'station-east',label:'Observation lamp'},
+      {type:'pump',x:.13,y:.75,to:{x:.36,y:.265},r:.035,rate:14,label:'West return pump'},
+      {type:'pump',x:.87,y:.75,to:{x:.64,y:.265},r:.035,rate:14,label:'East return pump'},
+      {type:'sluice',id:'station-transfer-gate',x:.50,y:.565,len:.12,orient:'v',travel:.05,sub:'living_gate',region:'station-channel',label:'Transfer gate'},
+      {type:'lamp',x:.24,y:.33,r:.30,intensity:.8,region:'station-west',label:'Culture lamp'},
+      {type:'lamp',x:.76,y:.33,r:.25,intensity:.5,region:'station-east',label:'Observation lamp'},
       {type:'heater',x:.79,y:.76,r:.08,rate:.04,budget:180,region:'station-east',label:'Culture heater'}],
     sources:[source('nutrient',.20,.35,.04,130,'station-west',.12),source('chem',.74,.68,.04,130,'station-east',.12),source('nutrient',.78,.43,.04,130,'station-east',.10)],
     light:{mode:'lamps',color:[185,222,213],intensity:.25},
-    optics:{attenuation:.10,haze:.02,scatter:.08,particles:.02,caustics:.04}},
+    optics:{attenuation:.10,haze:{density:.025,color:[56,94,91],top:.2,bottom:.86,bands:0,drift:0},scatter:.08,particles:'none',caustics:.04,
+      palette:{deep:[16,44,49]},exposure:1.2,shafts:.10,bloom:.38}},
   build(c){
     c.rect(0,0,1,1,EMPTY,'living_haze');
     c.rect(.03,.15,.97,.92,ROCK,'metal',{protect:true});
@@ -378,8 +427,17 @@ habitat({
     }
     c.rect(.48,.11,.52,.95,ROCK,'hull_dark',{protect:true});
     for(const v of [.20,.36,.52,.68,.84])c.rect(.49,v,.51,v+.025,ROCK,'lamp',{protect:true,force:true});
-    const a=wet(c,'station-west',[.055,.20,.455,.86],wetProfile([20,87,93],{surface:.20,haze:.045,atten:.23,count:27,nutrient:.58,temp:.45}),{containment:true,sub:'living_coolant'});
-    const b=wet(c,'station-east',[.545,.20,.945,.86],wetProfile([56,49,92],{surface:.20,haze:.12,atten:.31,count:28,nutrient:.58,temp:.59,chem:.65,kinds:[1,2,3],surfaceLight:false}),{containment:true,sub:'living_coolant'});
+    const gateY=c.Y(.565),gateHeight=Math.max(2,Math.round(.12*c.H)),gateBottom=(gateY+gateHeight-1)/(c.H-1);
+    c.cellRect(c.X(.43),gateY,c.X(.57),gateY+gateHeight-1,EMPTY,0,{force:true});
+    // Empty return plenums permit real pump transfer and gravity-driven return.
+    // They accept liquid but never seed aquatic life in the air above the pool.
+    for(const [id,x0,x1]of [['west',.055,.455],['east',.545,.945]])c.region({id:'station-'+id+'-plenum',name:id+' return plenum',kind:'engineered-air',bbox:[x0,.20,x1,.31],policy:{...WET,aquaticSpawn:false,containment:false}}, {rect:[x0,.20,x1,.31]});
+    const a=wet(c,'station-west',[.055,.31,.455,.86],wetProfile([20,87,93],{surface:.31,haze:.045,atten:.23,count:25,nutrient:.58,temp:.45}),{sub:'living_coolant'});
+    const b=wet(c,'station-east',[.545,.31,.945,.86],wetProfile([56,49,92],{surface:.31,haze:.12,atten:.31,count:25,nutrient:.58,temp:.59,chem:.65,kinds:[1,2,3],surfaceLight:false}),{sub:'living_coolant'});
+    const channel=wet(c,'station-channel',[.43,.565,.57,gateBottom],wetProfile([37,69,87],{surface:.31,haze:.06,atten:.25,count:0,nutrient:.5,temp:.52,chem:.4,source:null,surfaceLight:false}),{sub:'living_coolant'});
+    // Gate inventory is initialized by the native device module in these EMPTY
+    // authored cells. Opening retracts real structure into its finite housing.
+    c.cellRect(c.X(.5),gateY,c.X(.5),gateY+gateHeight-1,EMPTY,0,{force:true,region:channel});
     frond(c,.10,.27,.01,1);frond(c,.40,.23,-.02,1);fan(c,.60,null,.10,'tendril');fan(c,.90,null,.12,'tendril');
     admit(c,[['currentmender',.20,.34],['currentmender',.35,.57],['guppy',.25,.48],['guppy',.36,.38],['clownfish',.18,.65],['seahorse',.35,.70],['siltcomb',.26,.80,true]],a);
     admit(c,[['currentmender',.67,.34],['currentmender',.81,.57],['lanternbell',.64,.61],['lanternbell',.86,.34],['guppy',.73,.48],['siltcomb',.78,.80,true]],b);
@@ -398,22 +456,29 @@ habitat({
     circulation:[{x:.30,y:.55,r:.43,strength:.13},{x:.75,y:.50,r:.40,strength:-.12}],
     sources:[source('nutrient',.12,.70,.045,200,'gardens',.14)],
     light:{mode:'top',dir:[-.12,1],color:[198,224,171],intensity:.95},
-    optics:{attenuation:.15,haze:.055,scatter:.10,particles:.035,caustics:.13}},
+    optics:{attenuation:.15,haze:{density:.075,color:[60,106,77],top:.15,bottom:1,bands:0,drift:0},scatter:.10,particles:'none',caustics:.13,
+      palette:{deep:[17,63,54],haze:[60,106,77],shaft:[174,215,159]},exposure:1.19,shafts:.24,bloom:.55}},
   build(c){
     base(c,.93,'sediment',.03);
-    for(const [u,v,rx]of [[.18,.27,.105],[.48,.37,.09],[.80,.25,.11]]){
+    const rafts=[[.18,.27,.105],[.48,.37,.09],[.80,.25,.11]];
+    for(const [u,v,rx]of rafts){
       c.ellipse(u,v,rx,.028,ROCK,'living_fossil',{jag:.25,protect:true});
-      c.rect(u-rx*.65,v-.018,u+rx*.65,v-.005,SOIL,'sediment');
+      // Loose growth substrate sits on the real top of the protected raft.
+      // Starting inside the rock would make soilAt skip to the distant seabed.
+      for(let x=c.X(u-rx*.62);x<=c.X(u+rx*.62);x++){
+        const y=c.soilAt(x,c.Y(v-.07));if(y==null)continue;c.setCell(x,y,SOIL,'sediment');
+        if(x%11===0)c.seed(x,y-1,c.genome('plasma moss'),35);
+      }
     }
     const r=wet(c,'gardens',[0,.055,1,.96],wetProfile([21,73,82],{surface:.055,haze:.055,atten:.26,count:54,nutrient:.62,kinds:[0,0,2,3]}));
-    for(const [u,v]of [[.18,.27],[.48,.37],[.80,.25]]){
+    for(const [u,v]of rafts){
       const g=c.genome('coilvine');
       for(let k=-2;k<=2;k++){
         const x=c.X(u)+k*Math.max(3,Math.round(c.W*.012)),y=c.Y(v)+2,len=c.H*(.11+.055*c.rng.float());
         for(let j=0;j<len;j++)plantCell(c,x+Math.sin(j*.17+k)*2,y+j,TENDRIL,'living_tendril',g);
         lumen(c,x+Math.sin(len*.17+k)*2,y+len,g);
       }
-      c.colony(c.X(u),c.Y(v)-3,{g:c.genome('plasma moss'),style:'mat',size:Math.round(c.H*.6)});
+      c.colony(c.X(u),c.Y(v-.07),{g:c.genome('plasma moss'),style:'mat',size:Math.round(c.H*.6)});
     }
     frond(c,.04,.23,0,1);frond(c,.96,.30,-.03,1);fan(c,.57,null,.10);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],

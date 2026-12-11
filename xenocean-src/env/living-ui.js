@@ -1,6 +1,6 @@
 // Living Worlds controls and non-destructive observation. Uses the established
 // envPointerArm owner so a survey click can never also paint/feed the world.
-let card=null,refresh=()=>{},selected=null,probe=null,marker=true,armed=null;
+let card=null,refresh=()=>{},selected=null,selectedRef=null,probe=null,marker=true,armed=null;
 const O=()=>ENV.modules.organisms,F=()=>ENV.modules.livingPhysics;
 const options=api=>api?.options||api?.config||api?.settings||{};
 function setOption(api,key,value){
@@ -11,7 +11,8 @@ function setOption(api,key,value){
   return false;
 }
 function selectedActor(){
-  if(selected==null)return null;
+  if(selectedRef&&crActors.includes(selectedRef)&&!selectedRef.dead&&!selectedRef.fade)return selectedRef;
+  selectedRef=null;if(selected==null)return null;
   return crActors.find(c=>!c.dead&&!c.fade&&c.living?.id===selected)||null;
 }
 const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
@@ -19,7 +20,7 @@ function inspectAt(x,y){
   const o=O(),near=o?.nearest?.(x,y,Math.max(12,Math.min(W,H)*.10));
   let actor=near?.s?near:near?.id!=null?crActors.find(c=>c.living?.id===near.id):null;
   if(!actor){let best=Infinity;for(const c of crActors){if(c.dead||c.fade)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<best&&d<Math.max(12,Math.min(W,H)*.10)){best=d;actor=c;}}}
-  selected=actor?.living?.id??null;probe={x:Math.floor(x),y:Math.floor(y)};refresh();
+  selectedRef=actor||null;selected=actor?.living?.id??null;probe={x:Math.floor(x),y:Math.floor(y)};refresh();
   return actor?'Observing '+actor.s.name+'.':'Local habitat selected; no organism nearby.';
 }
 function mount(host){
@@ -55,6 +56,11 @@ function mount(host){
     #xo-living-controls [role=status]{font-size:11px;color:#b8dfcd;min-height:2.7em;margin:9px 0 4px}
     #xo-living-controls .xl-inspect{background:#081611;border:1px solid #29463b;padding:9px;white-space:pre-wrap;font:11px/1.65 ui-monospace,monospace;color:#d1dfd6}
     #xo-living-controls .xl-population{font-size:11px;color:#a5c1b6;white-space:pre-line}
+    #xo-living-controls .xl-device{border-top:1px solid #29463b;padding:9px 0;display:grid;grid-template-columns:1fr auto;gap:5px 8px}
+    #xo-living-controls .xl-device strong{font-size:11px;color:#cce2d8}
+    #xo-living-controls .xl-device small{grid-column:1/-1;font-size:10px;color:#91afa2;line-height:1.4;white-space:pre-line}
+    #xo-living-controls .xl-device input[type=range]{width:100%;accent-color:#8ad6bd;grid-column:1/-1}
+    #xo-living-controls .xl-device button{font-size:10px}
     #xo-living-controls details{margin:10px 0;border-top:1px solid #29463b;padding-top:8px}
     #xo-living-controls summary{cursor:pointer;color:#a5d4c1;font-size:11px}
     #xo-living-controls .xl-note{font-size:10px;color:#8eaca1;line-height:1.5}
@@ -91,6 +97,36 @@ function mount(host){
   el('small','Stops or resumes the scene’s finite nutrient sources. Nutrients already present remain in the world.',inletRow);
   inlet.onchange=()=>{const field=ENV.modules.fields;let n=0;for(const s of field?.sources?.()||[])if(s.field==='nutrient'){const live=field.source?.(s.id);if(live){live.enabled=inlet.checked;n++;}}status.textContent=n?'Authored nutrient inlets '+(inlet.checked?'resumed.':'paused.'):'This world has no authored nutrient inlet.';refresh();};
 
+  const machines=el('details');machines.id='xo-living-machinery';machines.open=true;el('summary','Habitat machinery',machines);
+  const machineList=el('div',null,machines),machineRows=new Map();let machineKey='';
+  el('p','Pumps transfer existing liquid into open return spaces. Gate cells retract into a finite housing; closing waits if liquid or an organism occupies the route. Vents retain a slowly decaying plume after shutdown.',machines).className='xl-note';
+  function refreshMachines(){
+    const D=ENV.modules.devices,list=D?.list?.()||[],key=list.map(d=>d.id+':'+d.type).join('|');machines.hidden=!list.length;
+    if(key!==machineKey){
+      machineKey=key;machineList.replaceChildren();machineRows.clear();
+      for(const d of list){
+        const row=el('div',null,machineList);row.className='xl-device';el('strong',d.label,row);
+        const toggle=el('button','',row);toggle.className='btn';toggle.type='button';toggle.id='xo-living-device-'+d.id;
+        toggle.onclick=()=>{const q=D.get(d.id);if(!q)return;D.toggle(d.id,!q.on);status.textContent=q.label+': '+(q.type==='sluice'?(q.on?'closing requested; occupied cells may hold the gate.':'opening requested; watch the chamber connection.'):(q.on?'enabled.':'disabled.'));refresh();};
+        const state=el('small','',row);state.id='xo-living-device-state-'+d.id;
+        let slider=null;
+        if(d.type==='lamp'||d.type==='pump'){
+          slider=el('input',null,row);slider.type='range';slider.min='0';slider.max=d.type==='lamp'?'2':'40';slider.step=d.type==='lamp'?'.05':'1';slider.setAttribute('aria-label',d.label+(d.type==='lamp'?' intensity':' transfer rate'));slider.id='xo-living-device-rate-'+d.id;
+          slider.oninput=()=>{const q=D.get(d.id);if(!q)return;if(q.type==='lamp')D.set(d.id,{intensity:slider.valueAsNumber});else D.setRate(d.id,slider.valueAsNumber);refresh();};
+        }
+        machineRows.set(d.id,{toggle,state,slider});
+      }
+    }
+    for(const d of list){
+      const row=machineRows.get(d.id);if(!row)continue;
+      row.toggle.textContent=d.type==='sluice'?(d.on?'Open gate':'Close gate'):(d.on?'Switch off':'Switch on');
+      row.toggle.setAttribute('aria-label',row.toggle.textContent+' '+d.label);
+      const description=D.describe(d.id),familyOff=d.family==='mecha'&&!ENV.features.mecha||d.family==='realism'&&!ENV.features.realism;
+      row.state.textContent=(familyOff?'Layer disabled in Environment controls':d.state||'initializing')+(description?.lines?.length?'\n'+description.lines.slice(1).join(' · '):'');
+      if(row.slider&&document.activeElement!==row.slider)row.slider.value=String(d.type==='lamp'?d.intensity:d.rate);
+    }
+  }
+
   el('div','Controlled comparisons').className='xl-subhead';
   const comparisons=el('div');comparisons.className='xl-actions';
   const experiment=(title,patch,note)=>{const b=el('button',title,comparisons);b.className='btn';b.type='button';b.onclick=()=>{for(const [key,value]of Object.entries(patch)){if(['wakes','sediment','resourceTransport','physicsEnabled'].includes(key))setOption(F(),key==='physicsEnabled'?'enabled':key,value);else setOption(O(),key,value);}status.textContent=note;refresh();};return b;};
@@ -121,7 +157,7 @@ function mount(host){
     return n?'Nutrients added to local water.':'The selected nutrient field is already full.';
   });
   arm('current','Create a local current',(x,y)=>ENV.modules.aquatic?.manualTool?.('vortex','click',[{x,y}],{x:1,y:0},.55)||'Current tool unavailable in this habitat.');
-  const clear=el('button','Clear selection',actions);clear.className='btn';clear.type='button';clear.onclick=()=>{selected=null;probe=null;refresh();};
+  const clear=el('button','Clear selection',actions);clear.className='btn';clear.type='button';clear.onclick=()=>{selected=null;selectedRef=null;probe=null;refresh();};
   const markerRow=el('div');markerRow.className='xl-toggle';const markerLabel=el('label','Selection marker',markerRow),markerInput=el('input',null,markerRow);markerInput.type='checkbox';markerInput.checked=marker;markerInput.id='xo-living-marker';markerLabel.htmlFor=markerInput.id;markerInput.onchange=()=>{marker=markerInput.checked;};
   const inspect=el('div','Select an organism or a patch of habitat.');inspect.id='xo-living-inspector';inspect.className='xl-inspect';inspect.setAttribute('aria-live','off');
   const population=el('div','');population.id='xo-living-population';population.className='xl-population';
@@ -139,7 +175,7 @@ function mount(host){
   el('p','The simulation uses synthetic nutrient and energy units. Wakes are bounded coupling impulses, not calibrated hydrodynamics. Large-organism lifecycle is experimental; microbial ecology and the mature dry colony system retain their own lifecycles.',details).className='xl-note';
   const overlay=el('select',null,details);overlay.id='xo-living-overlay';overlay.setAttribute('aria-label','Observation field overlay');
   for(const [v,n]of [['none','No field overlay'],['flow','Regional flow'],['nutrient','Nutrient availability'],['light','Illumination'],['temp','Temperature'],['chem','Chemical resources']])overlay.append(new Option(n,v));
-  overlay.onchange=()=>{if(ENV.modules.fields)ENV.modules.fields.debugView=overlay.value==='none'?null:overlay.value;};
+  overlay.onchange=()=>{const ui=ENV.modules['env-ui'];if(ui?.setFieldView)ui.setFieldView(overlay.value);else if(ENV.modules.fields)ENV.modules.fields.debugView=overlay.value==='none'?null:overlay.value;};
   const opticsRow=el('div',null,details);opticsRow.className='xl-toggle';const opticsLabel=el('label','Living habitat optics',opticsRow),opticsInput=el('input',null,opticsRow);opticsInput.type='checkbox';opticsInput.id='xo-living-optics';opticsLabel.htmlFor=opticsInput.id;
   el('small','Local plant radiance, actual thermal and chemical plume tint, and sediment disturbance haze. Lighting and depth composition continue independently.',opticsRow);
   opticsInput.onchange=()=>{ENV.modules.livingArt?.setOption('enabled',opticsInput.checked);refresh();};
@@ -156,6 +192,7 @@ function mount(host){
       input.disabled=!supported||!master&&!effective;input.checked=master?active:effective&&!!options(api)[key];
     }
     const sources=(ENV.modules.fields?.sources?.()||[]).filter(s=>s.field==='nutrient');inlet.disabled=!sources.length;inlet.checked=sources.some(s=>s.enabled&&!s.exhausted);
+    refreshMachines();
     const actor=selectedActor();if(selected!=null&&!actor)selected=null;
     const point=actor?{x:actor.x,y:actor.y}:probe;
     if(point&&inb(Math.floor(point.x),Math.floor(point.y))){
@@ -178,11 +215,12 @@ function mount(host){
   };
   refresh();
 }
-function clearScene(){selected=null;probe=null;armed=null;const status=document.getElementById('xo-living-status');if(status)status.textContent='Observe an organism, then change one mechanism at a time. Scene loading restores its authored settings.';refresh();}
+function clearScene(){selected=null;selectedRef=null;probe=null;armed=null;const status=document.getElementById('xo-living-status');if(status)status.textContent='Observe an organism, then change one mechanism at a time. Scene loading restores its authored settings.';refresh();}
 ENV.on('ui',hosts=>mount(hosts?.env));mount(document.getElementById('envHost'));
 // Organism/physics defaults are installed at 40/50. The first visible controls
 // after a scene transition must reflect those new defaults, even while paused.
 ENV.on('sceneLoaded',clearScene,120);ENV.on('sceneUnload',clearScene,120);ENV.on('reset',clearScene,120);ENV.on('alloc',clearScene,120);
+ENV.on('fieldViewChange',()=>refresh(),120);
 ENV.on('postStep',()=>{if(ENV.tick%30===0&&(selected!=null||probe||openMenu==='env'))refresh();},110);
 ENV.on('overlay',(ctx,scale)=>{
   if(!marker)return;const actor=selectedActor(),p=actor||probe;if(!p)return;
@@ -190,4 +228,4 @@ ENV.on('overlay',(ctx,scale)=>{
   const d=Math.max(3,Math.min(9,scale*2));ctx.save();ctx.strokeStyle='rgba(179,226,206,.70)';ctx.lineWidth=1;
   ctx.beginPath();for(const [a,b,sx,sy]of [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]]){ctx.moveTo(a+sx*d,b);ctx.lineTo(a,b);ctx.lineTo(a,b+sy*d);}ctx.stroke();ctx.restore();
 },50);
-ENV.register('livingUI',{mount,refresh,inspectAt,clear:()=>{selected=null;probe=null;refresh();},selection:()=>({id:selected,probe:probe?{...probe}:null})});
+ENV.register('livingUI',{mount,refresh,inspectAt,clear:()=>{selected=null;selectedRef=null;probe=null;refresh();},selection:()=>({id:selectedActor()?.living?.id??selected,species:selectedActor()?.s.id??null,probe:probe?{...probe}:null})});

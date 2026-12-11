@@ -16,7 +16,7 @@ let ow=0,occupied=new Uint32Array(0),occupancyGeneration=0,currentCast=null;
 const DCS=8, HASH=8192, stamps=new Uint32Array(HASH), keys=new Int32Array(HASH), kickX=new Float32Array(HASH), kickY=new Float32Array(HASH);
 const STENCIL_X=Int8Array.of(-1,0,1,-1,0,1,-1,0,1), STENCIL_Y=Int8Array.of(-1,-1,-1,0,0,0,1,1,1);
 const SAMPLE_X=Int8Array.of(0,1,-1,0,0,1,-1,1,-1), SAMPLE_Y=Int8Array.of(0,0,0,1,-1,1,1,-1,-1);
-const sense={wet:0,fraction:0,u:0,v:0,gx:0,gy:0,disturbance:0,nutrient:0};
+const sense={wet:0,fraction:0,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0};
 const metrics={};
 function resetMetrics(){Object.assign(metrics,{ticks:0,actorsVisited:0,wakeEvents:0,liquidWrites:0,
   liquidWritesThisTick:0,peakWrites:0,sedimentMoves:0,dryMoves:0,sedimentThisTick:0,
@@ -92,7 +92,7 @@ function decay(dt){
 }
 // Sample actual WATER, not an authored floor curve or the visual aquatic mask.
 // A caller-owned output object avoids allocations in the intelligence hot path.
-function sampleAt(x,y,rOrOut=4,out){
+function sampleAt(x,y,rOrOut=4,out,details=true){
   const r=typeof rOrOut==='object'?4:bound(rOrOut,1,16);
   out=(typeof rOrOut==='object'?rOrOut:out)||{};
   let n=0,u=0,v=0,gx=0,gy=0;
@@ -104,6 +104,16 @@ function sampleAt(x,y,rOrOut=4,out){
   }
   out.wet=out.fraction=n/9;out.u=n?u/n:0;out.v=n?v/n:0;out.gx=gx/9;out.gy=gy/9;
   out.disturbance=disturbanceAt(ax,ay);
+  out.disturbanceX=out.disturbanceY=0;
+  // Four coarse-neighbour probes point only toward reachable quieter space.
+  // A strong stimulus across a wall must not invent an escape path through it.
+  // Liquid transport opts out because it needs velocity, not behavioral detail.
+  if(details&&anchor>=0&&out.disturbance>.001)for(let k=1;k<=4;k++){
+    const xx=ax+SAMPLE_X[k]*DCS,yy=ay+SAMPLE_Y[k]*DCS,i=at(xx,yy);
+    if(i<0||!sameDomain(anchor,i)||!clearSegment(ax,ay,xx,yy,anchor))continue;
+    const lower=Math.max(0,out.disturbance-disturbanceAt(xx,yy));
+    out.disturbanceX+=SAMPLE_X[k]*lower;out.disturbanceY+=SAMPLE_Y[k]*lower;
+  }
   const f=ENV.modules.fields;
   out.nutrient=anchor>=0&&f?.active&&f.has?.('nutrient')?bound(f.at('nutrient',x,y),0,1):0;
   metrics.sensed++;return out;
@@ -141,7 +151,11 @@ function wake(c,p,s,dt){
   const mode=p.wake||'tail';if(mode==='none')return false;
   const speed=Math.hypot(finite(c.vx),finite(c.vy)),pumping=mode==='pump'||mode==='pulse';
   const life=activeLife(c),effort=bound(life?.effort??(.18+speed),0,1.5);
-  if((speed<.018&&!pumping)||effort<.018)return false;
+  let ux=finite(life?.propulsionX),uy=finite(life?.propulsionY),norm=Math.hypot(ux,uy);
+  // Net displacement can be tiny while fins actively paddle, particularly for
+  // large slow filter feeders or stationkeeping against a current. Persistent
+  // propulsion and effort describe that work; passive resting still injects none.
+  if((speed<.018&&!pumping&&(!life||norm<.001))||effort<.018)return false;
   const period=mode==='jet'?.15:mode==='pulse'?.18:.10,elapsed=ENV.simTime-s.lastWake;
   if(elapsed+1e-9<period)return false;
   // Backlogged actors receive bounded effort, with the missed work reported;
@@ -149,8 +163,7 @@ function wake(c,p,s,dt){
   const integrated=Math.min(elapsed,period*2);
   if(elapsed>period*2+dt)metrics.budgetDeferred++;
   s.lastWake=ENV.simTime;
-  let ux=finite(life?.propulsionX),uy=finite(life?.propulsionY),norm=Math.hypot(ux,uy);
-  if(norm<.001){ux=speed>.018?c.vx/speed:Math.cos(finite(c.heading));uy=speed>.018?c.vy/speed:Math.sin(finite(c.heading));}
+  if(norm<.001){ux=speed>.018?finite(c.vx)/speed:Math.cos(finite(c.heading));uy=speed>.018?finite(c.vy)/speed:Math.sin(finite(c.heading));}
   else{ux/=norm;uy/=norm;}
   const r=Math.max(2,Math.min(8,(c.s.ox||c.s.w*.5||4)*.80)),centerX=c.x-ux*r,centerY=c.y-uy*r,
     strength=bound(p.impulse??.12,0,1)*settings.strength*integrated*2.6*effort,
@@ -243,7 +256,7 @@ function sediment(c,p,s,dt){
 // is local entrainment, not a replacement for fields' regional flow solver.
 function transport(x,y,elapsed,anchor){
   const f=ENV.modules.fields;if(!f?.active||!f.has?.('nutrient'))return;
-  sampleAt(x,y,2,sense);if(sense.wet<.2)return;
+  sampleAt(x,y,2,sense,false);if(sense.wet<.2)return;
   const mag=Math.hypot(sense.u,sense.v);if(mag<.002)return;
   const horizontal=Math.abs(sense.u)>=Math.abs(sense.v),delta=horizontal?Math.sign(sense.u):Math.sign(sense.v),cs=f.cs;
   const ax=Math.floor(x/cs)*cs+Math.floor(cs*.5),ay=Math.floor(y/cs)*cs+Math.floor(cs*.5),

@@ -159,6 +159,23 @@ check('disabled intelligence cannot leave stale propulsion or rest in physical c
   for(let i=0;i<90;i++)tick([c]);assert.ok(sum(a.vx)>0,'wake must oppose actual native leftward movement');assert.ok(api.stats.sedimentMoves>0,'cached rest must not disable active native sifting');
   return {sumVX:sum(a.vx),moves:api.stats.sedimentMoves};
 });
+check('active slow fins and stationkeeping impart recoil while passive rest does not',()=>{
+  const rows=[];
+  for(const [speed,propulsion,effort]of [[.006,.01,.25],[0,.08,.7],[0,0,0]]){
+    const {a,api,actor,tick}=fixture(),c=actor(90,50,{wake:'fin'});c.vx=speed;c.vy=0;c.living.propulsionX=propulsion;c.living.propulsionY=0;c.living.effort=effort;
+    for(let i=0;i<90;i++)tick([c]);rows.push({speed,propulsion,effort,writes:api.stats.liquidWrites,sumVX:sum(a.vx)});
+  }
+  assert.ok(rows[0].writes>0&&rows[0].sumVX<0);assert.ok(rows[1].writes>0&&rows[1].sumVX<0);assert.equal(rows[2].writes,0);assert.equal(rows[2].sumVX,0);
+  return rows;
+});
+check('disturbance escape samples accessible quieter space without crossing a wall',()=>{
+  const {a,api}=fixture();api.disturb(90,50,.4);api.disturb(82,50,.1);api.disturb(98,50,1);
+  const open=api.sampleAt(90,50,{});assert.ok(open.disturbanceX<-.25);assert.ok(Math.abs(open.disturbanceY)<1e-6);
+  for(let y=0;y<a.H;y++)a.world[86+y*a.W]=a.ROCK;
+  const blocked=api.sampleAt(90,50,{});assert.equal(blocked.disturbanceX,0);assert.ok(blocked.disturbance>.39);
+  const noDetails=api.sampleAt(90,50,2,{},false);assert.equal(noDetails.disturbanceX,0);assert.equal(noDetails.disturbanceY,0);
+  return {open,blocked};
+});
 check('a neighbouring actor footprint cannot receive a sifted grain',()=>{
   const {a,api,actor,tick}=fixture(),c=actor(90,50,{wake:'none',sediment:'sift'}),o=actor(82,50,{wake:'none'}),grain=89+53*a.W;
   a.world[grain]=1;a.envSub[grain]=1;for(let i=0;i<20;i++)tick([c,o]);
