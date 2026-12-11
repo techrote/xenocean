@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 26eb6b533c38fb480b68965cb97248bcaee6c69cdda3cd344083b89e3e50ac92. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 8ff872e005e823ba14504c1e2b5772c61c78ab1725d340365cac6e3624ccaec2. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"26eb6b533c38fb480b68965cb97248bcaee6c69cdda3cd344083b89e3e50ac92","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"8ff872e005e823ba14504c1e2b5772c61c78ab1725d340365cac6e3624ccaec2","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -6083,6 +6083,12 @@ const ENV = (() => {
   E.profileSteps = (count=240) => {
     const n=Math.min(1200,Math.max(1,Math.floor(count)||240)), base=E.emit;
     const rows=new Map();
+    const oldPlantTick=plantTick,oldCritterTick=crTick;
+    const native=(name,fn)=>function(...args){
+      let row=rows.get(name);if(!row){row={hook:name,order:null,totalMs:0,calls:0};rows.set(name,row);}
+      const started=performance.now();try{return fn(...args);}finally{row.totalMs+=performance.now()-started;row.calls++;}
+    };
+    plantTick=native('native:plantTick',oldPlantTick);crTick=native('native:crTick',oldCritterTick);
     E.emit=(evt,...args)=>{
       if(evt!=='preStep'&&evt!=='postStep')return base(evt,...args);
       const list=listeners.get(evt)||[];
@@ -6095,8 +6101,11 @@ const ENV = (() => {
         finally{row.totalMs+=performance.now()-t;row.calls++;}
       }
     };
+    const started=performance.now();
     try{for(let i=0;i<n;i++)step();}
-    finally{E.emit=base;}
+    finally{E.emit=base;plantTick=oldPlantTick;crTick=oldCritterTick;}
+    const totalMs=performance.now()-started,attributed=[...rows.values()].reduce((s,row)=>s+row.totalMs,0);
+    rows.set('native:remaining',{hook:'native:material-and-bookkeeping-estimate',order:null,totalMs:Math.max(0,totalMs-attributed),calls:n});
     return [...rows.values()].map(row=>({...row,msPerTick:row.totalMs/n})).sort((a,b)=>b.totalMs-a.totalMs);
   };
   // Transactional lifecycle callers need failures to propagate, unlike frame hooks.

@@ -88,6 +88,7 @@ jobs:
           node tools/qualification/living-flora-resize.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-resize-${{ matrix.engine }}.json
           node xenocean-src/tests/living-flora-consumer-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-consumer-${{ matrix.engine }}.json
           node xenocean-src/tests/living-organism-remap-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/organism-remap-${{ matrix.engine }}.json
+          node xenocean-src/tests/living-authored-grazing-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/authored-grazing-${{ matrix.engine }}.json
           node xenocean-src/tests/living-causality-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/causality-${{ matrix.engine }}.json
           extra=()
           if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
@@ -99,3 +100,42 @@ jobs:
           name: living-runtime-${{ matrix.engine }}-${{ github.run_attempt }}
           path: ci-evidence/
           if-no-files-found: error
+  exhibition-evaluator:
+    needs: source-and-evaluator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the pinned photography browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Prepare the exact standalone and owner guide
+        run: |
+          node xenocean-src/build.mjs --out xenocean-v6.html --check
+          mkdir -p delivery/docs
+          cp xenocean-v6.html delivery/xenocean-v6.html
+          cp -R docs/living-002 docs/living-003 delivery/docs/
+          cp docs/living-003/OWNER-GUIDE.md delivery/START-HERE.md
+          git rev-parse HEAD > delivery/SOURCE-COMMIT.txt
+          git rev-parse HEAD^{tree} > delivery/SOURCE-TREE.txt
+          sha256sum xenocean-v6.html > delivery/SHA256SUMS.txt
+      - name: Photograph native habitats and actual submerged development
+        run: |
+          node tools/qualification/living-capture.mjs --html xenocean-v6.html --exhibition --viewport 1920x1080 --ticks 1800 --out delivery/gallery
+          node tools/qualification/living-contact-sheet.mjs --captures delivery/gallery --label "Selected draft evaluator"
+          node tools/qualification/living-flora-browser.mjs --html xenocean-v6.html --out delivery/flora/qualification.json --screenshots delivery/flora
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Xenocean-v6-Exhibition-Evaluator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 30

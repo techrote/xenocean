@@ -40,6 +40,12 @@ const ENV = (() => {
   E.profileSteps = (count=240) => {
     const n=Math.min(1200,Math.max(1,Math.floor(count)||240)), base=E.emit;
     const rows=new Map();
+    const oldPlantTick=plantTick,oldCritterTick=crTick;
+    const native=(name,fn)=>function(...args){
+      let row=rows.get(name);if(!row){row={hook:name,order:null,totalMs:0,calls:0};rows.set(name,row);}
+      const started=performance.now();try{return fn(...args);}finally{row.totalMs+=performance.now()-started;row.calls++;}
+    };
+    plantTick=native('native:plantTick',oldPlantTick);crTick=native('native:crTick',oldCritterTick);
     E.emit=(evt,...args)=>{
       if(evt!=='preStep'&&evt!=='postStep')return base(evt,...args);
       const list=listeners.get(evt)||[];
@@ -52,8 +58,11 @@ const ENV = (() => {
         finally{row.totalMs+=performance.now()-t;row.calls++;}
       }
     };
+    const started=performance.now();
     try{for(let i=0;i<n;i++)step();}
-    finally{E.emit=base;}
+    finally{E.emit=base;plantTick=oldPlantTick;crTick=oldCritterTick;}
+    const totalMs=performance.now()-started,attributed=[...rows.values()].reduce((s,row)=>s+row.totalMs,0);
+    rows.set('native:remaining',{hook:'native:material-and-bookkeeping-estimate',order:null,totalMs:Math.max(0,totalMs-attributed),calls:n});
     return [...rows.values()].map(row=>({...row,msPerTick:row.totalMs/n})).sort((a,b)=>b.totalMs-a.totalMs);
   };
   // Transactional lifecycle callers need failures to propagate, unlike frame hooks.

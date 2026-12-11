@@ -2,6 +2,14 @@
 
 **Experimental / Draft / HOLD. No merge or production deployment.**
 
+## Latest published checkpoint and resumed work — 11 December, 19:28 UTC
+
+Current published head: `adb16567e212912a2330c1a8a4b1869f4c598354`; tree `f7c16a17c3312e6fea5cb655ac2d1b1af94ef5b4`. All three campaigns PASS: Living Worlds48854540536, Worlds reconciliation48854540693, recovery48854540532. The same execution reset that interrupted the saved performance run left all three specialist sessions interrupted; the parent explicitly resumed the existing three agents at19:26. Their worktrees/checkpoints and all completed evidence survived. No replacement agents were launched.
+
+The24-case dense sustained comparison and12-case retained timing comparison have completed, with exact candidate/input/settings/epoch records in PERFORMANCE.md and JSON receipts. Dense simulations stay within−2.65% to+3.69% of predecessor per-group medians; authored geometry differs and no isolated speedup is claimed. New debug-only attribution shows native plant processing around0.0062ms/tick in a300-second Kelp habitat with308 owned tissue cells,68 residents and63,430water cells; native material/bookkeeping dominates that diagnostic. A read-only CI job now prepares the exact standalone, owner guide, actual full-HD eight-habitat gallery and five-form growth photographs as one evaluator artifact.
+
+Active work after resume: A runs900-second ordinary Kelp/Gardens replacement-arrival observations with the new0.4 grazer weight, recording imported reserve separately from births. C qualifies/photographs the current filament branchlets, then refreshes gallery thumbnails with explicit input identity. B6's native supported-guide fixture passes3/3: the corrected worker reaches a physical service endpoint through228 ordinary ticks while a protected wall still blocks it; matched long haul and three-grid regressions are running. B4 remains selected until those gates justify replacement.
+
 ## Latest integration addendum — 11 December, 19:00 UTC
 
 A9 and C10 are now integrated: native Nibblebyte has a distinct real-tissue diet, with dissolved-field uptake/goals/memory disabled for that profile. Uninterrupted authored Kelp and Gardens demonstrate respectively five and six paid native cells eaten, transferring exactly0.00550001859664917 and0.009000062942504883 units; matched OFF controls transfer zero. A small0.4 native arrival weight now keeps this role eligible after its ordinary lifespan; actual replacement observation is pending and is not claimed as reproduction.

@@ -1,0 +1,279 @@
+{
+  "pass": true,
+  "files": {
+    "v6": {
+      "name": "combined-003-performance-candidate.html",
+      "sha256": "2d4b4b5938d349c4ef4f7f9b71b0e75f149a2d456c9d351d239e36b9bb2fc5bc"
+    },
+    "predecessor": {
+      "name": "predecessor-checkpoint3.html",
+      "sha256": "f547770c8b1379c72af8e74f283dade72f027f76343b117435e0def5ba1b2af1"
+    }
+  },
+  "host": {
+    "cpus": 9,
+    "model": "AMD EPYC 9V45 96-Core Processor",
+    "loadAtStart": [
+      0.87,
+      4.08,
+      5.67
+    ],
+    "epochs": [
+      {
+        "rowsAtStart": 0,
+        "loadAtStart": [
+          0.87,
+          4.08,
+          5.67
+        ]
+      },
+      {
+        "rowsAtStart": 12,
+        "resumedAt": "2026-12-11T19:01:59.316Z",
+        "loadAtStart": [
+          0.17,
+          1.77,
+          4.18
+        ],
+        "reason": "Explicit resume from persisted completed fresh-runtime cases after execution-session interruption"
+      }
+    ],
+    "loadAtEnd": [
+      1.38,
+      1.54,
+      3.54
+    ]
+  },
+  "method": "Fresh page and seeded initial scene for every repetition; paired v4/v6 order reverses on alternate repetitions. Warm-up precedes direct native step timings. Rendering is measured separately with a disclosed fixed optical tier (2 by default) so adaptive degradation cannot improve the result silently. Authored PBR, water and other features are retained; effective settings and actual renderer are recorded. Synchronous render timings measure CPU submission, not completion of asynchronous GPU work; the separate live rAF soak records actual frame intervals. Explicit population fixtures use native admission with normal species and footprint caps, then disable arrivals/lifecycle. Initial world hashes disclose authored geometry differences, so a product comparison is not automatically a causal optimization claim. Cloud host contention and software graphics limit transfer to a physical desktop.",
+  "population": 240,
+  "warmTicks": 300,
+  "measuredTicksPerCase": 1200,
+  "opticalTier": "2",
+  "rows": [
+    {
+      "scene": "living-kelp-cathedral",
+      "grid": [
+        384,
+        240
+      ],
+      "editions": {
+        "predecessor": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 7.155,
+          "stepMeanRangeMs": [
+            6.9401666666660455,
+            7.1851666666629415
+          ],
+          "renderMedianMeanMs": 7.72666666665011,
+          "couplingRollingMedianMs": 0.2806842410781852,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            680201069
+          ]
+        },
+        "v6": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 6.965250000000621,
+          "stepMeanRangeMs": [
+            6.811916666667288,
+            7.191249999993791
+          ],
+          "renderMedianMeanMs": 8.125555555563833,
+          "couplingRollingMedianMs": 0.26943543682419374,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            36582436
+          ]
+        }
+      },
+      "stepChangePercent": -2.6519916142470845
+    },
+    {
+      "scene": "living-migration-corridor",
+      "grid": [
+        384,
+        240
+      ],
+      "editions": {
+        "predecessor": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 7.321166666665425,
+          "stepMeanRangeMs": [
+            7.263416666658595,
+            7.532666666662942
+          ],
+          "renderMedianMeanMs": 7.423333333308498,
+          "couplingRollingMedianMs": 0.21533023478621174,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            2963876710
+          ]
+        },
+        "v6": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 7.387249999999379,
+          "stepMeanRangeMs": [
+            7.157416666665425,
+            7.520083333334575
+          ],
+          "renderMedianMeanMs": 7.625555555563834,
+          "couplingRollingMedianMs": 0.22878634703833406,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            3880914402
+          ]
+        }
+      },
+      "stepChangePercent": 0.9026339153682006
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "grid": [
+        512,
+        320
+      ],
+      "editions": {
+        "predecessor": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 10.827999999998138,
+          "stepMeanRangeMs": [
+            10.826000000002484,
+            10.90883333333147
+          ],
+          "renderMedianMeanMs": 12.475555555563833,
+          "couplingRollingMedianMs": 0.3091321193220109,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            3244590901
+          ]
+        },
+        "v6": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 11.227916666666667,
+          "stepMeanRangeMs": [
+            10.808916666659837,
+            11.329916666659216
+          ],
+          "renderMedianMeanMs": 12.656666666641831,
+          "couplingRollingMedianMs": 0.3225277184592849,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            3522020776
+          ]
+        }
+      },
+      "stepChangePercent": 3.6933567294846537
+    },
+    {
+      "scene": "living-migration-corridor",
+      "grid": [
+        512,
+        320
+      ],
+      "editions": {
+        "predecessor": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 11.355999999996275,
+          "stepMeanRangeMs": [
+            10.964416666664183,
+            11.452083333339543
+          ],
+          "renderMedianMeanMs": 13.132222222164273,
+          "couplingRollingMedianMs": 0.2791404880370087,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            909656782
+          ]
+        },
+        "v6": {
+          "repetitions": 3,
+          "stepMedianMeanMs": 11.49491666666232,
+          "stepMeanRangeMs": [
+            11.261166666665424,
+            13.472083333339542
+          ],
+          "renderMedianMeanMs": 11.764444444452723,
+          "couplingRollingMedianMs": 0.25040862072824444,
+          "initialActors": [
+            240,
+            240,
+            240
+          ],
+          "endActors": [
+            240,
+            240,
+            240
+          ],
+          "initialHashes": [
+            242007967
+          ]
+        }
+      },
+      "stepChangePercent": 1.223288716679205
+    }
+  ],
+  "attribution": "Matched scene identifiers, native grid, 240 admitted residents and fixed optical tier. Authored geometry differs between products, as recorded by initial hashes: this is cumulative product comparison, not proof that one isolated feature caused a speed change. One execution-session interruption resumed remaining independent cases after strict identity/settings checks; no completed case was relabelled."
+}
