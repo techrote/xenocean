@@ -203,8 +203,30 @@ function sanitizeEnv(e, warn) {
   for (const d of Array.isArray(e.devices) ? e.devices.slice(0, 64) : []) {
     if (!plain(d) || !DEVICE_TYPES.includes(d.type)) { warn('env device ignored'); continue; }
     const o = {}; for (const [k, v] of Object.entries(d)) if (typeof v === 'number' && Number.isFinite(v)) o[k] = v; else if (typeof v === 'string' || typeof v === 'boolean') o[k] = typeof v === 'string' ? v.slice(0, 60) : v;
-    o.x = num(d.x, 0, 1, .5); o.y = num(d.y, 0, 1, .5); out.devices.push(o);
+    o.x = num(d.x, 0, 1, .5); o.y = num(d.y, 0, 1, .5);
+    // These are consumed by the existing device engine. Previously the flat
+    // scalar-only filter silently discarded pump destinations and schedules.
+    if (plain(d.to)) o.to = {x:num(d.to.x,0,1,.5),y:num(d.to.y,0,1,.5)};
+    if (plain(d.cycle)) o.cycle = {period:num(d.cycle.period,.1,3600,30),duty:num(d.cycle.duty,0,1,.5),phase:num(d.cycle.phase,0,1,0)};
+    out.devices.push(o);
   }
+  // Explicit optional capabilities; absent metadata preserves historical worlds.
+  if (plain(e.living)) {
+    out.living={};
+    for(const k of ['enabled','social','sensing','resources','lifecycle','wakes','sediment','resourceTransport'])
+      if(k in e.living)out.living[k]=!!e.living[k];
+    for(const [k,lo,hi] of [['wakeStrength',0,3],['wakeBudget',0,2048],['sedimentBudget',0,128],['decisionHz',1,30]])
+      if(k in e.living)out.living[k]=num(e.living[k],lo,hi,lo);
+  }
+  if(e.flow==='physical'||e.flow==='legacy')out.flow=e.flow;
+  if(plain(e.flowParams)){
+    out.flowParams={};
+    for(const [k,lo,hi] of [['beta',0,5],['damp',0,1],['iters',1,24],['gain',0,10],['vmax',0,3],['critter',0,3],['speedK',0,3],['follow',0,3]])
+      if(k in e.flowParams)out.flowParams[k]=num(e.flowParams[k],lo,hi,lo);
+  }
+  if(Array.isArray(e.circulation))out.circulation=e.circulation.slice(0,16).filter(plain).map(c=>({
+    x:num(c.x,0,1,.5),y:num(c.y,0,1,.5),r:num(c.r,.01,1,.25),strength:num(c.strength,-2,2,.1),
+    period:num(c.period,0,3600,0),phase:num(c.phase,-Math.PI*2,Math.PI*2,0)}));
   if (plain(e.light)) {
     const L = e.light;
     out.light = {mode: ['none', 'top', 'side', 'lamps'].includes(L.mode) ? L.mode : 'none', dir: Array.isArray(L.dir) ? [num(L.dir[0], -1, 1, 0), num(L.dir[1], -1, 1, 1)] : [0, 1],

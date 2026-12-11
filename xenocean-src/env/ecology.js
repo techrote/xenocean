@@ -513,7 +513,7 @@ envEco={
     if(!active())return true;
     const bx=Math.floor(x),by=Math.floor(y);
     if(!inb(bx,by)||!eco.admitType(species,ix(bx,by)))return false;
-    if(!species.reefCritter)return true;
+    if(!species.reefCritter&&!species.livingCritter)return true;
     const anchor=envRegion[ix(bx,by)];
     return species.pixels.every(p=>{
       const i=crPixelIndex(species,x,y,facing<0,p);

@@ -1096,6 +1096,9 @@ let world,age,wet,sun,gene,vx,vy,moved,img,data;
 let envSub=new Uint8Array(0),envProt=new Uint8Array(0),envRegion=new Uint8Array(0);
 const envSubDef=new Uint8Array(32),envNoCurrent=new Uint8Array(256);
 let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,envEco=null;
+// Explicit living-world extensions. The native actor engine retains movement,
+// collision, hunting, admission and retirement authority.
+let envOrganisms=null,envLivingPhysics=null;
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
@@ -2957,14 +2960,15 @@ function crSteer(c,currentsActive){
   else c.huntCooldown=Math.max(0,c.huntCooldown-dt);
   let ax=0,ay=0,cx=0,cy=0,sepX=0,sepY=0,school=0,fx=0,fy=0;
   let nearest=null,preyDist=Infinity;
-  const reef=s.reefRoutine,group=reef?.[2];
+  const living=typeof envOrganisms!=='undefined'&&envOrganisms?.handles(c)===true;
+  const reef=living?null:s.reefRoutine,group=reef?.[2];
   let rx=0,ry=0,nearCount=0,alarm=0,interest=null,interestD=Infinity,affinity=0;
   const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:reef?36:24;
   const x0=Math.max(0,Math.floor((c.x-range)/16));
   const x1=Math.min(crCols-1,Math.floor((c.x+range)/16));
   const y0=Math.max(0,Math.floor((c.y-range)/16));
   const y1=Math.min(Math.ceil(H/16)-1,Math.floor((c.y+range)/16));
-  for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
+  if(!living||hunt)for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
     for(let j=crHeads[bx+by*crCols];j!==-1;j=crActors[j].next){
       const o=crActors[j];
       if(o===c||o.dead||o.fade)continue;
@@ -2996,7 +3000,7 @@ function crSteer(c,currentsActive){
           if(dist>.01){rx-=dx/dist*.85*(1-dist/27);ry-=dy/dist*.85*(1-dist/27);nearCount++;}
         }
       }
-      if(!reef&&s.schooling&&o.s===s&&d2<=144){
+      if(!living&&!reef&&s.schooling&&o.s===s&&d2<=144){
         const v=Math.hypot(o.vx,o.vy)||1;
         ax+=o.vx/v;ay+=o.vy/v;cx+=dx;cy+=dy;school++;
         if(d2>.01&&d2<16){const k=(4-Math.sqrt(d2))/d2;sepX-=dx*k;sepY-=dy*k;}
@@ -3114,7 +3118,7 @@ function crSteer(c,currentsActive){
   let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander)+(urgent?0:sway);
 
   // Occasional long roaming legs toward a waypoint across the tank.
-  if(!reef&&!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
+  if(!living&&!reef&&!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
     const span=W-1-s.right-s.ox;
     const far=.65+.35*Math.random();
     c.goalX=s.ox+span*(c.x<s.ox+span*.5?far:1-far);
@@ -3123,7 +3127,7 @@ function crSteer(c,currentsActive){
     const dist=Math.hypot(along(c.goalX-c.x,c.goalY-c.y),ground?0:c.goalY-c.y);
     c.leg=120+Math.ceil(2*dist/Math.max(.02,v));
   }
-  if(!reef&&c.leg){
+  if(!living&&!reef&&c.leg){
     const gx=along(c.goalX-c.x,c.goalY-c.y),gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
     if(--c.leg===0||d<2){
       c.leg=0;
@@ -3211,6 +3215,7 @@ function crSteer(c,currentsActive){
     c.dx+=k*along(P.plasmaFy*currentRowCos[y]+diag+rad*currentRadUY[i],-(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]));
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
+  if(living)envOrganisms.steer(c,dt); /*ENV-HOOK(living): before native movement*/
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
 }
 
@@ -3655,11 +3660,15 @@ function crTick(currentsActive){
   }
   // All neighbour decisions see the same positions and previous velocities.
   crBuckets();
+  if(typeof envOrganisms!=='undefined')envOrganisms?.beginTick(dt); /*ENV-HOOK(living)*/
   for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,currentsActive);
   for(const c of crActors)if(!c.dead&&!c.fade)crMove(c);
+  if(typeof envOrganisms!=='undefined'&&envOrganisms?.afterMove)
+    for(const c of crActors)if(!c.dead&&!c.fade)envOrganisms.afterMove(c,dt);
   // Both animals finish moving before any bites are resolved.
   for(const c of crActors)if(!c.dead&&!c.fade)crAttack(c);
   for(const c of crActors)if(!c.dead&&!c.fade)crWake(c,dt);
+  if(typeof envLivingPhysics!=='undefined')envLivingPhysics?.afterMove(crActors,dt); /*ENV-HOOK(living)*/
   for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
   crDrinkTick(dt);
   crPrune(c=>!c.dead);
@@ -3678,7 +3687,7 @@ function crPreparePose(c){
     c.poseSway=t*3;
   }else if(s.motion==='ray'){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
-  }else if(s.reefCritter){
+  }else if(s.reefCritter||s.livingCritter){
     // Integer-pixel poses, not changes to the physical footprint.
     const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
