@@ -20,7 +20,7 @@ vm.runInNewContext(`
   const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,
     VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,
     CORAL=17,TENDRIL=18,LILY=19,THORN=20;
-  const W=240,H=200,N=W*H,world=new Uint8Array(N);
+  const W=240,H=200,N=W*H,world=new Uint8Array(N),gene=new Uint16Array(N);
   // Inert environment hook fixtures for the generated v3 core; v2 ignores them.
   const envEco=null,envProt=new Uint8Array(N),envSub=new Uint8Array(N);
   const ix=(x,y)=>x+y*W,inb=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
@@ -37,7 +37,7 @@ vm.runInNewContext(`
   const type=id=>crTypes.find(s=>s.id===id);
   const actor=(id,x=100,y=90)=>crMakeActor(type(id),x,y,0,1);
   const reset=()=>{
-    crActors.length=0;crEffects.length=0;world.fill(EMPTY);crKills=0;
+    crActors.length=0;crEffects.length=0;world.fill(EMPTY);gene.fill(0);crKills=0;
     P.crHunt=1;P.crFerocity=1;P.crSpeed=1;
   };
   const tick=(count=1)=>{

@@ -192,7 +192,7 @@ function nativeStep(p,a){
   const tip=s.tips[s.cursor++%s.tips.length];if(!tip||tip.done)return true;
   const f=F(),rx=Math.round(c.x),ry=Math.round(c.y),dir=s.direction,side=[-dir[1],dir[0]],n=tip.steps+1;
   if(n>tip.length){tip.done=true;return true;}
-  const w=tip.order?tip.slope*n:Math.sin(n*.21+s.phase)*(s.kind==='kelp'?2:s.kind==='filament'?3:1.2);
+  const w=tip.order?tip.slope*n+(s.kind==='filament'?Math.sin(n*.62+s.phase+tip.slope)*1.4:0):Math.sin(n*.21+s.phase)*(s.kind==='kelp'?2:s.kind==='filament'?3:1.2);
   const flowX=f?.flowAt?.(rx+tip.x,ry+tip.y)?.vx||0,flowY=f?.flowAt?.(rx+tip.x,ry+tip.y)?.vy||0;
   const current=clamp((flowX*side[0]+flowY*side[1])*3,-1,1);
   const idealX=tip.ox+dir[0]*n+side[0]*(w+current),idealY=tip.oy+dir[1]*n+side[1]*(w+current);
@@ -221,6 +221,11 @@ function nativeStep(p,a){
     if(!tip.order&&n%interval===0&&s.tips.length<12){
       const sign=((n/interval|0)&1)?-1:1,len=Math.max(3,Math.floor((s.height-n)*(s.kind==='fan'?.65:.26)));
       s.tips.push({x:nx,y:ny,ox:nx,oy:ny,steps:0,length:len,slope:sign*(s.kind==='fan'?1.1:s.kind==='filament'?1.7:.8),order:1,blocked:0,done:false});
+    }
+    if(s.kind==='filament'&&tip.order===1&&n%6===0&&s.tips.length<12){
+      // Short native branchlets turn the two founding filaments into a loose
+      // colony. They use the same one-cell light/resource/water transaction.
+      s.tips.push({x:nx,y:ny,ox:nx,oy:ny,steps:0,length:Math.max(3,Math.min(7,tip.length-n+2)),slope:-Math.sign(tip.slope)*.65,order:2,blocked:0,done:false});
     }
     break;
   }

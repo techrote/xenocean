@@ -1,0 +1,358 @@
+{
+  "htmlSha256": "5eaab212eacdff2bdb34a2615dfe3a3fa93f7144d95fa67e88f8773a17a86be8",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "grid": [
+    384,
+    240
+  ],
+  "seed": 71237,
+  "settleTicks": 1800,
+  "frames": 120,
+  "ticksPerFrame": 2,
+  "method": "Fresh runtime per habitat. Actual Exhibition controls hide normally. Two settled full browser canvas screenshots compare the paused presentation. The native RGBA canvas is then measured over120 frames, each after two real native ticks and33.33ms clock advance. Luminance differences cover the native compositor, while the still screenshot control includes stacked browser layers. This four-second sample is a regression witness, not a guarantee about all future animation or physical screens.",
+  "pass": true,
+  "errors": [],
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "f351a920239abb03191620e06045e874c077bd167779c6414d1e9d1b5fa3442c",
+        "secondSha256": "f351a920239abb03191620e06045e874c077bd167779c6414d1e9d1b5fa3442c"
+      },
+      "motion": {
+        "maxChangedFraction": 0.05329861111111111,
+        "maxLargeLuminanceFraction": 0.003146701388888889,
+        "maxMeanAbsoluteLuminanceDelta": 0.3733324023437196,
+        "movedActors": 21,
+        "maxActorDisplacement": 32.727026324203706,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-vent-basin",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "b6fed58a240d0ffdef4f7f6b8bee7419ad38611b370d4ed3a92c4b568db06cd1",
+        "secondSha256": "b6fed58a240d0ffdef4f7f6b8bee7419ad38611b370d4ed3a92c4b568db06cd1"
+      },
+      "motion": {
+        "maxChangedFraction": 0.031087239583333332,
+        "maxLargeLuminanceFraction": 0.002506510416666667,
+        "maxMeanAbsoluteLuminanceDelta": 0.23328043619790045,
+        "movedActors": 25,
+        "maxActorDisplacement": 37.62801760286006,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-migration-corridor",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "280bfae3dc52ae4bd36bcd6ccb40d535676ce96b30e185be68ec8b386ddd781e",
+        "secondSha256": "280bfae3dc52ae4bd36bcd6ccb40d535676ce96b30e185be68ec8b386ddd781e"
+      },
+      "motion": {
+        "maxChangedFraction": 0.04278428819444444,
+        "maxLargeLuminanceFraction": 0.007584635416666667,
+        "maxMeanAbsoluteLuminanceDelta": 1.060050334201385,
+        "movedActors": 27,
+        "maxActorDisplacement": 54.658392933093474,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-silt-garden",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "e4161d8b767a7e45789bde3f704ebaf7378b29fb6aeb0256a25433f621dfeeb6",
+        "secondSha256": "e4161d8b767a7e45789bde3f704ebaf7378b29fb6aeb0256a25433f621dfeeb6"
+      },
+      "motion": {
+        "maxChangedFraction": 0.0050021701388888885,
+        "maxLargeLuminanceFraction": 0.00126953125,
+        "maxMeanAbsoluteLuminanceDelta": 0.1088946180555555,
+        "movedActors": 13,
+        "maxActorDisplacement": 13.33353257304374,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "8634507f9fff354a718fcc2d2fbfe0a435bebaccd063afe1dbc8e347756eac39",
+        "secondSha256": "8634507f9fff354a718fcc2d2fbfe0a435bebaccd063afe1dbc8e347756eac39"
+      },
+      "motion": {
+        "maxChangedFraction": 0.0052517361111111115,
+        "maxLargeLuminanceFraction": 0.0027994791666666667,
+        "maxMeanAbsoluteLuminanceDelta": 0.2358892404513894,
+        "movedActors": 17,
+        "maxActorDisplacement": 33.58275853967863,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-regolith-colony",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "f0afe106a4245e398dbe57dc8f7336e927c54d397fbecd7f3d84837e0f1ad123",
+        "secondSha256": "f0afe106a4245e398dbe57dc8f7336e927c54d397fbecd7f3d84837e0f1ad123"
+      },
+      "motion": {
+        "maxChangedFraction": 0.014214409722222222,
+        "maxLargeLuminanceFraction": 0.0022569444444444442,
+        "maxMeanAbsoluteLuminanceDelta": 0.24759033420138923,
+        "movedActors": 7,
+        "maxActorDisplacement": 19.209372712298546,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-research-station",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "6b6fbc55b5f31b61720a3031aaae71e64308acf4c67ce39c6711c7e2aa80a175",
+        "secondSha256": "6b6fbc55b5f31b61720a3031aaae71e64308acf4c67ce39c6711c7e2aa80a175"
+      },
+      "motion": {
+        "maxChangedFraction": 0.01506076388888889,
+        "maxLargeLuminanceFraction": 0.002105034722222222,
+        "maxMeanAbsoluteLuminanceDelta": 0.18649585503472213,
+        "movedActors": 13,
+        "maxActorDisplacement": 40.93864000788282,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    },
+    {
+      "id": "living-colonial-gardens",
+      "pass": true,
+      "still": {
+        "pixels": 1860628,
+        "changed": 0,
+        "maxChannelDelta": 0,
+        "firstSha256": "a7b86fe707f1d4a871a38b0024dbd45661a270130ba24c4c6f637e9286877cdb",
+        "secondSha256": "a7b86fe707f1d4a871a38b0024dbd45661a270130ba24c4c6f637e9286877cdb"
+      },
+      "motion": {
+        "maxChangedFraction": 0.03058810763888889,
+        "maxLargeLuminanceFraction": 0.0029622395833333332,
+        "maxMeanAbsoluteLuminanceDelta": 0.29763078124999864,
+        "movedActors": 17,
+        "maxActorDisplacement": 38.6370853944262,
+        "finite": true,
+        "presentation": {
+          "active": true,
+          "quiet": true,
+          "preferences": {
+            "lighting": false,
+            "pauseHidden": true,
+            "hideSeconds": 2
+          },
+          "hidden": false,
+          "paused": true,
+          "grid": [
+            384,
+            240
+          ],
+          "entries": 1,
+          "exits": 0,
+          "hiddenPauses": 0,
+          "resumptions": 0,
+          "blockedGestures": 0,
+          "observations": 0,
+          "resizes": 0,
+          "lightingUpdates": 0
+        }
+      }
+    }
+  ]
+}

@@ -66,6 +66,8 @@ Roles provide defaults; independently supplied fields override them. Supported d
 
 `forage: 'detritus'` currently means substrate-associated nutrient foraging. It does **not** imply an independently simulated detritus material or calibrated detrital food web. `forage: 'photo'` couples nutrient uptake to local light. `forage: 'chem'` consumes the existing chemical field. These are dimensionless ecological behaviours.
 
+`forage: 'none'` disables the new dissolved-field food pathway, including its goals and patch memory. Native material diets still apply. Nibblebyte (`mossmunch`) uses this setting as a dedicated native tissue grazer, complementing dissolved-resource filterers; genuine paid aquatic tissue can still supply its reserve through successful native contact. Historical species lifespan and native grazing remain authoritative.
+
 ## Integration and bounded work
 
 The core invokes explicit extension points after creating the native spatial buckets, after native steering and after movement. No organism implementation wraps or reassigns global creature functions.
@@ -98,6 +100,14 @@ The public module API is available as `XO.ENV.modules.organisms` for laboratory 
 
 Integer organism IDs are stable within a loaded world and reset on scene change. They are observation handles, not persistent cross-scene identities.
 
+## Native grid resizing
+
+Native grid reconstruction is bracketed by `beforeGridRemap(metadata)` and `afterGridRemap(metadata)`. These internal hooks preserve the same living state, personality, appetite and finite reserves for actors retained by the native core. Home anchors translate by the exact native offset and clamp to the same full-footprint bounds as native actors. Food and school memories translate while their remembered location remains in the retained grid; cropped locations are forgotten. Recent-place memory stays bounded to eight observations.
+
+Cached local routes, native food-cell indices and geometric steering vectors are invalidated before the next decision. Resize motion is not counted as animal propulsion. Actors actually removed by native pruning export their remaining reserve exactly once; an actor merely clamped to the new edge keeps its reserve. Disabled living intelligence keeps its dormant state across a resize. An ordinary fresh allocation or scene change still resets the organism episode.
+
+These hooks preserve the organism-specific account. They do not redefine the historical field-reallocation policy or claim that changing the simulation grid is physically identical to resizing only the display. The clean exhibition layout can resize the display without changing the native grid.
+
 ## Resource accounting
 
 Resource consumption measures the existing field's actual stored Float32 change, rather than subtracting a requested amount from an unrelated meter. A one-ULP correction rounds toward no exchange if storing a result would exceed the available reserve or rate budget. At ordinary feeding, up to 70% of consumed resource enters an organism reserve and the remainder is recorded as respiration. Reserves are capped; excess assimilation is also recorded as respiration. Native material meals satisfy hunger through their existing successful native interaction, including when the native energy meter is capped, without charging the resource field again. Living grazers reuse the native bounded food sample to reach edible tissue; actual movement, material removal and energy credit remain native. Only a paid aquatic-flora cell carries additional organic resource: its exact stored amount transfers once from the flora ledger, with at most 70% assimilated and the remainder respired. This does not withdraw the resource field again. Historical or unowned plant pixels carry no invented organic reserve.
@@ -124,5 +134,7 @@ initial reserve + field resource uptake + paid native tissue uptake
 `tools/qualification/living-dense-observer.mjs` adds an optional observer to the complete-product dense fixture. It records actual per-organism decisions, movement, activity, social exposure and alarm. A separate geometric visibility audit looks for compatible nearby residents that remain repeatedly unnoticed. The audit runs only in the diagnostic trial; its additional work is excluded from performance comparisons. Its opportunity count is a conservative same-region visibility check, not a claim to expose every identity visited by the production sampler.
 
 `xenocean-src/tests/living-lifecycle-browser.mjs` runs a longer complete-product comparison without accelerating biological rates. In the recorded 1,200-second Chromium checkpoint experiment, the same sixteen initial flagship residents developed into 35 living residents with nineteen managed births when additional resources were available. With that resource behaviour disabled, three residents remained, with thirteen deaths and no managed births. Native ordinary and outbreak recruitment were disabled in both trials; native grazing remained possible. The organism reserve account closed to about `1.4e-12` in the fed case. These are observed outcomes of that seed and checkpoint, not a guarantee of equilibrium or a claim that every scene has the same balance. See [the lifecycle checkpoint evidence](../docs/living-002/organism-lifecycle-chromium.json).
+
+The later `living-succession-browser.mjs` campaign extends the comparison to three paired habitat/seed conditions and a recovery intervention, retaining each candidate's exact identity in `docs/living-003/A-ECOLOGY-CHECKPOINT-4.md`. Fresh wake/response replays, real grown-tissue feeding, native resize continuity and uninterrupted authored native grazing have separate browser harnesses and receipts. The ordinary-cast grazing proof and its finite native lifespan limit are documented in `docs/living-003/A-CHECKPOINT-9.md`.
 
 The system is an illustrative artificial-life simulation. It does not claim globally optimal navigation, physically calibrated animal energetics, accurate taxonomy, complete food-web closure or guaranteed equilibrium. Local searches can fail when useful water lies beyond their bounded reach. Conservative geometry can reject a narrow opening that an exact silhouette might fit. Long-term reproduction, succession and extinction remain experimental; relaxed exhibition defaults leave the additional lifecycle switch off.

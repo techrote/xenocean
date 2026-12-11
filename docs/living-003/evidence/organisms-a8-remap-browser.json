@@ -1,0 +1,2589 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "5a25ef22765e3389cf18af48d3214b783b6087e306b14e8a6e5f19d636837168",
+  "method": "Actual generated standalone and native applyValues/grid remap path. Field-fed reserves arise during thirty simulated seconds of ordinary native behavior; no synthetic reserve assignment. Exact translations, unchanged paid reserves, identity, temperament and remembered food/school facts are checked immediately across repeated native crop/expand operations. Two independent legacy runs compare hooks enabled vs absent with matched clock/RNG.",
+  "rows": [
+    {
+      "condition": "living",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "f1a8ac5ee392074bc6b535b38dd0eee267d6d22369a41d4d7c95c00aebca3421",
+        "modules": 27
+      },
+      "initial": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 795372207,
+        "sub": 631226762,
+        "gene": 3689971242,
+        "prot": 1133208005,
+        "vx": 1977659156,
+        "vy": 1782947676,
+        "rng": 2783634507,
+        "cast": [
+          {
+            "species": "ribbonray",
+            "x": 170.18945907326867,
+            "y": 106.2244870295271,
+            "energy": 18.7677640914917,
+            "heading": 2.0183810577039045,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 153.5068191333843,
+            "y": 96.44819229429302,
+            "energy": 18,
+            "heading": -5.61205760019858,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 77.93284912591507,
+            "y": 36.0198223259506,
+            "energy": 18,
+            "heading": -2.420822779472006,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 76.18071791520762,
+            "y": 43.138630997804626,
+            "energy": 18,
+            "heading": -3.192452254285986,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 110.83623577781616,
+            "y": 34.682607550416805,
+            "energy": 18,
+            "heading": -3.5297604212195455,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 56.03780245562943,
+            "y": 35.65072294201438,
+            "energy": 18,
+            "heading": 1.6803113339321702,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 75.68652085884887,
+            "y": 66.96650929953974,
+            "energy": 18.806101441383362,
+            "heading": -0.23613883401732455,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 189.59657383120822,
+            "y": 80.24530579507966,
+            "energy": 18.592547714710236,
+            "heading": -5.969906711845745,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 88.77138306569731,
+            "y": 96.69114545764806,
+            "energy": 18.90201187133789,
+            "heading": 3.142862447203082,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 166.1431808342413,
+            "y": 109.27456655524884,
+            "energy": 18.650155663490295,
+            "heading": -0.0010682631125532027,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 118.6928360059561,
+            "y": 106.71120062422752,
+            "energy": 18.860286355018616,
+            "heading": 6.875670316141546,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 175.93582875041088,
+            "y": 93.03928060006157,
+            "energy": 18.82069158554077,
+            "heading": -2.8253004393030587,
+            "living": true
+          },
+          {
+            "species": "mossballfish",
+            "x": 93.79546048559585,
+            "y": 54.3182155289675,
+            "energy": 18.74125099182129,
+            "heading": 0.9674257629544549,
+            "living": true
+          },
+          {
+            "species": "decactopus",
+            "x": 163.35064673669442,
+            "y": 113.68692888701877,
+            "energy": 18.705296516418457,
+            "heading": 0.6590222858283711,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 117.01224153929522,
+            "y": 130.50000000000006,
+            "energy": 18.556579291820526,
+            "heading": 2.9900661999897933,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 137.5190542304292,
+            "y": 132.49999999999994,
+            "energy": 18.628546178340912,
+            "heading": 0,
+            "living": true
+          },
+          {
+            "species": "mossmunch",
+            "x": 90.55741563046985,
+            "y": 102.23154894830228,
+            "energy": 20.582965791225433,
+            "heading": -0.10757758979092719,
+            "living": true
+          }
+        ],
+        "organisms": {
+          "ticks": 1800,
+          "decisions": 2885,
+          "candidateVisits": 19875,
+          "peakCandidates": 14,
+          "socialDecisions": 1568,
+          "mixedDecisions": 1014,
+          "modeChanges": 78,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 4,
+          "routesFound": 4,
+          "routeArrivals": 2,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 8,
+          "schoolRejoins": 2,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 216,
+          "peakNavNodes": 128,
+          "flowResponses": 29972,
+          "resourceUptake": 0.4785665273666382,
+          "materialUptake": 0,
+          "respired": 0.14356995821000004,
+          "initialReserve": 3.0600000000000005,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 1,
+          "nativeMealEnergy": 2,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": true,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {
+            "ribbonray": 3,
+            "guppy": 3,
+            "seahorse": 2,
+            "clownfish": 2,
+            "lanternbell": 2,
+            "mossballfish": 1,
+            "decactopus": 1,
+            "siltcomb": 2,
+            "mossmunch": 1
+          },
+          "activities": {
+            "school": 6,
+            "browse": 2,
+            "return": 3,
+            "hover": 1,
+            "filter": 1,
+            "drift": 1,
+            "bask": 1,
+            "sift": 2
+          },
+          "reserve": 3.3949965691566657,
+          "reserveResidual": -2.706168622523819e-14,
+          "hungry": 0,
+          "live": 17,
+          "tracked": 17,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "transforms": [
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 288,
+          "newH": 176,
+          "dx": 16,
+          "dy": 16,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        },
+        {
+          "oldW": 288,
+          "oldH": 176,
+          "newW": 320,
+          "newH": 192,
+          "dx": 16,
+          "dy": 16,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 192,
+          "newW": 192,
+          "newH": 128,
+          "dx": -64,
+          "dy": -64,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        },
+        {
+          "oldW": 192,
+          "oldH": 128,
+          "newW": 256,
+          "newH": 160,
+          "dx": 32,
+          "dy": 32,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        },
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 320,
+          "newH": 184,
+          "dx": 32,
+          "dy": 24,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 184,
+          "newW": 256,
+          "newH": 160,
+          "dx": -32,
+          "dy": -24,
+          "retained": 17,
+          "foodMemories": 17,
+          "schoolMemories": 10,
+          "expectedExport": 0,
+          "reserve": 3.3949965691566657,
+          "residual": -2.706168622523819e-14,
+          "mismatches": []
+        }
+      ],
+      "afterTransforms": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 2331989088,
+        "sub": 666020465,
+        "gene": 1926937158,
+        "prot": 815780037,
+        "vx": 139191715,
+        "vy": 4058369456,
+        "rng": 2783634507,
+        "cast": [
+          {
+            "species": "ribbonray",
+            "x": 170.18945907326867,
+            "y": 106.2244870295271,
+            "energy": 18.7677640914917,
+            "heading": 2.0183810577039045,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 153.5068191333843,
+            "y": 96.44819229429302,
+            "energy": 18,
+            "heading": -5.61205760019858,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 77.93284912591507,
+            "y": 37,
+            "energy": 18,
+            "heading": -2.420822779472006,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 76.18071791520762,
+            "y": 43.138630997804626,
+            "energy": 18,
+            "heading": -3.192452254285986,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 110.83623577781617,
+            "y": 36,
+            "energy": 18,
+            "heading": -3.5297604212195455,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 56.03780245562943,
+            "y": 36,
+            "energy": 18,
+            "heading": 1.6803113339321702,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 75.68652085884887,
+            "y": 66.96650929953974,
+            "energy": 18.806101441383362,
+            "heading": -0.23613883401732455,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 189.59657383120822,
+            "y": 80.24530579507966,
+            "energy": 18.592547714710236,
+            "heading": -5.969906711845745,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 88.77138306569731,
+            "y": 96.69114545764808,
+            "energy": 18.90201187133789,
+            "heading": 3.142862447203082,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 166.1431808342413,
+            "y": 109.27456655524884,
+            "energy": 18.650155663490295,
+            "heading": -0.0010682631125532027,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 118.69283600595611,
+            "y": 106.7112006242275,
+            "energy": 18.860286355018616,
+            "heading": 6.875670316141546,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 175.93582875041088,
+            "y": 93.03928060006157,
+            "energy": 18.82069158554077,
+            "heading": -2.8253004393030587,
+            "living": true
+          },
+          {
+            "species": "mossballfish",
+            "x": 93.79546048559585,
+            "y": 54.3182155289675,
+            "energy": 18.74125099182129,
+            "heading": 0.9674257629544549,
+            "living": true
+          },
+          {
+            "species": "decactopus",
+            "x": 163.35064673669442,
+            "y": 113.68692888701878,
+            "energy": 18.705296516418457,
+            "heading": 0.6590222858283711,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 117.01224153929522,
+            "y": 130.50000000000006,
+            "energy": 18.556579291820526,
+            "heading": 2.9900661999897933,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 137.5190542304292,
+            "y": 132.49999999999994,
+            "energy": 18.628546178340912,
+            "heading": 0,
+            "living": true
+          },
+          {
+            "species": "mossmunch",
+            "x": 90.55741563046985,
+            "y": 102.23154894830228,
+            "energy": 20.582965791225433,
+            "heading": -0.10757758979092719,
+            "living": true
+          }
+        ],
+        "organisms": {
+          "ticks": 1800,
+          "decisions": 2885,
+          "candidateVisits": 19875,
+          "peakCandidates": 14,
+          "socialDecisions": 1568,
+          "mixedDecisions": 1014,
+          "modeChanges": 78,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 4,
+          "routesFound": 4,
+          "routeArrivals": 2,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 8,
+          "schoolRejoins": 2,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 216,
+          "peakNavNodes": 128,
+          "flowResponses": 29972,
+          "resourceUptake": 0.4785665273666382,
+          "materialUptake": 0,
+          "respired": 0.14356995821000004,
+          "initialReserve": 3.0600000000000005,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 1,
+          "nativeMealEnergy": 2,
+          "grazingIntents": 0,
+          "gridRemaps": 6,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": true,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {
+            "ribbonray": 3,
+            "guppy": 3,
+            "seahorse": 2,
+            "clownfish": 2,
+            "lanternbell": 2,
+            "mossballfish": 1,
+            "decactopus": 1,
+            "siltcomb": 2,
+            "mossmunch": 1
+          },
+          "activities": {
+            "school": 6,
+            "browse": 2,
+            "return": 3,
+            "hover": 1,
+            "filter": 1,
+            "drift": 1,
+            "bask": 1,
+            "sift": 2
+          },
+          "reserve": 3.3949965691566657,
+          "reserveResidual": -2.706168622523819e-14,
+          "hungry": 0,
+          "live": 17,
+          "tracked": 17,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "dormant": {
+        "sameState": true,
+        "reserveBefore": 3.3949965691566657,
+        "reserveAfter": 3.3949965691566657,
+        "disabled": true
+      },
+      "final": {
+        "grid": [
+          288,
+          176
+        ],
+        "world": 3756655371,
+        "sub": 3700889155,
+        "gene": 260251631,
+        "prot": 3816327365,
+        "vx": 3807983282,
+        "vy": 3728173054,
+        "rng": 4083928107,
+        "cast": [
+          {
+            "species": "ribbonray",
+            "x": 185.10074936211365,
+            "y": 123.62588546468858,
+            "energy": 18.7677640914917,
+            "heading": 0.6005648025084184,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 182.38678603913195,
+            "y": 116.56165249590556,
+            "energy": 18,
+            "heading": -5.842905925690273,
+            "living": true
+          },
+          {
+            "species": "ribbonray",
+            "x": 103.85932610391856,
+            "y": 50.55257751968324,
+            "energy": 18,
+            "heading": -1.1864259344412442,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 72.52718863169711,
+            "y": 64.8037449377643,
+            "energy": 18,
+            "heading": -3.9079434756821723,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 103.3254278687123,
+            "y": 55.09349269966047,
+            "energy": 18,
+            "heading": -3.6469705655310847,
+            "living": true
+          },
+          {
+            "species": "guppy",
+            "x": 88.83695797179924,
+            "y": 49.905648752284854,
+            "energy": 18,
+            "heading": 1.1026302505762646,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 96.04041185732315,
+            "y": 80.91033722416341,
+            "energy": 18.830100506544113,
+            "heading": -0.23613883401732455,
+            "living": true
+          },
+          {
+            "species": "seahorse",
+            "x": 207.25298856060016,
+            "y": 97.46283104828528,
+            "energy": 18.592547714710236,
+            "heading": -5.969906711845745,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 111.79633846265685,
+            "y": 110.47053610305282,
+            "energy": 18.99080841243267,
+            "heading": 5.551505922869047,
+            "living": true
+          },
+          {
+            "species": "clownfish",
+            "x": 180.95546354925307,
+            "y": 127.36506924977432,
+            "energy": 18.650155663490295,
+            "heading": -0.6235741104432904,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 137.15427796118732,
+            "y": 123.78542266351337,
+            "energy": 18.860286355018616,
+            "heading": 6.6050260402391565,
+            "living": true
+          },
+          {
+            "species": "lanternbell",
+            "x": 189.36863638160784,
+            "y": 107.48755194968642,
+            "energy": 18.82069158554077,
+            "heading": -2.8658834616544526,
+            "living": true
+          },
+          {
+            "species": "mossballfish",
+            "x": 111.27030990705157,
+            "y": 72.03547479473379,
+            "energy": 18.762025639414787,
+            "heading": 0.9674257629544549,
+            "living": true
+          },
+          {
+            "species": "decactopus",
+            "x": 181.85038627830943,
+            "y": 135.22758339501377,
+            "energy": 18.705296516418457,
+            "heading": 0.5084466240691096,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 132.00640778123858,
+            "y": 145.56640625000006,
+            "energy": 18.575778543949127,
+            "heading": 3.141592653589793,
+            "living": true
+          },
+          {
+            "species": "siltcomb",
+            "x": 153.53963621707638,
+            "y": 147.49999999591824,
+            "energy": 18.647745430469513,
+            "heading": 0.5093290346229697,
+            "living": true
+          },
+          {
+            "species": "mossmunch",
+            "x": 120.10880792154116,
+            "y": 119.11387318863748,
+            "energy": 20.606964856386185,
+            "heading": -0.5351710073106449,
+            "living": true
+          }
+        ],
+        "organisms": {
+          "ticks": 1920,
+          "decisions": 3077,
+          "candidateVisits": 21380,
+          "peakCandidates": 14,
+          "socialDecisions": 1676,
+          "mixedDecisions": 1090,
+          "modeChanges": 83,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 6,
+          "routesFound": 6,
+          "routeArrivals": 2,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 8,
+          "schoolRejoins": 2,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 381,
+          "peakNavNodes": 128,
+          "flowResponses": 31940,
+          "resourceUptake": 0.48945362865924835,
+          "materialUptake": 0,
+          "respired": 0.14683608859778305,
+          "initialReserve": 3.0600000000000005,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 1,
+          "nativeMealEnergy": 2,
+          "grazingIntents": 0,
+          "gridRemaps": 7,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": true,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {
+            "ribbonray": 3,
+            "guppy": 3,
+            "seahorse": 2,
+            "clownfish": 2,
+            "lanternbell": 2,
+            "mossballfish": 1,
+            "decactopus": 1,
+            "siltcomb": 2,
+            "mossmunch": 1
+          },
+          "activities": {
+            "school": 6,
+            "browse": 3,
+            "hover": 1,
+            "return": 2,
+            "drift": 2,
+            "bask": 1,
+            "sift": 2
+          },
+          "reserve": 3.402617540061493,
+          "reserveResidual": -2.7283730830163222e-14,
+          "hungry": 0,
+          "live": 17,
+          "tracked": 17,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      }
+    },
+    {
+      "condition": "legacy-hooks",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "f1a8ac5ee392074bc6b535b38dd0eee267d6d22369a41d4d7c95c00aebca3421",
+        "modules": 27
+      },
+      "initial": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 399327296,
+        "sub": 4033000901,
+        "gene": 3890723397,
+        "prot": 1133208005,
+        "vx": 698343569,
+        "vy": 1415695218,
+        "rng": 1868333561,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 33.97244869388149,
+            "y": 65.71494123877784,
+            "energy": 18,
+            "heading": 15.886968874940518,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 164.00603217645644,
+            "y": 45.55203303751772,
+            "energy": 18,
+            "heading": 1.0769913193104221,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 127.86888310734315,
+            "y": 98.55822126086233,
+            "energy": 18,
+            "heading": 0.9032669258579942,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 213.44768835592768,
+            "y": 66.49497560609356,
+            "energy": 18,
+            "heading": -3.122526711572503,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 188.21070202662455,
+            "y": 130.35442174261726,
+            "energy": 18,
+            "heading": -3.231789770536413,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 51.75381984575805,
+            "y": 78.78381986629016,
+            "energy": 18,
+            "heading": 19.811971589194524,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 142.54242121586708,
+            "y": 131.63052396568986,
+            "energy": 18,
+            "heading": -3.2025418732998556,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 212.02661201806256,
+            "y": 118.6895952336108,
+            "energy": 18,
+            "heading": 0.21030343754721528,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 49.365450475580715,
+            "y": 104.47595210770874,
+            "energy": 18,
+            "heading": 2.880588666080154,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 90.85689456149987,
+            "y": 70.22001650825116,
+            "energy": 18,
+            "heading": -2.9927448010515882,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 61.30378187386682,
+            "y": 75.11343185002028,
+            "energy": 18,
+            "heading": -3.5297904116643015,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.38345733326437,
+            "y": 44.88876258824831,
+            "energy": 18,
+            "heading": -20.948279273282047,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 126.02314749501025,
+            "y": 63.57497908916105,
+            "energy": 18,
+            "heading": 9.134380225284241,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 223.34788017125928,
+            "y": 109.86907961361467,
+            "energy": 18,
+            "heading": -0.28817888911127215,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 104.53352179874601,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 4.208324505323599e-74,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 170.70570213117756,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.1415926432960086,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 189.61813181516206,
+            "y": 42.53330104945244,
+            "energy": 18,
+            "heading": 0.6901351841062824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 65.31538515871392,
+            "y": 84.01901242194099,
+            "energy": 18,
+            "heading": 21.541831773264366,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 60.42148874673505,
+            "y": 54.57463472523462,
+            "energy": 18,
+            "heading": -3.107576473500065,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 28.22549541481704,
+            "y": 78.40709888623812,
+            "energy": 18,
+            "heading": 15.62772648177166,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 165.00194436827627,
+            "y": 128.61913900072724,
+            "energy": 18,
+            "heading": -3.3229097051240175,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 63.782820002101936,
+            "y": 110.63364579268237,
+            "energy": 18,
+            "heading": 3.3868838789720135,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 36.36978475171352,
+            "y": 91.26386290898198,
+            "energy": 18,
+            "heading": 4.261782311455216,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": false,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "transforms": [
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 288,
+          "newH": 176,
+          "dx": 16,
+          "dy": 16,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 288,
+          "oldH": 176,
+          "newW": 320,
+          "newH": 192,
+          "dx": 16,
+          "dy": 16,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 192,
+          "newW": 192,
+          "newH": 128,
+          "dx": -64,
+          "dy": -64,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 192,
+          "oldH": 128,
+          "newW": 256,
+          "newH": 160,
+          "dx": 32,
+          "dy": 32,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 320,
+          "newH": 184,
+          "dx": 32,
+          "dy": 24,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 184,
+          "newW": 256,
+          "newH": 160,
+          "dx": -32,
+          "dy": -24,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        }
+      ],
+      "afterTransforms": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 1680947065,
+        "sub": 1910591429,
+        "gene": 4094023261,
+        "prot": 815780037,
+        "vx": 420661913,
+        "vy": 1181905354,
+        "rng": 1868333561,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 37,
+            "y": 65.71494123877784,
+            "energy": 18,
+            "heading": 15.886968874940518,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 164.00603217645644,
+            "y": 45.55203303751772,
+            "energy": 18,
+            "heading": 1.0769913193104221,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 127.86888310734315,
+            "y": 98.55822126086233,
+            "energy": 18,
+            "heading": 0.9032669258579942,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 213.44768835592768,
+            "y": 66.49497560609356,
+            "energy": 18,
+            "heading": -3.122526711572503,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 188.21070202662455,
+            "y": 130.35442174261726,
+            "energy": 18,
+            "heading": -3.231789770536413,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 51.753819845758045,
+            "y": 78.78381986629016,
+            "energy": 18,
+            "heading": 19.811971589194524,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 142.54242121586708,
+            "y": 131.63052396568986,
+            "energy": 18,
+            "heading": -3.2025418732998556,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 212.02661201806256,
+            "y": 118.68959523361082,
+            "energy": 18,
+            "heading": 0.21030343754721528,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 49.365450475580715,
+            "y": 104.47595210770874,
+            "energy": 18,
+            "heading": 2.880588666080154,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 90.85689456149987,
+            "y": 70.22001650825116,
+            "energy": 18,
+            "heading": -2.9927448010515882,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 61.303781873866825,
+            "y": 75.11343185002028,
+            "energy": 18,
+            "heading": -3.5297904116643015,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.383457333264374,
+            "y": 44.88876258824831,
+            "energy": 18,
+            "heading": -20.948279273282047,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 126.02314749501025,
+            "y": 63.57497908916105,
+            "energy": 18,
+            "heading": 9.134380225284241,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 213,
+            "y": 109.86907961361467,
+            "energy": 18,
+            "heading": -0.28817888911127215,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 104.533521798746,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 4.208324505323599e-74,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 170.70570213117756,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.1415926432960086,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 189.61813181516206,
+            "y": 42.53330104945243,
+            "energy": 18,
+            "heading": 0.6901351841062824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 65.31538515871392,
+            "y": 84.01901242194099,
+            "energy": 18,
+            "heading": 21.541831773264366,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 60.42148874673505,
+            "y": 54.57463472523462,
+            "energy": 18,
+            "heading": -3.107576473500065,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 39,
+            "y": 78.40709888623812,
+            "energy": 18,
+            "heading": 15.62772648177166,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 165.00194436827627,
+            "y": 128.61913900072724,
+            "energy": 18,
+            "heading": -3.3229097051240175,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 63.78282000210194,
+            "y": 110.63364579268239,
+            "energy": 18,
+            "heading": 3.3868838789720135,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 38,
+            "y": 91.26386290898198,
+            "energy": 18,
+            "heading": 4.261782311455216,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "dormant": null,
+      "final": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 1680947065,
+        "sub": 1910591429,
+        "gene": 4094023261,
+        "prot": 815780037,
+        "vx": 3918864281,
+        "vy": 4247717937,
+        "rng": 1624261431,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 35.827718683986895,
+            "y": 66.86856093441688,
+            "energy": 18,
+            "heading": 14.620305558495014,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 163.75557427052414,
+            "y": 54.35136705730158,
+            "energy": 18,
+            "heading": 2.9135400992200573,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 131.28891047962935,
+            "y": 101.49301642444141,
+            "energy": 18,
+            "heading": 0.6080187905747912,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 207.81241039982163,
+            "y": 66.5239730257652,
+            "energy": 18,
+            "heading": -3.3465906556055134,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 174.41933161196795,
+            "y": 131.6191049936947,
+            "energy": 18,
+            "heading": -3.1398657671223975,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 59.994585365123235,
+            "y": 83.79959963670622,
+            "energy": 18,
+            "heading": 15.331749842529769,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 132.3546901999978,
+            "y": 132.3103856332278,
+            "energy": 18,
+            "heading": -3.0771649578795066,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 213.89518765742187,
+            "y": 123.45476392382707,
+            "energy": 18,
+            "heading": 3.370689658668219,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 52.50247088780911,
+            "y": 104.28759971871658,
+            "energy": 18,
+            "heading": 0.6186148680573577,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 73.01977324687556,
+            "y": 64.6387569333552,
+            "energy": 18,
+            "heading": -3.0933126787077776,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 67.68890427336345,
+            "y": 84.76784459553473,
+            "energy": 18,
+            "heading": 1.2029756277885109,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.349249009865645,
+            "y": 50.10583030241506,
+            "energy": 18,
+            "heading": -24.265513305541166,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 93.31201556595968,
+            "y": 65.67907775690259,
+            "energy": 18,
+            "heading": 9.679092547270747,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 219.01022366526811,
+            "y": 104.74460430197911,
+            "energy": 18,
+            "heading": -1.4375073034828614,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 106.69715829036566,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 5.806619527131999e-82,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 167.060852060485,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.141592653589792,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 206.28790198831138,
+            "y": 48.91875095284624,
+            "energy": 18,
+            "heading": 1.319746412663594,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 40.0773318173736,
+            "y": 76.64586340587091,
+            "energy": 18,
+            "heading": 23.126842983497824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 52.92197676371924,
+            "y": 66.14810994527859,
+            "energy": 18,
+            "heading": -5.376107981022363,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 38.68472163443098,
+            "y": 82.75601909090231,
+            "energy": 18,
+            "heading": 7.157648577913957,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 137.72278542233306,
+            "y": 134.53045214047725,
+            "energy": 18,
+            "heading": -3.4702040079787415,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 57.53878980473898,
+            "y": 101.10280597919318,
+            "energy": 18,
+            "heading": 4.7413923903381265,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 40.55931222660261,
+            "y": 87.42924395217389,
+            "energy": 18,
+            "heading": 6.206418727805819,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      }
+    },
+    {
+      "condition": "legacy-without-hooks",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "f1a8ac5ee392074bc6b535b38dd0eee267d6d22369a41d4d7c95c00aebca3421",
+        "modules": 27
+      },
+      "initial": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 399327296,
+        "sub": 4033000901,
+        "gene": 3890723397,
+        "prot": 1133208005,
+        "vx": 698343569,
+        "vy": 1415695218,
+        "rng": 1868333561,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 33.97244869388149,
+            "y": 65.71494123877784,
+            "energy": 18,
+            "heading": 15.886968874940518,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 164.00603217645644,
+            "y": 45.55203303751772,
+            "energy": 18,
+            "heading": 1.0769913193104221,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 127.86888310734315,
+            "y": 98.55822126086233,
+            "energy": 18,
+            "heading": 0.9032669258579942,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 213.44768835592768,
+            "y": 66.49497560609356,
+            "energy": 18,
+            "heading": -3.122526711572503,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 188.21070202662455,
+            "y": 130.35442174261726,
+            "energy": 18,
+            "heading": -3.231789770536413,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 51.75381984575805,
+            "y": 78.78381986629016,
+            "energy": 18,
+            "heading": 19.811971589194524,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 142.54242121586708,
+            "y": 131.63052396568986,
+            "energy": 18,
+            "heading": -3.2025418732998556,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 212.02661201806256,
+            "y": 118.6895952336108,
+            "energy": 18,
+            "heading": 0.21030343754721528,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 49.365450475580715,
+            "y": 104.47595210770874,
+            "energy": 18,
+            "heading": 2.880588666080154,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 90.85689456149987,
+            "y": 70.22001650825116,
+            "energy": 18,
+            "heading": -2.9927448010515882,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 61.30378187386682,
+            "y": 75.11343185002028,
+            "energy": 18,
+            "heading": -3.5297904116643015,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.38345733326437,
+            "y": 44.88876258824831,
+            "energy": 18,
+            "heading": -20.948279273282047,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 126.02314749501025,
+            "y": 63.57497908916105,
+            "energy": 18,
+            "heading": 9.134380225284241,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 223.34788017125928,
+            "y": 109.86907961361467,
+            "energy": 18,
+            "heading": -0.28817888911127215,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 104.53352179874601,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 4.208324505323599e-74,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 170.70570213117756,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.1415926432960086,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 189.61813181516206,
+            "y": 42.53330104945244,
+            "energy": 18,
+            "heading": 0.6901351841062824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 65.31538515871392,
+            "y": 84.01901242194099,
+            "energy": 18,
+            "heading": 21.541831773264366,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 60.42148874673505,
+            "y": 54.57463472523462,
+            "energy": 18,
+            "heading": -3.107576473500065,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 28.22549541481704,
+            "y": 78.40709888623812,
+            "energy": 18,
+            "heading": 15.62772648177166,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 165.00194436827627,
+            "y": 128.61913900072724,
+            "energy": 18,
+            "heading": -3.3229097051240175,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 63.782820002101936,
+            "y": 110.63364579268237,
+            "energy": 18,
+            "heading": 3.3868838789720135,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 36.36978475171352,
+            "y": 91.26386290898198,
+            "energy": 18,
+            "heading": 4.261782311455216,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": false,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "transforms": [
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 288,
+          "newH": 176,
+          "dx": 16,
+          "dy": 16,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 288,
+          "oldH": 176,
+          "newW": 320,
+          "newH": 192,
+          "dx": 16,
+          "dy": 16,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 192,
+          "newW": 192,
+          "newH": 128,
+          "dx": -64,
+          "dy": -64,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 192,
+          "oldH": 128,
+          "newW": 256,
+          "newH": 160,
+          "dx": 32,
+          "dy": 32,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 256,
+          "oldH": 160,
+          "newW": 320,
+          "newH": 184,
+          "dx": 32,
+          "dy": 24,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        },
+        {
+          "oldW": 320,
+          "oldH": 184,
+          "newW": 256,
+          "newH": 160,
+          "dx": -32,
+          "dy": -24,
+          "retained": 0,
+          "foodMemories": 0,
+          "schoolMemories": 0,
+          "expectedExport": 0,
+          "reserve": 0,
+          "residual": 0,
+          "mismatches": []
+        }
+      ],
+      "afterTransforms": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 1680947065,
+        "sub": 1910591429,
+        "gene": 4094023261,
+        "prot": 815780037,
+        "vx": 420661913,
+        "vy": 1181905354,
+        "rng": 1868333561,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 37,
+            "y": 65.71494123877784,
+            "energy": 18,
+            "heading": 15.886968874940518,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 164.00603217645644,
+            "y": 45.55203303751772,
+            "energy": 18,
+            "heading": 1.0769913193104221,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 127.86888310734315,
+            "y": 98.55822126086233,
+            "energy": 18,
+            "heading": 0.9032669258579942,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 213.44768835592768,
+            "y": 66.49497560609356,
+            "energy": 18,
+            "heading": -3.122526711572503,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 188.21070202662455,
+            "y": 130.35442174261726,
+            "energy": 18,
+            "heading": -3.231789770536413,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 51.753819845758045,
+            "y": 78.78381986629016,
+            "energy": 18,
+            "heading": 19.811971589194524,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 142.54242121586708,
+            "y": 131.63052396568986,
+            "energy": 18,
+            "heading": -3.2025418732998556,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 212.02661201806256,
+            "y": 118.68959523361082,
+            "energy": 18,
+            "heading": 0.21030343754721528,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 49.365450475580715,
+            "y": 104.47595210770874,
+            "energy": 18,
+            "heading": 2.880588666080154,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 90.85689456149987,
+            "y": 70.22001650825116,
+            "energy": 18,
+            "heading": -2.9927448010515882,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 61.303781873866825,
+            "y": 75.11343185002028,
+            "energy": 18,
+            "heading": -3.5297904116643015,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.383457333264374,
+            "y": 44.88876258824831,
+            "energy": 18,
+            "heading": -20.948279273282047,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 126.02314749501025,
+            "y": 63.57497908916105,
+            "energy": 18,
+            "heading": 9.134380225284241,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 213,
+            "y": 109.86907961361467,
+            "energy": 18,
+            "heading": -0.28817888911127215,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 104.533521798746,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 4.208324505323599e-74,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 170.70570213117756,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.1415926432960086,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 189.61813181516206,
+            "y": 42.53330104945243,
+            "energy": 18,
+            "heading": 0.6901351841062824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 65.31538515871392,
+            "y": 84.01901242194099,
+            "energy": 18,
+            "heading": 21.541831773264366,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 60.42148874673505,
+            "y": 54.57463472523462,
+            "energy": 18,
+            "heading": -3.107576473500065,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 39,
+            "y": 78.40709888623812,
+            "energy": 18,
+            "heading": 15.62772648177166,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 165.00194436827627,
+            "y": 128.61913900072724,
+            "energy": 18,
+            "heading": -3.3229097051240175,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 63.78282000210194,
+            "y": 110.63364579268239,
+            "energy": 18,
+            "heading": 3.3868838789720135,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 38,
+            "y": 91.26386290898198,
+            "energy": 18,
+            "heading": 4.261782311455216,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      },
+      "dormant": null,
+      "final": {
+        "grid": [
+          256,
+          160
+        ],
+        "world": 1680947065,
+        "sub": 1910591429,
+        "gene": 4094023261,
+        "prot": 815780037,
+        "vx": 3918864281,
+        "vy": 4247717937,
+        "rng": 1624261431,
+        "cast": [
+          {
+            "species": "seahorse",
+            "x": 35.827718683986895,
+            "y": 66.86856093441688,
+            "energy": 18,
+            "heading": 14.620305558495014,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 163.75557427052414,
+            "y": 54.35136705730158,
+            "energy": 18,
+            "heading": 2.9135400992200573,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 131.28891047962935,
+            "y": 101.49301642444141,
+            "energy": 18,
+            "heading": 0.6080187905747912,
+            "living": false
+          },
+          {
+            "species": "pufferfish",
+            "x": 207.81241039982163,
+            "y": 66.5239730257652,
+            "energy": 18,
+            "heading": -3.3465906556055134,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 174.41933161196795,
+            "y": 131.6191049936947,
+            "energy": 18,
+            "heading": -3.1398657671223975,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 59.994585365123235,
+            "y": 83.79959963670622,
+            "energy": 18,
+            "heading": 15.331749842529769,
+            "living": false
+          },
+          {
+            "species": "catfish",
+            "x": 132.3546901999978,
+            "y": 132.3103856332278,
+            "energy": 18,
+            "heading": -3.0771649578795066,
+            "living": false
+          },
+          {
+            "species": "ratfish",
+            "x": 213.89518765742187,
+            "y": 123.45476392382707,
+            "energy": 18,
+            "heading": 3.370689658668219,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 52.50247088780911,
+            "y": 104.28759971871658,
+            "energy": 18,
+            "heading": 0.6186148680573577,
+            "living": false
+          },
+          {
+            "species": "skunkclown",
+            "x": 73.01977324687556,
+            "y": 64.6387569333552,
+            "energy": 18,
+            "heading": -3.0933126787077776,
+            "living": false
+          },
+          {
+            "species": "threebandanemonefish",
+            "x": 67.68890427336345,
+            "y": 84.76784459553473,
+            "energy": 18,
+            "heading": 1.2029756277885109,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 42.349249009865645,
+            "y": 50.10583030241506,
+            "energy": 18,
+            "heading": -24.265513305541166,
+            "living": false
+          },
+          {
+            "species": "nanoshark",
+            "x": 93.31201556595968,
+            "y": 65.67907775690259,
+            "energy": 18,
+            "heading": 9.679092547270747,
+            "living": false
+          },
+          {
+            "species": "decactopus",
+            "x": 219.01022366526811,
+            "y": 104.74460430197911,
+            "energy": 18,
+            "heading": -1.4375073034828614,
+            "living": false
+          },
+          {
+            "species": "starfish",
+            "x": 106.69715829036566,
+            "y": 134.49999999999994,
+            "energy": 18,
+            "heading": 5.806619527131999e-82,
+            "living": false
+          },
+          {
+            "species": "microcrab",
+            "x": 167.060852060485,
+            "y": 136.49999999999994,
+            "energy": 18,
+            "heading": 3.141592653589792,
+            "living": false
+          },
+          {
+            "species": "angelfish",
+            "x": 206.28790198831138,
+            "y": 48.91875095284624,
+            "energy": 18,
+            "heading": 1.319746412663594,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 40.0773318173736,
+            "y": 76.64586340587091,
+            "energy": 18,
+            "heading": 23.126842983497824,
+            "living": false
+          },
+          {
+            "species": "guppy",
+            "x": 52.92197676371924,
+            "y": 66.14810994527859,
+            "energy": 18,
+            "heading": -5.376107981022363,
+            "living": false
+          },
+          {
+            "species": "clownfish",
+            "x": 38.68472163443098,
+            "y": 82.75601909090231,
+            "energy": 18,
+            "heading": 7.157648577913957,
+            "living": false
+          },
+          {
+            "species": "clownloach",
+            "x": 137.72278542233306,
+            "y": 134.53045214047725,
+            "energy": 18,
+            "heading": -3.4702040079787415,
+            "living": false
+          },
+          {
+            "species": "bugeyedgoldfish",
+            "x": 57.53878980473898,
+            "y": 101.10280597919318,
+            "energy": 18,
+            "heading": 4.7413923903381265,
+            "living": false
+          },
+          {
+            "species": "mossballfish",
+            "x": 40.55931222660261,
+            "y": 87.42924395217389,
+            "energy": 18,
+            "heading": 6.206418727805819,
+            "living": false
+          }
+        ],
+        "organisms": {
+          "ticks": 0,
+          "decisions": 0,
+          "candidateVisits": 0,
+          "peakCandidates": 0,
+          "socialDecisions": 0,
+          "mixedDecisions": 0,
+          "modeChanges": 0,
+          "refugeQueries": 0,
+          "refugeFound": 0,
+          "routeQueries": 0,
+          "routesFound": 0,
+          "routeArrivals": 0,
+          "routeBlocked": 0,
+          "detourRoutes": 0,
+          "detourReversals": 0,
+          "homeReturns": 0,
+          "schoolRejoins": 0,
+          "foodSearches": 0,
+          "patchReturns": 0,
+          "foodDepletions": 0,
+          "navNodes": 0,
+          "peakNavNodes": 0,
+          "flowResponses": 0,
+          "resourceUptake": 0,
+          "materialUptake": 0,
+          "respired": 0,
+          "initialReserve": 0,
+          "births": 0,
+          "deaths": 0,
+          "exported": 0,
+          "returned": 0,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "gridRemaps": 0,
+          "remapRetirements": 0,
+          "homesClamped": 0,
+          "memoriesCropped": 0,
+          "active": false,
+          "config": {
+            "enabled": true,
+            "social": true,
+            "sensing": true,
+            "resources": true,
+            "lifecycle": false
+          },
+          "population": {},
+          "activities": {},
+          "reserve": 0,
+          "reserveResidual": 0,
+          "hungry": 0,
+          "live": 0,
+          "tracked": 0,
+          "bounds": {
+            "candidates": 72,
+            "navigationPerQuery": 128,
+            "navigationPerTick": 512
+          }
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "witnesses": {
+    "actualFieldFedReserve": true,
+    "repeatedNativeTransforms": true,
+    "actualObservedMemoriesSurvive": true,
+    "dormantStateAndStoresSurvive": true,
+    "continuedNumericalAccount": true,
+    "legacyMatchedInitial": true,
+    "legacyExactAfterTransforms": true,
+    "legacyExactAfterResumption": true
+  },
+  "pass": true
+}

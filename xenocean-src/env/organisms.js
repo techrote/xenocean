@@ -49,7 +49,7 @@ const species = {
   scuttlebot:{role:'engineer',sediment:'sift',wake:'stir',flow:0},
   crystalcrab:{role:'scavenger',sediment:'sift'},lanternsnail:{role:'grazer',social:0,wake:'none'},
   sparkshrimp:{role:'scavenger',social:.45,curiosity:.8,wake:'jet',impulse:.12},
-  mossmunch:{role:'grazer',social:.45},bloomboing:{role:'school',family:'garden',social:.7},
+  mossmunch:{role:'grazer',social:.45,forage:'none'},bloomboing:{role:'school',family:'garden',social:.7},
   pixelfry:{role:'school',social:1.15},vinevac:{role:'school',family:'garden',social:1.2},
   thornmower:{role:'engineer',wake:'none',sediment:'sift',flow:0}
 };
@@ -71,7 +71,7 @@ function profileFor(s) {
   p.family=typeof p.family==='string'&&p.family?p.family.slice(0,64):p.role;
   p=Object.freeze(p);profiles.set(s,p);return p;
 }
-let enabledScene=false,manualEnabled=null,serial=0,stepDt=1/60,navBudget=NAV_TOTAL,breedCursor=0;
+let enabledScene=false,manualEnabled=null,serial=0,stepDt=1/60,navBudget=NAV_TOTAL,breedCursor=0,gridRemap=null;
 let counts=new Int32Array(0),starts=new Int32Array(0),writeAt=new Int32Array(0),members=new Int32Array(0);
 let cols=0,rows=0,live=0,indexedTick=-1;
 const qBuckets=new Int32Array(81),qCount=new Int32Array(81),qUsed=new Int32Array(81),qStart=new Int32Array(81);
@@ -81,20 +81,75 @@ let navStamp=0;
 const metrics={};
 const stateActors=new Map();
 const speciesPopulation=new Map();
-function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,detourRoutes:0,detourReversals:0,homeReturns:0,schoolRejoins:0,foodSearches:0,patchReturns:0,foodDepletions:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,materialUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0,nativeMealEnergy:0,grazingIntents:0});}
+function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,detourRoutes:0,detourReversals:0,homeReturns:0,schoolRejoins:0,foodSearches:0,patchReturns:0,foodDepletions:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,materialUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0,nativeMealEnergy:0,grazingIntents:0,gridRemaps:0,remapRetirements:0,homesClamped:0,memoriesCropped:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
 const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
 function sceneOptions(){const v=ENV.scene?.env?.living;return v&&typeof v==='object'?v:{};}
 function reset(){
   for(const c of stateActors.values())delete c.living;
-  stateActors.clear();speciesPopulation.clear();serial=0;breedCursor=0;indexedTick=-1;live=0;manualEnabled=null;
+  stateActors.clear();speciesPopulation.clear();serial=0;breedCursor=0;indexedTick=-1;live=0;manualEnabled=null;gridRemap=null;
   const v=ENV.scene?.env?.living;
   enabledScene=!!v&&(typeof v!=='object'||v.enabled!==false);
   Object.assign(config,DEFAULTS);
   for(const [k,v] of Object.entries(sceneOptions()))if(k in DEFAULTS&&typeof v==='boolean')config[k]=v;
   resetMetrics();
 }
+// A native resize translates retained material and actors. It is not a new
+// admission or a new ecological episode. The core brackets allocate()/copy
+// with these hooks; ordinary scene allocation still performs a full reset.
+function beforeGridRemap(meta){
+  if(!stateActors.size)return false;
+  if(!meta||!['oldW','oldH','newW','newH','dx','dy'].every(k=>Number.isInteger(meta[k]))||meta.newW<8||meta.newH<8)return false;
+  gridRemap={oldW:meta.oldW,oldH:meta.oldH,newW:meta.newW,newH:meta.newH,dx:meta.dx,dy:meta.dy};
+  return true;
+}
+function afterGridRemap(){
+  const m=gridRemap;if(!m)return false;gridRemap=null;
+  const retained=new Set(crActors),inside=(x,y)=>x>=0&&x<m.newW&&y>=0&&y<m.newH;
+  indexedTick=-1;speciesPopulation.clear();live=0;metrics.gridRemaps++;
+  for(const [id,c] of stateActors){
+    const l=c.living;
+    if(!retained.has(c)){
+      // Only actors actually removed by the native core are retired. Native
+      // edge-clamped survivors keep their finite paid reserves unchanged.
+      metrics.exported+=l.reserve;metrics.remapRetirements++;metrics.deaths++;
+      ENV.account('organism.reserve',-l.reserve,'organisms:resize retirement');
+      ENV.account('organic.exported',l.reserve,'organisms:resize retirement');
+      l.reserve=0;stateActors.delete(id);delete c.living;continue;
+    }
+    const hx=l.homeX+m.dx,hy=l.homeY+m.dy;
+    l.homeX=clamp(hx,c.s.ox,m.newW-1-c.s.right);l.homeY=clamp(hy,c.s.oy,m.newH-1-c.s.bottom);
+    if(l.homeX!==hx||l.homeY!==hy)metrics.homesClamped++;
+    for(const [x,y] of [['goalX','goalY'],['exploreX','exploreY']]){
+      l[x]=clamp(l[x]+m.dx,c.s.ox,m.newW-1-c.s.right);l[y]=clamp(l[y]+m.dy,c.s.oy,m.newH-1-c.s.bottom);
+    }
+    l.schoolX+=m.dx;l.schoolY+=m.dy;
+    if(!inside(l.schoolX,l.schoolY)){if(Number.isFinite(l.schoolSeen))metrics.memoriesCropped++;l.schoolSeen=-Infinity;l.rejoining=false;}
+    l.foodX+=m.dx;l.foodY+=m.dy;
+    if(!inside(l.foodX,l.foodY)){if(Number.isFinite(l.foodSeen))metrics.memoriesCropped++;l.foodSeen=-Infinity;l.followingFood=l.foodSearching=false;}
+    l.blockedX+=m.dx;l.blockedY+=m.dy;
+    if(!inside(l.blockedX,l.blockedY))l.blockedUntil=0;
+    let count=0;
+    for(let k=0;k<l.trailCount;k++){
+      const x=l.trail[k*3]+m.dx,y=l.trail[k*3+1]+m.dy;
+      if(!inside(x,y))continue;
+      l.trail[count*3]=x;l.trail[count*3+1]=y;l.trail[count*3+2]=l.trail[k*3+2];count++;
+    }
+    l.trailCount=count;l.trailCursor=count%8;
+    l.routeLength=l.routeIndex=0;l.routePurpose='';l.nextNav=ENV.simTime;l.detourUntil=0;
+    l.grazeI=-1;l.grazeUntil=0;l.grazing=false;if('forageI' in c)c.forageI=-1;
+    l.nextDecision=-1;l.goalUntil=0;l.stall=0;l.lastX=c.x;l.lastY=c.y;
+    // Cached vectors and environmental samples refer to pre-resize geometry.
+    // Preserve appetite, personality, commitment, school/food facts and stores;
+    // refresh the actual local conditions on the next ordinary decision.
+    l.socialX=l.socialY=l.threatX=l.threatY=l.flowU=l.flowV=l.disturbanceX=l.disturbanceY=0;
+    l.neighbours=l.mixed=0;
+    if(!c.dead&&!c.fade){live++;speciesPopulation.set(c.s,(speciesPopulation.get(c.s)||0)+1);}
+  }
+  return true;
+}
+function onAllocation(){if(!gridRemap)reset();else indexedTick=-1;}
 function setOption(key,value){
   if(!(key in DEFAULTS)||typeof value!=='boolean')return false;
   config[key]=value;if(key==='enabled')manualEnabled=value;
@@ -168,7 +223,7 @@ function fieldWrite(f,name,x,y,amount){
   return f.add(name,x,y,amount);
 }
 function sample(c,l){
-  const physics=ENV.modules.livingPhysics;
+  const physics=ENV.modules.livingPhysics,p=profileFor(c.s);
   if(physics?.sample)physics.sample(c,l.sample);
   else{
     const o=l.sample,x=Math.floor(c.x),y=Math.floor(c.y),r=Math.max(3,Math.round(Math.min(c.s.w,c.s.h)*.4));
@@ -184,8 +239,8 @@ function sample(c,l){
   l.flowU=clamp(Number(l.sample.u)||0,-2,2);l.flowV=clamp(Number(l.sample.v)||0,-2,2);
   l.nutrient=Math.max(0,Number(l.sample.nutrient)||0);l.disturbance=clamp01(Number(l.sample.disturbance)||0);
   l.disturbanceX=clamp(Number(l.sample.disturbanceX)||0,-1,1);l.disturbanceY=clamp(Number(l.sample.disturbanceY)||0,-1,1);
-  if(config.resources){
-    const p=profileFor(c.s),light=p.forage==='photo'?clamp01(fieldAt('light',c.x,c.y)):1;
+  if(config.resources&&p.forage!=='none'){
+    const light=p.forage==='photo'?clamp01(fieldAt('light',c.x,c.y)):1;
     l.localFood=fieldAt(p.forage==='chem'?'chem':'nutrient',c.x,c.y)*light;
     const nearMemory=Math.hypot(c.x-l.foodX,c.y-l.foodY)<8;
     // Only a place actually perceived is remembered. We do not inspect its
@@ -405,7 +460,7 @@ function chooseMode(c,l,p){
   // A territorial trip remains a trip after a brief interruption. Arrival,
   // real hunger or danger can release it; a periodic idle cycle cannot.
   if(l.returning&&homeDistance<7){l.returning=false;metrics.homeReturns++;l.commitUntil=0;}
-  const biologicalBreak=config.resources&&(l.hunger>.72||c.energy<8||l.mode==='feed'&&l.hunger>.3)||l.fatigue>.8||l.mode==='rest'&&l.fatigue>.25;
+  const biologicalBreak=config.resources&&p.forage!=='none'&&(l.hunger>.72||c.energy<8||l.mode==='feed'&&l.hunger>.3)||l.fatigue>.8||l.mode==='rest'&&l.fatigue>.25;
   if(!emergency&&l.returning&&!biologicalBreak){
     if(l.mode!=='return'){l.mode=l.activity='return';l.since=ENV.simTime;metrics.modeChanges++;}
     return;
@@ -416,7 +471,7 @@ function chooseMode(c,l,p){
   if(config.sensing&&p.aquatic&&l.wet<.34)mode='refuge';
   else if(config.sensing&&l.alarm>.28)mode=p.shelter>.7?'shelter':'evade';
   else if(l.fatigue>.78-.2*p.rest||(l.mode==='rest'&&l.fatigue>.25))mode='rest';
-  else if(config.resources&&(l.hunger>.53||c.energy<10||l.mode==='feed'&&l.hunger>.3))mode='feed';
+  else if(config.resources&&p.forage!=='none'&&(l.hunger>.53||c.energy<10||l.mode==='feed'&&l.hunger>.3))mode='feed';
   else if(config.sensing&&p.territory>.45&&homeDistance>18+36*(1-p.territory))mode='return';
   else if(config.social&&p.role==='school'&&!l.neighbours&&ENV.simTime-l.schoolSeen<12)mode='rejoin';
   else if(p.role==='filter')mode=part<.7?'filter':'drift';
@@ -438,7 +493,7 @@ function chooseGoal(c,l,p){
   const ground=c.s.kind==='crawler',home=l.mode==='return'||l.mode==='hover'||l.mode==='rest';
   const escape=config.sensing&&(l.mode==='shelter'||l.mode==='evade');
   const rejoin=config.social&&l.mode==='rejoin';
-  const foodLow=config.resources&&l.mode==='feed'&&l.localFood<.04;
+  const foodLow=config.resources&&p.forage!=='none'&&l.mode==='feed'&&l.localFood<.04;
   const rememberedFood=foodLow&&ENV.simTime-l.foodSeen<60&&Math.hypot(c.x-l.foodX,c.y-l.foodY)>8;
   const purpose=l.mode==='refuge'?'refuge':escape?'escape':home?'home':rejoin?'school':rememberedFood?'food':'explore';
   if(foodLow&&!l.foodSearching)metrics.foodSearches++;
@@ -500,7 +555,7 @@ function chooseGoal(c,l,p){
       if(p.role==='scavenger'||p.role==='burrower')score+=floorAt(x,y)*1.35;
       if(escape){score+=((x-c.x)*l.threatX+(y-c.y)*l.threatY)*.12;if(disturbanceAt)score-=disturbanceAt(x,y)*3;}
     }
-    if(config.resources&&(l.mode==='feed'||l.mode==='filter'||l.mode==='browse'||l.mode==='bask'||l.mode==='sift')){
+    if(config.resources&&p.forage!=='none'&&(l.mode==='feed'||l.mode==='filter'||l.mode==='browse'||l.mode==='bask'||l.mode==='sift')){
       score+=fieldAt(p.forage==='chem'?'chem':'nutrient',x,y)*(l.mode==='feed'?6:2);
       if(p.forage==='photo')score+=fieldAt('light',x,y)*.8;
       if(l.mode==='browse')score+=shelterAt(x,y)*.5;
@@ -765,9 +820,9 @@ function snapshot(){
   const reserveResidual=metrics.initialReserve+metrics.resourceUptake+metrics.materialUptake-reserve-metrics.respired-metrics.exported-metrics.returned;
   return {...metrics,active:isActive(),config:{...config},population,activities,reserve,reserveResidual,hungry,live,tracked:stateActors.size,bounds:{candidates:CAP,navigationPerQuery:NAV_CAP,navigationPerTick:NAV_TOTAL}};
 }
-ENV.on('sceneLoaded',reset,40);ENV.on('sceneUnload',reset,-20);ENV.on('alloc',reset);ENV.on('reset',reset);
+ENV.on('sceneLoaded',reset,40);ENV.on('sceneUnload',reset,-20);ENV.on('alloc',onAllocation);ENV.on('reset',reset);
 ENV.on('postStep',finishStep,35);
-const api={version:2,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,receiveOrganicResource,inspect,nearest,snapshot,reset,
+const api={version:2,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,receiveOrganicResource,beforeGridRemap,afterGridRemap,inspect,nearest,snapshot,reset,
   // Bounded geometric diagnostics are useful for reproducible laboratory tests.
   navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c)),
     findLocalRoute:(c,x,y,purpose='home')=>findRoute(c,c.living||initialise(c),purpose,x,y)}};

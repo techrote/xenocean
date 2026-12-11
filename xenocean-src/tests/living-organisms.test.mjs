@@ -148,6 +148,14 @@ check('a hungry displaced resident returns to a genuinely observed feeding patch
  assert.ok(API.snapshot().patchReturns>0);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-6);
  return {closestDistance:closest,resourceUptake:API.snapshot().resourceUptake-before,patchReturns:API.snapshot().patchReturns,reserveResidual:API.snapshot().reserveResidual};
 });
+check('dedicated native grazers and filterers have distinct measured dissolved-food responses',()=>{
+ reset();API.setOption('social',false);const grazer=actor('mossmunch',80,75),filterer=actor('driftjelly',155,75);crActors.push(grazer,filterer);API.beginTick(1/60);
+ grazer.living.hunger=filterer.living.hunger=.9;step(120);
+ assert.equal(API.profileFor(grazer.s).forage,'none');assert.equal(grazer.living.reserve,.18);assert.equal(grazer.living.foodSeen,-Infinity);assert.equal(grazer.living.localFood,0);
+ assert.ok(filterer.living.reserve>.18);assert.ok(API.snapshot().resourceUptake>0);assert.ok(grazer.living.hunger>filterer.living.hunger);
+ assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-12);
+ return {grazerReserve:grazer.living.reserve,filtererReserve:filterer.living.reserve,fieldUptake:API.snapshot().resourceUptake,grazerFieldMemory:API.inspect(grazer).foodMemorySeconds,residual:API.snapshot().reserveResidual};
+});
 check('local depletion starts bounded exploration and replenishment resumes real feeding',()=>{
  reset();API.setOption('social',false);const c=actor('guppy',100,75);crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;step();
  const observedX=c.living.foodX;nutrient.fill(0);c.living.nextDecision=-1;c.living.goalUntil=0;step();
@@ -350,6 +358,36 @@ check('scene reset removes temporary state, restores defaults and leaves histori
  reset();const c=actor('guppy');crActors.push(c);step(5);assert.ok(c.living);API.setOption('social',false);
  ENV.scene={id:'historical',env:{}};API.reset();assert.equal(c.living,undefined);assert.equal(API.isActive(),false);assert.equal(API.config.social,true);assert.equal(API.snapshot().tracked,0);
  const x=c.x;step(30);assert.equal(c.living,undefined);assert.notEqual(c.x,x);
+});
+check('native grid remaps preserve finite reserves, identity and translated remembered places',()=>{
+ reset();API.setOption('resources',false);const c=actor('mossmunch',100,75);crActors.push(c);API.beginTick(1/60);
+ API.receiveOrganicResource(c,.012);const l=c.living,identity=l.id,temperament=API.inspect(c).temperament,before=API.snapshot();
+ l.foodX=90;l.foodY=70;l.foodSeen=0;l.schoolX=115;l.schoolY=75;l.schoolSeen=0;l.trail[0]=90;l.trail[1]=70;l.trail[2]=0;l.trailCount=1;
+ const remap=(meta)=>{assert.ok(API.beforeGridRemap(meta));for(const f of events.get('alloc')||[])f();
+  c.x=clamp(c.x+meta.dx,c.s.ox,meta.newW-1-c.s.right);c.y=clamp(c.y+meta.dy,c.s.oy,meta.newH-1-c.s.bottom);assert.ok(API.afterGridRemap(meta));};
+ for(let k=0;k<4;k++){
+  l.routeLength=2;l.grazeI=ix(110,75);c.forageI=ix(110,75);
+  remap({oldW:240,oldH:160,newW:272,newH:176,dx:16,dy:16});
+  assert.equal(c.living,l);assert.equal(l.id,identity);assert.deepEqual(API.inspect(c).temperament,temperament);
+  assert.equal(l.homeX,116);assert.equal(l.homeY,91);assert.equal(l.foodX,106);assert.equal(l.foodY,86);assert.equal(l.schoolX,131);assert.equal(l.trail[0],106);
+  assert.equal(l.routeLength,0);assert.equal(l.grazeI,-1);assert.equal(c.forageI,-1);assert.equal(l.lastX,c.x);assert.equal(l.lastY,c.y);
+  remap({oldW:272,oldH:176,newW:240,newH:160,dx:-16,dy:-16});
+  assert.equal(l.homeX,100);assert.equal(l.foodX,90);assert.equal(l.foodY,70);assert.equal(l.trail[0],90);assert.equal(l.foodSeen,0);
+ }
+ const after=API.snapshot();assert.equal(after.reserve,before.reserve);assert.equal(after.initialReserve,before.initialReserve);assert.equal(after.materialUptake,.012);assert.equal(after.respired,before.respired);assert.equal(after.gridRemaps,8);assert.ok(Math.abs(after.reserveResidual)<1e-12);
+ API.setOption('enabled',false);remap({oldW:240,oldH:160,newW:272,newH:176,dx:16,dy:16});assert.equal(API.isActive(),false);assert.equal(c.living,l);assert.equal(API.snapshot().reserve,before.reserve);
+ return {remaps:API.snapshot().gridRemaps,stableId:identity,reserve:after.reserve,materialUptake:after.materialUptake,residual:after.reserveResidual,dormantStatePreserved:true};
+});
+check('native resize retires only actually pruned actors and discards cropped food memory',()=>{
+ reset();API.setOption('resources',false);const c=actor('mossmunch',110,75),large=actor('trenchleviathan',140,75);crActors.push(c,large);API.beginTick(1/60);
+ assert.ok(large.s.w>32);const l=c.living;l.foodX=230;l.foodY=75;l.foodSeen=0;l.followingFood=true;l.homeX=230;
+ API.receiveOrganicResource(large,.02);const expectedExport=large.living.reserve,meta={oldW:240,oldH:160,newW:32,newH:160,dx:-104,dy:0};
+ assert.ok(API.beforeGridRemap(meta));for(const f of events.get('alloc')||[])f();crPrune(a=>a.s.w<=32);
+ c.x=clamp(c.x+meta.dx,c.s.ox,31-c.s.right);API.afterGridRemap(meta);
+ assert.equal(crActors.length,1);assert.equal(c.living,l);assert.equal(l.reserve,.18);assert.equal(l.homeX,31-c.s.right);assert.equal(l.foodSeen,-Infinity);assert.equal(l.followingFood,false);assert.equal(l.routeLength,0);
+ const s=API.snapshot();assert.equal(s.tracked,1);assert.equal(s.exported,expectedExport);assert.equal(s.remapRetirements,1);assert.ok(Math.abs(s.reserveResidual)<1e-12);assert.equal(large.living,undefined);
+ for(const f of events.get('alloc')||[])f();assert.equal(c.living,undefined);assert.equal(API.snapshot().tracked,0);
+ return {nativeRetained:crActors.length,exported:s.exported,retainedReserve:s.reserve,residual:s.reserveResidual,croppedFoodForgotten:true,ordinaryAllocationResets:true};
 });
 check('dense sustained population retains finite bounded native actor positions and bounded state',()=>{
  reset();P.crCap=192;const ids=['guppy','clownfish','mossballfish','nanoshark','decactopus','pixelfry'];

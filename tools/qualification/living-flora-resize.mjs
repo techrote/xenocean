@@ -68,13 +68,18 @@ try{
     if(!admitted)throw Error('No valid native receiver admission');O.beginTick(1/60);const actor=X.crActors[0];
     const receipt=()=>({flora:L.snapshot(),organisms:O.snapshot(),reserve:actor.living.reserve});
     const choose=()=>{for(let i=0;i<X.N;i++)if(X.gene[i]===gid&&X.world[i]===T.FROND)return i;return -1;};
-    const target=choose();if(target<0)throw Error('No paid frond for duplicate callback witness');
+    // The cropped right colony grew left from x160; the healthy neighbour
+    // started at x144 and also grew left. This surviving interval therefore
+    // belongs to the cropped-root colony, despite their shared genome.
+    let target=-1;for(let i=0;i<X.N;i++)if(X.gene[i]===gid&&X.world[i]===T.FROND&&i%X.W>145&&i%X.W<160){target=i;break;}
+    if(target<0)throw Error('No retained orphan frond for duplicate callback witness');
     const initialReceipt=receipt(),early=L.nativeInteraction(actor,target,T.FROND,gid,'graze');
     X.world[target]=T.EMPTY;X.gene[target]=0;
     const mismatch=L.nativeInteraction(actor,target,T.FROND,gid+1,'graze'),accepted=L.nativeInteraction(actor,target,T.FROND,gid,'graze'),firstReceipt=receipt();
     const duplicate=[];for(let i=0;i<10;i++)duplicate.push(L.nativeInteraction(actor,target,T.FROND,gid,'graze'));L.remap();L.remap();const finalReceipt=receipt();
     const transfer=finalReceipt.flora.consumerTransfer-initialReceipt.flora.consumerTransfer;
-    rows.push({name:'paid tissue callback credits one finite resource packet',pass:early===0&&mismatch===0&&accepted>0&&duplicate.every(v=>v===0)&&transfer===accepted&&finalReceipt.organisms.materialUptake-initialReceipt.organisms.materialUptake===accepted&&Math.abs(finalReceipt.reserve-initialReceipt.reserve-accepted*.7)<1e-9&&JSON.stringify(firstReceipt)===JSON.stringify(finalReceipt)&&Math.abs(finalReceipt.flora.resourceResidual)<1e-8&&Math.abs(finalReceipt.organisms.reserveResidual)<1e-8,target,early,mismatch,accepted,duplicate,initial:initialReceipt,final:finalReceipt});
+    const orphanBefore=initialReceipt.flora.colonies.find(c=>c.id===rootId),orphanAfter=finalReceipt.flora.colonies.find(c=>c.id===rootId);
+    rows.push({name:'retained orphan tissue credits one finite resource packet',pass:orphanBefore.rootCropped===true&&orphanAfter.cells===orphanBefore.cells-1&&early===0&&mismatch===0&&accepted>0&&duplicate.every(v=>v===0)&&transfer===accepted&&finalReceipt.organisms.materialUptake-initialReceipt.organisms.materialUptake===accepted&&Math.abs(finalReceipt.reserve-initialReceipt.reserve-accepted*.7)<1e-9&&JSON.stringify(firstReceipt)===JSON.stringify(finalReceipt)&&Math.abs(finalReceipt.flora.resourceResidual)<1e-8&&Math.abs(finalReceipt.organisms.reserveResidual)<1e-8,target,early,mismatch,accepted,duplicate,initial:initialReceipt,final:finalReceipt});
     const transformed=choose(),transformBefore=receipt();if(transformed<0)throw Error('No second paid frond');
     X.world[transformed]=T.BLOOM;const pollinate=L.nativeInteraction(actor,transformed,T.FROND,gid,'pollinate');L.remap();
     X.world[transformed]=T.FROND;const bloomGraze=L.nativeInteraction(actor,transformed,T.BLOOM,gid,'graze');L.remap();const transformAfter=receipt();

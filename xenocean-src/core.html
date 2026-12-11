@@ -2155,6 +2155,9 @@ function remapGrid(w,h){
   };
   // Remove cropped embers using the OLD timer/stride; retain shared owners and fuel.
   for(let k=burnActive.length-1;k>=0;k--)if(index(burnActive[k])<0)burnRemove(k);
+  const living=typeof ENV!=='undefined'?ENV.modules?.organisms:null;
+  const remapMeta={oldW:ow,oldH:oh,newW:w,newH:h,dx,dy};
+  living?.beforeGridRemap?.(remapMeta);
   allocate(w,h);
   cellLayers().forEach((dst,j)=>copyOverlap(old[j],dst,ow,oh,w,h,dx,dy));
   for(let k=0;k<burnActive.length;k++)burnActive[k]=index(burnActive[k]);
@@ -2189,6 +2192,7 @@ function remapGrid(w,h){
   for(let i=0;i<N;i++)census[world[i]]++;
   coolantStock=census[WATER];
   if(typeof envLivingFlora!=='undefined')envLivingFlora?.remap();
+  living?.afterGridRemap?.(remapMeta);
 }
 function applyGrid(settling=false){
   const [w,h]=wantedGrid(settling);
