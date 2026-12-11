@@ -1,0 +1,831 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "htmlSha256": "aaac969b4c45cd9ffc6611194e324a7a87b5c5205c7bb48f926eb55af12a35bf",
+  "checks": [
+    {
+      "name": "Authored defaults are reflected immediately after scene load",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Social toggle changes intelligence without changing physics",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": false,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": false,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Intelligence is independent from physical coupling",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": false,
+        "physics": true,
+        "config": {
+          "enabled": false,
+          "social": false,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": false,
+            "disabled": false
+          },
+          "social": {
+            "checked": false,
+            "disabled": true
+          },
+          "sensing": {
+            "checked": false,
+            "disabled": true
+          },
+          "resources": {
+            "checked": false,
+            "disabled": true
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": true
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Actual liquid impulses continue with intelligence disabled",
+      "actual": {
+        "prior": 0,
+        "after": 371
+      },
+      "pass": true
+    },
+    {
+      "name": "Disabling physical coupling retains intelligence",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": true,
+        "physics": false,
+        "config": {
+          "enabled": true,
+          "social": false,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": false,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": false,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": false,
+            "disabled": true
+          },
+          "sediment": {
+            "checked": false,
+            "disabled": true
+          },
+          "resourceTransport": {
+            "checked": false,
+            "disabled": true
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Physical master disables real wake writes",
+      "actual": {
+        "before": 371,
+        "after": 371
+      },
+      "pass": true
+    },
+    {
+      "name": "Historical scene immediately clears effective Living switches",
+      "actual": {
+        "scene": "aquatic-critter-cove",
+        "organisms": false,
+        "physics": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": false,
+            "disabled": false
+          },
+          "social": {
+            "checked": false,
+            "disabled": true
+          },
+          "sensing": {
+            "checked": false,
+            "disabled": true
+          },
+          "resources": {
+            "checked": false,
+            "disabled": true
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": true
+          },
+          "physicsEnabled": {
+            "checked": false,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": false,
+            "disabled": true
+          },
+          "sediment": {
+            "checked": false,
+            "disabled": true
+          },
+          "resourceTransport": {
+            "checked": false,
+            "disabled": true
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Historical intelligence opt-in does not force physics on",
+      "actual": {
+        "scene": "aquatic-critter-cove",
+        "organisms": true,
+        "physics": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": false,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": false,
+            "disabled": true
+          },
+          "sediment": {
+            "checked": false,
+            "disabled": true
+          },
+          "resourceTransport": {
+            "checked": false,
+            "disabled": true
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Historical coupling has an explicit independent opt-in",
+      "actual": {
+        "scene": "aquatic-critter-cove",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Wake transport visibly requires the wake mechanism",
+      "actual": {
+        "scene": "aquatic-critter-cove",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": false,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": false,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": false,
+            "disabled": true
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Scene reload restores defaults without opening the menu",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": false,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Lifecycle control changes the actual managed lifecycle option",
+      "actual": {
+        "scene": "living-kelp-cathedral",
+        "organisms": true,
+        "physics": true,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": true
+        },
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "inputs": {
+          "enabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "social": {
+            "checked": true,
+            "disabled": false
+          },
+          "sensing": {
+            "checked": true,
+            "disabled": false
+          },
+          "resources": {
+            "checked": true,
+            "disabled": false
+          },
+          "lifecycle": {
+            "checked": true,
+            "disabled": false
+          },
+          "physicsEnabled": {
+            "checked": true,
+            "disabled": false
+          },
+          "wakes": {
+            "checked": true,
+            "disabled": false
+          },
+          "sediment": {
+            "checked": true,
+            "disabled": false
+          },
+          "resourceTransport": {
+            "checked": true,
+            "disabled": false
+          }
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Living field overlay persists through native environment refresh",
+      "actual": {
+        "actual": "nutrient",
+        "shared": "nutrient",
+        "native": "nutrient",
+        "living": "nutrient"
+      },
+      "pass": true
+    },
+    {
+      "name": "Inspect click selects the actual organism without changing materials",
+      "actual": {
+        "initialHash": 3519019467,
+        "afterHash": 3519019467,
+        "target": {
+          "x": 143.3652296356287,
+          "y": 62.68458545132932,
+          "id": 1,
+          "name": "Ribbonray"
+        },
+        "inspection": {
+          "selection": {
+            "id": 1,
+            "species": "ribbonray",
+            "probe": {
+              "x": 143,
+              "y": 63
+            }
+          },
+          "text": "Ribbonray · school\nActivity: ride\nRegion: cathedral\nPosition: 143, 62\nEnergy: 18.00 · hunger: 0.41 · fatigue: 0.24\nActual liquid: yes · local velocity: -0.00, 0.05\nNutrient: 0.62 · light: 0.45\nTemperature: 0.48 · chemical: 0.25\nNeighbours: 0 · mixed: 0"
+        }
+      },
+      "pass": true
+    },
+    {
+      "name": "Protected introduction is visibly refused",
+      "actual": {
+        "beforeIntroduction": 17,
+        "afterIntroduction": 17,
+        "beforeIntroductionHash": 3519019467,
+        "afterHash": 3519019467,
+        "status": "Introduction refused — choose open compatible habitat below the population limit."
+      },
+      "pass": true
+    },
+    {
+      "name": "Feed intervention changes the actual nutrient field",
+      "actual": {
+        "before": 2970.7350334748626,
+        "after": 2973.735033594072
+      },
+      "pass": true
+    },
+    {
+      "name": "Current intervention registers live regional emitters",
+      "actual": {
+        "before": 0,
+        "after": 4
+      },
+      "pass": true
+    },
+    {
+      "name": "Scene transition clears organism and habitat observation",
+      "actual": {
+        "id": null,
+        "species": null,
+        "probe": null
+      },
+      "pass": true
+    },
+    {
+      "name": "Observation also follows native dry actors without a Living id",
+      "actual": {
+        "before": 3078890051,
+        "after": 3078890051,
+        "target": {
+          "x": 92.5,
+          "y": 158.5,
+          "name": "Quasarmole",
+          "species": "quasarmole"
+        },
+        "selection": {
+          "id": 1,
+          "species": "quasarmole",
+          "probe": {
+            "x": 93,
+            "y": 159
+          }
+        },
+        "text": "Quasarmole · burrower\nActivity: explore\nRegion: Dry colony regolith\nPosition: 92, 158\nEnergy: 21.91 · hunger: 0.37 · fatigue: 0.23\nActual liquid: no · local velocity: 0.00, 0.00\nNutrient: 0.12 · light: 0.02\nTemperature: 0.40 · chemical: 0.00\nNeighbours: 0 · mixed: 0"
+      },
+      "pass": true
+    },
+    {
+      "name": "Dry graph drawings are cleared in the actual wet-scene overlay",
+      "actual": {
+        "freshInk": 0,
+        "dryInk": 7938,
+        "transitionInk": 0
+      },
+      "pass": true
+    },
+    {
+      "name": "Player Living view preserves a visible portion of the world",
+      "actual": {
+        "focused": true,
+        "width": 406,
+        "viewport": 1440
+      },
+      "pass": true
+    },
+    {
+      "name": "Full environment controls remain directly accessible",
+      "actual": {
+        "focused": false,
+        "visible": 5
+      },
+      "pass": true
+    },
+    {
+      "name": "Ordinary colony control changes native body clearance without painting",
+      "actual": {
+        "before": false,
+        "after": true,
+        "beforeWorld": 639661180,
+        "afterWorld": 639661180
+      },
+      "pass": true
+    },
+    {
+      "name": "Worker body clearance can be restored through the same control",
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "Authored worker control is hidden in historical colonies",
+      "actual": false,
+      "pass": true
+    },
+    {
+      "name": "Living controls remain inside the narrow viewport",
+      "actual": {
+        "card": [
+          13,
+          347
+        ],
+        "drop": [
+          12,
+          348,
+          43,
+          768
+        ],
+        "viewport": 360,
+        "bodyWidth": 360
+      },
+      "pass": true
+    },
+    {
+      "name": "Escape closes the panel and restores keyboard focus",
+      "actual": {
+        "open": false,
+        "focus": "xu-living"
+      },
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

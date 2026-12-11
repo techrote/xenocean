@@ -295,6 +295,7 @@ habitat({
   description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, a Nibblebyte grazes the understory and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
   mechanism:'Mixed-species habitat selection and bidirectional wakes around a planted nave',
   features:['living-world','kelp','schooling','physical-wakes','nutrient-inlet','shelter'],
+  params:{crOutbreakShare:0},
   spawn:{critters:{ribbonray:2.8,guppy:3,seahorse:1.2,clownfish:1.5,lanternbell:1.4,siltcomb:1.5,mossballfish:1,decactopus:.4,mossmunch:.4},genomes:['neon fern','signal reed','Dragonfold kelp','xenocoral']},
   env:{flow:'physical',flowParams:{vmax:.22,speedK:.8,critter:.2,gain:.22},
     circulation:[{x:.47,y:.48,r:.52,strength:.15}],
@@ -568,9 +569,9 @@ habitat({
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
     const colonies=[
       {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],service:service[0],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
-        collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
+        collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)],bounds:[Math.floor(c.W*.080),Math.floor(c.H*.670),Math.ceil(c.W*.170),Math.ceil(c.H*.780)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
       {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],service:service[1],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
-        collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
+        collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)],bounds:[Math.floor(c.W*.520),Math.floor(c.H*.680),Math.ceil(c.W*.610),Math.ceil(c.H*.790)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
     ];
     c.after(()=>{
       const D=ENV.modules.dry;if(!D?.adoptAuthoredRegion)throw new Error('Authored dry adoption is unavailable');
@@ -639,7 +640,7 @@ habitat({
   description:'Suspended mineral rafts support luminous mats and trailing root fans above a deep open basin. Lanternbells drift between the colonies, mossball symbionts linger near growth, a Nibblebyte browses trailing tissue and ribbonrays pass below. The rafts are fixed physical structures; transported resources and the native living populations evolve around them.',
   mechanism:'Vertical habitat structure, resource transport and complementary ecological roles',
   features:['living-world','colonies','anchored-gardens','symbiosis','vertical-flow'],
-  params:{crSpawn:.003,growthMul:.35},
+  params:{crSpawn:.003,growthMul:.35,crOutbreakShare:0},
   spawn:{critters:{mossballfish:3,lanternbell:3,ribbonray:2,seahorse:2,guppy:2,siltcomb:1,mossmunch:.4},genomes:['coilvine','plasma moss','moon lily','signal reed']},
   env:{flow:'physical',flowParams:{vmax:.19,speedK:.7,gain:.22,critter:.2},
     circulation:[{x:.30,y:.55,r:.43,strength:.13},{x:.75,y:.50,r:.40,strength:-.12}],

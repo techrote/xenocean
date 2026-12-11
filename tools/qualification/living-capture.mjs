@@ -30,7 +30,8 @@ try{
       E.modules.optics.setTier(2);for(let k=0;k<64;k++)XO.render();
       const g=document.createElement('canvas').getContext('webgl2'),e=g?.getExtension('WEBGL_debug_renderer_info');
       const o=E.overlay.canvas,a=o.getContext('2d').getImageData(0,0,o.width,o.height).data;let overlayPixels=0;for(let k=3;k<a.length;k+=4)if(a[k])overlayPixels++;
-      return {id,name:E.scene.name,scene:E.scene.id,product:XO.product,actors:XO.crActors.filter(c=>!c.dead&&!c.fade).length,worldHash:E.hashWorld(),
+      const residents=XO.crActors.filter(c=>!c.dead&&!c.fade),species={};for(const c of residents)species[c.s.id]=(species[c.s.id]||0)+1;
+      return {id,name:E.scene.name,scene:E.scene.id,product:XO.product,actors:residents.length,species,outbreakActors:residents.filter(c=>c.outbreak).length,worldHash:E.hashWorld(),
         art:E.modules.livingArt.snapshot(),physics:E.modules.livingPhysics.snapshot(),flora:E.modules.livingFlora?.snapshot(),optics:E.modules.optics.stats(),overlayPixels,
         renderer:g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):'Canvas only',
         reducedFlash:E.features.reducedFlash,disco:E.features.disco};

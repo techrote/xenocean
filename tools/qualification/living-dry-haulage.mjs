@@ -17,10 +17,13 @@ async function run(kind,ticks,sceneSeed=6201206,width=384,height=240,seed=628177
    window.requestAnimationFrame=()=>0;Math.random=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};try{localStorage.clear();}catch{}
  },seed);
  await page.goto(pathToFileURL(file).href+'?scene=factory');await page.waitForFunction(()=>globalThis.XO?.ENV?.modules?.dry?.adoptAuthoredRegion);
- const data=await page.evaluate(({kind,ticks,sceneSeed,width,height})=>{
+ const data=await page.evaluate(({kind,ticks,sceneSeed,width,height,bodyClearance})=>{
   const E=XO.ENV,D=E.modules.dry;
   const load=E.modules.scenes.load('living-regolith-colony',{seed:sceneSeed,checkpoint:false,silent:true,override:{autoFit:0,gridW:width,gridH:height},locks:'override'});
   if(!load.ok)throw Error('Scene load failed');XO.paused=false;XO.P.crSpawn=0;
+  if(bodyClearance!==null)D.DP.bodyClearance=bodyClearance;
+  if(kind==='authored-body-off')D.DP.bodyClearance=0;
+  if(kind==='authored-body-on')D.DP.bodyClearance=1;
   if(kind==='authored-off')E.modules.livingPhysics.setOption('sediment',false);
   if(['flat','protected','blocked'].includes(kind)){
    const c=XO.crActors.find(c=>c.s.id==='quasarmole'),col=D.state.colonies[0];
@@ -43,27 +46,29 @@ async function run(kind,ticks,sceneSeed=6201206,width=384,height=240,seed=628177
   }
   const start=D.diag(),prot=XO.envProt.slice(),types=XO.world.slice(),subs=XO.envSub.slice();
   const resource=()=>{let n=0;for(const v of D.state.cellRes)n+=v;for(const c of XO.crActors)if(c.dr)for(const item of c.dr.inv)n+=item>>>16;return n;};
-  const initialResource=resource(),trace=[],deliveryEvents=[],tickCosts=[],positions=new Map(XO.crActors.map(c=>[c,[c.x,c.y]]));let maxStep=0,invalid=0,previousDelivery=0;
+  const initialResource=resource(),trace=[],deliveryEvents=[],tickCosts=[],positions=new Map(XO.crActors.map(c=>[c,[c.x,c.y]])),occupancy={ticks:0,cellTicks:0,maxCells:0,finalCells:0};let maxStep=0,invalid=0,previousDelivery=0;
   for(let tick=1;tick<=ticks;tick++){
    const mark=performance.now();XO.step();const elapsed=performance.now()-mark;if(tick>600)tickCosts.push(elapsed);
    for(const c of XO.crActors){const p=positions.get(c);if(p)maxStep=Math.max(maxStep,Math.hypot(c.x-p[0],c.y-p[1]));positions.set(c,[c.x,c.y]);if(!Number.isFinite(c.x+c.y+c.energy)||c.x<0||c.x>=XO.W||c.y<0||c.y>=XO.H)invalid++;}
+   let occupied=0;for(const c of XO.crActors){if(!c.dr?.authored||c.dead||c.fade)continue;const x0=Math.floor(c.x)-c.s.ox,y0=Math.floor(c.y)-c.s.oy;for(let y=Math.max(0,y0);y<Math.min(XO.H,y0+c.s.h);y++)for(let x=Math.max(0,x0);x<Math.min(XO.W,x0+c.s.w);x++){const t=XO.world[x+y*XO.W];if(t===XO.T.SOIL||t===XO.T.SAND||t===XO.T.ROCK)occupied++;}}
+   if(occupied)occupancy.ticks++;occupancy.cellTicks+=occupied;occupancy.maxCells=Math.max(occupancy.maxCells,occupied);occupancy.finalCells=occupied;
    if(D.state.stats.oreDelivered!==previousDelivery){deliveryEvents.push({tick,units:D.state.stats.oreDelivered-previousDelivery,actors:XO.crActors.filter(c=>c.dr?.deliveries).map(c=>({id:c.s.id,x:c.x,y:c.y,trips:c.dr.deliveries,inventory:c.dr.inv.length}))});previousDelivery=D.state.stats.oreDelivered;}
    if(tick%600===0)trace.push({tick,delivered:D.state.stats.oreDelivered,excavated:D.state.stats.excavated,slumped:D.state.stats.slumped,actors:XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y,mode:c.dr?.mode,inv:c.dr?.inv.length,ore:c.dr?.inv.reduce((n,v)=>n+(v>>>16),0)}))});
   }
   let protectionChanges=0;for(let i=0;i<XO.N;i++)if(prot[i]&&(types[i]!==XO.world[i]||subs[i]!==XO.envSub[i]))protectionChanges++;
   const sorted=tickCosts.slice().sort((a,b)=>a-b),timing={samples:sorted.length,meanMs:tickCosts.reduce((a,b)=>a+b,0)/Math.max(1,sorted.length),p50Ms:sorted[Math.floor(sorted.length*.5)]||0,p95Ms:sorted[Math.floor(sorted.length*.95)]||0,p99Ms:sorted[Math.floor(sorted.length*.99)]||0};
-  return {kind,ticks,sceneSeed,grid:[XO.W,XO.H],initialActors:start.actors,initialMass:start.mass.total,initialResource,finalResource:resource(),protectionChanges,invalid,maxStep,deliveryEvents,trace,timing,dry:D.diag(),product:XO.product||null};
- },{kind,ticks,sceneSeed,width,height});
+  return {kind,ticks,sceneSeed,grid:[XO.W,XO.H],initialActors:start.actors,initialMass:start.mass.total,initialResource,finalResource:resource(),protectionChanges,invalid,maxStep,occupancy,deliveryEvents,trace,timing,dry:D.diag(),product:XO.product||null};
+ },{kind,ticks,sceneSeed,width,height,bodyClearance:args.includes('--body-clearance')?argNumber('--body-clearance',0):null});
  await page.close();return {errors,...data};
 }
 try{
- const cases=args.includes('--matrix')?[[6201206,192,120],[6201217,384,240],[6201229,512,320]].map(([seed,w,h])=>['authored',argNumber('--ticks',18000),seed,w,h]):args.includes('--flat-only')?[['flat',7200]]:args.includes('--authored-only')?[['authored',argNumber('--ticks',10800),argNumber('--scene-seed',6201206),argNumber('--width',384),argNumber('--height',240)]]:args.includes('--adversarial-only')?[['protected',3600],['blocked',4800]]:args.includes('--sediment-comparison')?[['authored',7200],['authored-off',7200]]:[['flat',7200],['protected',3600],['blocked',4800],['authored',10800]];
+ const cases=args.includes('--clearance-comparison')?['authored-body-off','authored-body-on'].map(kind=>[kind,argNumber('--ticks',36000),argNumber('--scene-seed',6201206),argNumber('--width',384),argNumber('--height',240)]):args.includes('--matrix')?[[6201206,192,120],[6201217,384,240],[6201229,512,320]].map(([seed,w,h])=>['authored',argNumber('--ticks',18000),seed,w,h]):args.includes('--flat-only')?[['flat',7200]]:args.includes('--authored-only')?[['authored',argNumber('--ticks',10800),argNumber('--scene-seed',6201206),argNumber('--width',384),argNumber('--height',240)]]:args.includes('--adversarial-only')?[['protected',3600],['blocked',4800]]:args.includes('--sediment-comparison')?[['authored',7200],['authored-off',7200]]:[['flat',7200],['protected',3600],['blocked',4800],['authored',10800]];
  for(const [kind,ticks,sceneSeed,width,height] of cases){
   const data=await run(kind,ticks,sceneSeed,width,height),s=data.dry.stats;
   const goal=kind==='protected'?s.oreCollected===0&&s.oreDelivered===0:kind==='blocked'?s.oreDelivered===0&&s.oreCollected>0:s.deliveryTrips>=2&&s.oreDelivered>0;
   const ok=data.errors.length===0&&data.invalid===0&&data.protectionChanges===0&&data.maxStep<=2.001&&data.initialMass===data.dry.mass.total&&Math.abs(data.dry.energy.residual)<.01&&data.dry.water===0&&goal&&data.initialResource===data.finalResource+s.oreDelivered+s.mineralSpilled;
   results.push({name:kind+' repeated native haulage',ok,data});
-  console.log(JSON.stringify({name:results.at(-1).name,ok,grid:data.grid,sceneSeed:data.sceneSeed,deliveries:s.deliveryTrips,ore:s.oreDelivered,excavated:s.excavated,initialMass:data.initialMass,finalMass:data.dry.mass.total,energyResidual:data.dry.energy.residual,resourceResidual:data.initialResource-data.finalResource-s.oreDelivered-s.mineralSpilled,maxStep:data.maxStep,protectionChanges:data.protectionChanges,timing:data.timing,errors:data.errors}));
+  console.log(JSON.stringify({name:results.at(-1).name,ok,grid:data.grid,sceneSeed:data.sceneSeed,deliveries:s.deliveryTrips,ore:s.oreDelivered,lastDelivery:data.deliveryEvents.at(-1)?.tick||null,excavated:s.excavated,rescues:s.rescues,bodyClearance:data.dry.bodyClearance,bodyRefusals:s.bodyRefusals,bodyIntrusionTicks:s.bodyIntrusionTicks,bodyIntrusionCells:s.bodyIntrusionCells,occupancy:data.occupancy,initialMass:data.initialMass,finalMass:data.dry.mass.total,energyResidual:data.dry.energy.residual,resourceResidual:data.initialResource-data.finalResource-s.oreDelivered-s.mineralSpilled,maxStep:data.maxStep,protectionChanges:data.protectionChanges,timing:data.timing,errors:data.errors}));
  }
  const report={engine,file,sha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),time:new Date().toISOString(),scope:'Actual native simulation; explicit finite fixture reserves and ordinary authored habitat. Software browser, no physical GPU acceptance.',passed:results.filter(r=>r.ok).length,total:results.length,results};
  if(out){fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');}

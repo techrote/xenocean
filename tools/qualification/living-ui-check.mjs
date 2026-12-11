@@ -100,6 +100,17 @@ try{
   check('Player Living view preserves a visible portion of the world',await page.evaluate(()=>({focused:document.body.classList.contains('xo-living-focus'),width:document.getElementById('drop').getBoundingClientRect().width,viewport:innerWidth})),r=>r.focused&&r.width<r.viewport*.5);
   await page.locator('#xo-living-all-controls').click();
   check('Full environment controls remain directly accessible',await page.evaluate(()=>({focused:document.body.classList.contains('xo-living-focus'),visible:[...document.getElementById('envHost').children].filter(n=>getComputedStyle(n).display!=='none').length})),r=>!r.focused&&r.visible>1);
+  await load('living-regolith-colony');
+  await page.locator('#dryBodyClearance').waitFor({state:'visible'});
+  const clearanceBefore=await page.evaluate(()=>!!XO.ENV.modules.dry.DP.bodyClearance),clearanceWorld=await hash();
+  await page.locator('#dryBodyClearance').click();
+  check('Ordinary colony control changes native body clearance without painting',{before:clearanceBefore,after:await page.evaluate(()=>!!XO.ENV.modules.dry.DP.bodyClearance),beforeWorld:clearanceWorld,afterWorld:await hash()},r=>r.before!==r.after&&r.beforeWorld===r.afterWorld);
+  await page.locator('#dryBodyClearance').click();
+  check('Worker body clearance can be restored through the same control',await page.evaluate(()=>!!XO.ENV.modules.dry.DP.bodyClearance),s=>s===clearanceBefore);
+  await load('lua-crustdust');
+  await page.waitForFunction(()=>document.getElementById('dryAuthoredControls').hidden,null,{polling:50});
+  check('Authored worker control is hidden in historical colonies',await page.locator('#dryBodyClearance').isVisible(),s=>!s);
+  await load('living-colonial-gardens');
   await page.locator('#xu-living').click();
   await page.setViewportSize({width:360,height:780});await open();
   const bounds=await page.evaluate(()=>{const card=document.getElementById('xo-living-controls').getBoundingClientRect(),drop=document.getElementById('drop').getBoundingClientRect();return {card:[card.left,card.right],drop:[drop.left,drop.right,drop.top,drop.bottom],viewport:innerWidth,bodyWidth:document.documentElement.scrollWidth};});

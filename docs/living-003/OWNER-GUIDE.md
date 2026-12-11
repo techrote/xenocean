@@ -28,7 +28,9 @@ For a comparison, rebuild the same seed before changing one mechanism. Fresh-run
 
 Regolith Burrow Colony contains finite ore, real spoil alcoves, supported tunnels and native workers. Look for excavation, visible finite carried payload, return to a dock, actual unloading and repeated departure. Nest service transfers existing colony energy through physical contact; it does not create free energy.
 
-Development witnesses demonstrate repeated delivery and delivery late in a ten-minute run with exact material, mineral and energy accounts. Some workers can still become stranded or dormant, and difficult grid/seed cases are under review. The current qualification report is authoritative for the selected candidate; a successful flat fixture alone is not general hauling acceptance.
+Open ENV (or **All environment controls** from LIVING) and find **Worker body clearance** in the dry colony card. This makes falling loose grains respect actual worker bodies. It only applies to authored colonies; historical dry behaviour is retained. It can change hauling throughput. The dry status reports real successful delivery trips and finite mineral units, separately from excavation and spoil placement.
+
+The B6 development witnesses pass repeated delivery at three native grids and demonstrate late delivery in a ten-minute run with exact material, mineral and energy accounts. Guarded native granular-contact witnesses eliminate measured body penetration. Some workers can still become stranded or dormant, and finite disposal capacity remains a limitation. The selected qualification report is authoritative for the final default and outcome; a successful flat fixture alone is not general hauling acceptance.
 
 ## Practical acceptance pass
 

@@ -93,6 +93,9 @@ jobs:
           extra=()
           if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
           node tools/qualification/living-dry-haulage.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/haulage-${{ matrix.engine }}.json
+          node tools/qualification/living-dry-guides.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-guides-${{ matrix.engine }}.json
+          node tools/qualification/living-dry-service.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-service-${{ matrix.engine }}.json
+          node tools/qualification/living-dry-clearance.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-clearance-${{ matrix.engine }}.json
           node tools/qualification/living-exhibition-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/exhibition-${{ matrix.engine }}
       - uses: actions/upload-artifact@v4
         if: always()

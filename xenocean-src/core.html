@@ -3227,7 +3227,8 @@ function crSteer(c,currentsActive){
 
 function crTouch(c,i){
   if(i<0||c.rolled)return;
-  if(envProt[i]||(envEco&&!envEco.canMove(ix(Math.floor(c.x),Math.floor(c.y)),i)))return;
+  const actorCell=ix(Math.floor(c.x),Math.floor(c.y));
+  if(envProt[i]||(envEco&&!envEco.canMove(actorCell,i)))return;
   const s=c.s,t=world[i],foodGene=gene[i];
   if(!crPlants.has(t))return;
   const x=i%W,y=Math.floor(i/W);
@@ -3250,14 +3251,16 @@ function crTouch(c,i){
         const j=n+rand(nearby.length-n),pick=nearby[j];
         nearby[j]=nearby[n];nearby[n]=pick;
         if(Math.random()<s.effectRate*P.crGraze){
-          const pi=ix(pick[0],pick[1]),pg=gene[pi];set(pick[0],pick[1],EMPTY);
+          const pi=ix(pick[0],pick[1]);
+          if(envProt[pi]||(envEco&&!envEco.canMove(actorCell,pi)))continue;
+          const pg=gene[pi];set(pick[0],pick[1],EMPTY);
           if(world[pi]===EMPTY&&typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,t,pg,'graze');
         }
       }
       // The bitten cell is gone, so any underwater fire starts on a surviving, unlit neighbour.
       for(const [nx,ny] of nearby){
         const ni=ix(nx,ny);
-        if(world[ni]===t&&!burnTimer[ni]){burnIgnite(nx,ny);break;}
+        if(world[ni]===t&&!burnTimer[ni]&&!envProt[ni]&&(!envEco||envEco.canMove(actorCell,ni))){burnIgnite(nx,ny);break;}
       }
     }
   }else if(s.plantEffect==='pollinate'){
@@ -3270,7 +3273,7 @@ function crTouch(c,i){
       const j=(start+k)%9,px=x+j%3-1,py=y+Math.floor(j/3)-1;
       if(!inb(px,py))continue;
       const pi=ix(px,py);
-      if(world[pi]===FROND&&!envProt[pi]){const pg=gene[pi];set(px,py,BLOOM,pg);found=world[pi]===BLOOM;if(found){if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,FROND,pg,'pollinate');break;}}
+      if(world[pi]===FROND&&!envProt[pi]&&(!envEco||envEco.canMove(actorCell,pi))){const pg=gene[pi];set(px,py,BLOOM,pg);found=world[pi]===BLOOM;if(found){if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,FROND,pg,'pollinate');break;}}
     }
     if(!found)return;
   }else return;

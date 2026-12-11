@@ -66,7 +66,7 @@ const isMineral = s => s === SUB.seam || s === SUB.hidden || s === SUB.ore;
 // ---------- parameters (controls card) ----------
 const DP = {
   hardness: 1, compaction: 1, digRate: 1, payload: 1, support: 1, resource: 1, population: 1, disturbance: .35,
-  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1,
+  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1, bodyClearance:0, physicalGuides:1,
 };
 const DP_META = [
   ['hardness', 'Substrate hardness', .3, 3, .05], ['compaction', 'Compaction / cohesion', .3, 3, .05],
@@ -133,13 +133,14 @@ function freshState() {
     regions: [], nodes: [], edges: [], buckets: new Map(), colonies: [], collectors: [], pulses: [], rings: [], limbo: [],
     tracked: new Set(), stats: {excavated: 0, deposited: 0, slumped: 0, consolidated: 0, rescues: 0, reroutes: 0, ejected: 0, escaped: 0,
       waterRefused: 0, waterSeen: 0, pillars: 0, reinforced: 0, filamentBuilt: 0, lumen: 0, recruited: 0, deaths: 0, transfers: 0, seamsFound: 0, oreDelivered: 0, authoredRelief:0, gripAssists:0,
-      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0, localPlans:0, localPlanNodes:0, localPlanDeferred:0, localSpoilDeposits:0, serviceEnergy:0, serviceRecoveries:0},
+      deliveryTrips:0, oreCollected:0, mineralSpilled:0, routeRepairs:0, blockedRescues:0, localPlans:0, localPlanNodes:0, localPlanDeferred:0, localSpoilDeposits:0, serviceEnergy:0, serviceRecoveries:0, bodyRefusals:0, bodyIntrusionTicks:0, bodyIntrusionCells:0, spoilRetries:0, fetchRetargets:0, nurseEnergy:0, projectedGuides:0, guideProbes:0, guideDeferred:0},
     energy: {collector: 0, mineral: 0, imported: 0, metabolism: 0, dig: 0, build: 0, growth: 0, dissipated: 0, initial: 0},
     era: null, eraLog: [], seismic: null, migration: null, sweep: 0, csweep: 0, rowSweep: 0, edgeSweep: 0, tick: 0,
     fw: 0, fh: 0, support: new Float32Array(0), costG: new Float32Array(0), light: new Float32Array(0),
     cellRes: new Uint8Array(N), fract: new Uint8Array(N), rest: new Uint8Array(N), surfY: new Int16Array(W).fill(-1),
     critMask: new Uint8Array(N), hiddenCells: [], rng: ENV.rng(ENV.hashSeed('dry', ENV.seed, W, H)), dims: [W, H], built: false,
     diag: {support: false, cost: false, territory: false, paths: false, veins: false}, authoredReliefTick:-1, authoredReliefProbes:0, localPlanTick:-1, localPlanBudget:0,
+    bodyMask:new Uint32Array(N),bodyGeneration:0,bodyActive:0,bodyMarked:0,
   });
   const cs = 4; st.cs = cs; st.fw = Math.ceil(W / cs); st.fh = Math.ceil(H / cs);
   st.support = new Float32Array(st.fw * st.fh).fill(1); st.costG = new Float32Array(st.fw * st.fh); st.light = new Float32Array(st.fw * st.fh);
@@ -148,6 +149,29 @@ freshState();
 const R = () => st.rng.float();
 const dryAt = i => regionFlag[envRegion[i]] === 1;
 const dryXY = (x, y) => inb(x, y) && regionFlag[envRegion[ix(x, y)]] === 1;
+
+// Native granular movement runs before creature movement. Stamp the actual full
+// current collision boxes once before that material pass, with no grid clear or
+// per-grain actor scan. Only authored dry actors participate; legacy worlds
+// continue through their original native swap path unchanged.
+ENV.on('preStep',()=>{
+  st.bodyActive=0;st.bodyMarked=0;
+  if(!adoptedCount||!DP.bodyClearance)return;
+  st.bodyGeneration=(st.bodyGeneration+1)>>>0;if(!st.bodyGeneration){st.bodyMask.fill(0);st.bodyGeneration=1;}
+  for(const c of crActors){
+    if(!c.dr?.authored||c.dead||c.fade||!Number.isFinite(c.x+c.y))continue;
+    st.bodyActive++;const x0=Math.max(0,Math.floor(c.x)-c.s.ox),y0=Math.max(0,Math.floor(c.y)-c.s.oy),
+      x1=Math.min(W,Math.floor(c.x)-c.s.ox+c.s.w),y1=Math.min(H,Math.floor(c.y)-c.s.oy+c.s.h);
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=ix(x,y);if(st.bodyMask[i]!==st.bodyGeneration){st.bodyMask[i]=st.bodyGeneration;st.bodyMarked++;}}
+  }
+},90);
+const nativeMaterialSwap=swap;
+swap=function(a,b){
+  if(DP.bodyClearance&&st.bodyActive&&((world[a]===SOIL||world[a]===SAND)&&st.bodyMask[b]===st.bodyGeneration||(world[b]===SOIL||world[b]===SAND)&&st.bodyMask[a]===st.bodyGeneration)){
+    st.stats.bodyRefusals++;return false;
+  }
+  return nativeMaterialSwap(a,b);
+};
 
 // ---------- cell helpers ----------
 function writeCell(i, t, sub) { world[i] = t; envSub[i] = sub; age[i] = 0; wet[i] = 0; vx[i] = 0; vy[i] = 0; gene[i] = 0; st.cellRes[i] = 0; }
@@ -503,9 +527,33 @@ function authoredRouteStep(c,tx,ty) {
   const path=[];for(let n=best;n>0;n=nodes[n].prev)path.push([nodes[n].x,nodes[n].y]);
   d.localPath=path.reverse();return cached();
 }
+function supportedAuthoredGuide(c,tx,ty) {
+  const d=c.dr,key=tx+','+ty,cached=d.guide;
+  if(cached?.key===key&&ENV.simTime<cached.until&&authoredOpen(c,cached.x,cached.y)&&authoredGripAt(c,cached.x,cached.y)&&segmentOpen(tx,ty,cached.x+.5,cached.y+.5,0))return [cached.x+.5,cached.y+.5];
+  if(d.guideAttempt===key&&ENV.simTime<(d.guideAfter||0))return null;
+  if(st.guideTick!==ENV.tick){st.guideTick=ENV.tick;st.guideBudget=192;}
+  if(st.guideBudget<5){st.stats.guideDeferred++;return null;}
+  // These are intermediate route guides, not delivery/service locations.
+  // Find a real supported full-body pose in the same open vertical section.
+  // The worker still follows the ordinary bounded native movement planner;
+  // neither its body nor any terrain is repositioned by this query.
+  const gx=Math.floor(tx),gy=Math.floor(ty),low=Math.max(0,gy-16),high=Math.min(H-1,gy+16),preferred=clamp(Math.floor(c.y),low,high),region=envRegion[ix(Math.floor(c.x),Math.floor(c.y))];
+  for(let r=0;r<=32;r++)for(const sign of r?[1,-1]:[1]){
+    const y=preferred+r*sign;if(y<low||y>high)continue;
+    for(const dx of [0,-1,1,-2,2]){
+      if(st.guideBudget<=0){st.stats.guideDeferred++;return null;}
+      st.guideBudget--;st.stats.guideProbes++;const x=gx+dx;
+      if(!inb(x,y)||envRegion[ix(x,y)]!==region||!authoredOpen(c,x,y)||!authoredGripAt(c,x,y)||!segmentOpen(tx,ty,x+.5,y+.5,0))continue;
+      d.guide={key,x,y,until:ENV.simTime+1};d.guideAttempt=null;st.stats.projectedGuides++;return [x+.5,y+.5];
+    }
+  }
+  d.guideAttempt=key;d.guideAfter=ENV.simTime+.5;d.guide=null;return null;
+}
 // advance one step toward (tx,ty). returns 1 moved, 0 digging, -1 blocked/stuck, -2 full, 2 arrived
 function advance(c, tx, ty) {
-  const d = c.dr, dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
+  const d=c.dr;
+  if(d.authored&&DP.physicalGuides&&d.way.length>1&&d.way[0]?.[2]>=0){const p=supportedAuthoredGuide(c,tx,ty);if(p){tx=p[0];ty=p[1];}}
+  const dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
   if (adx < 1 && ady < 1) return 2;
   // A graph marker is a service point, not an invisible platform. Authored
   // workers can touch it with their native body/short articulated limbs while
@@ -575,7 +623,7 @@ function decide(c) {
   }
   if (c.energy < 7 && col.store > 1) { travelTo(c, nest.x, nest.y, 'rest'); return; }
   if (d.inv.length >= d.cap * (d.role === 'haul' ? .7 : .85) || (d.inv.length && d.role !== 'ex' && d.role !== 'scout' && d.role !== 'build')) { planUnload(c, col); return; }
-  if (d.role === 'nurse') { travelTo(c, nest.x + (R() - .5) * 8, nest.y, 'tend'); return; }
+  if (d.role === 'nurse') { travelTo(c, nest.x + (d.authored?0:(R() - .5) * 8), nest.y, 'tend'); return; }
   if (d.role === 'haul') {
     let best = null, bd = 160 ** 2;
     for (const o of crActors) { if (!o.dr || o === c || o.dr.col !== d.col || o.dr.inv.length < 6 || o.dr.role === 'haul') continue; const dd = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (dd < bd) { bd = dd; best = o; } }
@@ -601,7 +649,7 @@ function planUnload(c, col) {
   const d = c.dr;
   // nearest backfill site within a short route, else the colony entrance (surface spoil fountain)
   let site = -1, bd = 60 ** 2;
-  for (const sid of col.spoil) { const n = st.nodes[sid]; if (n.buried) continue; const dd = (n.x - c.x) ** 2 + (n.y - c.y) ** 2; if (dd < bd) { bd = dd; site = sid; } }
+  for (const sid of col.spoil) { const n = st.nodes[sid]; if (n.buried || n.authoredSpill&&ENV.simTime<(n.spillRetryAt||0)) continue; const dd = (n.x - c.x) ** 2 + (n.y - c.y) ** 2; if (dd < bd) { bd = dd; site = sid; } }
   const hasOre = d.inv.some(v => itemR(v) > 0);
   if (hasOre) { const n = serviceNode(col); travelTo(c, n.x, n.y, 'deliver'); return; }
   if (site >= 0 && (d.authored || d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
@@ -628,6 +676,14 @@ function reviewAuthoredTask(c) {
   // until it ends starves workers on long/blocked return routes beside a full
   // nest. Preserve their actual inventory and original interrupted work.
   if(d.mode!=='rest'&&d.mode!=='flee'&&c.energy<reserve&&col.store>1){rememberAuthoredTask(c);travelTo(c,nest.x,nest.y,'rest');return;}
+  if(d.mode==='fetch'){
+    const o=d.task?.who;
+    if(!o||o.dead||!o.dr?.inv.length){d.way=[];d.mode='idle';if(d.inv.length)planUnload(c,col);return;}
+    if(Math.hypot(o.x-c.x,o.y-c.y)<=9&&segmentOpen(c.x,c.y,o.x,o.y,0)){d.way=[];return;}
+    const last=d.way[d.way.length-1];
+    if(!last||Math.hypot(last[0]-o.x,last[1]-o.y)>3){travelTo(c,o.x,o.y,'fetch',{who:o});st.stats.fetchRetargets++;return;}
+  }
+  if(d.mode==='unload'&&d.inv.length&&col.spoil.some(id=>{const n=st.nodes[id];return n.authoredSpill&&!n.buried&&ENV.simTime>=(n.spillRetryAt||0)&&Math.hypot(n.x-c.x,n.y-c.y)<60;})){planUnload(c,col);return;}
   if(!returning&&d.inv.length>=d.cap*.9){rememberAuthoredTask(c);planUnload(c,col);return;}
   if(!returning&&d.inv.some(v=>itemR(v)>0)&&d.inv.length>=Math.max(2,Math.floor(d.cap*.65))){rememberAuthoredTask(c);planUnload(c,col);return;}
   // A discovered real resource supersedes an unproductive exploratory intent.
@@ -744,6 +800,7 @@ function ejectSpoil(c, col) {
   const cand = [[side > 0 ? x0 + s.w : x0 - 1, y0 - 1], [x0 + (s.w >> 1), y0 - 1], [side > 0 ? x0 + s.w : x0 - 1, y0]];
   for (const [x, y] of cand) {
     if (!dryXY(x, y) || world[ix(x, y)] !== EMPTY) continue;
+    if(d.authored&&(envProt[ix(x,y)]||actorOverlap(x,y)))continue;
     const item = d.inv.pop();
     depositItem(ix(x, y), item, side * (.19 + .07 * R()) * DP.eject, -(.55 + .55 * R()) * Math.min(1.6, DP.eject));
     st.stats.ejected++;
@@ -803,6 +860,7 @@ function backfill(c, col) {
     const x = Math.round(n.x + (R() - .5) * 8), y = Math.round(n.y + (R() - .5) * 6);
     if (x >= x0 - 1 && x <= x0 + s.w && y >= y0 - 1 && y <= y0 + s.h) continue;
     if (!dryXY(x, y) || world[ix(x, y)] !== EMPTY) continue;
+    if(d.authored&&(envProt[ix(x,y)]||actorOverlap(x,y)))continue;
     depositItem(ix(x, y), d.inv.pop()); return true;
   }
   // site full: retire it as spoil storage (buried branch = archaeology)
@@ -829,14 +887,17 @@ function fillAuthoredSpoil(c,col,n) {
       if(world[q]!==EMPTY||envProt[q]||envRegion[q]!==region){clear=false;break;}
     }
     if(!clear)continue;
-    depositItem(i,d.inv.splice(payload,1)[0],side*.10,.04);st.stats.localSpoilDeposits++;d.spillBlocked=0;
+    depositItem(i,d.inv.splice(payload,1)[0],side*.10,.04);st.stats.localSpoilDeposits++;d.spillBlocked=0;n.spillFailures=0;n.spillRetryAt=0;
     return d.inv.length>0;
   }
-  // A filled or inaccessible alcove is finite storage, not a hidden sink.
-  // Leave its material in place and return to another real disposal route.
+  // A temporarily obstructed arm path is not proof that the actual pit is
+  // full. Keep the authored dock in the colony graph, but back off with a
+  // bounded cooldown. Settling or another worker may make it usable again;
+  // every retry must still find an actual empty, reachable native cell.
   d.spillBlocked=(d.spillBlocked||0)+1;
   if(d.spillBlocked<24)return true;
-  n.buried=true;col.spoil=col.spoil.filter(id=>id!==n.id);d.spillBlocked=0;return false;
+  n.spillFailures=(n.spillFailures||0)+1;n.spillRetryAt=ENV.simTime+Math.min(30,2*n.spillFailures);
+  st.stats.spoilRetries++;d.spillBlocked=0;return false;
 }
 function tend(c, col) {
   if (!col) return false;
@@ -844,7 +905,7 @@ function tend(c, col) {
   if (col.store > 6 && col.bank < 10) { const e = Math.min(col.store - 6, .6 * dt); col.store -= e; col.charge += e; st.energy.build += 0; }
   if (col.charge >= 10) { col.charge -= 10; col.bank++; st.energy.growth += 10; ring(nest.x, nest.y, .4, 'comm'); }
   // wake dormant members resting near the nest
-  for (const o of crActors) if (o.dr && o.dr.col === col.id && o.dr.dormant && col.store > 4 && Math.hypot(o.x - nest.x, o.y - nest.y) < 14) { const e = Math.min(4, col.store - 2); col.store -= e; o.energy += e; }
+  for (const o of crActors) if (o.dr && o.dr.col === col.id && o.dr.dormant && col.store > 4 && Math.hypot(o.x - nest.x, o.y - nest.y) < 14 && (!col.authored||segmentOpen(c.x,c.y,o.x,o.y,0))) { const e = Math.min(4, col.store - 2); col.store -= e; o.energy += e;if(col.authored)st.stats.nurseEnergy+=e; }
   // dry lumen growth in the nest cavity (energy -> biomass, roots bind nearby walls)
   if (col.store > 24 && R() < .02 * DP.activation) growLumen(col, nest);
   return c.dr.idleT < 600;
@@ -852,8 +913,8 @@ function tend(c, col) {
 function growLumen(col, n) {
   for (let k = 0; k < 10; k++) {
     const x = Math.round(n.x + (R() - .5) * 18), y = Math.round(n.y + (R() - .5) * 8);
-    if (!dryXY(x, y) || world[ix(x, y)] !== EMPTY) continue;
-    let wall = -1; for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { if (inb(x + dx, y + dy) && world[ix(x + dx, y + dy)] === ROCK && SLUMP[envSub[ix(x + dx, y + dy)]]) wall = ix(x + dx, y + dy); }
+    if (!dryXY(x, y) || world[ix(x, y)] !== EMPTY || col.authored&&envProt[ix(x,y)]) continue;
+    let wall = -1; for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { if (inb(x + dx, y + dy) && world[ix(x + dx, y + dy)] === ROCK && SLUMP[envSub[ix(x + dx, y + dy)]] && (!col.authored||!envProt[ix(x+dx,y+dy)])) wall = ix(x + dx, y + dy); }
     if (wall < 0) continue;
     if (actorOverlap(x, y)) continue;
     writeCell(ix(x, y), ROCK, SUB.lumen); col.store -= 1.5; st.energy.growth += 1.5; st.stats.lumen++; ENV.account('biomass', 1, 'dry-lumen');
@@ -890,7 +951,7 @@ function buildPillar(c, px) {
   if (!dryXY(px, y)) return;
   // stack from the floor upward until the ceiling is met
   while (y > 0 && d.inv.length && n < 20) {
-    if (!dryXY(px, y)) break; const i = ix(px, y); const t = world[i];
+    if (!dryXY(px, y)) break; const i = ix(px, y); const t = world[i];if(d.authored&&envProt[i])break;
     if (t === EMPTY) { if (actorOverlap(px, y)) break; depositItem(i, d.inv.pop()); world[i] = ROCK; envSub[i] = SUB.reinforced; vx[i] = vy[i] = 0; n++; }
     else if (t === ROCK && n) break;
     y--;
@@ -959,6 +1020,7 @@ function dryTick(c) {
   let buried = 0;
   for (let y = y0; y < y0 + s.h; y++) for (let x = x0; x < x0 + s.w; x++) if (inb(x, y) && isSolid(world[ix(x, y)])) buried++;
   if (buried) {
+    if(d.authored){st.stats.bodyIntrusionTicks++;st.stats.bodyIntrusionCells+=buried;}
     d.rescue = true;
     if(d.authored&&d.inv.length>=d.cap)relieveAuthoredPayload(c);
     const soft = d.cap + s.area;
@@ -1129,15 +1191,15 @@ function trackActors() {
     // removed (death, era retirement, cap truncation): spill its payload where it was, energy dissipates
     const inv = c.dr ? c.dr.inv : []; st.tracked.delete(c); st.stats.deaths++;
     st.energy.dissipated += Math.max(0, c.energy); c.energy = 0;
-    spill(c.x, c.y, inv); if (c.dr) c.dr.inv = [];
+    spill(c.x, c.y, inv,!!c.dr?.authored); if (c.dr) c.dr.inv = [];
   }
 }
-function spill(x, y, inv) {
+function spill(x, y, inv,authored=false) {
   while (inv.length) {
     let placed = false;
     for (let r = 0; r <= 6 && !placed; r++) for (let k = 0; k < 8 && !placed; k++) {
       const xx = Math.round(x + (R() - .5) * 2 * r), yy = Math.round(y + (R() - .5) * 2 * r);
-      if (dryXY(xx, yy) && world[ix(xx, yy)] === EMPTY) { depositItem(ix(xx, yy), inv.pop()); placed = true; }
+      if (dryXY(xx, yy) && world[ix(xx, yy)] === EMPTY&&(!authored||!envProt[ix(xx,yy)]&&!actorOverlap(xx,yy))) { depositItem(ix(xx, yy), inv.pop()); placed = true; }
     }
     if (!placed) { st.limbo.push(...inv.splice(0)); }
   }
@@ -1147,7 +1209,7 @@ function drainLimbo() {
   const col = st.colonies[0]; if (!col) return;
   const e = st.nodes[col.entrance];
   const x = Math.round(e.x + (R() - .5) * 6), y = Math.round(e.y - 2 - R() * 3);
-  if (dryXY(x, y) && world[ix(x, y)] === EMPTY) depositItem(ix(x, y), st.limbo.pop());
+  if (dryXY(x, y) && world[ix(x, y)] === EMPTY&&(!col.authored||!envProt[ix(x,y)]&&!actorOverlap(x,y))) depositItem(ix(x, y), st.limbo.pop());
 }
 // coarse support: span of the open row under a cohesive ceiling vs. cohesion x roof thickness
 function ceilingStability(x, y) { // (x,y) = cohesive ceiling cell with open cell beneath
@@ -1794,7 +1856,7 @@ function diag() {
     actors: actors.length, roles, dormant: actors.filter(c => c.dr.dormant).length, carried: actors.reduce((a, c) => a + c.dr.inv.length, 0),
     colonies: st.colonies.map(c => ({id: c.id, name: c.name, store: +c.store.toFixed(1), bank: c.bank, members: c.members, dormant: c.dormant, deliveredUnits:c.deliveredUnits||0,deliveryTrips:c.deliveryTrips||0,service:c.authored?[serviceNode(c).x,serviceNode(c).y]:undefined, targets: c.targets.filter(t => !t.done).length, connected: st.collectors.some(cl => !cl.isolated && cl.col === c.id) || conductingFrom(c.nest).size > 1 && st.collectors.some(cl => conductingFrom(c.nest).has(cl.node))})),
     nodes: st.nodes.length, edges: st.edges.length, built: st.edges.filter(e => e.built >= 1).length, broken: st.edges.filter(e => e.broken).length,
-    pulses: st.pulses.length, rings: st.rings.length, openSub: open, water, mass: solidMass(), energy: energyBalance(), stats: {...st.stats},
+    pulses: st.pulses.length, rings: st.rings.length, openSub: open, water, mass: solidMass(), energy: energyBalance(), stats: {...st.stats},bodyClearance:{enabled:!!DP.bodyClearance,actors:st.bodyActive,marked:st.bodyMarked},
     seismic: st.seismic ? {stage: st.seismic.stage, box: st.seismic.box, frac: st.seismic.frac, loosened: st.seismic.loosened} : st.lastSeismic ? {done: true, box: st.lastSeismic.box, frac: st.lastSeismic.frac, loosened: st.lastSeismic.loosened, exposed: st.lastSeismic.exposed} : null,
   };
 }
@@ -1967,6 +2029,7 @@ function buildUI(host) {
   card.innerHTML = `<div class="card-h">Crustdust · dry regolith <span class="r"><button class="btn" data-a="test" title="Build a Crustdust-like dev world on the current tank">Dev world</button></span></div>
   <div style="font-size:11px;opacity:.8;margin-bottom:4px">Experimental synthetic organisms and engineered energy sources — not a claim of native lunar life. Granular model is dimensionless.</div>
   <div id="dryStatus" style="font-size:11px;white-space:pre-wrap;margin:4px 0"></div><div id="dryRows"></div>
+  <div id="dryAuthoredControls" hidden style="margin:6px 0"><label title="Keep falling loose grains out of the actual worker footprint. This can change hauling throughput."><input type="checkbox" id="dryBodyClearance"> Worker body clearance</label><div style="font-size:11px;opacity:.8">Applies to authored colonies. Falling grains respect worker bodies; routes and payloads remain physical.</div></div>
   <div class="row" style="grid-template-columns:repeat(4,1fr)">${['off', 'dig', 'fill', 'support', 'resource', 'burrowers', 'stress', 'inspect'].map(t => `<button class="btn" data-tool="${t}">${t}</button>`).join('')}</div>
   <div class="row" style="grid-template-columns:repeat(3,1fr)">${['support', 'cost', 'territory', 'paths', 'veins'].map(k => `<label><input type="checkbox" data-diag="${k}"> ${k}</label>`).join('')}<label><input type="checkbox" data-life checked> life</label></div>`;
   const rows = card.querySelector('#dryRows');
@@ -1985,12 +2048,16 @@ function buildUI(host) {
   card.addEventListener('change', e => {
     const t = e.target; if (t.dataset.diag) st.diag[t.dataset.diag] = t.checked;
     if (t.dataset.life !== undefined) { DP.life = t.checked ? 1 : 0; if (!t.checked) for (const c of crActors) if (c.dr) c.fade = crFadeSec; }
+    if (t.id === 'dryBodyClearance') api.set('bodyClearance', t.checked ? 1 : 0);
   });
   host.appendChild(card); cardStatus = card.querySelector('#dryStatus');
   setInterval(updateCard, 700);
 }
 function updateCard() {
   if (!cardStatus) return;
+  const authored = card.querySelector('#dryAuthoredControls');
+  authored.hidden = !st.colonies.some(c => c.authored);
+  card.querySelector('#dryBodyClearance').checked = !!DP.bodyClearance;
   if (!adoptedCount) { cardStatus.textContent = 'No dry region adopted. Load Lua Crustdust, or press Dev world.'; return; }
   const m = solidMass(), e = st.era;
   cardStatus.textContent = `${e ? e.label + ' · ' + Math.max(0, Math.ceil(e.dur - e.t)) + 's' : ''}  colonies ${st.colonies.map(c => c.name.split(' ')[0] + ' ' + c.store.toFixed(0) + (c.dormant ? 'z' : '')).join(' / ')}\n` +
