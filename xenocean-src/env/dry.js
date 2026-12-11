@@ -305,6 +305,7 @@ function makeColony(nest, entrance, opts = {}) {
   return col;
 }
 function colonyOf(c) { return st.colonies[c.dr?.col] || null; }
+function serviceNode(col) { return st.nodes[col.authored&&Number.isInteger(col.service)?col.service:col.nest]; }
 function nearestColony(x, y, regionIdx) {
   let best = null, bd = Infinity;
   for (const col of st.colonies) { if (regionIdx != null && col.region !== regionIdx) continue; const n = st.nodes[col.nest]; const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = col; } }
@@ -568,7 +569,7 @@ function pickExplore(c, col, far) {
 function decide(c) {
   const d = c.dr, col = colonyOf(c);
   if (!col) { d.mode = 'wander'; return; }
-  const nest = st.nodes[col.nest];
+  const nest = serviceNode(col);
   if (st.seismic && st.seismic.stage !== 'settle' && inBox(c.x, c.y, st.seismic.box, 4) && st.seismic.refuge) {
     const rf = st.nodes[st.seismic.refuge]; travelTo(c, rf.x, rf.y, 'flee'); return;
   }
@@ -602,7 +603,7 @@ function planUnload(c, col) {
   let site = -1, bd = 60 ** 2;
   for (const sid of col.spoil) { const n = st.nodes[sid]; if (n.buried) continue; const dd = (n.x - c.x) ** 2 + (n.y - c.y) ** 2; if (dd < bd) { bd = dd; site = sid; } }
   const hasOre = d.inv.some(v => itemR(v) > 0);
-  if (hasOre) { const n = st.nodes[col.nest]; travelTo(c, n.x, n.y, 'deliver'); return; }
+  if (hasOre) { const n = serviceNode(col); travelTo(c, n.x, n.y, 'deliver'); return; }
   if (site >= 0 && (d.authored || d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
   const e = st.nodes[col.entrance]; travelTo(c, e.x, e.y, 'unload');
 }
@@ -622,7 +623,7 @@ function reviewAuthoredTask(c) {
   const d=c.dr,col=colonyOf(c);if(!d.authored||!col||ENV.simTime<(d.reviewAfter||0))return;
   d.reviewAfter=ENV.simTime+.5;
   const returning=['deliver','unload','backfill','rest','flee'].includes(d.mode);
-  const nest=st.nodes[col.nest],reserve=Math.min(16,7+Math.hypot(c.x-nest.x,c.y-nest.y)*.055);
+  const nest=serviceNode(col),reserve=Math.min(16,7+Math.hypot(c.x-nest.x,c.y-nest.y)*.055);
   // A finite spoil return can be interrupted by the need to recharge. Waiting
   // until it ends starves workers on long/blocked return routes beside a full
   // nest. Preserve their actual inventory and original interrupted work.
@@ -652,7 +653,7 @@ function reviewAuthoredTask(c) {
 }
 function rechargeAuthored(c,dt) {
   const d=c.dr,col=colonyOf(c);if(!d.authored||!col||col.store<=0||!(d.mode==='rest'||d.dormant||c.energy<7))return;
-  const n=st.nodes[col.nest],reach=col.gripReach||0;
+  const n=serviceNode(col),reach=col.gripReach||0;
   if(Math.abs(c.x-n.x)>c.s.ox+reach||Math.abs(c.y-n.y)>c.s.oy+reach||!segmentOpen(c.x,c.y,n.x,n.y,0))return;
   if(d.mode!=='rest'){rememberAuthoredTask(c);setWay(c,[],'rest');}
   const amount=Math.min(Math.max(0,36-c.energy),col.store,2.5*dt);
@@ -699,7 +700,7 @@ function workAt(c) {
     case 'backfill': return backfill(c, col);
     case 'deliver': {
       let res = 0; for (let k = 0; k < d.inv.length; k++) { const r = itemR(d.inv[k]); if (r) { res += r; d.inv[k] = encode(itemT(d.inv[k]), itemS(d.inv[k]), 0); } }
-      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
+      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; col.deliveredUnits=(col.deliveredUnits||0)+res;col.deliveryTrips=(col.deliveryTrips||0)+1; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
       if (d.inv.length && col) { if(d.authored)planUnload(c,col);else {const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload');} return true; }
       return false;
     }
@@ -712,7 +713,7 @@ function workAt(c) {
     case 'tend': return tend(c, col);
     case 'fetch': {
       const o = d.task?.who; if (!o || o.dead || !o.dr) return false;
-      if (Math.hypot(o.x - c.x, o.y - c.y) > 9) { if (d.idleT < 200) { setWay(c, [[o.x, o.y, -1]], 'fetch', d.task); } return d.idleT < 200; }
+      if (Math.hypot(o.x - c.x, o.y - c.y) > 9 || d.authored&&!segmentOpen(c.x,c.y,o.x,o.y,0)) { if (d.idleT < 200) { setWay(c, [[o.x, o.y, -1]], 'fetch', d.task); } return d.idleT < 200; }
       let n = 0; while (o.dr.inv.length && d.inv.length < d.cap && n < 3) { d.inv.push(o.dr.inv.pop()); n++; st.stats.transfers++; }
       if (n) return true;
       return false;
@@ -839,7 +840,7 @@ function fillAuthoredSpoil(c,col,n) {
 }
 function tend(c, col) {
   if (!col) return false;
-  const dt = 1 / Math.max(1, P.simHz), nest = st.nodes[col.nest];
+  const dt = 1 / Math.max(1, P.simHz), nest = serviceNode(col);
   if (col.store > 6 && col.bank < 10) { const e = Math.min(col.store - 6, .6 * dt); col.store -= e; col.charge += e; st.energy.build += 0; }
   if (col.charge >= 10) { col.charge -= 10; col.bank++; st.energy.growth += 10; ring(nest.x, nest.y, .4, 'comm'); }
   // wake dormant members resting near the nest
@@ -1710,6 +1711,16 @@ function adoptAuthoredRegion(regionIdx, opts = {}) {
       store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
     col.authored=true;
     col.gripReach=Math.round(bound(item.gripReach??opts.gripReach,0,2,2));
+    if(item.service){
+      const service=point(item.service,0);
+      if(service){
+        const n=node(service,'service');if(n>=0){
+          let nearest=-1,best=40;
+          for(const q of localNodes){if(q===n)continue;const nn=st.nodes[q],dist=Math.hypot(nn.x-service[0],nn.y-service[1]);if(dist<best&&openLine(service,[nn.x,nn.y])){nearest=q;best=dist;}}
+          if(nearest>=0){link(n,nearest,1);col.service=n;}else refused.push({colony:k,reason:'service dock is not connected to an open authored route'});
+        }
+      }else refused.push({colony:k,reason:'service dock is not existing unprotected open space'});
+    }
     for(const site of (Array.isArray(item.spoilSites)?item.spoilSites:[]).slice(0,4)){
       const dock=point(site?.dock,0),pit=point(site?.pit,0);if(!dock||!pit){refused.push({colony:k,reason:'spoil dock or pit is not existing open dry space'});continue;}
       const n=node(dock,'spoil');if(n<0)continue;const sn=st.nodes[n];sn.kind='spoil';sn.authoredSpill=true;sn.pit=pit;col.spoil.push(n);
@@ -1781,7 +1792,7 @@ function diag() {
   return {
     adopted: st.regions.map(r => r.idx), era: st.era ? {id: st.era.id, t: +st.era.t.toFixed(1), n: st.era.n} : null, eraLog: st.eraLog.slice(-8),
     actors: actors.length, roles, dormant: actors.filter(c => c.dr.dormant).length, carried: actors.reduce((a, c) => a + c.dr.inv.length, 0),
-    colonies: st.colonies.map(c => ({id: c.id, name: c.name, store: +c.store.toFixed(1), bank: c.bank, members: c.members, dormant: c.dormant, targets: c.targets.filter(t => !t.done).length, connected: st.collectors.some(cl => !cl.isolated && cl.col === c.id) || conductingFrom(c.nest).size > 1 && st.collectors.some(cl => conductingFrom(c.nest).has(cl.node))})),
+    colonies: st.colonies.map(c => ({id: c.id, name: c.name, store: +c.store.toFixed(1), bank: c.bank, members: c.members, dormant: c.dormant, deliveredUnits:c.deliveredUnits||0,deliveryTrips:c.deliveryTrips||0,service:c.authored?[serviceNode(c).x,serviceNode(c).y]:undefined, targets: c.targets.filter(t => !t.done).length, connected: st.collectors.some(cl => !cl.isolated && cl.col === c.id) || conductingFrom(c.nest).size > 1 && st.collectors.some(cl => conductingFrom(c.nest).has(cl.node))})),
     nodes: st.nodes.length, edges: st.edges.length, built: st.edges.filter(e => e.built >= 1).length, broken: st.edges.filter(e => e.broken).length,
     pulses: st.pulses.length, rings: st.rings.length, openSub: open, water, mass: solidMass(), energy: energyBalance(), stats: {...st.stats},
     seismic: st.seismic ? {stage: st.seismic.stage, box: st.seismic.box, frac: st.seismic.frac, loosened: st.seismic.loosened} : st.lastSeismic ? {done: true, box: st.lastSeismic.box, frac: st.lastSeismic.frac, loosened: st.lastSeismic.loosened, exposed: st.lastSeismic.exposed} : null,
@@ -1984,6 +1995,7 @@ function updateCard() {
   const m = solidMass(), e = st.era;
   cardStatus.textContent = `${e ? e.label + ' · ' + Math.max(0, Math.ceil(e.dur - e.t)) + 's' : ''}  colonies ${st.colonies.map(c => c.name.split(' ')[0] + ' ' + c.store.toFixed(0) + (c.dormant ? 'z' : '')).join(' / ')}\n` +
     `matter: ${m.cells} cells + ${m.carried} carried + ${m.limbo} pending (excavated ${st.stats.excavated}, deposited ${st.stats.deposited})\n` +
+    `haulage: ${st.stats.deliveryTrips} deliveries · ${st.stats.oreDelivered} mineral units · ${st.stats.localSpoilDeposits} grains placed in spoil pits\n` +
     `network ${st.edges.filter(x => x.built >= 1).length}/${st.edges.length} edges lit · pulses ${st.pulses.length} · slumped ${st.stats.slumped}` + (toolNote ? '\n' + toolNote : '');
 }
 ENV.on('ui', hosts => buildUI(hosts?.env || document.getElementById('envHost')));

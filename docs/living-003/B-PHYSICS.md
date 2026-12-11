@@ -67,3 +67,25 @@ Firefox independently passes all four new native cases: controlled flat mining (
 The new body-path checks additionally consult the native ecological movement authority for the full destination footprint. Mining refuses protected/hard resource candidates, and construction commitments are no longer blindly interrupted by nearby ore.
 
 An expanded 18,000-tick grid/seed matrix is deliberately retained with failures: 192×120 seed6201206 produced six deliveries / 208 units, but 384×240 seed6201217 and 512×320 seed6201229 produced no successful deliveries despite conserving material and energy. These are outstanding route/resource-access cases under investigation; they are not silently treated as passes. See `B-haulage-grid-seed-initial.json`.
+
+## Floor-relative service and resource admission
+
+The two grid/seed failures were traced to authored geometry: a fixed fractional ore depth placed several full-footprint excavation rows between a worker and its first useful mineral, while scaled chamber centres could put service markers far above real footholds.
+
+An optional authored `service:[x,y]` now identifies a physical delivery/recharge point in existing unprotected open space, connected to an existing authored route. The original nest and crew-admission composition remain unchanged. Native body movement and contact-range service remain mandatory. Historical colonies retain their original nest behaviour. Native worker-to-worker payload handoff now also requires an open local line, preventing transfer through a structural wall.
+
+Specialist C's geometry commit `8dc187dd324361768437c72fdf90e38aefa8d8bc` derives service points from actual floors, adds only a flush three-cell floor inlay, and places small finite mineral lenses on actual exposed eligible floor material. No raised plinth is selected. All seven remote veins remain.
+
+The corrected fresh-runtime matrix passes all three 18,000-tick cases:
+
+| Grid / habitat seed | Delivery trips | Mineral units | Unchanged material total | Energy / mineral residual |
+|---|---:|---:|---:|---|
+| 192×120 / 6201206 | 5 | 192 | 10,805 | 0 / 0 |
+| 384×240 / 6201217 | 6 | 240 | 46,149 | 0 / 0 |
+| 512×320 / 6201229 | 13 | 1,552 | 82,006 | 0 / 0 |
+
+All cases preserve protected material and stay within two native movement cells per tick. Failed predecessor matrix receipts remain alongside the correction. The new ENV dry-status readout reports actual delivery trips, delivered mineral units and finite spoil-pit deposits. Per-colony diagnostics distinguish which colony received each delivery.
+
+A subsequent ten-minute default-seed continuation recorded 11 deliveries / 624 units, exact accounts, four active and six dormant residents at the end. Its last delivery was at tick18,268, so that receipt does **not** establish continued hauling through the entire ten-minute interval. All delivered mineral in this particular run reached the Cobalt colony; the Ochre colony retained route problems. Firefox passes the flat, protected, blocked-return and authored cases on the floor-service composite, with two authored deliveries / 48 units in 10,800 ticks.
+
+There is still excessive spoil reburial despite successful finite delivery. The next physical experiment examines native loose grains entering the existing full actor collision boxes and being repeatedly re-excavated. Any selected correction must preserve source material on refused moves, use the existing body bounds and remain opt-in for authored colonies.

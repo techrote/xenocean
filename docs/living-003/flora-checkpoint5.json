@@ -1,0 +1,1974 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "htmlSha256": "a0a6fb5c6dcecce4166030eb35df999817b4538a7436d9bc3ba5ec1bbe86a77b",
+  "method": "Each fixture starts in a fresh runtime with native scene policy/fields, controlled arrays and deterministic RNG/clock. Full native steps drive the real programmed-plant runtime. External field injection/decay/transport and creature arrivals are disabled to isolate water and resource accounting. Field depletion and tissue removal in adverse cases are explicit fixture interventions.",
+  "rows": [
+    {
+      "mode": "growth",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1151.6367667913437,
+      "measuredUptake": 0.36325037479400635,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 286,
+        "regrowth": 0,
+        "waterDisplaced": 286,
+        "displacementSteps": 25757,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 286,
+        "pathVisits": 26133,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.36325037479400635,
+        "tissueResource": 0.36325037479400635,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 74,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 28.58333333333299,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 55,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 27.666666666666377,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 41,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 9.400000000000047,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 100,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 36.016666666665905,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 16,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 39.716666666665695,
+            "height": 28
+          }
+        ],
+        "ownedCells": 286,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 74,
+          "minY": 81,
+          "width": 9
+        },
+        {
+          "kind": "fan",
+          "cells": 55,
+          "minY": 81,
+          "width": 24
+        },
+        {
+          "kind": "filament",
+          "cells": 41,
+          "minY": 89,
+          "width": 41
+        },
+        {
+          "kind": "seagrass",
+          "cells": 100,
+          "minY": 86,
+          "width": 18
+        },
+        {
+          "kind": "lumen",
+          "cells": 16,
+          "minY": 96,
+          "width": 6
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "dark",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1151.9935171604156,
+      "measuredUptake": 0.0065000057220458984,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 412,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "fan",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "filament",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "seagrass",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "lumen",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "depleted",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 0,
+      "measuredUptake": 1152.0000171661377,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 2236,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "fan",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "filament",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "seagrass",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "lumen",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "sealed",
+      "admissions": [
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        }
+      ],
+      "waterBefore": 21120,
+      "waterAfter": 21120,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1152.0000171661377,
+      "measuredUptake": 0,
+      "initial": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 2,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 2,
+        "pathVisits": 4096,
+        "peakPathVisits": 2048,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 3,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 2,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 2,
+        "pathVisits": 4096,
+        "peakPathVisits": 2048,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 3,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "fan",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "filament",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "seagrass",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "lumen",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "protected",
+      "admissions": [
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1152.0000171661377,
+      "measuredUptake": 0,
+      "initial": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 0,
+        "pathVisits": 0,
+        "peakPathVisits": 0,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 0,
+        "pathVisits": 0,
+        "peakPathVisits": 0,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "fan",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "filament",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "seagrass",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "lumen",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "obstacle",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19195,
+      "waterAfter": 19195,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1151.654966711998,
+      "measuredUptake": 0.3450504541397095,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 503,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 510,
+        "peakPathVisits": 106,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 273,
+        "regrowth": 0,
+        "waterDisplaced": 273,
+        "displacementSteps": 24665,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 273,
+        "pathVisits": 25006,
+        "peakPathVisits": 106,
+        "resourceUptake": 0.3450504541397095,
+        "tissueResource": 0.3450504541397095,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 61,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 27.116666666666408,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 55,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 27.666666666666377,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 41,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 9.400000000000047,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 100,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 36.016666666665905,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 16,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 39.716666666665695,
+            "height": 28
+          }
+        ],
+        "ownedCells": 273,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 61,
+          "minY": 83,
+          "width": 8
+        },
+        {
+          "kind": "fan",
+          "cells": 55,
+          "minY": 81,
+          "width": 24
+        },
+        {
+          "kind": "filament",
+          "cells": 41,
+          "minY": 89,
+          "width": 41
+        },
+        {
+          "kind": "seagrass",
+          "cells": 100,
+          "minY": 86,
+          "width": 18
+        },
+        {
+          "kind": "lumen",
+          "cells": 16,
+          "minY": 96,
+          "width": 6
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "regrowth",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1151.6286167502403,
+      "measuredUptake": 0.3714004158973694,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 291,
+        "regrowth": 1,
+        "waterDisplaced": 290,
+        "displacementSteps": 26115,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 4,
+        "refusedCapacity": 0,
+        "pathQueries": 290,
+        "pathVisits": 26495,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.3714004158973694,
+        "tissueResource": 0.370000422000885,
+        "exportedResource": 0.001399993896484375,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 1,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 74,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 28.86666666666631,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 55,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 27.666666666666377,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 41,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 9.400000000000047,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 100,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 36.016666666665905,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 20,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 57.2166666666647,
+            "height": 28
+          }
+        ],
+        "ownedCells": 290,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 74,
+          "minY": 81,
+          "width": 9
+        },
+        {
+          "kind": "fan",
+          "cells": 55,
+          "minY": 81,
+          "width": 24
+        },
+        {
+          "kind": "filament",
+          "cells": 41,
+          "minY": 89,
+          "width": 41
+        },
+        {
+          "kind": "seagrass",
+          "cells": 100,
+          "minY": 86,
+          "width": 18
+        },
+        {
+          "kind": "lumen",
+          "cells": 20,
+          "minY": 93,
+          "width": 6
+        }
+      ],
+      "regrowth": {
+        "target": 20753,
+        "before": 0,
+        "after": 1,
+        "regrown": true
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "detached",
+      "admissions": [
+        {
+          "ok": true,
+          "id": 1,
+          "gene": 34
+        },
+        {
+          "ok": true,
+          "id": 2,
+          "gene": 35
+        },
+        {
+          "ok": true,
+          "id": 3,
+          "gene": 36
+        },
+        {
+          "ok": true,
+          "id": 4,
+          "gene": 37
+        },
+        {
+          "ok": true,
+          "id": 5,
+          "gene": 38
+        }
+      ],
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1151.9935171604156,
+      "measuredUptake": 0.0065000057220458984,
+      "initial": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 500,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 5,
+        "pathVisits": 505,
+        "peakPathVisits": 101,
+        "resourceUptake": 0.0065000057220458984,
+        "tissueResource": 0.0065000057220458984,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 16,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": false,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 2,
+            "kind": "fan",
+            "x": 48,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": false,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 3,
+            "kind": "filament",
+            "x": 80,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": false,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 112,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": false,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 144,
+            "y": 109,
+            "cells": 1,
+            "max": 100,
+            "attached": false,
+            "rootCropped": false,
+            "lastGrowth": 0,
+            "height": 28
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "fan",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "filament",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "seagrass",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        },
+        {
+          "kind": "lumen",
+          "cells": 1,
+          "minY": 109,
+          "width": 1
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    },
+    {
+      "mode": "contained",
+      "admissions": [
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        },
+        {
+          "ok": false,
+          "reason": "native spacing or instance limit"
+        }
+      ],
+      "waterBefore": 19008,
+      "waterAfter": 19008,
+      "recordsPreserved": true,
+      "nutrientBefore": 1152.0000171661377,
+      "nutrientAfter": 1152.0000171661377,
+      "measuredUptake": 0,
+      "initial": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 2,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 2,
+        "pathVisits": 4096,
+        "peakPathVisits": 2048,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 3,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "final": {
+        "growth": 0,
+        "regrowth": 0,
+        "waterDisplaced": 0,
+        "displacementSteps": 0,
+        "refusedSpace": 2,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 2,
+        "pathVisits": 4096,
+        "peakPathVisits": 2048,
+        "resourceUptake": 0,
+        "tissueResource": 0,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 0,
+        "budgetDeferred": 3,
+        "enabled": true,
+        "colonies": [],
+        "ownedCells": 0,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "native": [
+        {
+          "kind": "kelp",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "fan",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "filament",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "seagrass",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        },
+        {
+          "kind": "lumen",
+          "cells": 0,
+          "minY": null,
+          "width": 0
+        }
+      ],
+      "regrowth": null,
+      "protectedChanges": 0,
+      "finite": true,
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

@@ -28,7 +28,7 @@ async function run(kind,ticks,sceneSeed=6201206,width=384,height=240,seed=628177
    D.state.nodes=[{id:0,x:80.5,y:142.5,kind:'nest',col:0,edges:[0,1],buried:false},{id:1,x:70.5,y:142.5,kind:'entrance',col:0,edges:[0],buried:false},{id:2,x:103.5,y:142.5,kind:'tunnel',col:0,edges:[1],buried:false}];
    D.state.edges=[{id:0,a:0,b:1,len:10,built:1,broken:false,flow:0},{id:1,a:0,b:2,len:23,built:1,broken:false,flow:0}];
    D.state.buckets=new Map();for(const n of D.state.nodes){const k=(n.x>>4)+(n.y>>4)*4096;if(!D.state.buckets.has(k))D.state.buckets.set(k,[]);D.state.buckets.get(k).push(n.id);}
-   Object.assign(col,{nest:0,entrance:1,targets:[],spoil:[],chambers:[0],store:42,charge:0,bank:0,members:1,gripReach:2});
+   Object.assign(col,{nest:0,service:null,entrance:1,targets:[],spoil:[],chambers:[0],store:42,charge:0,bank:0,members:1,gripReach:2});
    D.state.collectors=[];D.state.pulses=[];D.state.rings=[];D.state.cellRes.fill(0);D.state.surfY.fill(146);D.state.slumpSet?.clear();
    for(const k of Object.keys(D.state.energy))D.state.energy[k]=0;D.state.energy.initial=col.store+c.energy;
    D.DP.life=false;D.DP.erasOn=false;D.DP.disturbance=0;E.modules.livingPhysics.enable(false);

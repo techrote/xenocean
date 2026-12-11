@@ -33,7 +33,8 @@ try{
         if(x<0||x>=XO.W||y<0||y>=XO.H||XO.envProt[i]||XO.world[i]!==XO.T.EMPTY&&XO.world[i]!==XO.T.WATER)bad++;
         if(seen.has(i))continue;seen.add(i);if(occupied[i])overlap++;
       }for(const i of seen)occupied[i]=1;}
-      return {actors:actors.length,bad,overlap,warnings:r.warnings,water:XO.ENV.census()[XO.T.WATER]};
+      const species={};for(const c of actors)species[c.s.id]=(species[c.s.id]||0)+1;
+      return {actors:actors.length,species,bad,overlap,warnings:r.warnings,water:XO.ENV.census()[XO.T.WATER]};
     },{id,w,h,seed});
     row.admission=admission;row.pass=!admission.bad&&!admission.overlap&&admission.actors>0;report.rows.push(row);
     assert.ok(row.pass,'native full-footprint admission '+JSON.stringify(row));

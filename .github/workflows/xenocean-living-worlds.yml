@@ -84,6 +84,9 @@ jobs:
         shell: bash
         run: |
           node tools/qualification/living-flora-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-${{ matrix.engine }}.json
+          node tools/qualification/living-flora-controls.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-controls-${{ matrix.engine }}.json
+          node tools/qualification/living-flora-resize.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-resize-${{ matrix.engine }}.json
+          node xenocean-src/tests/living-flora-consumer-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-consumer-${{ matrix.engine }}.json
           node xenocean-src/tests/living-causality-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/causality-${{ matrix.engine }}.json
           extra=()
           if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi

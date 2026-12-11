@@ -1,0 +1,320 @@
+{
+  "method": "Actual extracted native steering, movement and collision with deterministic static material fixtures; no rendered overlays or substitute movement engine.",
+  "inputSha256": "d0973c68f13bb118cba4f65a9786eaa21c8a24861abfb15ffb3144ae93f4a17e",
+  "passed": 37,
+  "tests": [
+    {
+      "name": "all sixteen companions have differentiated reusable profiles and unchanged silhouettes",
+      "pass": true
+    },
+    {
+      "name": "malformed optional capability coefficients are normalised before entering the hot path",
+      "pass": true
+    },
+    {
+      "name": "same initial organism travels a different measured trajectory when sensing is disabled",
+      "pass": true
+    },
+    {
+      "name": "mixed clown-family affinity changes real relative trajectories and OFF clears cached influence",
+      "pass": true
+    },
+    {
+      "name": "local wet-refuge search rejects an inaccessible reservoir across a sealed wall",
+      "pass": true
+    },
+    {
+      "name": "social affinity and threat perception do not act through an opaque divider",
+      "pass": true
+    },
+    {
+      "name": "disturbance escape follows the accessible quieter direction and sensing OFF removes it",
+      "pass": true
+    },
+    {
+      "name": "wet-refuge search finds a real route around a short obstruction",
+      "pass": true
+    },
+    {
+      "name": "a zero local alarm gradient can still reach quieter native water around an obstruction",
+      "pass": true,
+      "evidence": {
+        "quieterWaterArrival": 1.566666666666666,
+        "protectedOverlaps": 0,
+        "routesFound": 8,
+        "peakQueryNodes": 128
+      }
+    },
+    {
+      "name": "resource-driven feeding consumes actual field content and OFF removes the sink",
+      "pass": true
+    },
+    {
+      "name": "a hungry displaced resident returns to a genuinely observed feeding patch",
+      "pass": true,
+      "evidence": {
+        "closestDistance": 0.305483337202343,
+        "resourceUptake": 0.08664876222610474,
+        "patchReturns": 1,
+        "reserveResidual": 6.935424456955275e-15
+      }
+    },
+    {
+      "name": "local depletion starts bounded exploration and replenishment resumes real feeding",
+      "pass": true,
+      "evidence": {
+        "originalObservedPatchX": 100,
+        "searchDisplacement": 69.29475784392596,
+        "depletionEvents": 1,
+        "replenishedUptake": 0.03999173641204834,
+        "disabledUptake": 0
+      }
+    },
+    {
+      "name": "an interrupted territorial return allows a complete feeding cycle before resuming",
+      "pass": true
+    },
+    {
+      "name": "protection prevents resource consumption and perception paths crossing protected terrain",
+      "pass": true
+    },
+    {
+      "name": "native material meals satisfy appetite without charging environmental nutrients twice",
+      "pass": true
+    },
+    {
+      "name": "native food samples drive real grazing without a second field-resource credit",
+      "pass": true,
+      "evidence": {
+        "on": {
+          "initial": 210,
+          "remaining": 194,
+          "x": 99.96212452592893,
+          "y": 92.71041722313777,
+          "energy": 36,
+          "hunger": 0.041730443629290424,
+          "nativeMeals": 16,
+          "nativeMealEnergy": 24,
+          "grazingIntents": 1,
+          "resourceUptake": 0,
+          "reserve": 0.18
+        },
+        "off": {
+          "initial": 210,
+          "remaining": 210,
+          "x": 164.73327411380473,
+          "y": 90.64747846458928,
+          "energy": 12,
+          "hunger": 0.9554828124388437,
+          "nativeMeals": 0,
+          "nativeMealEnergy": 0,
+          "grazingIntents": 0,
+          "resourceUptake": 0,
+          "reserve": 0.18
+        }
+      }
+    },
+    {
+      "name": "protected, cross-policy and authoritative-write refusals cannot award native food energy",
+      "pass": true,
+      "evidence": {
+        "rows": [
+          {
+            "refusal": "protected",
+            "energyBefore": 18,
+            "energyAfter": 18,
+            "foodRetained": true
+          },
+          {
+            "refusal": "policy",
+            "energyBefore": 18,
+            "energyAfter": 18,
+            "foodRetained": true
+          },
+          {
+            "refusal": "writer",
+            "energyBefore": 18,
+            "energyAfter": 18,
+            "foodRetained": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "a real native meal satisfies appetite even at the native energy cap",
+      "pass": true
+    },
+    {
+      "name": "finite native organic input closes reserve accounting independently of field feeding",
+      "pass": true,
+      "evidence": {
+        "sourceRemainder": 0,
+        "accepted": 0.0042,
+        "reserveGain": 0.002939999999999998,
+        "fieldUptake": 0,
+        "materialUptake": 0.0042,
+        "respired": 0.0012600000000000003,
+        "residual": 1.0842021724855044e-17
+      }
+    },
+    {
+      "name": "native organic overflow is respired and never exceeds the reserve cap",
+      "pass": true,
+      "evidence": {
+        "accepted": 1.2,
+        "reserve": 0.8,
+        "respired": 0.5799999999999998,
+        "residual": 0
+      }
+    },
+    {
+      "name": "a genuinely funded native meal can support lifecycle admission with field feeding disabled",
+      "pass": true,
+      "evidence": {
+        "finiteStore": 0,
+        "materialInput": 0.5,
+        "fieldInput": 0,
+        "births": 1,
+        "reserve": 0.49,
+        "respired": 0.19000000000000003,
+        "residual": -8.326672684688674e-17
+      }
+    },
+    {
+      "name": "switching sensing off cancels a committed refuge and does not perform another search",
+      "pass": true
+    },
+    {
+      "name": "smooth habitat steering counters a school goal pressing into the outer corner",
+      "pass": true
+    },
+    {
+      "name": "a territorial organism displaced by a current returns through reachable intermediate goals",
+      "pass": true
+    },
+    {
+      "name": "stable temperaments distinguish residents of the same species without random-state drift",
+      "pass": true,
+      "evidence": {
+        "temperaments": [
+          {
+            "boldness": 0.5725490196078431,
+            "sociability": 0.3137254901960784,
+            "exploration": 0.596078431372549
+          },
+          {
+            "boldness": 0.9333333333333333,
+            "sociability": 0.3215686274509804,
+            "exploration": 0.09411764705882353
+          }
+        ],
+        "exactReplay": true
+      }
+    },
+    {
+      "name": "a remembered territory is reached around native terrain, with no protected crossing",
+      "pass": true,
+      "evidence": {
+        "seconds": 29.999999999999577,
+        "initialDistance": 42,
+        "closestDistance": 0.1350777579540012,
+        "finalDistance": 2.139876976872243,
+        "protectedOverlaps": 0,
+        "routeQueries": 1,
+        "routesFound": 1,
+        "homeReturns": 3,
+        "peakQueryNodes": 128
+      }
+    },
+    {
+      "name": "an interrupted cached route is rejected and subsequent movement respects new terrain",
+      "pass": true,
+      "evidence": {
+        "initialX": 90,
+        "finalX": 86.44246812832837,
+        "wallX": 94,
+        "blockedRoutes": 1
+      }
+    },
+    {
+      "name": "bounded local detours escape a deep alcove before returning to the remembered territory",
+      "pass": true,
+      "evidence": {
+        "rows": [
+          {
+            "preferredSide": -1,
+            "seconds": 79.99999999999675,
+            "initialDistance": 46,
+            "closestDistance": 0.032376227246805896,
+            "firstArrival": 15.066666666666995,
+            "finalDistance": 10.686709765179863,
+            "protectedOverlaps": 0,
+            "routeQueries": 6,
+            "routesFound": 6,
+            "detourRoutes": 4,
+            "detourReversals": 1,
+            "homeReturns": 5,
+            "peakQueryNodes": 128
+          },
+          {
+            "preferredSide": 1,
+            "seconds": 79.99999999999675,
+            "initialDistance": 46,
+            "closestDistance": 0.01496910748420269,
+            "firstArrival": 7.533333333333312,
+            "finalDistance": 11.671031170559473,
+            "protectedOverlaps": 0,
+            "routeQueries": 3,
+            "routesFound": 3,
+            "detourRoutes": 2,
+            "detourReversals": 0,
+            "homeReturns": 6,
+            "peakQueryNodes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "a separated school resident uses a finite last-seen location and physically rejoins",
+      "pass": true,
+      "evidence": {
+        "seconds": 12.016666666666843,
+        "closestDistance": 27.386996701862913,
+        "schoolRejoins": 3,
+        "memoryClearedOnDisable": true
+      }
+    },
+    {
+      "name": "shared route work and per-resident exploration memory remain bounded",
+      "pass": true
+    },
+    {
+      "name": "propulsion affects the visible fin pose while authored collision pixels remain unchanged",
+      "pass": true
+    },
+    {
+      "name": "retirement returns bounded nutrient or explicitly exports reserve with a closed organism account",
+      "pass": true
+    },
+    {
+      "name": "hysteresis keeps activities committed through small nutrient fluctuations",
+      "pass": true
+    },
+    {
+      "name": "dense sampling is bounded and rotating windows do not permanently neglect a rare compatible neighbour",
+      "pass": true
+    },
+    {
+      "name": "optional lifecycle creates a native child with bounded population and explicit reserve transfer",
+      "pass": true
+    },
+    {
+      "name": "scene reset removes temporary state, restores defaults and leaves historical scenes passive",
+      "pass": true
+    },
+    {
+      "name": "dense sustained population retains finite bounded native actor positions and bounded state",
+      "pass": true
+    }
+  ]
+}

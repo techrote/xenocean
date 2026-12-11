@@ -3,7 +3,8 @@
 // displaced water cell follows a bounded connected-water path to real EMPTY.
 // No hidden water reservoir, decorative growth layer, or global pathfinder.
 const F=()=>ENV.modules.fields;
-const colonies=new Map(),programs=new Map();
+const colonies=new Map(),programs=new Map(),cellOwners=new Map();
+let ownershipW=0,ownershipH=0;
 const cfg={enabled:true,maxColonies:24,maxPathNodes:2048,maxPlacementsPerTick:8};
 const metrics={};let sequence=0,budgetTick=-1,placements=0,visits=0,seen=new Uint32Array(0),parents=new Int32Array(0),stamp=0;
 const limit=(v,d,lo,hi)=>Number.isFinite(Number(v))?clamp(Math.floor(Number(v)),lo,hi):d;
@@ -14,7 +15,7 @@ const defs={
   seagrass:{name:'Siltroot meadow grass',seed:'#94ae69',every:24,height:28,spread:12,tissue:FROND,root:REED,cost:.0011,light:.022},
   lumen:{name:'Lanternvein luminous frond',seed:'#b3c6d4',every:30,height:31,spread:20,tissue:VINE,root:VINE,cost:.0015,light:.006}
 };
-function resetMetrics(){for(const k of ['growth','regrowth','waterDisplaced','displacementSteps','refusedSpace','refusedPolicy','refusedNutrient','refusedLight','refusedAttachment','pathQueries','pathVisits','peakPathVisits','resourceUptake','tissueResource','exportedResource','lostCells','rootAdmissions','budgetDeferred'])metrics[k]=0;}
+function resetMetrics(){for(const k of ['growth','regrowth','waterDisplaced','displacementSteps','refusedSpace','refusedPolicy','refusedNutrient','refusedLight','refusedAttachment','refusedCapacity','pathQueries','pathVisits','peakPathVisits','resourceUptake','tissueResource','exportedResource','consumerTransfer','consumedCells','lostCells','rootAdmissions','budgetDeferred'])metrics[k]=0;}
 resetMetrics();
 function point(c,n){const x=Math.round(c.x+n.dx),y=Math.round(c.y+n.dy);return inb(x,y)?y*W+x:-1;}
 function key(c,x,y){return (x-Math.round(c.x))+','+(y-Math.round(c.y));}
@@ -37,7 +38,38 @@ function substrate(c){
   }
   return -1;
 }
-function live(c,n){const i=point(c,n);return i>=0&&world[i]===n.t&&gene[i]===c.g;}
+function syncOwnership(){
+  if(ownershipW===W&&ownershipH===H)return;
+  ownershipW=W;ownershipH=H;cellOwners.clear();
+  for(const c of colonies.values())for(const n of state(c).nodes.values()){
+    const i=point(c,n);if(!n.lost&&i>=0&&world[i]===n.t&&gene[i]===c.g&&!cellOwners.has(i))cellOwners.set(i,{c,n});
+  }
+}
+function live(c,n){syncOwnership();const i=point(c,n),o=cellOwners.get(i);return i>=0&&o?.c===c&&o.n===n&&world[i]===n.t&&gene[i]===c.g;}
+function lose(c,n,consumer=null){
+  if(n.lost)return 0;
+  n.lost=true;c.cells=Math.max(0,c.cells-1);metrics.lostCells++;
+  const i=point(c,n),owner=cellOwners.get(i);if(owner?.c===c&&owner.n===n)cellOwners.delete(i);
+  const amount=n.cost;n.cost=0;metrics.tissueResource-=amount;
+  let transferred=0;
+  if(consumer&&amount>0){
+    const receipt=ENV.modules.organisms?.receiveOrganicResource?.(consumer,amount);
+    transferred=Number.isFinite(receipt)?clamp(receipt,0,amount):0;
+  }
+  metrics.consumerTransfer+=transferred;metrics.exportedResource+=amount-transferred;
+  ENV.account('flora.tissueResource',-amount,consumer?'native grazing':'tissue loss');
+  ENV.account('flora.consumerTransfer',transferred,'native grazing');
+  ENV.account('flora.exportedResource',amount-transferred,consumer?'unaccepted native grazing':'tissue loss');
+  return transferred;
+}
+function nativeInteraction(consumer,i,oldType,oldGene,mode){
+  syncOwnership();const owner=cellOwners.get(i);if(!owner||owner.c.g!==oldGene||owner.n.t!==oldType||owner.n.lost)return 0;
+  if(world[i]===EMPTY&&mode==='graze'){metrics.consumedCells++;return lose(owner.c,owner.n,consumer);}
+  // Pollination and bloom grazing transform one surviving native tissue cell.
+  // Its paid store remains with that cell; no biomass is invented or removed.
+  if(gene[i]===oldGene&&crPlants.has(world[i]))owner.n.t=world[i];
+  return 0;
+}
 function supported(c,n){
   const s=state(c);let guard=0;
   while(n&&guard++<=c.max){if(!live(c,n))return false;if(n.parent===null)return substrate(c)>=0;n=s.nodes.get(n.parent);}
@@ -49,7 +81,7 @@ function neighbour(c,x,y){
   }return null;
 }
 function canPlace(c,x,y){
-  if(!cfg.enabled||!state(c)||!inb(x,y)||!allowed(y*W+x,c))return false;
+  if(!cfg.enabled||!state(c)||state(c).rootCropped||!inb(x,y)||!allowed(y*W+x,c))return false;
   for(const a of crActors){
     if(a.dead||a.fade)continue;
     const left=Math.floor(a.x)-a.s.ox,top=Math.floor(a.y)-a.s.oy;
@@ -99,10 +131,12 @@ function consumeAt(x,y,amount){
   return {arr,i,before,used:before-arr[i]};
 }
 function place(c,x,y,t){
+  syncOwnership();
   const s=state(c);if(!s||!canPlace(c,x,y))return false;
   if(budgetTick!==ENV.tick){budgetTick=ENV.tick;placements=0;visits=0;}
   if(placements>=cfg.maxPlacementsPerTick||visits>=cfg.maxPathNodes*2){metrics.budgetDeferred++;return false;}
   const i=y*W+x,k=key(c,x,y),root=k==='0,0',old=s.nodes.get(k);
+  if(!old&&s.nodes.size>=c.max){metrics.refusedCapacity++;return false;}
   const parent=root?null:neighbour(c,x,y);
   if(substrate(c)<0||(!root&&!parent)){metrics.refusedAttachment++;return false;}
   const f=F(),light=Math.max(0,Number(f?.at?.('light',x,y))||0);
@@ -116,6 +150,9 @@ function place(c,x,y,t){
   for(let z=path.length-1;z>0;z--)exchange(path[z],path[z-1]);
   set(x,y,t,c.g);
   if(world[i]!==t||gene[i]!==c.g){for(let z=1;z<path.length;z++)exchange(path[z-1],path[z]);uptake.arr[uptake.i]=uptake.before;metrics.refusedPolicy++;return false;}
+  // A previous colony may have lost this cell since its bounded audit. Settle
+  // its store once before another same-gene colony owns the replacement.
+  const former=cellOwners.get(i);if(former)lose(former.c,former.n);
   const tissueName=Object.keys(plantA.mats).find(name=>plantA.mats[name]===t);
   const substance=s.options.substances?.[tissueName]||s.substance;
   const sub=substance?ENV.SUB[String(substance).toUpperCase()]:undefined;
@@ -123,7 +160,7 @@ function place(c,x,y,t){
   let n=old;
   if(!n){n={dx:x-Math.round(c.x),dy:y-Math.round(c.y),t,parent:parent?key(c,c.x+parent.dx,c.y+parent.dy):null,cost:0,lost:false};s.nodes.set(k,n);}
   if(n.lost){metrics.regrowth++;n.lost=false;}
-  n.cost+=uptake.used;n.t=t;
+  n.cost+=uptake.used;n.t=t;n.parent=parent?key(c,c.x+parent.dx,c.y+parent.dy):null;cellOwners.set(i,{c,n});
   c.cells++;c.idle=0;placements++;metrics.growth++;metrics.waterDisplaced+=path.length>1?1:0;metrics.displacementSteps+=path.length-1;
   metrics.resourceUptake+=uptake.used;metrics.tissueResource+=uptake.used;
   ENV.account('flora.nutrient',-uptake.used,'aquatic tissue growth');ENV.account('flora.tissueResource',uptake.used,'aquatic tissue growth');
@@ -134,15 +171,15 @@ function audit(c){
   const s=state(c),nodes=[...s.nodes.values()];let repairs=0;
   for(let z=0;z<Math.min(8,nodes.length);z++){
     const n=nodes[(s.audit++)%nodes.length];if(live(c,n))continue;
-    if(!n.lost){n.lost=true;c.cells=Math.max(0,c.cells-1);metrics.lostCells++;metrics.exportedResource+=n.cost;metrics.tissueResource-=n.cost;ENV.account('flora.exportedResource',n.cost);n.cost=0;}
-    if(repairs||n.parent!==null&&!supported(c,s.nodes.get(n.parent)))continue;
+    if(!n.lost)lose(c,n);
+    if(s.rootCropped||repairs||n.parent!==null&&!supported(c,s.nodes.get(n.parent)))continue;
     const i=point(c,n);if(i>=0&&place(c,i%W,Math.floor(i/W),n.t))repairs++;
   }
   return repairs;
 }
 function nativeStep(p,a){
   const s=p.s.aquatic,c=s.owner;if(!c||!cfg.enabled)return true;
-  if(audit(c)||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
+  if(audit(c)||s.rootCropped||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
   // Ribbon lamina develops in later native turns: each added side cell pays
   // its own material-space/resource transaction. Never paint a whole blade.
   s.turn++;
@@ -170,9 +207,12 @@ function nativeStep(p,a){
     const nx=tip.x+v.xx,ny=tip.y+v.yy;
     if(Math.abs(nx*side[0]+ny*side[1])>s.spread||Math.abs(nx*dir[0]+ny*dir[1])>s.height)continue;
     const t=s.kind==='lumen'&&n%7===0?GLOW:tip.order?s.def.tissue:s.def.root;
-    if(!place(c,rx+nx,ry+ny,t))continue;
+    const conduit=s.nodes.get(key(c,rx+nx,ry+ny)),existing=conduit&&supported(c,conduit);
+    // A bud may advance one adjacent step through its own connected paid
+    // tissue. Expanded ribbon lamina must not imprison its growing tip.
+    if(!existing&&!place(c,rx+nx,ry+ny,t))continue;
     tip.x=nx;tip.y=ny;tip.steps++;tip.blocked=0;advanced=true;
-    if(s.kind==='kelp'&&!tip.order&&n>3&&n<s.height-2&&s.blades.length<48){
+    if(!existing&&s.kind==='kelp'&&!tip.order&&n>3&&n<s.height-2&&s.blades.length<48){
       const twist=Math.sin(n*.24+s.phase)>=0?1:-1,width=n<s.height*.75&&n%4!==0?2:1;
       for(let w=1;w<=width;w++)s.blades.push({x:nx+side[0]*twist*w,y:ny+side[1]*twist*w,tries:0});
       if(n%3===0)s.blades.push({x:nx-side[0]*twist,y:ny-side[1]*twist,tries:0});
@@ -192,13 +232,15 @@ for(const [kind,d]of Object.entries(defs)){
     init(p){const o=p.s.options||{},v=o.direction||[0,-1],horizontal=Math.abs(v[0])>Math.abs(v[1]);
       p.s.aquatic={kind,def:d,options:o,owner:null,nodes:new Map(),blades:[],turn:0,tips:[{x:0,y:0,ox:0,oy:0,steps:0,length:limit(o.height,d.height,6,120),slope:0,order:0,blocked:0,done:false}],
         direction:horizontal?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||-1],height:limit(o.height,d.height,6,120),spread:limit(o.spread,d.spread,4,50),
-        phase:Math.random()*Math.PI*2,cursor:0,audit:0,lastGrowth:ENV.simTime,substance:o.substance||null};
+        phase:Math.random()*Math.PI*2,cursor:0,audit:0,rootCropped:false,lastGrowth:ENV.simTime,substance:o.substance||null};
       const s=p.s.aquatic;
       if(kind==='seagrass')s.tips=[-.38,-.19,0,.19,.38].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*(1-Math.abs(slope)*.5)),slope,order:1,blocked:0,done:false}));
       if(kind==='filament')s.tips=[-1.65,1.65].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*.72),slope,order:1,blocked:0,done:false}));
     },step:nativeStep};
   prog.gid=genome.length;genome.push({name:d.name,seed:d.seed,prog});PLANT_PROGRAMS.push(prog);programs.set(kind,prog);
+  ENV.setSpeciesProfile('genome:'+prog.gid,{name:d.name,energy:'photo',aquatic:true,needsLiquid:true,dry:false,temp:[.03,.95],substrate:'surface',habitat:'water',kind:'programmed-plant'});
 }
+ENV.modules.ecology?.refresh();
 function admit(c){
   if(colonies.size>=cfg.maxColonies)return false;
   const s=state(c);s.owner=c;s.id=++sequence;
@@ -215,11 +257,24 @@ function plant(x,y,o={}){
   const c=plantSpawn(x,y,prog.gid,o);if(!c)return {ok:false,reason:'native spacing or instance limit'};
   return {ok:true,id:state(c).id,gene:c.g};
 }
-function reset(){colonies.clear();sequence=0;budgetTick=-1;resetMetrics();}
+function reset(){colonies.clear();cellOwners.clear();ownershipW=W;ownershipH=H;sequence=0;budgetTick=-1;resetMetrics();}
+function remap(){
+  // Called after native layer translation and true aquatic-anchor translation.
+  // Cropped cells are settled once; an out-of-grid root never snaps to an edge.
+  ownershipW=ownershipH=0;syncOwnership();
+  for(const c of colonies.values()){
+    const s=state(c);
+    // Cropping removes the native root, rather than storing a dormant seed.
+    // Retained orphan tissue keeps its finite edible store, but expanding the
+    // viewport later cannot author a replacement root at the old coordinate.
+    if(!inb(Math.round(c.x),Math.round(c.y)))s.rootCropped=true;
+    for(const n of s.nodes.values())if(!n.lost&&!live(c,n))lose(c,n);
+  }
+}
 ENV.on('sceneUnload',reset,-10);ENV.on('reset',reset,-10);
-const api={plant,admit,canPlace,place,config:cfg,setOption(k,v){if(k==='enabled')cfg.enabled=!!v;},
-  snapshot(){const rows=[];for(const [id,c]of colonies){const s=state(c);rows.push({id,kind:s.kind,x:c.x,y:c.y,cells:c.cells,max:c.max,attached:substrate(c)>=0,lastGrowth:s.lastGrowth,height:s.height});}
-    return {...metrics,enabled:cfg.enabled,colonies:rows,resourceResidual:metrics.resourceUptake-metrics.tissueResource-metrics.exportedResource,
+const api={plant,admit,canPlace,place,nativeInteraction,remap,config:cfg,setOption(k,v){if(k==='enabled')cfg.enabled=!!v;},
+  snapshot(){const rows=[];for(const [id,c]of colonies){const s=state(c);rows.push({id,kind:s.kind,x:c.x,y:c.y,cells:c.cells,max:c.max,attached:!s.rootCropped&&substrate(c)>=0,rootCropped:s.rootCropped,lastGrowth:s.lastGrowth,height:s.height});}
+    return {...metrics,enabled:cfg.enabled,colonies:rows,ownedCells:cellOwners.size,resourceResidual:metrics.resourceUptake-metrics.tissueResource-metrics.exportedResource-metrics.consumerTransfer,
       limits:{pathNodes:cfg.maxPathNodes,placementsPerTick:cfg.maxPlacementsPerTick,colonies:cfg.maxColonies},waterReservoir:0};},
   definitions:()=>Object.entries(defs).map(([kind,d])=>({kind,name:d.name,gene:programs.get(kind).gid}))};
-ENV.register('livingFlora',api);
+envLivingFlora=api;ENV.register('livingFlora',api);

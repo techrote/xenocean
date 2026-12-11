@@ -6,6 +6,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf(k);return i<0?d:args[i+1];};
 const html=path.resolve(opt('--html','xenocean-v6.html')),engine=opt('--engine','chromium');
 const out=path.resolve(opt('--out','ci-evidence/living-succession.json')),seconds=Number(opt('--seconds','1200'));
@@ -16,7 +17,7 @@ const hashFile=()=>createHash('sha256').update(fs.readFileSync(html)).digest('he
 const report={engine,version:browser.version(),htmlSha256:hashFile(),seconds,
   method:'Fresh browser context/page for every condition. Same controlled RNG, clock, grid and native seed within a pair. External ordinary/outbreak recruitment and hunting disabled; lifecycle enabled only for this experiment. Natural flora growth, field supplies, microbes, transport and native material grazing remain active. Resource OFF withdraws the added macro-organism nutrient/chemical uptake, not all food in the world. Recovery re-enables that same pathway halfway through. Rates are not accelerated. This is not a full food-web or thermodynamic closure claim.',
   scenarios:[],errors:[]};
-const save=()=>{fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,JSON.stringify(report)+'\n');};
+const save=()=>{fs.mkdirSync(path.dirname(out),{recursive:true});const data=JSON.stringify(report)+'\n';fs.writeFileSync(out,out.endsWith('.gz')?gzipSync(data,{level:9}):data);};
 const fixtures=[{scene:'living-kelp-cathedral',seed:71237},{scene:'living-kelp-cathedral',seed:71239},{scene:'living-silt-garden',seed:90317}];
 const cases=fixtures.flatMap(f=>[{...f,condition:'fed'},{...f,condition:'withdrawn'}]);
 if(!args.includes('--no-recovery'))cases.push({...fixtures[0],condition:'recovery'});
@@ -89,8 +90,8 @@ try{
     const pair=report.scenarios.filter(r=>r.scene===f.scene&&r.seed===f.seed),a=pair.find(r=>r.condition==='fed'),b=pair.find(r=>r.condition==='withdrawn');
     const fed=a.samples.at(-1),withdrawn=b.samples.at(-1);
     return {...f,matchedInitialState:equal(a.initial,b.initial),initialPopulation:a.initialPopulation,
-      fed:{alive:fed.alive,births:fed.organisms.births,deaths:fed.organisms.deaths,meanEnergy:fed.meanEnergy,uptake:fed.organisms.resourceUptake},
-      withdrawn:{alive:withdrawn.alive,births:withdrawn.organisms.births,deaths:withdrawn.organisms.deaths,meanEnergy:withdrawn.meanEnergy,uptake:withdrawn.organisms.resourceUptake},
+      fed:{alive:fed.alive,births:fed.organisms.births,deaths:fed.organisms.deaths,meanEnergy:fed.meanEnergy,uptake:fed.organisms.resourceUptake,materialUptake:fed.organisms.materialUptake||0},
+      withdrawn:{alive:withdrawn.alive,births:withdrawn.organisms.births,deaths:withdrawn.organisms.deaths,meanEnergy:withdrawn.meanEnergy,uptake:withdrawn.organisms.resourceUptake,materialUptake:withdrawn.organisms.materialUptake||0},
       floraGrowthFed:fed.flora?.growth||0,floraGrowthWithdrawn:withdrawn.flora?.growth||0};
   });
   const recovery=report.scenarios.find(r=>r.condition==='recovery');
@@ -101,7 +102,7 @@ try{
     boundedPopulationAndState:report.scenarios.every(r=>r.samples.every(s=>s.alive<=r.cap&&s.organisms.tracked<=s.allocated+1)),
     protectedMaterial:report.scenarios.every(r=>r.samples.every(s=>s.protectedChanges===0)),
     sourceBudgets:report.scenarios.every(r=>r.samples.every(s=>s.sources.every(v=>v.spent<=v.budget+1e-6))),
-    resourceSwitchIsolation:report.comparisons.every(r=>r.fed.uptake>0&&r.withdrawn.uptake===0&&r.withdrawn.births===0),
+    resourceSwitchIsolation:report.comparisons.every(r=>r.fed.uptake>0&&r.withdrawn.uptake===0),
     exhibitionLifecycleRemainsOptIn:report.scenarios.every(r=>r.defaultLifecycle===false),
     inputFileUnchanged:hashFile()===report.htmlSha256};
   report.pass=Object.values(report.witnesses).every(Boolean)&&report.errors.length===0;

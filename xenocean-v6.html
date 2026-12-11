@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 364d7b4e2b57271ee5b9cfc4991bcc7eed94e9ff46988484d1919a9bb25355e5. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 948b574f54888d2f2d9e48863e5b97ce31e78fdbe73d5a8a04e812f60832d9ec. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"364d7b4e2b57271ee5b9cfc4991bcc7eed94e9ff46988484d1919a9bb25355e5","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"948b574f54888d2f2d9e48863e5b97ce31e78fdbe73d5a8a04e812f60832d9ec","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -1100,7 +1100,7 @@ const envSubDef=new Uint8Array(32),envNoCurrent=new Uint8Array(256);
 let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,envEco=null;
 // Explicit living-world extensions. The native actor engine retains movement,
 // collision, hunting, admission and retirement authority.
-let envOrganisms=null,envLivingPhysics=null;
+let envOrganisms=null,envLivingPhysics=null,envLivingFlora=null;
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
@@ -2183,12 +2183,14 @@ function remapGrid(w,h){
   crViewedWorld=crGridView=null;crBuckets();
   for(const p of plantInst){
     p.dx+=dx;p.dy+=dy;
-    p.x=clamp(p.plan.x+p.dx,0,w-1);p.y=clamp(p.plan.y+p.dy,0,h-1);
+    if(p.prog.aquatic){p.x=p.plan.x+p.dx;p.y=p.plan.y+p.dy;}
+    else{p.x=clamp(p.plan.x+p.dx,0,w-1);p.y=clamp(p.plan.y+p.dy,0,h-1);}
   }
   if(down){lastGX=X(lastGX);lastGY=Y(lastGY);}
   const census=globalThis.crCensus=new Uint32Array(21);
   for(let i=0;i<N;i++)census[world[i]]++;
   coolantStock=census[WATER];
+  if(typeof envLivingFlora!=='undefined')envLivingFlora?.remap();
 }
 function applyGrid(settling=false){
   const [w,h]=wantedGrid(settling);
@@ -3224,7 +3226,7 @@ function crSteer(c,currentsActive){
 function crTouch(c,i){
   if(i<0||c.rolled)return;
   if(envProt[i]||(envEco&&!envEco.canMove(ix(Math.floor(c.x),Math.floor(c.y)),i)))return;
-  const s=c.s,t=world[i];
+  const s=c.s,t=world[i],foodGene=gene[i];
   if(!crPlants.has(t))return;
   const x=i%W,y=Math.floor(i/W);
   if(s.plantEffect==='graze'&&s.food.has(t)){
@@ -3233,6 +3235,7 @@ function crTouch(c,i){
     if(t===BLOOM)set(x,y,FROND,gene[i]);
     else set(x,y,EMPTY);
     if(world[i]!== (t===BLOOM?FROND:EMPTY))return;
+    if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,i,t,foodGene,'graze');
     if(t===VINE||t===TENDRIL){
       // Dense vine meshes: also bite up to two connected cells of the same material.
       const nearby=[];
@@ -3244,7 +3247,10 @@ function crTouch(c,i){
       for(let n=0;n<2&&n<nearby.length;n++){
         const j=n+rand(nearby.length-n),pick=nearby[j];
         nearby[j]=nearby[n];nearby[n]=pick;
-        if(Math.random()<s.effectRate*P.crGraze)set(pick[0],pick[1],EMPTY);
+        if(Math.random()<s.effectRate*P.crGraze){
+          const pi=ix(pick[0],pick[1]),pg=gene[pi];set(pick[0],pick[1],EMPTY);
+          if(world[pi]===EMPTY&&typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,t,pg,'graze');
+        }
       }
       // The bitten cell is gone, so any underwater fire starts on a surviving, unlit neighbour.
       for(const [nx,ny] of nearby){
@@ -3262,7 +3268,7 @@ function crTouch(c,i){
       const j=(start+k)%9,px=x+j%3-1,py=y+Math.floor(j/3)-1;
       if(!inb(px,py))continue;
       const pi=ix(px,py);
-      if(world[pi]===FROND&&!envProt[pi]){set(px,py,BLOOM,gene[pi]);found=world[pi]===BLOOM;if(found)break;}
+      if(world[pi]===FROND&&!envProt[pi]){const pg=gene[pi];set(px,py,BLOOM,pg);found=world[pi]===BLOOM;if(found){if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,FROND,pg,'pollinate');break;}}
     }
     if(!found)return;
   }else return;
@@ -10247,6 +10253,7 @@ function makeColony(nest, entrance, opts = {}) {
   return col;
 }
 function colonyOf(c) { return st.colonies[c.dr?.col] || null; }
+function serviceNode(col) { return st.nodes[col.authored&&Number.isInteger(col.service)?col.service:col.nest]; }
 function nearestColony(x, y, regionIdx) {
   let best = null, bd = Infinity;
   for (const col of st.colonies) { if (regionIdx != null && col.region !== regionIdx) continue; const n = st.nodes[col.nest]; const d = (n.x - x) ** 2 + (n.y - y) ** 2; if (d < bd) { bd = d; best = col; } }
@@ -10510,7 +10517,7 @@ function pickExplore(c, col, far) {
 function decide(c) {
   const d = c.dr, col = colonyOf(c);
   if (!col) { d.mode = 'wander'; return; }
-  const nest = st.nodes[col.nest];
+  const nest = serviceNode(col);
   if (st.seismic && st.seismic.stage !== 'settle' && inBox(c.x, c.y, st.seismic.box, 4) && st.seismic.refuge) {
     const rf = st.nodes[st.seismic.refuge]; travelTo(c, rf.x, rf.y, 'flee'); return;
   }
@@ -10544,7 +10551,7 @@ function planUnload(c, col) {
   let site = -1, bd = 60 ** 2;
   for (const sid of col.spoil) { const n = st.nodes[sid]; if (n.buried) continue; const dd = (n.x - c.x) ** 2 + (n.y - c.y) ** 2; if (dd < bd) { bd = dd; site = sid; } }
   const hasOre = d.inv.some(v => itemR(v) > 0);
-  if (hasOre) { const n = st.nodes[col.nest]; travelTo(c, n.x, n.y, 'deliver'); return; }
+  if (hasOre) { const n = serviceNode(col); travelTo(c, n.x, n.y, 'deliver'); return; }
   if (site >= 0 && (d.authored || d.role === 'ex' || d.role === 'scout')) { const n = st.nodes[site]; travelTo(c, n.x, n.y, 'backfill', {site}); return; }
   const e = st.nodes[col.entrance]; travelTo(c, e.x, e.y, 'unload');
 }
@@ -10564,7 +10571,7 @@ function reviewAuthoredTask(c) {
   const d=c.dr,col=colonyOf(c);if(!d.authored||!col||ENV.simTime<(d.reviewAfter||0))return;
   d.reviewAfter=ENV.simTime+.5;
   const returning=['deliver','unload','backfill','rest','flee'].includes(d.mode);
-  const nest=st.nodes[col.nest],reserve=Math.min(16,7+Math.hypot(c.x-nest.x,c.y-nest.y)*.055);
+  const nest=serviceNode(col),reserve=Math.min(16,7+Math.hypot(c.x-nest.x,c.y-nest.y)*.055);
   // A finite spoil return can be interrupted by the need to recharge. Waiting
   // until it ends starves workers on long/blocked return routes beside a full
   // nest. Preserve their actual inventory and original interrupted work.
@@ -10594,7 +10601,7 @@ function reviewAuthoredTask(c) {
 }
 function rechargeAuthored(c,dt) {
   const d=c.dr,col=colonyOf(c);if(!d.authored||!col||col.store<=0||!(d.mode==='rest'||d.dormant||c.energy<7))return;
-  const n=st.nodes[col.nest],reach=col.gripReach||0;
+  const n=serviceNode(col),reach=col.gripReach||0;
   if(Math.abs(c.x-n.x)>c.s.ox+reach||Math.abs(c.y-n.y)>c.s.oy+reach||!segmentOpen(c.x,c.y,n.x,n.y,0))return;
   if(d.mode!=='rest'){rememberAuthoredTask(c);setWay(c,[],'rest');}
   const amount=Math.min(Math.max(0,36-c.energy),col.store,2.5*dt);
@@ -10641,7 +10648,7 @@ function workAt(c) {
     case 'backfill': return backfill(c, col);
     case 'deliver': {
       let res = 0; for (let k = 0; k < d.inv.length; k++) { const r = itemR(d.inv[k]); if (r) { res += r; d.inv[k] = encode(itemT(d.inv[k]), itemS(d.inv[k]), 0); } }
-      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
+      if (res && col) { const e = res * .6 * DP.activation; col.store += e; st.energy.mineral += e; st.stats.oreDelivered += res; st.stats.deliveryTrips++; col.deliveredUnits=(col.deliveredUnits||0)+res;col.deliveryTrips=(col.deliveryTrips||0)+1; d.deliveries=(d.deliveries||0)+1; ENV.account('dry-mineral', -res, 'delivered-to-nest'); ring(c.x, c.y, .8, 'comm'); }
       if (d.inv.length && col) { if(d.authored)planUnload(c,col);else {const e = st.nodes[col.entrance]; setWay(c, [[e.x, e.y, col.entrance]], 'unload'); travelTo(c, e.x, e.y, 'unload');} return true; }
       return false;
     }
@@ -10654,7 +10661,7 @@ function workAt(c) {
     case 'tend': return tend(c, col);
     case 'fetch': {
       const o = d.task?.who; if (!o || o.dead || !o.dr) return false;
-      if (Math.hypot(o.x - c.x, o.y - c.y) > 9) { if (d.idleT < 200) { setWay(c, [[o.x, o.y, -1]], 'fetch', d.task); } return d.idleT < 200; }
+      if (Math.hypot(o.x - c.x, o.y - c.y) > 9 || d.authored&&!segmentOpen(c.x,c.y,o.x,o.y,0)) { if (d.idleT < 200) { setWay(c, [[o.x, o.y, -1]], 'fetch', d.task); } return d.idleT < 200; }
       let n = 0; while (o.dr.inv.length && d.inv.length < d.cap && n < 3) { d.inv.push(o.dr.inv.pop()); n++; st.stats.transfers++; }
       if (n) return true;
       return false;
@@ -10781,7 +10788,7 @@ function fillAuthoredSpoil(c,col,n) {
 }
 function tend(c, col) {
   if (!col) return false;
-  const dt = 1 / Math.max(1, P.simHz), nest = st.nodes[col.nest];
+  const dt = 1 / Math.max(1, P.simHz), nest = serviceNode(col);
   if (col.store > 6 && col.bank < 10) { const e = Math.min(col.store - 6, .6 * dt); col.store -= e; col.charge += e; st.energy.build += 0; }
   if (col.charge >= 10) { col.charge -= 10; col.bank++; st.energy.growth += 10; ring(nest.x, nest.y, .4, 'comm'); }
   // wake dormant members resting near the nest
@@ -11652,6 +11659,16 @@ function adoptAuthoredRegion(regionIdx, opts = {}) {
       store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
     col.authored=true;
     col.gripReach=Math.round(bound(item.gripReach??opts.gripReach,0,2,2));
+    if(item.service){
+      const service=point(item.service,0);
+      if(service){
+        const n=node(service,'service');if(n>=0){
+          let nearest=-1,best=40;
+          for(const q of localNodes){if(q===n)continue;const nn=st.nodes[q],dist=Math.hypot(nn.x-service[0],nn.y-service[1]);if(dist<best&&openLine(service,[nn.x,nn.y])){nearest=q;best=dist;}}
+          if(nearest>=0){link(n,nearest,1);col.service=n;}else refused.push({colony:k,reason:'service dock is not connected to an open authored route'});
+        }
+      }else refused.push({colony:k,reason:'service dock is not existing unprotected open space'});
+    }
     for(const site of (Array.isArray(item.spoilSites)?item.spoilSites:[]).slice(0,4)){
       const dock=point(site?.dock,0),pit=point(site?.pit,0);if(!dock||!pit){refused.push({colony:k,reason:'spoil dock or pit is not existing open dry space'});continue;}
       const n=node(dock,'spoil');if(n<0)continue;const sn=st.nodes[n];sn.kind='spoil';sn.authoredSpill=true;sn.pit=pit;col.spoil.push(n);
@@ -11723,7 +11740,7 @@ function diag() {
   return {
     adopted: st.regions.map(r => r.idx), era: st.era ? {id: st.era.id, t: +st.era.t.toFixed(1), n: st.era.n} : null, eraLog: st.eraLog.slice(-8),
     actors: actors.length, roles, dormant: actors.filter(c => c.dr.dormant).length, carried: actors.reduce((a, c) => a + c.dr.inv.length, 0),
-    colonies: st.colonies.map(c => ({id: c.id, name: c.name, store: +c.store.toFixed(1), bank: c.bank, members: c.members, dormant: c.dormant, targets: c.targets.filter(t => !t.done).length, connected: st.collectors.some(cl => !cl.isolated && cl.col === c.id) || conductingFrom(c.nest).size > 1 && st.collectors.some(cl => conductingFrom(c.nest).has(cl.node))})),
+    colonies: st.colonies.map(c => ({id: c.id, name: c.name, store: +c.store.toFixed(1), bank: c.bank, members: c.members, dormant: c.dormant, deliveredUnits:c.deliveredUnits||0,deliveryTrips:c.deliveryTrips||0,service:c.authored?[serviceNode(c).x,serviceNode(c).y]:undefined, targets: c.targets.filter(t => !t.done).length, connected: st.collectors.some(cl => !cl.isolated && cl.col === c.id) || conductingFrom(c.nest).size > 1 && st.collectors.some(cl => conductingFrom(c.nest).has(cl.node))})),
     nodes: st.nodes.length, edges: st.edges.length, built: st.edges.filter(e => e.built >= 1).length, broken: st.edges.filter(e => e.broken).length,
     pulses: st.pulses.length, rings: st.rings.length, openSub: open, water, mass: solidMass(), energy: energyBalance(), stats: {...st.stats},
     seismic: st.seismic ? {stage: st.seismic.stage, box: st.seismic.box, frac: st.seismic.frac, loosened: st.seismic.loosened} : st.lastSeismic ? {done: true, box: st.lastSeismic.box, frac: st.lastSeismic.frac, loosened: st.lastSeismic.loosened, exposed: st.lastSeismic.exposed} : null,
@@ -11926,6 +11943,7 @@ function updateCard() {
   const m = solidMass(), e = st.era;
   cardStatus.textContent = `${e ? e.label + ' · ' + Math.max(0, Math.ceil(e.dur - e.t)) + 's' : ''}  colonies ${st.colonies.map(c => c.name.split(' ')[0] + ' ' + c.store.toFixed(0) + (c.dormant ? 'z' : '')).join(' / ')}\n` +
     `matter: ${m.cells} cells + ${m.carried} carried + ${m.limbo} pending (excavated ${st.stats.excavated}, deposited ${st.stats.deposited})\n` +
+    `haulage: ${st.stats.deliveryTrips} deliveries · ${st.stats.oreDelivered} mineral units · ${st.stats.localSpoilDeposits} grains placed in spoil pits\n` +
     `network ${st.edges.filter(x => x.built >= 1).length}/${st.edges.length} edges lit · pulses ${st.pulses.length} · slumped ${st.stats.slumped}` + (toolNote ? '\n' + toolNote : '');
 }
 ENV.on('ui', hosts => buildUI(hosts?.env || document.getElementById('envHost')));
@@ -15166,7 +15184,7 @@ let navStamp=0;
 const metrics={};
 const stateActors=new Map();
 const speciesPopulation=new Map();
-function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,detourRoutes:0,detourReversals:0,homeReturns:0,schoolRejoins:0,foodSearches:0,patchReturns:0,foodDepletions:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0});}
+function resetMetrics(){Object.assign(metrics,{ticks:0,decisions:0,candidateVisits:0,peakCandidates:0,socialDecisions:0,mixedDecisions:0,modeChanges:0,refugeQueries:0,refugeFound:0,routeQueries:0,routesFound:0,routeArrivals:0,routeBlocked:0,detourRoutes:0,detourReversals:0,homeReturns:0,schoolRejoins:0,foodSearches:0,patchReturns:0,foodDepletions:0,navNodes:0,peakNavNodes:0,flowResponses:0,resourceUptake:0,materialUptake:0,respired:0,initialReserve:0,births:0,deaths:0,exported:0,returned:0,nativeMeals:0,nativeMealEnergy:0,grazingIntents:0});}
 resetMetrics();
 const isActive=()=>!!(config.enabled&&(manualEnabled??enabledScene)&&!ENV.features.abiotic&&!ENV.recoveryRequired);
 const handles=c=>isActive()&&!c.dead&&!c.fade&&!!profileFor(c.s);
@@ -15206,7 +15224,8 @@ function initialise(c,reserve=.18,transferred=false){
     exploreX:c.x,exploreY:c.y,exploreUntil:0,
     detourSide:(h&1)?1:-1,detourUntil:0,
     foodX:c.x,foodY:c.y,foodSeen:-Infinity,foodValue:0,localFood:0,foodSearching:false,followingFood:false,
-    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0}};
+    grazeI:-1,grazeUntil:0,grazing:false,
+    reserve,starvation:0,births:0,seenTick:ENV.tick,observedEnergy:c.energy,observedNativeMeals:c.nativeMeals||0,sample:{wet:1,fraction:1,u:0,v:0,gx:0,gy:0,disturbance:0,disturbanceX:0,disturbanceY:0,nutrient:0}};
   stateActors.set(id,c);
   if(!transferred){metrics.initialReserve+=reserve;ENV.account('organism.reserve',reserve,'organisms:admission');}
   return l;
@@ -15615,6 +15634,39 @@ function decide(c,l,p){
   }
   l.decision++;l.nextDecision=ENV.simTime+.15+(l.id%7)*.009;metrics.decisions++;
 }
+function edibleTarget(c,i){
+  if(!Number.isInteger(i)||i<0||i>=N||envProt[i]||!c.s.food.has(world[i]))return false;
+  const x=i%W,y=Math.floor(i/W),dx=x-c.x,dy=y-c.y;
+  const anchor=ix(Math.floor(c.x),Math.floor(c.y));
+  if(dx*dx+dy*dy>26*26||envEco&&!envEco.canMove(anchor,i))return false;
+  const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))));
+  // This is visibility for an existing native food sample, not a second
+  // neighbourhood scan or permission to move through material. crTouch and
+  // crMove still decide whether a real bite or translation can happen.
+  for(let k=1;k<n;k++){
+    const q=ix(Math.floor(c.x+dx*k/n),Math.floor(c.y+dy*k/n)),t=world[q];
+    if(envProt[q]||envEco&&!envEco.canMove(anchor,q)||!crOpen(t)&&!c.s.food.has(t))return false;
+  }
+  return true;
+}
+function nativeForage(c,l){
+  if(c.s.plantEffect!=='graze'||!(P.crGraze>0)||l.alarm>.25||l.mode==='refuge'||l.hunger<.3&&c.energy>=16){
+    l.grazeI=-1;l.grazing=false;if(l.activity==='graze')l.activity=l.mode==='feed'&&l.foodSearching?'forage':l.mode;return false;
+  }
+  if(ENV.simTime>l.grazeUntil||!edibleTarget(c,l.grazeI))l.grazeI=-1;
+  if(edibleTarget(c,c.forageI)){
+    const fresh=c.forageI,old=l.grazeI;
+    if(old<0||(fresh%W-c.x)**2+(Math.floor(fresh/W)-c.y)**2<.75*((old%W-c.x)**2+(Math.floor(old/W)-c.y)**2)){
+      l.grazeI=fresh;l.grazeUntil=ENV.simTime+1.5+l.boldness;
+    }
+  }
+  const active=l.grazeI>=0;
+  if(active&&!l.grazing)metrics.grazingIntents++;
+  l.grazing=active;
+  if(active)l.activity='graze';
+  else if(l.activity==='graze')l.activity=l.mode==='feed'&&l.foodSearching?'forage':l.mode;
+  return active;
+}
 function steer(c,dt=stepDt){
   if(!handles(c))return;
   const l=c.living||initialise(c),p=profileFor(c.s);dt=clamp(Number(dt)||stepDt,1/240,.1);
@@ -15626,10 +15678,12 @@ function steer(c,dt=stepDt){
   if(P.crSpeed<=0){c.dx=c.dy=l.propulsionX=l.propulsionY=0;l.effort=0;return;}
   // Preserve the native hunter's committed wind-up, strike and recovery.
   if(c.prey||c.huntPhase){l.activity=c.huntPhase||'hunt';l.propulsionX=beforeX;l.propulsionY=beforeY;l.effort=clamp01(Math.hypot(beforeX,beforeY)/Math.max(.05,c.s.speed*P.crSpeed));return;}
-  let dx=l.goalX-c.x,dy=ground?0:l.goalY-c.y,d=Math.hypot(dx,dy),sx=d>.5?dx/d:Math.cos(c.heading)*.2,sy=d>.5?dy/d:0;
+  const grazing=nativeForage(c,l),targetX=grazing?l.grazeI%W:l.goalX,targetY=grazing?Math.floor(l.grazeI/W):l.goalY;
+  let dx=targetX-c.x,dy=ground?0:targetY-c.y,d=Math.hypot(dx,dy),sx=d>.5?dx/d:Math.cos(c.heading)*.2,sy=d>.5?dy/d:0;
   let pace=(MODE_PACE[l.mode]||.85)*(.9+.2*l.boldness);
+  if(grazing)pace=Math.max(pace,.7);
   if((l.mode==='rest'||l.mode==='hover')&&d<5)pace*=.4;
-  if(config.social){const influence=l.routeLength?.16:.75;sx+=l.socialX*influence;sy+=l.socialY*influence;}
+  if(config.social){const influence=l.routeLength||grazing?.16:.75;sx+=l.socialX*influence;sy+=l.socialY*influence;}
   if(config.sensing){
     if(l.alarm>.1&&!l.routeLength){sx+=l.threatX*3;sy+=l.threatY*3;}
     if(p.aquatic&&l.wet<.55){sx+=(l.sample.gx||0)*1.8;sy+=(l.sample.gy||0)*1.8;}
@@ -15642,7 +15696,7 @@ function steer(c,dt=stepDt){
     sx+=.18*(Math.max(0,margin-(c.x-c.s.ox))-Math.max(0,margin-(W-1-c.s.right-c.x)));
     if(!ground){
       sy+=.18*(Math.max(0,margin-(c.y-c.s.oy))-Math.max(0,margin-(H-1-c.s.bottom-c.y)));
-      if(!l.routeLength&&l.mode!=='refuge'&&l.mode!=='evade'&&l.mode!=='shelter'){
+      if(!l.routeLength&&!grazing&&l.mode!=='refuge'&&l.mode!=='evade'&&l.mode!=='shelter'){
         const lo=clamp(p.depth[0]*H,c.s.oy,H-1-c.s.bottom),hi=clamp(p.depth[1]*H,lo,H-1-c.s.bottom);
         sy+=clamp((clamp(c.y,lo,hi)-c.y)*.11,-1.4,1.4);
       }
@@ -15653,7 +15707,7 @@ function steer(c,dt=stepDt){
   // Look ahead using current material geometry. Steering slows before a wall;
   // the native entering-edge collision query still performs the final check.
   const lookAhead=l.routeLength?4:10;
-  if(config.sensing&&!anchorOpen(c,c.x+px*lookAhead,c.y+py*lookAhead)){
+  if(config.sensing&&!grazing&&!anchorOpen(c,c.x+px*lookAhead,c.y+py*lookAhead)){
     const a=Math.atan2(py,px),side=((l.id+l.decision)&1)?1:-1;
     let clear=false;
     for(const turn of AVOID_TURNS){
@@ -15696,6 +15750,18 @@ function feed(c,l,p,dt){
   ENV.account('organism.reserve',assimilated,'organisms:assimilation');ENV.account('organic.respired',respired,'organisms:feeding');
   l.hunger=clamp01(l.hunger-used*8);c.energy=clamp(c.energy+used*18,0,36);
 }
+// Called only after the native authority consumes a paid aquatic tissue cell.
+// The flora owner debits its finite stored cost exactly once, and exports any
+// amount this receiver refuses. The numeric return is total accepted input,
+// including respiration; the field-resource switch does not suppress food.
+function receiveOrganicResource(c,amount){
+  if(!Number.isFinite(amount)||!(amount>0)||!c||!handles(c))return 0;
+  const l=c.living||initialise(c),assimilated=Math.min(amount*.7,Math.max(0,.8-l.reserve)),respired=amount-assimilated;
+  l.reserve+=assimilated;metrics.materialUptake+=amount;metrics.respired+=respired;
+  ENV.account('organism.reserve',assimilated,'organisms:native-tissue assimilation');
+  ENV.account('organic.respired',respired,'organisms:native-tissue digestion');
+  return amount;
+}
 function afterMove(c,dt=stepDt){
   if(!handles(c)||!c.living)return;const l=c.living,p=profileFor(c.s);
   dt=clamp(Number(dt)||stepDt,1/240,.1);
@@ -15712,8 +15778,12 @@ function afterMove(c,dt=stepDt){
   l.lastX=c.x;l.lastY=c.y;
   // Native material grazing and predation already award native energy. They
   // also satisfy appetite, without inventing a second payment for that meal.
-  const nativeGain=Math.max(0,c.energy-l.observedEnergy);
-  if(config.resources&&nativeGain>.001){l.hunger=clamp01(l.hunger-nativeGain*.035);metrics.nativeMeals++;}
+  const nativeGain=Math.max(0,c.energy-l.observedEnergy),nativeMeals=Math.max(0,(c.nativeMeals||0)-l.observedNativeMeals);
+  if(nativeMeals||nativeGain>.001){
+    l.hunger=clamp01(l.hunger-Math.max(nativeMeals*.07,nativeGain*.035));
+    metrics.nativeMeals+=nativeMeals||1;metrics.nativeMealEnergy+=nativeGain;
+  }
+  l.observedNativeMeals=c.nativeMeals||0;
   feed(c,l,p,dt);
   l.observedEnergy=c.energy;
   if(config.lifecycle){
@@ -15748,7 +15818,7 @@ function finishStep(){
   for(const c of stateActors.values())if(c.dead||ENV.tick-c.living.seenTick>1){
     releaseReserve(c,c.living);stateActors.delete(c.living.id);metrics.deaths++;
   }
-  if(!config.lifecycle||!config.resources||!crActors.length)return;
+  if(!config.lifecycle||!crActors.length)return;
   const cap=Math.max(0,Math.floor(P.crCap));if(crActors.length>=cap)return;
   // One rotating candidate per tick, one admission maximum. The child uses
   // the same native footprint and ecology birth checks as ordinary placement.
@@ -15785,6 +15855,7 @@ function inspect(c){
     temperament:{boldness:l.boldness,sociability:l.sociability,exploration:l.exploration},routePurpose:l.routeLength?l.routePurpose:null,
     schoolMemorySeconds:Math.max(0,12-(ENV.simTime-l.schoolSeen)),recentPlaces:l.trailCount,
     localFood:l.localFood,foodMemorySeconds:Math.max(0,60-(ENV.simTime-l.foodSeen)),followingFood:l.followingFood,
+    grazing:l.grazing,nativeFood:l.grazing?{x:l.grazeI%W,y:Math.floor(l.grazeI/W),material:world[l.grazeI]}:null,
     reserve:l.reserve,births:l.births,readiness:clamp01((l.reserve-.16)/.12)*clamp01(c.energy/18)*clamp01(c.age/30),commitRemaining:Math.max(0,l.commitUntil-ENV.simTime),routeRemaining:Math.max(0,l.routeLength-l.routeIndex)};
 }
 function nearest(x,y,r=18){let best=null,d2=r*r;for(const c of stateActors.values())if(!c.dead&&!c.fade){const q=(c.x-x)**2+(c.y-y)**2;if(q<d2){d2=q;best=c;}}return best?inspect(best):null;}
@@ -15794,12 +15865,12 @@ function snapshot(){
     reserve+=c.living.reserve;
     if(!c.dead&&!c.fade){population[c.s.id]=(population[c.s.id]||0)+1;activities[c.living.activity]=(activities[c.living.activity]||0)+1;if(c.living.hunger>.7)hungry++;}
   }
-  const reserveResidual=metrics.initialReserve+metrics.resourceUptake-reserve-metrics.respired-metrics.exported-metrics.returned;
+  const reserveResidual=metrics.initialReserve+metrics.resourceUptake+metrics.materialUptake-reserve-metrics.respired-metrics.exported-metrics.returned;
   return {...metrics,active:isActive(),config:{...config},population,activities,reserve,reserveResidual,hungry,live,tracked:stateActors.size,bounds:{candidates:CAP,navigationPerQuery:NAV_CAP,navigationPerTick:NAV_TOTAL}};
 }
 ENV.on('sceneLoaded',reset,40);ENV.on('sceneUnload',reset,-20);ENV.on('alloc',reset);ENV.on('reset',reset);
 ENV.on('postStep',finishStep,35);
-const api={version:1,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,inspect,nearest,snapshot,reset,
+const api={version:2,config,options:config,setOption,setConfig,isActive,handles,profileFor,beginTick,steer,afterMove,pose,receiveOrganicResource,inspect,nearest,snapshot,reset,
   // Bounded geometric diagnostics are useful for reproducible laboratory tests.
   navigation:{anchorOpen,segmentOpen,findRefuge:(c)=>findRefuge(c,c.living||initialise(c)),
     findLocalRoute:(c,x,y,purpose='home')=>findRoute(c,c.living||initialise(c),purpose,x,y)}};
@@ -16135,7 +16206,8 @@ envLivingPhysics=api;
 // displaced water cell follows a bounded connected-water path to real EMPTY.
 // No hidden water reservoir, decorative growth layer, or global pathfinder.
 const F=()=>ENV.modules.fields;
-const colonies=new Map(),programs=new Map();
+const colonies=new Map(),programs=new Map(),cellOwners=new Map();
+let ownershipW=0,ownershipH=0;
 const cfg={enabled:true,maxColonies:24,maxPathNodes:2048,maxPlacementsPerTick:8};
 const metrics={};let sequence=0,budgetTick=-1,placements=0,visits=0,seen=new Uint32Array(0),parents=new Int32Array(0),stamp=0;
 const limit=(v,d,lo,hi)=>Number.isFinite(Number(v))?clamp(Math.floor(Number(v)),lo,hi):d;
@@ -16146,7 +16218,7 @@ const defs={
   seagrass:{name:'Siltroot meadow grass',seed:'#94ae69',every:24,height:28,spread:12,tissue:FROND,root:REED,cost:.0011,light:.022},
   lumen:{name:'Lanternvein luminous frond',seed:'#b3c6d4',every:30,height:31,spread:20,tissue:VINE,root:VINE,cost:.0015,light:.006}
 };
-function resetMetrics(){for(const k of ['growth','regrowth','waterDisplaced','displacementSteps','refusedSpace','refusedPolicy','refusedNutrient','refusedLight','refusedAttachment','pathQueries','pathVisits','peakPathVisits','resourceUptake','tissueResource','exportedResource','lostCells','rootAdmissions','budgetDeferred'])metrics[k]=0;}
+function resetMetrics(){for(const k of ['growth','regrowth','waterDisplaced','displacementSteps','refusedSpace','refusedPolicy','refusedNutrient','refusedLight','refusedAttachment','refusedCapacity','pathQueries','pathVisits','peakPathVisits','resourceUptake','tissueResource','exportedResource','consumerTransfer','consumedCells','lostCells','rootAdmissions','budgetDeferred'])metrics[k]=0;}
 resetMetrics();
 function point(c,n){const x=Math.round(c.x+n.dx),y=Math.round(c.y+n.dy);return inb(x,y)?y*W+x:-1;}
 function key(c,x,y){return (x-Math.round(c.x))+','+(y-Math.round(c.y));}
@@ -16169,7 +16241,38 @@ function substrate(c){
   }
   return -1;
 }
-function live(c,n){const i=point(c,n);return i>=0&&world[i]===n.t&&gene[i]===c.g;}
+function syncOwnership(){
+  if(ownershipW===W&&ownershipH===H)return;
+  ownershipW=W;ownershipH=H;cellOwners.clear();
+  for(const c of colonies.values())for(const n of state(c).nodes.values()){
+    const i=point(c,n);if(!n.lost&&i>=0&&world[i]===n.t&&gene[i]===c.g&&!cellOwners.has(i))cellOwners.set(i,{c,n});
+  }
+}
+function live(c,n){syncOwnership();const i=point(c,n),o=cellOwners.get(i);return i>=0&&o?.c===c&&o.n===n&&world[i]===n.t&&gene[i]===c.g;}
+function lose(c,n,consumer=null){
+  if(n.lost)return 0;
+  n.lost=true;c.cells=Math.max(0,c.cells-1);metrics.lostCells++;
+  const i=point(c,n),owner=cellOwners.get(i);if(owner?.c===c&&owner.n===n)cellOwners.delete(i);
+  const amount=n.cost;n.cost=0;metrics.tissueResource-=amount;
+  let transferred=0;
+  if(consumer&&amount>0){
+    const receipt=ENV.modules.organisms?.receiveOrganicResource?.(consumer,amount);
+    transferred=Number.isFinite(receipt)?clamp(receipt,0,amount):0;
+  }
+  metrics.consumerTransfer+=transferred;metrics.exportedResource+=amount-transferred;
+  ENV.account('flora.tissueResource',-amount,consumer?'native grazing':'tissue loss');
+  ENV.account('flora.consumerTransfer',transferred,'native grazing');
+  ENV.account('flora.exportedResource',amount-transferred,consumer?'unaccepted native grazing':'tissue loss');
+  return transferred;
+}
+function nativeInteraction(consumer,i,oldType,oldGene,mode){
+  syncOwnership();const owner=cellOwners.get(i);if(!owner||owner.c.g!==oldGene||owner.n.t!==oldType||owner.n.lost)return 0;
+  if(world[i]===EMPTY&&mode==='graze'){metrics.consumedCells++;return lose(owner.c,owner.n,consumer);}
+  // Pollination and bloom grazing transform one surviving native tissue cell.
+  // Its paid store remains with that cell; no biomass is invented or removed.
+  if(gene[i]===oldGene&&crPlants.has(world[i]))owner.n.t=world[i];
+  return 0;
+}
 function supported(c,n){
   const s=state(c);let guard=0;
   while(n&&guard++<=c.max){if(!live(c,n))return false;if(n.parent===null)return substrate(c)>=0;n=s.nodes.get(n.parent);}
@@ -16181,7 +16284,7 @@ function neighbour(c,x,y){
   }return null;
 }
 function canPlace(c,x,y){
-  if(!cfg.enabled||!state(c)||!inb(x,y)||!allowed(y*W+x,c))return false;
+  if(!cfg.enabled||!state(c)||state(c).rootCropped||!inb(x,y)||!allowed(y*W+x,c))return false;
   for(const a of crActors){
     if(a.dead||a.fade)continue;
     const left=Math.floor(a.x)-a.s.ox,top=Math.floor(a.y)-a.s.oy;
@@ -16231,10 +16334,12 @@ function consumeAt(x,y,amount){
   return {arr,i,before,used:before-arr[i]};
 }
 function place(c,x,y,t){
+  syncOwnership();
   const s=state(c);if(!s||!canPlace(c,x,y))return false;
   if(budgetTick!==ENV.tick){budgetTick=ENV.tick;placements=0;visits=0;}
   if(placements>=cfg.maxPlacementsPerTick||visits>=cfg.maxPathNodes*2){metrics.budgetDeferred++;return false;}
   const i=y*W+x,k=key(c,x,y),root=k==='0,0',old=s.nodes.get(k);
+  if(!old&&s.nodes.size>=c.max){metrics.refusedCapacity++;return false;}
   const parent=root?null:neighbour(c,x,y);
   if(substrate(c)<0||(!root&&!parent)){metrics.refusedAttachment++;return false;}
   const f=F(),light=Math.max(0,Number(f?.at?.('light',x,y))||0);
@@ -16248,6 +16353,9 @@ function place(c,x,y,t){
   for(let z=path.length-1;z>0;z--)exchange(path[z],path[z-1]);
   set(x,y,t,c.g);
   if(world[i]!==t||gene[i]!==c.g){for(let z=1;z<path.length;z++)exchange(path[z-1],path[z]);uptake.arr[uptake.i]=uptake.before;metrics.refusedPolicy++;return false;}
+  // A previous colony may have lost this cell since its bounded audit. Settle
+  // its store once before another same-gene colony owns the replacement.
+  const former=cellOwners.get(i);if(former)lose(former.c,former.n);
   const tissueName=Object.keys(plantA.mats).find(name=>plantA.mats[name]===t);
   const substance=s.options.substances?.[tissueName]||s.substance;
   const sub=substance?ENV.SUB[String(substance).toUpperCase()]:undefined;
@@ -16255,7 +16363,7 @@ function place(c,x,y,t){
   let n=old;
   if(!n){n={dx:x-Math.round(c.x),dy:y-Math.round(c.y),t,parent:parent?key(c,c.x+parent.dx,c.y+parent.dy):null,cost:0,lost:false};s.nodes.set(k,n);}
   if(n.lost){metrics.regrowth++;n.lost=false;}
-  n.cost+=uptake.used;n.t=t;
+  n.cost+=uptake.used;n.t=t;n.parent=parent?key(c,c.x+parent.dx,c.y+parent.dy):null;cellOwners.set(i,{c,n});
   c.cells++;c.idle=0;placements++;metrics.growth++;metrics.waterDisplaced+=path.length>1?1:0;metrics.displacementSteps+=path.length-1;
   metrics.resourceUptake+=uptake.used;metrics.tissueResource+=uptake.used;
   ENV.account('flora.nutrient',-uptake.used,'aquatic tissue growth');ENV.account('flora.tissueResource',uptake.used,'aquatic tissue growth');
@@ -16266,15 +16374,15 @@ function audit(c){
   const s=state(c),nodes=[...s.nodes.values()];let repairs=0;
   for(let z=0;z<Math.min(8,nodes.length);z++){
     const n=nodes[(s.audit++)%nodes.length];if(live(c,n))continue;
-    if(!n.lost){n.lost=true;c.cells=Math.max(0,c.cells-1);metrics.lostCells++;metrics.exportedResource+=n.cost;metrics.tissueResource-=n.cost;ENV.account('flora.exportedResource',n.cost);n.cost=0;}
-    if(repairs||n.parent!==null&&!supported(c,s.nodes.get(n.parent)))continue;
+    if(!n.lost)lose(c,n);
+    if(s.rootCropped||repairs||n.parent!==null&&!supported(c,s.nodes.get(n.parent)))continue;
     const i=point(c,n);if(i>=0&&place(c,i%W,Math.floor(i/W),n.t))repairs++;
   }
   return repairs;
 }
 function nativeStep(p,a){
   const s=p.s.aquatic,c=s.owner;if(!c||!cfg.enabled)return true;
-  if(audit(c)||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
+  if(audit(c)||s.rootCropped||c.cells>=c.max||!supported(c,s.nodes.get('0,0')))return true;
   // Ribbon lamina develops in later native turns: each added side cell pays
   // its own material-space/resource transaction. Never paint a whole blade.
   s.turn++;
@@ -16302,9 +16410,12 @@ function nativeStep(p,a){
     const nx=tip.x+v.xx,ny=tip.y+v.yy;
     if(Math.abs(nx*side[0]+ny*side[1])>s.spread||Math.abs(nx*dir[0]+ny*dir[1])>s.height)continue;
     const t=s.kind==='lumen'&&n%7===0?GLOW:tip.order?s.def.tissue:s.def.root;
-    if(!place(c,rx+nx,ry+ny,t))continue;
+    const conduit=s.nodes.get(key(c,rx+nx,ry+ny)),existing=conduit&&supported(c,conduit);
+    // A bud may advance one adjacent step through its own connected paid
+    // tissue. Expanded ribbon lamina must not imprison its growing tip.
+    if(!existing&&!place(c,rx+nx,ry+ny,t))continue;
     tip.x=nx;tip.y=ny;tip.steps++;tip.blocked=0;advanced=true;
-    if(s.kind==='kelp'&&!tip.order&&n>3&&n<s.height-2&&s.blades.length<48){
+    if(!existing&&s.kind==='kelp'&&!tip.order&&n>3&&n<s.height-2&&s.blades.length<48){
       const twist=Math.sin(n*.24+s.phase)>=0?1:-1,width=n<s.height*.75&&n%4!==0?2:1;
       for(let w=1;w<=width;w++)s.blades.push({x:nx+side[0]*twist*w,y:ny+side[1]*twist*w,tries:0});
       if(n%3===0)s.blades.push({x:nx-side[0]*twist,y:ny-side[1]*twist,tries:0});
@@ -16324,13 +16435,15 @@ for(const [kind,d]of Object.entries(defs)){
     init(p){const o=p.s.options||{},v=o.direction||[0,-1],horizontal=Math.abs(v[0])>Math.abs(v[1]);
       p.s.aquatic={kind,def:d,options:o,owner:null,nodes:new Map(),blades:[],turn:0,tips:[{x:0,y:0,ox:0,oy:0,steps:0,length:limit(o.height,d.height,6,120),slope:0,order:0,blocked:0,done:false}],
         direction:horizontal?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])||-1],height:limit(o.height,d.height,6,120),spread:limit(o.spread,d.spread,4,50),
-        phase:Math.random()*Math.PI*2,cursor:0,audit:0,lastGrowth:ENV.simTime,substance:o.substance||null};
+        phase:Math.random()*Math.PI*2,cursor:0,audit:0,rootCropped:false,lastGrowth:ENV.simTime,substance:o.substance||null};
       const s=p.s.aquatic;
       if(kind==='seagrass')s.tips=[-.38,-.19,0,.19,.38].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*(1-Math.abs(slope)*.5)),slope,order:1,blocked:0,done:false}));
       if(kind==='filament')s.tips=[-1.65,1.65].map(slope=>({x:0,y:0,ox:0,oy:0,steps:0,length:Math.round(s.height*.72),slope,order:1,blocked:0,done:false}));
     },step:nativeStep};
   prog.gid=genome.length;genome.push({name:d.name,seed:d.seed,prog});PLANT_PROGRAMS.push(prog);programs.set(kind,prog);
+  ENV.setSpeciesProfile('genome:'+prog.gid,{name:d.name,energy:'photo',aquatic:true,needsLiquid:true,dry:false,temp:[.03,.95],substrate:'surface',habitat:'water',kind:'programmed-plant'});
 }
+ENV.modules.ecology?.refresh();
 function admit(c){
   if(colonies.size>=cfg.maxColonies)return false;
   const s=state(c);s.owner=c;s.id=++sequence;
@@ -16347,14 +16460,27 @@ function plant(x,y,o={}){
   const c=plantSpawn(x,y,prog.gid,o);if(!c)return {ok:false,reason:'native spacing or instance limit'};
   return {ok:true,id:state(c).id,gene:c.g};
 }
-function reset(){colonies.clear();sequence=0;budgetTick=-1;resetMetrics();}
+function reset(){colonies.clear();cellOwners.clear();ownershipW=W;ownershipH=H;sequence=0;budgetTick=-1;resetMetrics();}
+function remap(){
+  // Called after native layer translation and true aquatic-anchor translation.
+  // Cropped cells are settled once; an out-of-grid root never snaps to an edge.
+  ownershipW=ownershipH=0;syncOwnership();
+  for(const c of colonies.values()){
+    const s=state(c);
+    // Cropping removes the native root, rather than storing a dormant seed.
+    // Retained orphan tissue keeps its finite edible store, but expanding the
+    // viewport later cannot author a replacement root at the old coordinate.
+    if(!inb(Math.round(c.x),Math.round(c.y)))s.rootCropped=true;
+    for(const n of s.nodes.values())if(!n.lost&&!live(c,n))lose(c,n);
+  }
+}
 ENV.on('sceneUnload',reset,-10);ENV.on('reset',reset,-10);
-const api={plant,admit,canPlace,place,config:cfg,setOption(k,v){if(k==='enabled')cfg.enabled=!!v;},
-  snapshot(){const rows=[];for(const [id,c]of colonies){const s=state(c);rows.push({id,kind:s.kind,x:c.x,y:c.y,cells:c.cells,max:c.max,attached:substrate(c)>=0,lastGrowth:s.lastGrowth,height:s.height});}
-    return {...metrics,enabled:cfg.enabled,colonies:rows,resourceResidual:metrics.resourceUptake-metrics.tissueResource-metrics.exportedResource,
+const api={plant,admit,canPlace,place,nativeInteraction,remap,config:cfg,setOption(k,v){if(k==='enabled')cfg.enabled=!!v;},
+  snapshot(){const rows=[];for(const [id,c]of colonies){const s=state(c);rows.push({id,kind:s.kind,x:c.x,y:c.y,cells:c.cells,max:c.max,attached:!s.rootCropped&&substrate(c)>=0,rootCropped:s.rootCropped,lastGrowth:s.lastGrowth,height:s.height});}
+    return {...metrics,enabled:cfg.enabled,colonies:rows,ownedCells:cellOwners.size,resourceResidual:metrics.resourceUptake-metrics.tissueResource-metrics.exportedResource-metrics.consumerTransfer,
       limits:{pathNodes:cfg.maxPathNodes,placementsPerTick:cfg.maxPlacementsPerTick,colonies:cfg.maxColonies},waterReservoir:0};},
   definitions:()=>Object.entries(defs).map(([kind,d])=>({kind,name:d.name,gene:programs.get(kind).gid}))};
-ENV.register('livingFlora',api);
+envLivingFlora=api;ENV.register('livingFlora',api);
 
 })();
 
@@ -16654,7 +16780,7 @@ function externalSupplyNote(c){c.notice('Finite nutrient inlets are recorded in 
 
 habitat({
   id:'living-kelp-cathedral',name:'Kelp Cathedral',seed:6201201,variant:'Luminous fronds · mixed shoals · sheltered understory',
-  description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
+  description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, a Nibblebyte grazes the understory and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
   mechanism:'Mixed-species habitat selection and bidirectional wakes around a planted nave',
   features:['living-world','kelp','schooling','physical-wakes','nutrient-inlet','shelter'],
   spawn:{critters:{ribbonray:2.8,guppy:3,seahorse:1.2,clownfish:1.5,lanternbell:1.4,siltcomb:1.5,mossballfish:1,decactopus:.4},genomes:['neon fern','signal reed','Dragonfold kelp','xenocoral']},
@@ -16681,10 +16807,10 @@ habitat({
     c.ellipse(.94,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
     admit(c,[['ribbonray',.36,.25],['ribbonray',.48,.31],['ribbonray',.61,.25],['guppy',.40,.48],['guppy',.49,.53],['guppy',.58,.46],
       ['seahorse',.24,.47],['seahorse',.76,.51],['clownfish',.31,.66],['clownfish',.64,.68],['lanternbell',.40,.65],['lanternbell',.61,.56],
-      ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true]],r);
+      ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true],['mossmunch',.70,.79]],r);
     causticLight(c,72);externalSupplyNote(c);
     livingRoots(c,[{u:.43,kind:'seagrass',height:.07,maxCells:90},{u:.64,kind:'fan',height:.13},{u:.80,kind:'lumen',height:.16},
-      {u:.31,kind:'kelp',height:.26},{u:.29,kind:'filament',height:.10},{u:.07,kind:'kelp',height:.31},{u:.92,kind:'kelp',height:.25}]);
+      {u:.72,kind:'kelp',height:.26},{u:.29,kind:'filament',height:.10},{u:.07,kind:'kelp',height:.31},{u:.92,kind:'kelp',height:.25}]);
   }
 });
 
@@ -16900,16 +17026,38 @@ habitat({
         c.setCell(x,yy,ROCK,'crd_reinforced',{region:r});
       }
     }
-    // Exposed finite seams make the first productive haul visible near each
-    // chamber; the seven distant veins remain exploration destinations.
-    for(const [u,v]of nests)c.ellipse(u+.032,v+.061,.016,.014,ROCK,'crd_ore',{jag:.18,only:t=>t===ROCK,region:r});
+    // Exposed finite seams follow the actual seeded chamber floor at every
+    // grid size. A fixed normalized depth could hide them beneath several
+    // native cells of rock even when the recipe looked close in a diagram.
+    for(const [u,v]of nests){
+      const x0=c.X(u+.032),half=Math.max(2,Math.min(4,Math.round(c.W*.008)));
+      for(let dx=-half;dx<=half;dx++){
+        const x=x0+dx,floor=c.floorAt(x,c.Y(v));if(floor==null||floor>c.Y(v+.18))continue;
+        const depth=Math.abs(dx)===half?1:Math.abs(dx)===half-1?2:3;
+        for(let k=1;k<=depth;k++){
+          const y=floor+k,i=x+y*c.W;if(!c.inb(x,y)||c.layers.prot[i]||c.layers.region[i]!==r||c.layers.world[i]!==ROCK||!cohesive.has(c.layers.sub[i]))continue;
+          c.setCell(x,y,ROCK,'crd_ore',{region:r});
+        }
+      }
+    }
+    const service=nests.map(([u,v])=>{
+      const x=c.X(u),floor=c.floorAt(x,c.Y(v));
+      if(floor==null)throw new Error('Dry colony service floor is absent');
+      // A flush three-cell floor inlay marks the physical store interface.
+      // It adds no wall/plinth across the lane and does not raise the floor.
+      for(let dx=-1;dx<=1;dx++){
+        const i=x+dx+(floor+1)*c.W;
+        if(c.layers.world[i]===ROCK&&!c.layers.prot[i]&&cohesive.has(c.layers.sub[i]))c.setCell(x+dx,floor+1,ROCK,'crd_collector',{region:r});
+      }
+      return [x,Math.max(c.Y(v),floor-2)];
+    });
     // Adopt the already staged cavities without changing a material cell.
     // Existing dry authority owns finite stores, excavation, hauling and support.
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
     const colonies=[
-      {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
+      {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],service:service[0],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
         collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
-      {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
+      {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],service:service[1],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
         collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
     ];
     c.after(()=>{
@@ -16976,7 +17124,7 @@ habitat({
 
 habitat({
   id:'living-colonial-gardens',name:'Suspended Colonial Gardens',seed:6201208,variant:'Anchored mats · trailing roots · vertical resource lanes',
-  description:'Suspended mineral rafts support luminous mats and trailing root fans above a deep open basin. Lanternbells drift between the colonies, mossball symbionts linger near growth and ribbonrays pass below. The rafts are fixed physical structures; transported resources and the native living populations evolve around them.',
+  description:'Suspended mineral rafts support luminous mats and trailing root fans above a deep open basin. Lanternbells drift between the colonies, mossball symbionts linger near growth, a Nibblebyte browses trailing tissue and ribbonrays pass below. The rafts are fixed physical structures; transported resources and the native living populations evolve around them.',
   mechanism:'Vertical habitat structure, resource transport and complementary ecological roles',
   features:['living-world','colonies','anchored-gardens','symbiosis','vertical-flow'],
   params:{crSpawn:.003,growthMul:.35},
@@ -17016,7 +17164,7 @@ habitat({
     frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
     meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
-      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true]],r);
+      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.78,.32]],r);
     causticLight(c,68);
     livingRoots(c,[{u:.12,v:.18,range:.15,kind:'fan',height:.09},{u:.47,v:.28,range:.16,kind:'lumen',height:.10},
       {u:.85,v:.16,range:.15,kind:'seagrass',height:.07,maxCells:90},
@@ -17262,7 +17410,7 @@ function mount(host){
     ['enabled','Living organism behaviour','Enable the reusable intelligence layer. Historical creature movement and collision continue independently.','organisms'],
     ['social','Social behaviour','Local attraction, alignment, personal space and mixed-group decisions.','organisms'],
     ['sensing','Environmental sensing','Habitat, water, flow and obstacle-aware decisions. Disabling retains ordinary native collision.','organisms'],
-    ['resources','Resource-driven behaviour','Hunger and available resources influence activity and feeding. Existing microbial ecology continues.','organisms'],
+    ['resources','Field feeding','Organisms consume finite local nutrient fields. Native meals and paid living plant tissue remain separate food pathways.','organisms'],
     ['lifecycle','Large-organism lifecycle','Experimental managed recruitment and mortality. Off preserves exhibition cast from this new lifecycle.','organisms'],
     ['physicsEnabled','Organism–material interaction','Enable physical coupling independently of organism intelligence. This controls wakes, sediment exchanges and wake transport.','physics'],
     ['wakes','Physical liquid wakes','Organism propulsion writes bounded impulses into actual nearby liquid velocities.','physics'],

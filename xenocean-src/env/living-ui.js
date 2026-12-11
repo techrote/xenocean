@@ -80,7 +80,7 @@ function mount(host){
     ['enabled','Living organism behaviour','Enable the reusable intelligence layer. Historical creature movement and collision continue independently.','organisms'],
     ['social','Social behaviour','Local attraction, alignment, personal space and mixed-group decisions.','organisms'],
     ['sensing','Environmental sensing','Habitat, water, flow and obstacle-aware decisions. Disabling retains ordinary native collision.','organisms'],
-    ['resources','Resource-driven behaviour','Hunger and available resources influence activity and feeding. Existing microbial ecology continues.','organisms'],
+    ['resources','Field feeding','Organisms consume finite local nutrient fields. Native meals and paid living plant tissue remain separate food pathways.','organisms'],
     ['lifecycle','Large-organism lifecycle','Experimental managed recruitment and mortality. Off preserves exhibition cast from this new lifecycle.','organisms'],
     ['physicsEnabled','Organism–material interaction','Enable physical coupling independently of organism intelligence. This controls wakes, sediment exchanges and wake transport.','physics'],
     ['wakes','Physical liquid wakes','Organism propulsion writes bounded impulses into actual nearby liquid velocities.','physics'],

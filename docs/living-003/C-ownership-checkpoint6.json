@@ -1,0 +1,854 @@
+{
+  "htmlSha256": "32a47a6cc0c8da04fccc52c98d2651bbfe227859c14a77e0d4c36f490a9eb6b2",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "method": "Fresh deterministic runtime; two same-genome colonies grow using the real native programmed-plant writer. Native applyValues performs all remaps. Explicit post-crop wet refill tests whether a removed root can resurrect at its old coordinate. The refill is recorded as external fixture input, never claimed as conserved simulation water.",
+  "pass": false,
+  "errors": [],
+  "testedCanonicalHead": "dec99140cd5f73963b23c9e5c9d422c37e53b1ca",
+  "checks": [
+    {
+      "name": "same-gene native growth",
+      "pass": true
+    },
+    {
+      "name": "expansion preserves translated material records",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 19200,
+      "before": {
+        "W": 192,
+        "H": 120,
+        "water": 19200,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 0,
+          "ownedCells": 107,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      },
+      "after": {
+        "W": 224,
+        "H": 136,
+        "water": 19200,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 0,
+          "ownedCells": 107,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 160,
+              "y": 125,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 176,
+              "y": 125,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "repeated remap does not duplicate ownership or export",
+      "pass": true
+    },
+    {
+      "name": "return translation preserves both same-genome colonies",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 19200,
+      "before": {
+        "W": 224,
+        "H": 136,
+        "water": 19200,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 0,
+          "ownedCells": 107,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 160,
+              "y": 125,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 176,
+              "y": 125,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      },
+      "after": {
+        "W": 192,
+        "H": 120,
+        "water": 19200,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 0,
+          "ownedCells": 107,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "crop exports only removed native tissue",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 12800,
+      "before": {
+        "W": 192,
+        "H": 120,
+        "water": 19200,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 0,
+          "ownedCells": 107,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      },
+      "after": {
+        "W": 128,
+        "H": 120,
+        "water": 12800,
+        "nativeCells": 106,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 1,
+          "ownedCells": 106,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 112,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 128,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": false,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "cropped root retains its true off-grid coordinate",
+      "pass": true
+    },
+    {
+      "name": "crop settlement is exactly once",
+      "pass": true
+    },
+    {
+      "name": "re-expansion preserves retained orphan tissue",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 12800,
+      "before": {
+        "W": 128,
+        "H": 120,
+        "water": 12800,
+        "nativeCells": 106,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 1,
+          "ownedCells": 106,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 112,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 128,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": false,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      },
+      "after": {
+        "W": 192,
+        "H": 120,
+        "water": 12800,
+        "nativeCells": 106,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 1,
+          "ownedCells": 106,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "cropped root cannot resurrect after wet re-expansion",
+      "pass": false,
+      "externalWaterRefill": 3200,
+      "rootMaterialBefore": 0,
+      "rootMaterialAfter": 13,
+      "rootGeneAfter": 34,
+      "croppedRootGene": 34,
+      "before": {
+        "W": 192,
+        "H": 120,
+        "water": 16000,
+        "nativeCells": 106,
+        "flora": {
+          "growth": 107,
+          "regrowth": 0,
+          "lostCells": 1,
+          "ownedCells": 106,
+          "resourceUptake": 0.14979934692382812,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.06666666666675,
+              "height": 26
+            }
+          ]
+        }
+      },
+      "after": {
+        "W": 192,
+        "H": 120,
+        "water": 16000,
+        "nativeCells": 107,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 1,
+          "ownedCells": 107,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "paid tissue callback credits one finite resource packet",
+      "pass": true,
+      "target": 20294,
+      "accepted": 0.001399993896484375,
+      "duplicate": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "initial": {
+        "reserve": 0.18,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 1,
+          "ownedCells": 107,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14979934692382812,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 53,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0,
+          "respired": 0,
+          "resourceUptake": 0,
+          "reserveResidual": 0
+        }
+      },
+      "final": {
+        "reserve": 0.18097999572753906,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 2,
+          "ownedCells": 106,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 52,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": -5.637851296924623e-18
+        }
+      }
+    },
+    {
+      "name": "pollination and bloom conversion retain the same paid store",
+      "pass": true,
+      "target": 20298,
+      "before": {
+        "reserve": 0.18097999572753906,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 2,
+          "ownedCells": 106,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 52,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": -5.637851296924623e-18
+        }
+      },
+      "after": {
+        "reserve": 0.18097999572753906,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 2,
+          "ownedCells": 106,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 52,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": -5.637851296924623e-18
+        }
+      }
+    },
+    {
+      "name": "same-gene replacement settles the former owner exactly once",
+      "pass": true,
+      "target": 21046,
+      "replacementRoot": {
+        "ok": true,
+        "id": 3,
+        "gene": 34
+      },
+      "before": {
+        "reserve": 0.18097999572753906,
+        "flora": {
+          "growth": 108,
+          "regrowth": 1,
+          "lostCells": 2,
+          "ownedCells": 106,
+          "resourceUptake": 0.1511993408203125,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.001399993896484375,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 52,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": -5.637851296924623e-18
+        }
+      },
+      "after": {
+        "reserve": 0.18097999572753906,
+        "flora": {
+          "growth": 109,
+          "regrowth": 1,
+          "lostCells": 3,
+          "ownedCells": 106,
+          "resourceUptake": 0.15259933471679688,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.00279998779296875,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 51,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            },
+            {
+              "id": 3,
+              "kind": "kelp",
+              "x": 118,
+              "y": 109,
+              "cells": 1,
+              "max": 50,
+              "attached": true,
+              "lastGrowth": 59.999999999997875,
+              "height": 18
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": -5.637851296924623e-18
+        }
+      }
+    },
+    {
+      "name": "former same-gene controller cannot reclaim replacement tissue",
+      "pass": true,
+      "after": {
+        "reserve": 0,
+        "flora": {
+          "growth": 109,
+          "regrowth": 1,
+          "lostCells": 3,
+          "ownedCells": 106,
+          "resourceUptake": 0.15259933471679688,
+          "tissueResource": 0.14839935302734375,
+          "exportedResource": 0.00279998779296875,
+          "consumerTransfer": 0.001399993896484375,
+          "consumedCells": 1,
+          "resourceResidual": 0,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "kelp",
+              "x": 144,
+              "y": 109,
+              "cells": 51,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 21.833333333333375,
+              "height": 26
+            },
+            {
+              "id": 2,
+              "kind": "kelp",
+              "x": 160,
+              "y": 109,
+              "cells": 54,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 40.71666666666564,
+              "height": 26
+            },
+            {
+              "id": 3,
+              "kind": "kelp",
+              "x": 118,
+              "y": 109,
+              "cells": 1,
+              "max": 50,
+              "attached": true,
+              "lastGrowth": 59.999999999997875,
+              "height": 18
+            }
+          ]
+        },
+        "organisms": {
+          "materialUptake": 0.001399993896484375,
+          "respired": 0.0004199981689453126,
+          "resourceUptake": 0,
+          "reserveResidual": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1008 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "df925b17db2d2a82f7403b6d76eb1e0e718a76925aa3baa11d0d28ee2c4be188",
+  "seconds": 1200,
+  "method": "Fresh browser context/page for every condition. Same controlled RNG, clock, grid and native seed within a pair. External ordinary/outbreak recruitment and hunting disabled; lifecycle enabled only for this experiment. Natural flora growth, field supplies, microbes, transport and native material grazing remain active. Resource OFF withdraws the added macro-organism nutrient/chemical uptake, not all food in the world. Recovery re-enables that same pathway halfway through. Rates are not accelerated. This is not a full food-web or thermodynamic closure claim.",
+  "pass": true,
+  "witnesses": {
+    "allInitialPairsMatched": true,
+    "numericalAccounts": true,
+    "boundedPopulationAndState": true,
+    "protectedMaterial": true,
+    "sourceBudgets": true,
+    "resourceSwitchIsolation": true,
+    "exhibitionLifecycleRemainsOptIn": true,
+    "inputFileUnchanged": true
+  },
+  "comparisons": [
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "matchedInitialState": true,
+      "initialPopulation": 16,
+      "fed": {
+        "alive": 37,
+        "births": 21,
+        "deaths": 0,
+        "meanEnergy": 12.538811541968089,
+        "uptake": 21.44672742895791
+      },
+      "withdrawn": {
+        "alive": 4,
+        "births": 0,
+        "deaths": 12,
+        "meanEnergy": 5.257187499939691,
+        "uptake": 0
+      },
+      "floraGrowthFed": 21,
+      "floraGrowthWithdrawn": 21
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "matchedInitialState": true,
+      "initialPopulation": 16,
+      "fed": {
+        "alive": 37,
+        "births": 21,
+        "deaths": 0,
+        "meanEnergy": 13.285519225919305,
+        "uptake": 21.40754507559898
+      },
+      "withdrawn": {
+        "alive": 4,
+        "births": 0,
+        "deaths": 12,
+        "meanEnergy": 8.086874999939527,
+        "uptake": 0
+      },
+      "floraGrowthFed": 16,
+      "floraGrowthWithdrawn": 16
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "matchedInitialState": true,
+      "initialPopulation": 12,
+      "fed": {
+        "alive": 23,
+        "births": 11,
+        "deaths": 0,
+        "meanEnergy": 12.280900969176654,
+        "uptake": 14.351136423647404
+      },
+      "withdrawn": {
+        "alive": 7,
+        "births": 0,
+        "deaths": 5,
+        "meanEnergy": 5.7230357142250625,
+        "uptake": 0
+      },
+      "floraGrowthFed": 31,
+      "floraGrowthWithdrawn": 31
+    }
+  ],
+  "recovery": {
+    "scene": "living-kelp-cathedral",
+    "seed": 71237,
+    "reintroductionSeconds": 600,
+    "populationAtReintroduction": 16,
+    "finalPopulation": 17,
+    "births": 1,
+    "uptake": 7.748075248732874
+  },
+  "errors": [],
+  "fullReceipt": {
+    "path": "succession-integrated-checkpoint2.json.gz",
+    "uncompressedSha256": "432dae5dc99cb82dcaa47a1fcd47c9f0e1b36d8767fb1dd27fc2cfb9f0be75c0",
+    "uncompressedBytes": 1085407,
+    "compressedBytes": 163856
+  },
+  "scenarios": [
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "fed",
+      "initialPopulation": 16,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 37,
+      "births": 21,
+      "deaths": 0,
+      "maxReserveResidual": 2.311928426479426e-11,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 21,
+        "regrowth": 0,
+        "waterDisplaced": 21,
+        "displacementSteps": 1918,
+        "refusedSpace": 16,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 37,
+        "pathVisits": 3498,
+        "peakPathVisits": 285,
+        "resourceUptake": 0.023100078105926514,
+        "tissueResource": 0.023100078105926514,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 1,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 82,
+            "y": 101,
+            "cells": 21,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 81.84999999999664,
+            "height": 8
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 25,
+          "births": 9,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 33,
+          "births": 17,
+          "deaths": 0
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 34,
+          "births": 18,
+          "deaths": 0
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 37,
+          "births": 21,
+          "deaths": 0
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "withdrawn",
+      "initialPopulation": 16,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 4,
+      "births": 0,
+      "deaths": 12,
+      "maxReserveResidual": 8.165468301513101e-12,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 21,
+        "regrowth": 0,
+        "waterDisplaced": 21,
+        "displacementSteps": 1916,
+        "refusedSpace": 16,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 37,
+        "pathVisits": 3496,
+        "peakPathVisits": 285,
+        "resourceUptake": 0.023100078105926514,
+        "tissueResource": 0.023100078105926514,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 1,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 82,
+            "y": 101,
+            "cells": 21,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 81.81666666666331,
+            "height": 8
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 12,
+          "births": 0,
+          "deaths": 4
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 10,
+          "births": 0,
+          "deaths": 6
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 4,
+          "births": 0,
+          "deaths": 12
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "condition": "fed",
+      "initialPopulation": 16,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 37,
+      "births": 21,
+      "deaths": 0,
+      "maxReserveResidual": 6.6631145045903395e-12,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 16,
+        "regrowth": 0,
+        "waterDisplaced": 16,
+        "displacementSteps": 1466,
+        "refusedSpace": 16,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 32,
+        "pathVisits": 2643,
+        "peakPathVisits": 188,
+        "resourceUptake": 0.017600059509277344,
+        "tissueResource": 0.017600059509277344,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 1,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 82,
+            "y": 101,
+            "cells": 16,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 81.19999999999668,
+            "height": 8
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 29,
+          "births": 13,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 32,
+          "births": 16,
+          "deaths": 0
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 35,
+          "births": 19,
+          "deaths": 0
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 37,
+          "births": 21,
+          "deaths": 0
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "condition": "withdrawn",
+      "initialPopulation": 16,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 4,
+      "births": 0,
+      "deaths": 12,
+      "maxReserveResidual": 7.716938199564538e-12,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 16,
+        "regrowth": 0,
+        "waterDisplaced": 16,
+        "displacementSteps": 1466,
+        "refusedSpace": 16,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 32,
+        "pathVisits": 2643,
+        "peakPathVisits": 188,
+        "resourceUptake": 0.017600059509277344,
+        "tissueResource": 0.017600059509277344,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 1,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 82,
+            "y": 101,
+            "cells": 16,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 81.19999999999668,
+            "height": 8
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 13,
+          "births": 0,
+          "deaths": 3
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 9,
+          "births": 0,
+          "deaths": 7
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 4,
+          "births": 0,
+          "deaths": 12
+        }
+      ]
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "condition": "fed",
+      "initialPopulation": 12,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 23,
+      "births": 11,
+      "deaths": 0,
+      "maxReserveResidual": 1.198863230911229e-11,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 140,
+          "spent": 140,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 31,
+        "regrowth": 0,
+        "waterDisplaced": 31,
+        "displacementSteps": 2548,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 31,
+        "pathVisits": 2583,
+        "peakPathVisits": 88,
+        "resourceUptake": 0.0363001823425293,
+        "tissueResource": 0.0363001823425293,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 2,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 5,
+            "kind": "fan",
+            "x": 116,
+            "y": 95,
+            "cells": 12,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 93.64999999999597,
+            "height": 8
+          },
+          {
+            "id": 6,
+            "kind": "filament",
+            "x": 180,
+            "y": 95,
+            "cells": 19,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 97.24999999999577,
+            "height": 12
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 21,
+          "births": 9,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 23,
+          "births": 11,
+          "deaths": 0
+        }
+      ]
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "condition": "withdrawn",
+      "initialPopulation": 12,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 7,
+      "births": 0,
+      "deaths": 5,
+      "maxReserveResidual": 3.2862601528904634e-14,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 140,
+          "spent": 140,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 31,
+        "regrowth": 0,
+        "waterDisplaced": 31,
+        "displacementSteps": 2555,
+        "refusedSpace": 0,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 31,
+        "pathVisits": 2590,
+        "peakPathVisits": 88,
+        "resourceUptake": 0.0363001823425293,
+        "tissueResource": 0.0363001823425293,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 2,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 5,
+            "kind": "fan",
+            "x": 116,
+            "y": 95,
+            "cells": 12,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 109.26666666666175,
+            "height": 8
+          },
+          {
+            "id": 6,
+            "kind": "filament",
+            "x": 180,
+            "y": 95,
+            "cells": 19,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 97.24999999999577,
+            "height": 12
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 12,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 11,
+          "births": 0,
+          "deaths": 1
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 11,
+          "births": 0,
+          "deaths": 1
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 7,
+          "births": 0,
+          "deaths": 5
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "recovery",
+      "initialPopulation": 16,
+      "defaultLifecycle": false,
+      "cap": 68,
+      "seconds": 1199.9999999992374,
+      "finalPopulation": 17,
+      "births": 1,
+      "deaths": 0,
+      "maxReserveResidual": 5.185185614209331e-12,
+      "sourceBudgets": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "flora": {
+        "growth": 21,
+        "regrowth": 0,
+        "waterDisplaced": 21,
+        "displacementSteps": 1916,
+        "refusedSpace": 16,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 37,
+        "pathVisits": 3496,
+        "peakPathVisits": 285,
+        "resourceUptake": 0.023100078105926514,
+        "tissueResource": 0.023100078105926514,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 1,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 82,
+            "y": 101,
+            "cells": 21,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 81.81666666666331,
+            "height": 8
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "populationSamples": [
+        {
+          "seconds": 119.99999999999447,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 240.00000000008313,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 360.00000000000125,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 479.9999999998921,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 599.999999999783,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 719.9999999996738,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 839.9999999995647,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 959.9999999994556,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 1079.9999999993465,
+          "alive": 16,
+          "births": 0,
+          "deaths": 0
+        },
+        {
+          "seconds": 1199.9999999992374,
+          "alive": 17,
+          "births": 1,
+          "deaths": 0
+        }
+      ]
+    }
+  ]
+}

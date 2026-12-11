@@ -292,7 +292,7 @@ function externalSupplyNote(c){c.notice('Finite nutrient inlets are recorded in 
 
 habitat({
   id:'living-kelp-cathedral',name:'Kelp Cathedral',seed:6201201,variant:'Luminous fronds · mixed shoals · sheltered understory',
-  description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
+  description:'Asymmetric jade groves rise from a terraced root bank, with luminous lateral crowns sheltering a clear central swimming nave. Ribbonrays ride the slow circulation above companion shoals, lanternbells filter transported resources, a Nibblebyte grazes the understory and siltcombs work the soft bed. Every frond and sheltered pocket belongs to the physical habitat. A finite nutrient seep supplies the exhibition.',
   mechanism:'Mixed-species habitat selection and bidirectional wakes around a planted nave',
   features:['living-world','kelp','schooling','physical-wakes','nutrient-inlet','shelter'],
   spawn:{critters:{ribbonray:2.8,guppy:3,seahorse:1.2,clownfish:1.5,lanternbell:1.4,siltcomb:1.5,mossballfish:1,decactopus:.4},genomes:['neon fern','signal reed','Dragonfold kelp','xenocoral']},
@@ -319,10 +319,10 @@ habitat({
     c.ellipse(.94,.89,.045,.03,ROCK,'living_fossil',{jag:.3});
     admit(c,[['ribbonray',.36,.25],['ribbonray',.48,.31],['ribbonray',.61,.25],['guppy',.40,.48],['guppy',.49,.53],['guppy',.58,.46],
       ['seahorse',.24,.47],['seahorse',.76,.51],['clownfish',.31,.66],['clownfish',.64,.68],['lanternbell',.40,.65],['lanternbell',.61,.56],
-      ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true]],r);
+      ['mossballfish',.25,.25],['decactopus',.76,.72],['siltcomb',.34,.85,true],['siltcomb',.61,.85,true],['mossmunch',.70,.79]],r);
     causticLight(c,72);externalSupplyNote(c);
     livingRoots(c,[{u:.43,kind:'seagrass',height:.07,maxCells:90},{u:.64,kind:'fan',height:.13},{u:.80,kind:'lumen',height:.16},
-      {u:.31,kind:'kelp',height:.26},{u:.29,kind:'filament',height:.10},{u:.07,kind:'kelp',height:.31},{u:.92,kind:'kelp',height:.25}]);
+      {u:.72,kind:'kelp',height:.26},{u:.29,kind:'filament',height:.10},{u:.07,kind:'kelp',height:.31},{u:.92,kind:'kelp',height:.25}]);
   }
 });
 
@@ -538,16 +538,38 @@ habitat({
         c.setCell(x,yy,ROCK,'crd_reinforced',{region:r});
       }
     }
-    // Exposed finite seams make the first productive haul visible near each
-    // chamber; the seven distant veins remain exploration destinations.
-    for(const [u,v]of nests)c.ellipse(u+.032,v+.061,.016,.014,ROCK,'crd_ore',{jag:.18,only:t=>t===ROCK,region:r});
+    // Exposed finite seams follow the actual seeded chamber floor at every
+    // grid size. A fixed normalized depth could hide them beneath several
+    // native cells of rock even when the recipe looked close in a diagram.
+    for(const [u,v]of nests){
+      const x0=c.X(u+.032),half=Math.max(2,Math.min(4,Math.round(c.W*.008)));
+      for(let dx=-half;dx<=half;dx++){
+        const x=x0+dx,floor=c.floorAt(x,c.Y(v));if(floor==null||floor>c.Y(v+.18))continue;
+        const depth=Math.abs(dx)===half?1:Math.abs(dx)===half-1?2:3;
+        for(let k=1;k<=depth;k++){
+          const y=floor+k,i=x+y*c.W;if(!c.inb(x,y)||c.layers.prot[i]||c.layers.region[i]!==r||c.layers.world[i]!==ROCK||!cohesive.has(c.layers.sub[i]))continue;
+          c.setCell(x,y,ROCK,'crd_ore',{region:r});
+        }
+      }
+    }
+    const service=nests.map(([u,v])=>{
+      const x=c.X(u),floor=c.floorAt(x,c.Y(v));
+      if(floor==null)throw new Error('Dry colony service floor is absent');
+      // A flush three-cell floor inlay marks the physical store interface.
+      // It adds no wall/plinth across the lane and does not raise the floor.
+      for(let dx=-1;dx<=1;dx++){
+        const i=x+dx+(floor+1)*c.W;
+        if(c.layers.world[i]===ROCK&&!c.layers.prot[i]&&cohesive.has(c.layers.sub[i]))c.setCell(x+dx,floor+1,ROCK,'crd_collector',{region:r});
+      }
+      return [x,Math.max(c.Y(v),floor-2)];
+    });
     // Adopt the already staged cavities without changing a material cell.
     // Existing dry authority owns finite stores, excavation, hauling and support.
     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
     const colonies=[
-      {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
+      {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],service:service[0],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
         collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
-      {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
+      {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],service:service[1],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
         collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
     ];
     c.after(()=>{
@@ -614,7 +636,7 @@ habitat({
 
 habitat({
   id:'living-colonial-gardens',name:'Suspended Colonial Gardens',seed:6201208,variant:'Anchored mats · trailing roots · vertical resource lanes',
-  description:'Suspended mineral rafts support luminous mats and trailing root fans above a deep open basin. Lanternbells drift between the colonies, mossball symbionts linger near growth and ribbonrays pass below. The rafts are fixed physical structures; transported resources and the native living populations evolve around them.',
+  description:'Suspended mineral rafts support luminous mats and trailing root fans above a deep open basin. Lanternbells drift between the colonies, mossball symbionts linger near growth, a Nibblebyte browses trailing tissue and ribbonrays pass below. The rafts are fixed physical structures; transported resources and the native living populations evolve around them.',
   mechanism:'Vertical habitat structure, resource transport and complementary ecological roles',
   features:['living-world','colonies','anchored-gardens','symbiosis','vertical-flow'],
   params:{crSpawn:.003,growthMul:.35},
@@ -654,7 +676,7 @@ habitat({
     frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
     meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
-      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true]],r);
+      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.78,.32]],r);
     causticLight(c,68);
     livingRoots(c,[{u:.12,v:.18,range:.15,kind:'fan',height:.09},{u:.47,v:.28,range:.16,kind:'lumen',height:.10},
       {u:.85,v:.16,range:.15,kind:'seagrass',height:.07,maxCells:90},

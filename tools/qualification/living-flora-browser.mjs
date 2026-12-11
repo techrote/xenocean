@@ -24,7 +24,9 @@ try{for(const mode of ['growth','dark','depleted','sealed','protected','obstacle
       for(const s of F.sources())F.removeSource(s.id);
       for(const name of ['nutrient','chem','temp'])Object.assign(F.def(name),{diffuse:0,decay:0,advect:false,leak:0,leach:0});
       F.setFlowMode('legacy');F.setLight({mode:'top',intensity:1,ambient:1,k:{water:0,solid:0,plant:0}});
-      Object.assign(X.P,{crOn:0,crSpawn:0,crOutbreakShare:0,crDrink:0,crDrain:0,crHunt:0,eraOn:0,fireOn:0,rainTicks:0,rainPerTick:0,coolantTrickleOn:0,coolantEvapRate:0,currentsOn:0,currentStrength:0,gravSolid:0,gravWater:0,growthMul:1});
+      // This fixture's floor and obstacle are horizontal. Override factory's
+      // default radial gravity so the tested growth direction is truly up.
+      Object.assign(X.P,{crOn:0,crSpawn:0,crOutbreakShare:0,crDrink:0,crDrain:0,crHunt:0,eraOn:0,fireOn:0,rainTicks:0,rainPerTick:0,coolantTrickleOn:0,coolantEvapRate:0,currentsOn:0,currentStrength:0,gravityMode:0,gravSolid:0,gravWater:0,growthMul:1});
       X.world.fill(T.EMPTY);X.gene.fill(0);X.age.fill(0);X.envSub.fill(0);X.envProt.fill(0);X.envRegion.fill(0);X.vx.fill(0);X.vy.fill(0);X.wet.fill(0);X.sun.fill(0);
       for(let y=10;y<110;y++)for(let x=0;x<X.W;x++){const i=y*X.W+x;X.world[i]=T.WATER;X.age[i]=i%173;X.wet[i]=i%61;X.sun[i]=i%53;X.gene[i]=i%7;}
       for(let y=110;y<X.H;y++)for(let x=0;x<X.W;x++){X.world[y*X.W+x]=T.ROCK;X.envProt[y*X.W+x]=1;}

@@ -1,0 +1,53 @@
+{
+  "engine": "chromium",
+  "htmlSha256": "32a47a6cc0c8da04fccc52c98d2651bbfe227859c14a77e0d4c36f490a9eb6b2",
+  "checks": [
+    {
+      "name": "ordinary Living panel exposes five native plant forms",
+      "pass": true
+    },
+    {
+      "name": "growth pause leaves existing colonies and water intact",
+      "pass": true,
+      "data": {
+        "before": {
+          "growth": 5,
+          "water": 63473,
+          "count": 5
+        },
+        "after": 5
+      }
+    },
+    {
+      "name": "resumed growth develops real cells without deleting water",
+      "pass": true,
+      "data": {
+        "growth": 20,
+        "water": 63473
+      }
+    },
+    {
+      "name": "Escape disarms the flora placement tool",
+      "pass": true
+    },
+    {
+      "name": "real rooted placement pointer adds a native colony",
+      "pass": true,
+      "data": {
+        "attempts": 1,
+        "lastStatus": "Root attached. Watch it develop as light, nutrients and space allow."
+      }
+    },
+    {
+      "name": "unsupported open-water planting refuses without a phantom colony",
+      "pass": true,
+      "data": {
+        "refusal": "No root was placed. Try a bare underwater surface with space, nutrients and an open water path.",
+        "countBefore": 6,
+        "countAfter": 6
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

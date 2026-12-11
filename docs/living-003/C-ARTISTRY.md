@@ -62,3 +62,21 @@ The living-art pass now applies the adjacent medium palette only to actual, unpr
 The focused actual-browser optical witness passed with 55 eligible WATER pixels changed, zero invalid pixels and an identical complete material-record digest before/after. Its matched OFF/OFF image control had zero difference. EMPTY and protected-water guard fixtures each had zero optical change. The existing four art checks and six Migration layout/admission cases passed on the preceding identical-optics source; six Kelp layout/admission cases also passed after its bounded anchor adjustment. Exact receipts retain their own HTML hashes; cumulative final acceptance remains separate.
 
 The actual combined checkpoint-2 contact sheet and before/after growth photographs are in `ci-evidence/living-003/combined-checkpoint2-gallery/` and `ci-evidence/living-003/kelp-growth-imagery-checkpoint2/`. They show the immutable combined HTML `df925b17db2d2a82f7403b6d76eb1e0e718a76925aa3baa11d0d28ee2c4be188`, not this later optical fix. Kelp grew 221 additional native tissue cells over 18,000 ticks with exact water conservation, zero protected changes and nutrient uptake 0.3211501. Its accepted live kelp root is at the right grove; earlier refused grove roots must not be counted as successful plants.
+
+## Checkpoint 4 — terrain-derived colony interfaces
+
+The authored colony now exposes an optional `service` coordinate derived from the actual seeded chamber floor, two open native cells above the supporting ROCK. Original nest/spawn positions remain unchanged. The interface is marked by a flush three-cell collector inlay in existing floor material; it adds no raised platform across a travel lane. Nearby finite ore follows the actual open-floor contour in each native column instead of a normalized depth that can be buried on another seed or grid. The seven remote veins remain.
+
+Six actual placement/admission cases pass at 192×120,384×240,512×320 and two seeds with zero invalid/overlapping actor footprints. This source stage requires Specialist B's optional service-node adapter and its independent haulage campaign before selection. Layout evidence alone is not productive-colony acceptance. Earlier no-plinth geometry remains a measured fallback.
+
+## Checkpoint 5 — visible live kelp at an open understory margin
+
+A fresh native placement survey located a valid connected-liquid path beside the right understory, at normalized x=.72. One previously refused grove seed now uses that actual substrate attachment. The central swimming nave stays open, and the existing successful kelp at x=.92 remains. The flagship admits five living roots, including two native kelps; its two other refused seed attempts remain explicit refusals.
+
+A fresh 1,800-tick 384×240 trial (seed 71237) grew 44 additional native cells, consumed 0.0694502 nutrient units, preserved exact WATER count, changed zero protected cells and retained zero resource residual. The receipt is `C-kelp-anchor-checkpoint5.json`. Parent's later conservative ribbon-width development is a separate native morphology change and will be photographed after integration.
+
+## Checkpoint 7 — an ordinary native grazing role
+
+Kelp Cathedral now stages one existing Nibblebyte at normalized (.70,.79), near its live right-understory ribbon. Colonial Gardens stages one at (.78,.32), beside the trailing raft flora. Both use the existing native swimmer, food preferences, movement and full-footprint admission. The existing casts retain their placements. Random arrival weights are unchanged, keeping this a restrained ecological addition rather than population amplification.
+
+Twelve actual-browser staged/admitted cases pass across the two habitats, three grids and two seeds. Each admits exactly one Nibblebyte, with zero invalid or overlapping actor footprints. One existing siltcomb cannot find a full footprint in the 192×120 Kelp seed 12345 and remains an explicit native refusal. The receipt is `C-grazer-layout.json`; the exact isolated integrated test build is `ci-evidence/living-003/c7-authored-grazers.html`. Specialist A separately owns the uninterrupted authored ON/OFF grazing comparison. Admission alone does not establish autonomous consumption of paid flora.

@@ -1,0 +1,233 @@
+{
+  "htmlSha256": "a0a6fb5c6dcecce4166030eb35df999817b4538a7436d9bc3ba5ec1bbe86a77b",
+  "product": {
+    "id": "xenocean-v6",
+    "title": "Xenocean v6 / Living Worlds",
+    "disposition": "Experimental / Draft / HOLD",
+    "defaultScene": "living-kelp-cathedral",
+    "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+    "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+    "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+    "sourceDigest": "fb4e13f23b57670bb1072714bb3e84ca615a3c7ca4a1543caf70081e9cdd779d",
+    "modules": 27
+  },
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "method": "Fresh deterministic runtime; two same-genome colonies grow using the real native programmed-plant writer. Native applyValues performs all remaps. Explicit post-crop wet refill tests whether a removed root can resurrect at its old coordinate. The refill is recorded as external fixture input, never claimed as conserved simulation water.",
+  "pass": true,
+  "errors": [],
+  "checks": [
+    {
+      "name": "same-gene native growth",
+      "pass": true
+    },
+    {
+      "name": "expansion preserves translated material records",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 19200
+    },
+    {
+      "name": "repeated remap does not duplicate ownership or export",
+      "pass": true
+    },
+    {
+      "name": "return translation preserves both same-genome colonies",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 19200
+    },
+    {
+      "name": "crop exports only removed native tissue",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 12800
+    },
+    {
+      "name": "cropped root retains its true off-grid coordinate",
+      "pass": true
+    },
+    {
+      "name": "crop settlement is exactly once",
+      "pass": true
+    },
+    {
+      "name": "re-expansion preserves retained orphan tissue",
+      "pass": true,
+      "changed": 0,
+      "expectedWater": 12800
+    },
+    {
+      "name": "cropped root cannot resurrect after wet re-expansion",
+      "pass": true,
+      "externalWaterRefill": 3200,
+      "rootMaterialAfter": 3
+    },
+    {
+      "name": "paid tissue callback credits one finite resource packet",
+      "pass": true,
+      "accepted": 0.001399993896484375,
+      "duplicate": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "pollination and bloom conversion retain the same paid store",
+      "pass": true
+    },
+    {
+      "name": "same-gene replacement settles the former owner exactly once",
+      "pass": true
+    },
+    {
+      "name": "former same-gene controller cannot reclaim replacement tissue",
+      "pass": true
+    }
+  ],
+  "cropRecovery": {
+    "name": "cropped root cannot resurrect after wet re-expansion",
+    "pass": true,
+    "externalWaterRefill": 3200,
+    "rootMaterialBefore": 0,
+    "rootMaterialAfter": 3,
+    "rootGeneAfter": 0,
+    "croppedRootGene": 34,
+    "before": {
+      "W": 192,
+      "H": 120,
+      "water": 16000,
+      "nativeCells": 106,
+      "flora": {
+        "growth": 107,
+        "regrowth": 0,
+        "waterDisplaced": 107,
+        "displacementSteps": 10632,
+        "refusedSpace": 41,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 148,
+        "pathVisits": 10901,
+        "peakPathVisits": 105,
+        "resourceUptake": 0.14979934692382812,
+        "tissueResource": 0.14839935302734375,
+        "exportedResource": 0.001399993896484375,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 1,
+        "rootAdmissions": 2,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 144,
+            "y": 109,
+            "cells": 53,
+            "max": 90,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 21.833333333333375,
+            "height": 26
+          },
+          {
+            "id": 2,
+            "kind": "kelp",
+            "x": 160,
+            "y": 109,
+            "cells": 53,
+            "max": 90,
+            "attached": false,
+            "rootCropped": true,
+            "lastGrowth": 21.06666666666675,
+            "height": 26
+          }
+        ],
+        "ownedCells": 106,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      }
+    },
+    "after": {
+      "W": 192,
+      "H": 120,
+      "water": 16000,
+      "nativeCells": 106,
+      "flora": {
+        "growth": 107,
+        "regrowth": 0,
+        "waterDisplaced": 107,
+        "displacementSteps": 10632,
+        "refusedSpace": 42,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 149,
+        "pathVisits": 10902,
+        "peakPathVisits": 105,
+        "resourceUptake": 0.14979934692382812,
+        "tissueResource": 0.14839935302734375,
+        "exportedResource": 0.001399993896484375,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 1,
+        "rootAdmissions": 2,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "kelp",
+            "x": 144,
+            "y": 109,
+            "cells": 53,
+            "max": 90,
+            "attached": true,
+            "rootCropped": false,
+            "lastGrowth": 21.833333333333375,
+            "height": 26
+          },
+          {
+            "id": 2,
+            "kind": "kelp",
+            "x": 160,
+            "y": 109,
+            "cells": 53,
+            "max": 90,
+            "attached": false,
+            "rootCropped": true,
+            "lastGrowth": 21.06666666666675,
+            "height": 26
+          }
+        ],
+        "ownedCells": 106,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      }
+    }
+  }
+}

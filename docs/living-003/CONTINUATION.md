@@ -14,13 +14,19 @@ Checkpoint 3 includes fifteen retained worlds, sixteen Critter Cove companions, 
 
 Exactly three actual specialists: A (`work/living-003-ecology`, organisms, behaviour and ecology); B (`work/living-003-physics`, dry colony, living physics and accounting); C (`work/living-003-art`, habitats, native presentation and actual gallery captures). Parent owns shared core/native aquatic growth, exhibition mode, integration, independent performance and delivery. All use isolated worktrees.
 
-## Confirmed remaining problems
+## Current recovery point — 11 December, 18:39 UTC
 
-Native programmed plant writer admits only EMPTY. Aquatic extension must displace real water conservatively, respect protection/regions, attach to real substrate and consume resources. Dry 7,200-tick predecessor replay reports zero ore delivered despite excavation/slumping; route and payload fixes are under investigation. Fresh-runtime wake comparisons, longer multi-seed ecology, refined screenshots and final performance remain pending.
+Last published recoverable source is `ea5ff6eafc0674a9d05f1f28b754e7abb695723b`, tree `fd68949108aff4139159ac630e1f22556e76cca5`. Local integration now includes A7, B4, C6 and parent finite native tissue ownership, food transfer, ribbon growth, ordinary flora controls and safe exhibition mode. The evaluator artifact writes exact `SOURCE-COMMIT.txt`, `SOURCE-TREE.txt` and `SHA256SUMS.txt`; use those instead of inferring a candidate from a report date.
 
-## Immediate actions
+Working mechanisms: five aquatic morphologies displace complete water records through bounded connected paths and pay actual nutrient; paid tissue transfers through real native grazer bites with an exact once-only ownership ledger; crop/resize preserves retained tissue while terminally removing cropped roots; finite colony haulage works in controlled and three authored grid/seed fixtures; exhibit mode owns casual input, hides controls, fixes the grid during resize and returns to Player/Lab. The ordinary resource toggle is now explicitly **Field feeding**, separate from real native meals.
 
-Implement aquatic-only native writer and differentiated morphology programs; correct complete native haulage; recover/review unpublished organism response work; polish existing eight habitats; implement optional non-destructive exhibition shell. Publish implementation checkpoints every 10–20 minutes. Keep detailed evidence in files and summaries compact.
+Newest evidence: all nine downward-gravity flora fixtures pass at combined checkpoint5 (`a0a6fb5c6dcecce4166030eb35df999817b4538a7436d9bc3ba5ec1bbe86a77b`); independent resize/credit review passes 13/13 there. At checkpoint4 (`32a47a6cc0c8da04fccc52c98d2651bbfe227859c14a77e0d4c36f490a9eb6b2`), native feeding transfers exactly 0.00839996337890625 from six owned cells with matching receiver uptake and zero OFF/protected credits. Fresh OFF/OFF and ON/ON trajectories match exactly, while ON/OFF differs through actual coupled motion. Detailed receipts retain their original identities.
+
+Remaining defects/investigations: B4's 36,000-tick authored run delivers eleven trips/624 units, then stalls after tick18,268. The optional body-occupancy guard stops burial but initially reduces productivity, so it is **not selected by default**. B is correcting premature permanent spoil-dock retirement while preserving finite inventories. C is admitting ordinary native grazers near real flora lanes. A is running seven 1,200-second ecology conditions on frozen checkpoint4 and a shorter actual authored-cast experiment separately. The 45-minute real wall-clock exhibition soak on frozen checkpoint2 is still running without errors; it must not be relabelled as final-source evidence.
+
+CI: recovery passes at ea5ff6e. Living Worlds failed its new obstacle fixture because the test assumed downward growth while inheriting factory radial gravity; the corrected fixture explicitly sets downward gravity and passes. Worlds reconciliation exposed missing profiles for the five newly appended plant genomes; profiles are now registered explicitly and local ecology qualification passes 17/17. No failure has been discarded or described as a final pass.
+
+Immediate next actions: publish this integrated correction; finish productive dry disposal; qualify normal flora consumption and latest multiseed succession; capture final refined gallery; measure sustained performance during a quiet worker window; run the complete meaningful final campaigns; synchronize io PR24 and provenance with the selected standalone without changing v1–v5 or deploying. Keep exactly three specialists and Draft/HOLD.
 
 ## Integrated development checkpoint (11 December, 17:55 UTC)
 

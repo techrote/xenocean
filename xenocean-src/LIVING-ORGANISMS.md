@@ -100,14 +100,16 @@ Integer organism IDs are stable within a loaded world and reset on scene change.
 
 ## Resource accounting
 
-Resource consumption measures the existing field's actual stored Float32 change, rather than subtracting a requested amount from an unrelated meter. A one-ULP correction rounds toward no exchange if storing a result would exceed the available reserve or rate budget. At ordinary feeding, up to 70% of consumed resource enters an organism reserve and the remainder is recorded as respiration. Reserves are capped; excess assimilation is also recorded as respiration. Native material meals satisfy hunger through their existing native energy award without charging the resource field again.
+Resource consumption measures the existing field's actual stored Float32 change, rather than subtracting a requested amount from an unrelated meter. A one-ULP correction rounds toward no exchange if storing a result would exceed the available reserve or rate budget. At ordinary feeding, up to 70% of consumed resource enters an organism reserve and the remainder is recorded as respiration. Reserves are capped; excess assimilation is also recorded as respiration. Native material meals satisfy hunger through their existing successful native interaction, including when the native energy meter is capped, without charging the resource field again. Living grazers reuse the native bounded food sample to reach edible tissue; actual movement, material removal and energy credit remain native. Only a paid aquatic-flora cell carries additional organic resource: its exact stored amount transfers once from the flora ledger, with at most 70% assimilated and the remainder respired. This does not withdraw the resource field again. Historical or unowned plant pixels carry no invented organic reserve.
+
+The field-resource switch controls field uptake only. Native grazing retains its own controls, and exact paid-tissue transfers can support the optional lifecycle even while field feeding is disabled. Reproduction still requires actual reserves, age, energy, appetite, a legal footprint and population capacity.
 
 Native scene admissions and external recruitment import an explicit initial reserve. Optional reproduction transfers 0.16 reserve to the child, removes 0.20 from the parent and records the 0.04 difference as reproduction respiration. Parent and child split the parent's native energy. Local admission uses the same native species, full footprint, region policy and population limits.
 
 On retirement, the lifecycle experiment returns as much remaining reserve as the local nutrient field can accept. Unaccepted or non-lifecycle retirements are recorded as exported organic reserve. The organism ledger therefore exposes:
 
 ```text
-initial reserve + resource uptake
+initial reserve + field resource uptake + paid native tissue uptake
   = current reserve + respiration + exported reserve + returned nutrient
 ```
 

@@ -24,7 +24,8 @@ const age=new Uint16Array(N),wet=new Uint8Array(N),sun=new Uint8Array(N),gene=ne
 const ix=(x,y)=>x+y*W,inb=(x,y)=>x>=0&&x<W&&y>=0&&y<H,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=n=>Math.floor(Math.random()*n),hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const P={eraOn:0,crOn:1,crHunt:0,crFerocity:1,crSpeed:1,simHz:60,crGraze:1,crPoll:1,crDrain:0,crDrink:0,crCap:400,crSpawn:0};
-const radialPlants=()=>false,plantFrame=()=>({sx:1,sy:0}),toast=()=>{},set=(x,y,t)=>{if(inb(x,y)&&!envProt[ix(x,y)])world[ix(x,y)]=t;},burnTimer=new Uint8Array(N),burnIgnite=()=>{};
+let nativeWriteBlocked=false;
+const radialPlants=()=>false,plantFrame=()=>({sx:1,sy:0}),toast=()=>{},set=(x,y,t)=>{if(inb(x,y)&&!envProt[ix(x,y)]&&!nativeWriteBlocked)world[ix(x,y)]=t;},burnTimer=new Uint8Array(N),burnIgnite=()=>{};
 let score=0,frame=0,envOrganisms=null,envLivingPhysics=null;
 const envEco={reefVisit:(c,x,y)=>!envProt[ix(x,y)],birth:()=>true,canMove:(a,b)=>!envProt[a]&&!envProt[b]};
 const nutrient=new Float32Array(N),chem=new Float32Array(N),light=new Float32Array(N);
@@ -44,7 +45,7 @@ const type=id=>crTypes.find(s=>s.id===id);
 const actor=(id,x=100,y=75)=>crMakeActor(typeof id==='string'?type(id):id,x,y,0,1);
 const reset=()=>{
  resetRng();crActors.length=0;crEffects.length=0;world.fill(WATER);envProt.fill(0);vx.fill(0);vy.fill(0);nutrient.fill(.5);chem.fill(.25);light.fill(.75);
- ENV.tick=0;ENV.simTime=0;ENV.scene={id:'test-world',env:{living:{enabled:true}}};P.crHunt=0;P.crSpeed=1;P.crCap=400;ledger.clear();API.reset();
+ ENV.tick=0;ENV.simTime=0;ENV.scene={id:'test-world',env:{living:{enabled:true}}};P.crHunt=0;P.crSpeed=1;P.crCap=400;nativeWriteBlocked=false;ledger.clear();API.reset();
 };
 const step=(n=1)=>{for(let k=0;k<n;k++){
  const dt=1/P.simHz;ENV.tick++;ENV.simTime+=dt;for(const c of crActors)c.age+=dt;
@@ -171,6 +172,65 @@ check('native material meals satisfy appetite without charging environmental nut
  world[ix(101,75)]=FROND;P.crGraze=100;const energy=c.energy,before=nutrient[ix(100,75)];
  crTouch(c,ix(101,75));assert.ok(c.energy>energy);API.afterMove(c,1/60);P.crGraze=1;
  assert.ok(c.living.hunger<.65);assert.equal(nutrient[ix(100,75)],before);assert.equal(API.snapshot().resourceUptake,0);assert.equal(API.snapshot().nativeMeals,1);
+});
+check('native food samples drive real grazing without a second field-resource credit',()=>{
+ function run(grazing){
+  reset();API.setOption('social',false);API.setOption('resources',false);P.crGraze=grazing?1:0;
+  for(let y=65;y<=85;y++)for(let x=96;x<=105;x++)world[ix(x,y)]=FROND;
+  const c=actor('mossmunch',80,75);c.energy=12;crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;
+  const initial=world.reduce((n,t)=>n+(t===FROND),0);step(600);
+  const r={initial,remaining:world.reduce((n,t)=>n+(t===FROND),0),x:c.x,y:c.y,energy:c.energy,hunger:c.living.hunger,
+   nativeMeals:API.snapshot().nativeMeals,nativeMealEnergy:API.snapshot().nativeMealEnergy,grazingIntents:API.snapshot().grazingIntents,resourceUptake:API.snapshot().resourceUptake,reserve:c.living.reserve};
+  P.crGraze=1;return r;
+ }
+ const on=run(true),off=run(false);assert.ok(on.remaining<on.initial,JSON.stringify({on,off}));assert.equal(off.remaining,off.initial);
+ assert.ok(on.nativeMeals>0&&on.grazingIntents>0&&on.energy>off.energy);assert.equal(off.nativeMeals,0);
+ assert.equal(on.resourceUptake,0);assert.equal(on.reserve,.18);
+ return {on,off};
+});
+check('protected, cross-policy and authoritative-write refusals cannot award native food energy',()=>{
+ const previous=envEco.canMove,rows=[];
+ try{
+  for(const refusal of ['protected','policy','writer']){
+   reset();API.setOption('resources',false);const c=actor('mossmunch',100,75);crActors.push(c);API.beginTick(1/60);
+   const i=ix(105,75);world[i]=FROND;const energy=c.energy;P.crGraze=100;
+   if(refusal==='protected')envProt[i]=1;if(refusal==='policy')envEco.canMove=()=>false;if(refusal==='writer')nativeWriteBlocked=true;
+   crTouch(c,i);API.afterMove(c,1/60);assert.equal(world[i],FROND);assert.equal(c.energy,energy);assert.equal(c.nativeMeals||0,0);assert.equal(API.snapshot().nativeMeals,0);
+   rows.push({refusal,energyBefore:energy,energyAfter:c.energy,foodRetained:world[i]===FROND});envEco.canMove=previous;nativeWriteBlocked=false;P.crGraze=1;
+  }
+ }finally{envEco.canMove=previous;nativeWriteBlocked=false;P.crGraze=1;}
+ return {rows};
+});
+check('a real native meal satisfies appetite even at the native energy cap',()=>{
+ reset();API.setOption('resources',false);const c=actor('mossmunch',100,75);c.energy=36;crActors.push(c);API.beginTick(1/60);c.living.hunger=.9;
+ world[ix(105,75)]=FROND;P.crGraze=100;crTouch(c,ix(105,75));API.afterMove(c,1/60);P.crGraze=1;
+ assert.equal(world[ix(105,75)],EMPTY);assert.equal(c.energy,36);assert.ok(c.living.hunger<.85);assert.equal(API.snapshot().nativeMeals,1);assert.equal(API.snapshot().nativeMealEnergy,0);assert.equal(c.living.reserve,.18);
+});
+check('finite native organic input closes reserve accounting independently of field feeding',()=>{
+ reset();API.setOption('resources',false);const c=actor('mossmunch',100,75);crActors.push(c);API.beginTick(1/60);
+ let storedTissue=.0042;const before=c.living.reserve,energy=c.energy,field=nutrient[ix(100,75)],accepted=API.receiveOrganicResource(c,storedTissue);storedTissue-=accepted;
+ assert.equal(storedTissue,0);assert.ok(Math.abs(c.living.reserve-before-.0042*.7)<1e-12);assert.equal(c.energy,energy);assert.equal(nutrient[ix(100,75)],field);
+ assert.equal(API.snapshot().resourceUptake,0);assert.equal(API.snapshot().materialUptake,.0042);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-12);
+ const snap=API.snapshot();for(const bad of [0,-1,NaN,Infinity])assert.equal(API.receiveOrganicResource(c,bad),0);
+ assert.equal(API.snapshot().materialUptake,snap.materialUptake);
+ API.setOption('enabled',false);assert.equal(API.receiveOrganicResource(c,.001),0);assert.equal(API.snapshot().materialUptake,snap.materialUptake);
+ return {sourceRemainder:storedTissue,accepted,reserveGain:before===c.living.reserve?0:c.living.reserve-before,fieldUptake:snap.resourceUptake,materialUptake:snap.materialUptake,respired:snap.respired,residual:snap.reserveResidual};
+});
+check('native organic overflow is respired and never exceeds the reserve cap',()=>{
+ reset();API.setOption('resources',false);const c=actor('mossmunch',100,75);crActors.push(c);API.beginTick(1/60);
+ const accepted=API.receiveOrganicResource(c,1.2);assert.equal(accepted,1.2);assert.equal(c.living.reserve,.8);
+ assert.ok(Math.abs(API.snapshot().respired-(1.2-(.8-.18)))<1e-12);assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-12);
+ c.dead=true;assert.equal(API.receiveOrganicResource(c,.01),0);
+ return {accepted,reserve:c.living.reserve,respired:API.snapshot().respired,residual:API.snapshot().reserveResidual};
+});
+check('a genuinely funded native meal can support lifecycle admission with field feeding disabled',()=>{
+ reset();API.setOption('resources',false);API.setOption('lifecycle',true);
+ const c=actor('mossmunch',100,75);c.age=40;c.energy=24;crActors.push(c);API.beginTick(1/60);c.living.hunger=.1;c.living.nextBreed=0;
+ let finiteStore=.5;finiteStore-=API.receiveOrganicResource(c,finiteStore);
+ for(const f of events.get('postStep')||[])f(1/60);
+ assert.equal(finiteStore,0);assert.equal(crActors.length,2);assert.equal(API.snapshot().births,1);assert.equal(API.snapshot().resourceUptake,0);assert.equal(API.snapshot().materialUptake,.5);
+ assert.ok(Math.abs(API.snapshot().reserveResidual)<1e-12);
+ return {finiteStore,materialInput:API.snapshot().materialUptake,fieldInput:API.snapshot().resourceUptake,births:API.snapshot().births,reserve:API.snapshot().reserve,respired:API.snapshot().respired,residual:API.snapshot().reserveResidual};
 });
 check('switching sensing off cancels a committed refuge and does not perform another search',()=>{
  reset();world.fill(EMPTY);const c=actor('guppy',100,75);crActors.push(c);step();assert.equal(c.living.mode,'refuge');
