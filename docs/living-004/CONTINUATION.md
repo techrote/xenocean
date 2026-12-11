@@ -1,0 +1,22 @@
+# Living Worlds 004-B — delivery continuation
+
+**Experimental / Draft / HOLD.** Not final admission. No mainline merge, deployment or physical GPU claim.
+
+## Authenticated checkpoint
+- Source PR23, original canonical head `4117b5790dd4fd74564fc6c02a8664a3c1dde0e5`, tree `c92a7fb1b118c40b9afb5cca39bd41b5ee3c4328`.
+- Standalone SHA-256 `449d66947645b571a7470ad239c7e860f91d9a306774935e8f45b96eb1a4fc32`; Git blob `7eec8c0d316b7278a94a34167354a4ee6c1ade50`; 1,418,320 bytes. Artifact 16563264354 actually downloaded, extracted, SHA-256 and Git blob verified. Archive SHA-256 `a7524567168b7791bd1b5ffe39cd99da7bdeab6bed08c7d0d94738398ba538b5` matches Actions metadata. [Download checkpoint 6 exhibition evaluator](https://github.com/techrote/xenocean/actions/runs/48862165304/artifacts/16563264354).
+- Earlier fully green `adb16567e212912a2330c1a8a4b1869f4c598354` remains separately identified; do not substitute its evidence for later bytes.
+- Run 48862165304: source-and-evaluator PASS, exhibition-evaluator PASS; both browser jobs failed authored grazing (Kelp 11/8 consumed paid cells Chromium/Firefox; Colonial Gardens 0/0 per predecessor). Earlier mechanisms passed; downstream six witnesses were suppressed by the multi-command shell step. These are intermediate results.
+
+## Delivery work
+- `6e342489a0d3bd54ee802ff4297a82be1b7cdf7e`: all 19 existing browser qualification commands retained verbatim in independent steps guarded by successful browser installation and successful reproduction. No continue-on-error; any failed witness fails its browser job while later independent evidence is collected. Timeout increased to 60 minutes to accommodate formerly suppressed work. Existing source/evaluator and exhibition artifacts retained; add 004 docs and explicit Draft/HOLD photography label.
+- Verified existing gallery contact sheet on exact checkpoint 6: all eight habitats captured in actual application at 1920x1080, grid 384x240, 1,800 ticks, seed 71237. Retain the distinctive compositions; recapture changed habitats after donor integration. These are software-rendered images, not final candidate images.
+- Publication PR24 preview now at `3140460d1cff808f5bf2325fd1fad35de0697e43`, tree `6c5d4bda00ea0594717e57142a94f25879a2b60e`. Canonical checkpoint 6 HTML copied byte-for-byte (identical Git blob). Updated provenance, guide, gallery and directory links; added real exhibition entry, fixed-grid resize and Player-return assertions to existing publication checks without deleting any previous witness. Diff restricted to six v6-related paths. Publication main `88ab97ea37efbcad9959256d2ddd7cdbbe1f4595` is ancestor; v1–v5 and unrelated entries retained. Publication PR description labels intermediate HOLD. No live URL claim.
+- Existing archived 45-minute soak and 24 paired dense cases remain at their original identities in docs/living-003/PERFORMANCE.md.
+
+## Blockers and next actions
+- Local container cannot resolve GitHub for ordinary git checkout. GitHub connector used for authenticated Git object operations. Local Chromium file-origin navigation blocked by administrator policy; do not bypass. Use GitHub Actions browser witnesses for exact file/HTTP verification. Local software observations cannot qualify physical GPU.
+- Engineering branch completion/living-environment-004-a existed at original checkpoint on last inspection, with no qualified donor yet. Do not change its files. Review docs/living-004/A-ENGINEERING-HANDOFF.md once published; integrate only selected recoverable engineering commits.
+- Inspect independent CI results, including fresh-runtime causal, haulage, route, service, clearance, exhibition. No final qualification until all meaningful gates are accounted for. Repeat on exact combined source; confirm native paid tissue consumption in both habitats/browsers and actual repeated dry delivery with selected body clearance.
+- Once final donor is selected, regenerate standalone, verify build reproducibility, recapture affected gallery images and confirm artifact exists. Update PR23, then copy exact final HTML to PR24, update provenance and rerun file/HTTP qualification both browsers. No production merge or Pages bypass.
+- For owner evaluation use docs/living-003/OWNER-GUIDE.md and the linked checkpoint 6 artifact. Select Kelp and Gardens, observe growing plants/paid grazing, try EXHIBIT, resize, safe gestures and return, then check repeated delivery in Regolith and retained worlds. Report source/HTML hash, browser, settings and observations; do not equate initial hauling with sustained success.
