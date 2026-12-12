@@ -861,7 +861,8 @@ const PLASMA_THEMES=[
   ['Nebula ink',               ['17152F','252047','383161','514278','665081','56385F','382543','251C37']],
   ['Coral sunset',             ['291C35','44304B','654158','855661','9E6962','805451','5C3F49','3F2B40']],
   ['Rust and teal',            ['231F2B','443039','71463D','875E4C','69635A','3F6162','294754','242F40']],
-  ['Glacier moonlight',        ['111E30','1C3045','30465D','465F75','637F91','466678','2A485A','1C3041']]
+  ['Glacier moonlight',        ['111E30','1C3045','30465D','465F75','637F91','466678','2A485A','1C3041']],
+  ['Classic v1 plasma',        []]
 ];
 const prm=(g,k,l,d,min,max,step,tip='',commit=false)=>({g,k,l,d,min,max,step,tip,commit});
 // Six hue anchors correspond to red, yellow, green, cyan, blue and magenta.
@@ -1766,7 +1767,8 @@ function cyclicPalette(anchors,size=256){
   });
 }
 function plasmaBankNames(){return PLASMA_THEMES.map(([name])=>name);}
-const plasmaBanks=PLASMA_THEMES.map(([,anchors])=>cyclicPalette(anchors));
+// Preserve the original v1 HSL orbit exactly as an additional selectable LUT bank.
+const plasmaBanks=PLASMA_THEMES.map(([name,anchors])=>name==='Classic v1 plasma'?Array.from({length:256},(_,i)=>{const u=i/256;return plasmaRGBHex(...plasmaHslToRgb(185+140*(u<=.5?u*2:(1-u)*2),78,53));}):cyclicPalette(anchors));
 try{
   const saved=JSON.parse(localStorage.getItem('xenoceanLutBanks'));
   if(Array.isArray(saved))saved.slice(0,plasmaBanks.length).forEach((v,i)=>{try{plasmaBanks[i]=validatePalette(v);}catch{}});
@@ -3853,7 +3855,7 @@ function plantFrame(x,y){
 // Authored wet Living Worlds use real mineral support, not the legacy tank's
 // floating wet-seed germination. Keep the historical and radial-gravity modes intact.
 function livingWetSettlement(){
-  return gravityMode===0&&ENV.scene?.id?.startsWith('living-')&&!ENV.policy?.dry;
+  return gravityMode===0&&ENV.scene?.id==='living-plasma-grove';
 }
 function livingLegacyPlantTarget(i){
   const r=ENV.regions[envRegion[i]];
@@ -4089,7 +4091,7 @@ function step(){
   if(paused)return;frame++;
   syncGravity();coolantTick();
   if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++){
-    if(!gravityMode)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);
+    if(!gravityMode){const x=rand(W),y=rand(Math.max(1,Math.floor(H*.2)));if(!ENV.scene?.id?.startsWith('living-')||empty(x,y))set(x,y,WATER);}
     else{const x=centralInlet(W),y=centralInlet(H);if(empty(x,y))set(x,y,WATER);}
   }}
   const sd=Math.max(1,Math.round(P.sunDecay));

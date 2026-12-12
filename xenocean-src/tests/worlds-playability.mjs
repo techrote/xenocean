@@ -22,7 +22,7 @@ try{
  await page.goto(pathToFileURL(application).href);
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  const defaults=await page.evaluate(()=>({scene:XO.ENV.scene?.id,brush:XO.P.brush,nullField:Player.nullField,equipped:Player.equipped,ripples:XO.P.waterRipples}));
- assert.deepEqual(defaults,{scene:'living-kelp-cathedral',brush:6,nullField:true,equipped:null,ripples:0});evidence.cases.push({name:'new default scene and direct tool',...defaults});
+ assert.deepEqual(defaults,{scene:'living-plasma-grove',brush:6,nullField:true,equipped:null,ripples:0});evidence.cases.push({name:'new default scene and direct tool',...defaults});
  await page.goto(pathToFileURL(application).href+'?scene=factory');
  await page.waitForFunction(()=>window.XO&&XO.N>0,undefined,{timeout:30000});
  await page.evaluate(()=>{XO.paused=true;XO.applyValues({autoFit:0,gridW:192,gridH:128,waterFX:1,waterQuality:1,pbrOn:0,crCap:30});XO.setup();XO.render();});

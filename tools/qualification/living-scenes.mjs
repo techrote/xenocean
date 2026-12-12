@@ -31,12 +31,12 @@ try{
       renderer:g?(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)):'Canvas only',
       modules:Object.keys(XO.ENV.modules)};
   });
-  assert.equal(report.boot.scene,'living-kelp-cathedral');
+  assert.equal(report.boot.scene,'living-plasma-grove');
   assert.equal(report.boot.reducedFlash,true);assert.equal(report.boot.disco,false);
   const legacy=['enceladus-vents','europa-abyss','titan-kraken','trappist1e-terminator','lhs1140b-eyeball','toi270d-continuum','lua-facility','lua-crustdust','aquatic-luminous-abyss','aquatic-spectral-reef','aquatic-tidal-estuary','aquatic-plankton-weather','aquatic-submerged-facility','aquatic-vortex-garden','aquatic-critter-cove'];
   for(const id of legacy)assert.ok(report.boot.scenes.includes(id),'retained '+id);
   const ids=args.includes('--all')?report.boot.scenes:report.boot.scenes.filter(id=>id.startsWith('living-'));
-  assert.equal(report.boot.scenes.filter(id=>id.startsWith('living-')).length,8);
+  assert.equal(report.boot.scenes.filter(id=>id.startsWith('living-')).length,9);
   if(!args.includes('--no-staging')){
     report.staging=[];
     // Yield between stage pairs: hundreds of full grids must not share one

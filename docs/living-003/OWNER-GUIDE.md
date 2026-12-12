@@ -4,7 +4,7 @@
 
 ## First visit
 
-Start in Kelp Cathedral at the ordinary grid. The tall established scenery is present immediately; smaller rooted colonies develop through the native materials over the following minutes. Use SCENES to visit all eight Living Worlds and the fifteen retained habitats. Every original Player, Lab, ENV, parameter and solver control remains accessible. The sixteen Critter Cove companions and four Living Worlds species remain available.
+Start in Plasma Grove for the original plasma-driven coolant sandbox. It uses the existing Cathedral garden geometry, sparse coolant, restored classic palette and native plasma currents. Press LAB → Coolant storm to add real droplets. Kelp Cathedral remains selectable under SCENES for the original dense-water habitat. The tall established scenery is present immediately; smaller rooted colonies develop through the native materials over the following minutes. Use SCENES to visit the eight previous Living Worlds, the Plasma Grove variation and the fifteen retained habitats. Every original Player, Lab, ENV, parameter and solver control remains accessible. The sixteen Critter Cove companions and four Living Worlds species remain available.
 
 ## Exhibition controls
 

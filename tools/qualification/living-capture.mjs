@@ -14,7 +14,7 @@ fs.mkdirSync(out,{recursive:true});
 const pw=createRequire(path.join(process.env.XO_PLAYWRIGHT||process.cwd(),'loader.cjs'))('playwright');
 const browser=await pw[engine].launch(engine==='chromium'?{executablePath:process.env.XO_CHROMIUM||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
 const report={engine,version:browser.version(),htmlSha256:createHash('sha256').update(fs.readFileSync(html)).digest('hex'),seed,ticks,grid:[384,240],opticalTier:2,viewport,exhibition,captureNotes:exhibition?'Actual Exhibition mode; native control auto-hide; unretouched native world canvas; optical scan warmed for 64 frames.':'Ordinary Player canvas; surrounding controls hidden only for photography; optical scan warmed for 64 frames.',rows:[],errors:[]};
-const catalogue=['living-kelp-cathedral','living-vent-basin','living-migration-corridor','living-silt-garden','living-subglacial-reservoir','living-regolith-colony','living-research-station','living-colonial-gardens'];
+const catalogue=['living-kelp-cathedral','living-vent-basin','living-migration-corridor','living-silt-garden','living-subglacial-reservoir','living-regolith-colony','living-research-station','living-colonial-gardens','living-plasma-grove'];
 const selected=arg('--scene',null),ids=selected?catalogue.filter(id=>id===selected):catalogue;
 if(!ids.length)throw new Error('Unknown Living habitat: '+selected);
 try{

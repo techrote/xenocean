@@ -305,7 +305,9 @@ habitat({
       palette:{deep:[11,58,62],haze:[31,96,78],shaft:[124,204,173]},exposure:1.18,shafts:.30,bloom:.50},living:{sediment:true}},
   build(c){
     base(c,u=>.90-.095*Math.exp(-Math.pow((u-.16)/.14,2))-.040*Math.exp(-Math.pow((u-.88)/.12,2))-.018*Math.exp(-Math.pow((u-.30)/.07,2)),'sediment',.035);
-    const r=wet(c,'cathedral',[0,.075,1,.94],wetProfile([15,77,92],{count:58,nutrient:.62,atten:.28}));
+    const plasma=c.scene.id==='living-plasma-grove';
+    const r=plasma?c.region({id:'cathedral',name:'Plasma grove',kind:'aquatic-water',bbox:[0,.075,1,.94],policy:WET},{rect:[0,.075,1,.94],only:t=>t!==ROCK}):wet(c,'cathedral',[0,.075,1,.94],wetProfile([15,77,92],{count:58,nutrient:.62,atten:.28}));
+    if(plasma)c.pool(0,1,{fraction:.05,within:r,region:r,minY:.075,maxY:.94});
     // Uneven heights, a broad left root bank and connected mid-height crowns
     // create foreground, shelter and open water; the central nave stays clear.
     for(const [u,h,l,v,crown]of [
@@ -692,6 +694,21 @@ habitat({
       {u:.70,v:.63,range:.14,kind:'kelp',height:.15},{u:.75,v:.63,range:.14,kind:'seagrass',height:.12,maxCells:90}]);
   }
 });
+
+// One plasma-first variation, using the existing cathedral geometry and native
+// particle solver. The fully submerged Cathedral and every other habitat remain selectable.
+{
+  const old=SC.get('living-kelp-cathedral');
+  habitat({id:'living-plasma-grove',name:'Plasma Grove',seed:6201201,variant:'Classic plasma currents · open space · coolant storms',
+    description:'The Cathedral garden with sparse mobile coolant instead of a full water grid. Classic animated plasma bands drive real droplets; rainfall, seeds and vegetation share the original sandbox.',
+    mechanism:'Original plasma-gradient currents and real coolant storms',
+    features:['living-world','kelp','plasma','physical-wakes'],look:'Neon night',
+    params:{...old.params,plasmaOn:1,plasmaTheme:11,pixelTheme:0,plasmaAmount:1,plasmaVoidWeight:.45,plasmaCoolantWeight:.5,plasmaEmittersWeight:.6,plasmaFoliageWeight:0,
+      gravWater:.055,gravSolid:.115,currentsOn:1,currentStrength:3,currentUpwell:0,currentCoolantWeight:.72,currentSeedWeight:.12,currentSedimentWeight:.04,
+      coolantEntrainment:.92,coolantMoveChance:.50,coolantTarget:.05,coolantTrickleOn:1,coolantRate:2,coolantEvapBand:.01,coolantEvapRate:.002,rainPerTick:850,rainTicks:3,waterFX:0,growthMul:1.5,detailOn:0},
+    spawn:old.spawn,env:{flow:'legacy',sources:[source('nutrient',.12,.77,.055,180,'cathedral',.13)],light:{mode:'top',dir:[0,1],color:[255,255,255],intensity:1},living:{...living,sediment:false}},
+    build:old.build});
+}
 
 ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
 ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});

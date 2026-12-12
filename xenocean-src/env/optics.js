@@ -711,7 +711,8 @@ function adaptTier(ms) {
 
 // ---------- main render pass ----------
 function pass(d) {
-  if (!active()) { lastSim = -1; return; }
+  // Keep the original plasma compositing visible in the sparse storm habitat.
+  if (ENV.scene?.id==='living-plasma-grove'||!active()) { lastSim = -1; return; }
   const t0 = performance.now();
   ensureGrid();
   const t = ENV.simTime;
