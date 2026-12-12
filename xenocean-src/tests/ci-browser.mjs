@@ -4,6 +4,7 @@ import path from 'node:path';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {EXPECTED_SCENES} from './catalogue.mjs';
 const [html,engine,out]=process.argv.slice(2);
 const req=createRequire(path.join(process.env.XO_PLAYWRIGHT||'C:/temp/xo-tools','x.js'));
 const pw=req('playwright'), browser=await pw[engine].launch();
@@ -16,7 +17,7 @@ async function witness(name,fn){
   let evidence=null,reason=null;
   try{
     await page.addInitScript(()=>{let a=0x12345678;Math.random=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};window.requestAnimationFrame=()=>0;});
-    await page.goto(pathToFileURL(path.resolve(html)).href);
+    await page.goto(pathToFileURL(path.resolve(html)).href+'?scene=factory');
     await page.waitForFunction(()=>globalThis.XO&&XO.N>0,undefined,{timeout:30000});
     evidence=await fn(page);
   }catch(e){reason=String(e.stack||e);}
@@ -44,7 +45,7 @@ try{
     return {count:list.length,result};
    });
    fs.writeFileSync(path.join(out,'scene-staging.json'),JSON.stringify(data,null,2));
-   assert.equal(data.count,8);assert.equal(data.result.length,24);assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
+   assert.equal(data.count,EXPECTED_SCENES.length);assert.equal(data.result.length,EXPECTED_SCENES.length*3);assert.deepEqual([...new Set(data.result.map(r=>r.id))].sort(),[...EXPECTED_SCENES].sort());assert.ok(data.result.every(r=>!r.error&&r.a===r.b),'staged scenes differ or fail');return data;
   });
   const list=await (async()=>{const p=await browser.newPage();try{await p.goto(pathToFileURL(path.resolve(html)).href);return await p.evaluate(()=>XO.ENV.modules.scenes.list().map(s=>s.id));}finally{await p.close();}})();
   for(const id of list)await witness('scene-'+id,async p=>{

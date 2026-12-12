@@ -1,0 +1,231 @@
+name: Xenocean v6 Living Worlds
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'xenocean-src/**'
+      - 'tools/qualification/living-*.mjs'
+      - '.github/workflows/xenocean-living-worlds.yml'
+      - 'xenocean-v6.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: living-worlds-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  source-and-evaluator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reproduce the committed offline evaluator
+        run: |
+          node xenocean-src/build.mjs --out xenocean-v6.html --check
+          node xenocean-src/tests/living-organisms.test.mjs
+          node xenocean-src/tests/living-physics.test.mjs
+          git rev-parse HEAD > SOURCE-COMMIT.txt
+          git rev-parse HEAD^{tree} > SOURCE-TREE.txt
+          sha256sum xenocean-v6.html > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Xenocean-v6-Living-Worlds-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            xenocean-v6.html
+            docs/living-002/
+            docs/living-003/
+            docs/living-004/
+            SOURCE-COMMIT.txt
+            SOURCE-TREE.txt
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser
+        id: browser_install
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - name: Reproduce standalone before browser qualification
+        id: reproduce
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' }}
+        run: node xenocean-src/build.mjs --out xenocean-v6.html --check
+      - name: Retained and new habitats
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-scenes.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --all --ticks 480 --out ci-evidence/living-${{ matrix.engine }}
+      - name: Upper-waterline seed settlement and rooted growth
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-surface-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/surface-${{ matrix.engine }}.json
+      - name: Native organism mechanisms
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-organisms-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/organisms-${{ matrix.engine }}.json
+      - name: Native living physics
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-physics-browser.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/physics-${{ matrix.engine }}.json
+      - name: Dry fixtures
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-fixtures.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-${{ matrix.engine }}.json
+      - name: Owner UI
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-ui-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/ui-${{ matrix.engine }}
+      - name: Environmental devices
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-device-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/devices-${{ matrix.engine }}
+      - name: Habitat art
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-art-check.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/art-${{ matrix.engine }}
+      - name: Aquatic flora
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-flora-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-${{ matrix.engine }}.json
+      - name: Flora controls
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-flora-controls.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-controls-${{ matrix.engine }}.json
+      - name: Flora resize
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-flora-resize.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-resize-${{ matrix.engine }}.json
+      - name: Flora consumer
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-flora-consumer-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/flora-consumer-${{ matrix.engine }}.json
+      - name: Organism remap
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-organism-remap-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/organism-remap-${{ matrix.engine }}.json
+      - name: Authored grazing
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-authored-grazing-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/authored-grazing-${{ matrix.engine }}.json
+      - name: Fresh-runtime causality
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node xenocean-src/tests/living-causality-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/causality-${{ matrix.engine }}.json
+      - name: Native dry haulage
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-haulage.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/haulage-${{ matrix.engine }}.json
+      - name: Dry route guides
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-guides.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-guides-${{ matrix.engine }}.json
+      - name: Finite service and nursing
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-service.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-service-${{ matrix.engine }}.json
+      - name: Worker clearance
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          extra=()
+          if [[ '${{ matrix.engine }}' == firefox ]]; then extra+=(--firefox); fi
+          node tools/qualification/living-dry-clearance.mjs xenocean-v6.html "${extra[@]}" --out ci-evidence/dry-clearance-${{ matrix.engine }}.json
+      - name: Exhibition completion
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-exhibition-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/exhibition-${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-runtime-${{ matrix.engine }}-${{ github.run_attempt }}
+          path: ci-evidence/
+          if-no-files-found: error
+  exhibition-evaluator:
+    needs: source-and-evaluator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the pinned photography browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Prepare the exact standalone and owner guide
+        run: |
+          node xenocean-src/build.mjs --out xenocean-v6.html --check
+          mkdir -p delivery/docs
+          cp xenocean-v6.html delivery/xenocean-v6.html
+          cp -R docs/living-002 docs/living-003 delivery/docs/
+          if [ -d docs/living-004 ]; then cp -R docs/living-004 delivery/docs/; fi
+          cp docs/living-003/OWNER-GUIDE.md delivery/START-HERE.md
+          git rev-parse HEAD > delivery/SOURCE-COMMIT.txt
+          git rev-parse HEAD^{tree} > delivery/SOURCE-TREE.txt
+          sha256sum xenocean-v6.html > delivery/SHA256SUMS.txt
+      - name: Photograph native habitats and actual submerged development
+        run: |
+          node tools/qualification/living-capture.mjs --html xenocean-v6.html --exhibition --viewport 1920x1080 --ticks 1800 --out delivery/gallery
+          node tools/qualification/living-contact-sheet.mjs --captures delivery/gallery --label "Draft / HOLD — qualification is separate"
+          node tools/qualification/living-flora-browser.mjs --html xenocean-v6.html --out delivery/flora/qualification.json --screenshots delivery/flora
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Xenocean-v6-Exhibition-Evaluator-${{ github.event.pull_request.head.sha || github.sha }}
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 30

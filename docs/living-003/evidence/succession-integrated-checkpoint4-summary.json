@@ -1,0 +1,772 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "32a47a6cc0c8da04fccc52c98d2651bbfe227859c14a77e0d4c36f490a9eb6b2",
+  "seconds": 1200,
+  "method": "Fresh browser context/page for every condition. Same controlled RNG, clock, grid and native seed within a pair. External ordinary/outbreak recruitment and hunting disabled; lifecycle enabled only for this experiment. Natural flora growth, field supplies, microbes, transport and native material grazing remain active. Resource OFF withdraws the added macro-organism nutrient/chemical uptake, not all food in the world. Recovery re-enables that same pathway halfway through. Rates are not accelerated. This is not a full food-web or thermodynamic closure claim.",
+  "comparisons": [
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "matchedInitialState": true,
+      "initialPopulation": 16,
+      "fed": {
+        "alive": 39,
+        "births": 23,
+        "deaths": 0,
+        "meanEnergy": 12.401919885664134,
+        "uptake": 21.814026419038314,
+        "materialUptake": 0
+      },
+      "withdrawn": {
+        "alive": 4,
+        "births": 0,
+        "deaths": 12,
+        "meanEnergy": 5.726249999939813,
+        "uptake": 0,
+        "materialUptake": 0
+      },
+      "floraGrowthFed": 75,
+      "floraGrowthWithdrawn": 75
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "matchedInitialState": true,
+      "initialPopulation": 16,
+      "fed": {
+        "alive": 37,
+        "births": 21,
+        "deaths": 0,
+        "meanEnergy": 13.090424824202735,
+        "uptake": 21.895391768368235,
+        "materialUptake": 0
+      },
+      "withdrawn": {
+        "alive": 5,
+        "births": 0,
+        "deaths": 11,
+        "meanEnergy": 6.787999999942054,
+        "uptake": 0,
+        "materialUptake": 0
+      },
+      "floraGrowthFed": 74,
+      "floraGrowthWithdrawn": 79
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "matchedInitialState": true,
+      "initialPopulation": 12,
+      "fed": {
+        "alive": 23,
+        "births": 11,
+        "deaths": 0,
+        "meanEnergy": 12.32649996020369,
+        "uptake": 14.419046245515347,
+        "materialUptake": 0
+      },
+      "withdrawn": {
+        "alive": 8,
+        "births": 0,
+        "deaths": 4,
+        "meanEnergy": 4.419531249940377,
+        "uptake": 0,
+        "materialUptake": 0
+      },
+      "floraGrowthFed": 30,
+      "floraGrowthWithdrawn": 31
+    }
+  ],
+  "recovery": {
+    "scene": "living-kelp-cathedral",
+    "seed": 71237,
+    "reintroductionSeconds": 600,
+    "populationAtReintroduction": 16,
+    "finalPopulation": 19,
+    "births": 3,
+    "uptake": 7.877063419293222
+  },
+  "witnesses": {
+    "allInitialPairsMatched": true,
+    "numericalAccounts": true,
+    "boundedPopulationAndState": true,
+    "protectedMaterial": true,
+    "sourceBudgets": true,
+    "resourceSwitchIsolation": true,
+    "exhibitionLifecycleRemainsOptIn": true,
+    "inputFileUnchanged": true
+  },
+  "pass": true,
+  "fullReceipt": "succession-integrated-checkpoint4.json.gz",
+  "uncompressedBytes": 1170723,
+  "compressedBytes": 162914,
+  "uncompressedSha256": "4c49842381bef05b1456edfd3ea9b23c6f68f0ebbda17821bb05872307b6ed52",
+  "rows": [
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "fed",
+      "initialPopulation": 16,
+      "finalPopulation": 39,
+      "births": 23,
+      "deaths": 0,
+      "fieldUptake": 21.814026419038314,
+      "materialUptake": 0,
+      "nativeMeals": 38,
+      "floraGrowth": 75,
+      "floraResourceUptake": 0.0989998560398817,
+      "floraTissueResource": 0.0989998560398817,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 2.433075962926523e-11,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "ribbonray",
+          "x": 79.93665280161079,
+          "y": 52.413277957970415,
+          "distance": 7995.979988336268,
+          "samples": 1200
+        },
+        {
+          "id": 2,
+          "species": "ribbonray",
+          "x": 118.46423937437055,
+          "y": 38.98294958155196,
+          "distance": 8570.291521678084,
+          "samples": 1200
+        },
+        {
+          "id": 3,
+          "species": "ribbonray",
+          "x": 84.5197323144405,
+          "y": 31.658029911232845,
+          "distance": 8866.004852704027,
+          "samples": 1200
+        },
+        {
+          "id": 4,
+          "species": "guppy",
+          "x": 53.7170467531084,
+          "y": 27.656337107011936,
+          "distance": 11049.731811001475,
+          "samples": 1200
+        },
+        {
+          "id": 5,
+          "species": "guppy",
+          "x": 118.40950255714988,
+          "y": 49.13191211709675,
+          "distance": 10970.092380628303,
+          "samples": 1200
+        },
+        {
+          "id": 6,
+          "species": "guppy",
+          "x": 178.6876568220945,
+          "y": 17.875596347626114,
+          "distance": 10005.887520661709,
+          "samples": 1200
+        },
+        {
+          "id": 7,
+          "species": "seahorse",
+          "x": 51.327485380073895,
+          "y": 60.428470225649306,
+          "distance": 2217.866800034189,
+          "samples": 1200
+        },
+        {
+          "id": 8,
+          "species": "seahorse",
+          "x": 142.13114649048936,
+          "y": 62.06127149791955,
+          "distance": 2147.0826825894733,
+          "samples": 1200
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "withdrawn",
+      "initialPopulation": 16,
+      "finalPopulation": 4,
+      "births": 0,
+      "deaths": 12,
+      "fieldUptake": 0,
+      "materialUptake": 0,
+      "nativeMeals": 12,
+      "floraGrowth": 75,
+      "floraResourceUptake": 0.09899986162781715,
+      "floraTissueResource": 0.09899986162781715,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 6.483702463810914e-14,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "ribbonray",
+          "x": 81.85457104181752,
+          "y": 59.636370120556826,
+          "distance": 6325.273319964206,
+          "samples": 924
+        },
+        {
+          "id": 2,
+          "species": "ribbonray",
+          "x": 68.44601085654926,
+          "y": 58.13018463589748,
+          "distance": 6576.182863621666,
+          "samples": 904
+        },
+        {
+          "id": 3,
+          "species": "ribbonray",
+          "x": 117.27610949434761,
+          "y": 28.455784806676196,
+          "distance": 6636.820428380541,
+          "samples": 888
+        },
+        {
+          "id": 4,
+          "species": "guppy",
+          "x": 50.010036567648974,
+          "y": 26.69913287091893,
+          "distance": 9227.814457820636,
+          "samples": 955
+        },
+        {
+          "id": 5,
+          "species": "guppy",
+          "x": 75.71380844878776,
+          "y": 30.84207220884591,
+          "distance": 8897.492219231914,
+          "samples": 963
+        },
+        {
+          "id": 6,
+          "species": "guppy",
+          "x": 91.24927958008537,
+          "y": 57.10946620999241,
+          "distance": 9114.232105602114,
+          "samples": 1058
+        },
+        {
+          "id": 7,
+          "species": "seahorse",
+          "x": 59.802828942202,
+          "y": 61.15599275962402,
+          "distance": 2115.9865706919372,
+          "samples": 1099
+        },
+        {
+          "id": 8,
+          "species": "seahorse",
+          "x": 143.2669601106108,
+          "y": 62.026773271022904,
+          "distance": 1975.617191049795,
+          "samples": 1126
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "condition": "fed",
+      "initialPopulation": 16,
+      "finalPopulation": 37,
+      "births": 21,
+      "deaths": 0,
+      "fieldUptake": 21.895391768368235,
+      "materialUptake": 0,
+      "nativeMeals": 38,
+      "floraGrowth": 74,
+      "floraResourceUptake": 0.09909988194704056,
+      "floraTissueResource": 0.09909988194704056,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 6.059153179194254e-12,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "ribbonray",
+          "x": 114.42003004188567,
+          "y": 87.35986017443277,
+          "distance": 8497.542760037073,
+          "samples": 1200
+        },
+        {
+          "id": 2,
+          "species": "ribbonray",
+          "x": 123.10163496675092,
+          "y": 78.89543262643205,
+          "distance": 8789.755138525365,
+          "samples": 1200
+        },
+        {
+          "id": 3,
+          "species": "ribbonray",
+          "x": 106.11986912402952,
+          "y": 76.0761525526271,
+          "distance": 9023.847915659719,
+          "samples": 1200
+        },
+        {
+          "id": 4,
+          "species": "guppy",
+          "x": 76.48815468625094,
+          "y": 15.303750319190378,
+          "distance": 9456.722348464275,
+          "samples": 1200
+        },
+        {
+          "id": 5,
+          "species": "guppy",
+          "x": 79.96671107713756,
+          "y": 23.180483194166747,
+          "distance": 10240.189684877083,
+          "samples": 1200
+        },
+        {
+          "id": 6,
+          "species": "guppy",
+          "x": 112.09303093614581,
+          "y": 81.8781878660523,
+          "distance": 10407.14603833017,
+          "samples": 1200
+        },
+        {
+          "id": 7,
+          "species": "seahorse",
+          "x": 50.66986654171265,
+          "y": 57.13234537225563,
+          "distance": 2075.9771321684552,
+          "samples": 1200
+        },
+        {
+          "id": 8,
+          "species": "seahorse",
+          "x": 133.62325478586425,
+          "y": 75.69582940813751,
+          "distance": 2062.102726139485,
+          "samples": 1200
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71239,
+      "condition": "withdrawn",
+      "initialPopulation": 16,
+      "finalPopulation": 5,
+      "births": 0,
+      "deaths": 11,
+      "fieldUptake": 0,
+      "materialUptake": 0,
+      "nativeMeals": 18,
+      "floraGrowth": 79,
+      "floraResourceUptake": 0.10609986633062363,
+      "floraTissueResource": 0.10609986633062363,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 2.1094237467877974e-13,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "ribbonray",
+          "x": 83.01069576049547,
+          "y": 60.05832967243244,
+          "distance": 6676.655084579325,
+          "samples": 904
+        },
+        {
+          "id": 2,
+          "species": "ribbonray",
+          "x": 111.04088050627303,
+          "y": 62.10279120889353,
+          "distance": 6787.1224342829355,
+          "samples": 889
+        },
+        {
+          "id": 3,
+          "species": "ribbonray",
+          "x": 110.31379748554725,
+          "y": 74.03441221555354,
+          "distance": 7036.592645761852,
+          "samples": 878
+        },
+        {
+          "id": 4,
+          "species": "guppy",
+          "x": 83.76560382489697,
+          "y": 52.35635708163066,
+          "distance": 8108.296572668574,
+          "samples": 1008
+        },
+        {
+          "id": 5,
+          "species": "guppy",
+          "x": 71.18225683761739,
+          "y": 44.97615628782843,
+          "distance": 9095.742606719044,
+          "samples": 1014
+        },
+        {
+          "id": 6,
+          "species": "guppy",
+          "x": 105.78144032361301,
+          "y": 67.62464775205959,
+          "distance": 8622.367097875145,
+          "samples": 974
+        },
+        {
+          "id": 7,
+          "species": "seahorse",
+          "x": 52.52731437718705,
+          "y": 54.14476169722565,
+          "distance": 1908.353798705571,
+          "samples": 1143
+        },
+        {
+          "id": 8,
+          "species": "seahorse",
+          "x": 143.6531385141728,
+          "y": 59.06592112169641,
+          "distance": 1900.0211214341803,
+          "samples": 1146
+        }
+      ]
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "condition": "fed",
+      "initialPopulation": 12,
+      "finalPopulation": 23,
+      "births": 11,
+      "deaths": 0,
+      "fieldUptake": 14.419046245515347,
+      "materialUptake": 0,
+      "nativeMeals": 0,
+      "floraGrowth": 30,
+      "floraResourceUptake": 0.03470015525817871,
+      "floraTissueResource": 0.03470015525817871,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 5.920597345721035e-12,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 140,
+          "spent": 140,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "siltcomb",
+          "x": 15.77069478996966,
+          "y": 82.50000000000003,
+          "distance": 489.49224387372175,
+          "samples": 1200
+        },
+        {
+          "id": 2,
+          "species": "siltcomb",
+          "x": 47.338798469538034,
+          "y": 83.49999999999997,
+          "distance": 635.1079436350929,
+          "samples": 1200
+        },
+        {
+          "id": 3,
+          "species": "siltcomb",
+          "x": 130.5049533190242,
+          "y": 88.49999999999997,
+          "distance": 686.0554113425069,
+          "samples": 1200
+        },
+        {
+          "id": 4,
+          "species": "siltcomb",
+          "x": 155.19771759094274,
+          "y": 90.50000000000003,
+          "distance": 348.64289863544667,
+          "samples": 1200
+        },
+        {
+          "id": 5,
+          "species": "microcrab",
+          "x": 102.91732269641138,
+          "y": 92.49999999999997,
+          "distance": 177.67244113013183,
+          "samples": 1200
+        },
+        {
+          "id": 6,
+          "species": "microcrab",
+          "x": 134.54068361149024,
+          "y": 88.50000000000003,
+          "distance": 779.5081381497573,
+          "samples": 1200
+        },
+        {
+          "id": 7,
+          "species": "starfish",
+          "x": 158.89648691238372,
+          "y": 82.49999999999997,
+          "distance": 315.9813985514885,
+          "samples": 1200
+        },
+        {
+          "id": 8,
+          "species": "catfish",
+          "x": 14.790586536496535,
+          "y": 74.95373744342267,
+          "distance": 2671.0482289537604,
+          "samples": 1200
+        }
+      ]
+    },
+    {
+      "scene": "living-silt-garden",
+      "seed": 90317,
+      "condition": "withdrawn",
+      "initialPopulation": 12,
+      "finalPopulation": 8,
+      "births": 0,
+      "deaths": 4,
+      "fieldUptake": 0,
+      "materialUptake": 0,
+      "nativeMeals": 0,
+      "floraGrowth": 31,
+      "floraResourceUptake": 0.03630015254020691,
+      "floraTissueResource": 0.03630015254020691,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 5.46229728115577e-14,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 140,
+          "spent": 140,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "siltcomb",
+          "x": 16.874707837978367,
+          "y": 82.50000000000003,
+          "distance": 636.1130264697866,
+          "samples": 1200
+        },
+        {
+          "id": 2,
+          "species": "siltcomb",
+          "x": 45.07321792321053,
+          "y": 83.49999999999997,
+          "distance": 668.0313927745443,
+          "samples": 1200
+        },
+        {
+          "id": 3,
+          "species": "siltcomb",
+          "x": 125.6782490300057,
+          "y": 88.49999999999997,
+          "distance": 745.5889864819724,
+          "samples": 1200
+        },
+        {
+          "id": 4,
+          "species": "siltcomb",
+          "x": 155.59426902056862,
+          "y": 90.50000000000003,
+          "distance": 327.86048128293015,
+          "samples": 1200
+        },
+        {
+          "id": 5,
+          "species": "microcrab",
+          "x": 104.96132798532805,
+          "y": 91.49999999999997,
+          "distance": 296.61992005960496,
+          "samples": 1200
+        },
+        {
+          "id": 6,
+          "species": "microcrab",
+          "x": 124.05706210490779,
+          "y": 88.49999999999997,
+          "distance": 802.217986353561,
+          "samples": 1200
+        },
+        {
+          "id": 7,
+          "species": "starfish",
+          "x": 158.23794930628867,
+          "y": 82.49999999999997,
+          "distance": 351.671032390021,
+          "samples": 1200
+        },
+        {
+          "id": 8,
+          "species": "catfish",
+          "x": 14.320490562772571,
+          "y": 77.52038850265401,
+          "distance": 2424.6294274013094,
+          "samples": 1101
+        }
+      ]
+    },
+    {
+      "scene": "living-kelp-cathedral",
+      "seed": 71237,
+      "condition": "recovery",
+      "initialPopulation": 16,
+      "finalPopulation": 19,
+      "births": 3,
+      "deaths": 0,
+      "fieldUptake": 7.877063419293222,
+      "materialUptake": 0,
+      "nativeMeals": 12,
+      "floraGrowth": 75,
+      "floraResourceUptake": 0.09899986162781715,
+      "floraTissueResource": 0.09899986162781715,
+      "floraExportedResource": 0,
+      "floraConsumerTransfer": 0,
+      "maxAbsOrganismResidual": 3.815614491031738e-12,
+      "maxAbsFloraResidual": 0,
+      "sources": [
+        {
+          "id": "src1",
+          "field": "nutrient",
+          "budget": 180,
+          "spent": 180,
+          "exhausted": true,
+          "cause": null
+        }
+      ],
+      "foundingPaths": [
+        {
+          "id": 1,
+          "species": "ribbonray",
+          "x": 84.10840577031867,
+          "y": 64.74310285011917,
+          "distance": 8027.148796446177,
+          "samples": 1200
+        },
+        {
+          "id": 2,
+          "species": "ribbonray",
+          "x": 126.98613547969671,
+          "y": 51.16941289265141,
+          "distance": 8593.553882182465,
+          "samples": 1200
+        },
+        {
+          "id": 3,
+          "species": "ribbonray",
+          "x": 133.15866529550152,
+          "y": 23.369066826415352,
+          "distance": 9019.30950978194,
+          "samples": 1200
+        },
+        {
+          "id": 4,
+          "species": "guppy",
+          "x": 102.30804967953206,
+          "y": 27.668256255157054,
+          "distance": 11002.342054451548,
+          "samples": 1200
+        },
+        {
+          "id": 5,
+          "species": "guppy",
+          "x": 122.76477297156052,
+          "y": 80.79157261030743,
+          "distance": 11064.178138677044,
+          "samples": 1200
+        },
+        {
+          "id": 6,
+          "species": "guppy",
+          "x": 132.21664291879503,
+          "y": 47.204223279866675,
+          "distance": 10317.245809152324,
+          "samples": 1200
+        },
+        {
+          "id": 7,
+          "species": "seahorse",
+          "x": 60.34264036583802,
+          "y": 61.51603981176476,
+          "distance": 2276.2878047366853,
+          "samples": 1200
+        },
+        {
+          "id": 8,
+          "species": "seahorse",
+          "x": 141.0033336961937,
+          "y": 64.35305367893876,
+          "distance": 2132.8353872055127,
+          "samples": 1200
+        }
+      ]
+    }
+  ]
+}

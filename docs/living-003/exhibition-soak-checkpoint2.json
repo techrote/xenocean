@@ -1,0 +1,6496 @@
+{
+  "htmlSha256": "df925b17db2d2a82f7403b6d76eb1e0e718a76925aa3baa11d0d28ee2c4be188",
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "scene": "living-kelp-cathedral",
+  "requestedWallSeconds": 2700,
+  "sampleSeconds": 60,
+  "started": "2026-12-11T18:09:06.260Z",
+  "rows": [
+    {
+      "time": 1939.4000000003725,
+      "frames": 1,
+      "tick": 60,
+      "simSeconds": 1.0000000000000013,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 16,
+      "flora": {
+        "growth": 4,
+        "regrowth": 0,
+        "waterDisplaced": 4,
+        "displacementSteps": 780,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 18,
+        "pathVisits": 4128,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.005600035190582275,
+        "tissueResource": 0.005600035190582275,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 1,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": false,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.8,
+        "scanMs": 0.43,
+        "parts": {
+          "pre": 0.445,
+          "compose": 0.232,
+          "pixels": 1.012
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1806
+      },
+      "intervalMs": {
+        "samples": 0,
+        "p50": 0,
+        "p95": 0,
+        "p99": 0
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 0.174,
+      "postGC": true,
+      "heapUsed": 8350476,
+      "heapTotal": 11816960,
+      "domNodes": 7685,
+      "documents": 2
+    },
+    {
+      "time": 62107.5,
+      "frames": 2820,
+      "tick": 3523,
+      "simSeconds": 58.716666666664615,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 28,
+      "flora": {
+        "growth": 66,
+        "regrowth": 0,
+        "waterDisplaced": 66,
+        "displacementSteps": 12482,
+        "refusedSpace": 17,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 83,
+        "pathVisits": 16104,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.0946502685546875,
+        "tissueResource": 0.0946502685546875,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 12,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 52.74999999999829,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 17,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.849999999998,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 17,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.36666666666469,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 56.499999999998074,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.619,
+        "scanMs": 0.162,
+        "parts": {
+          "pre": 0.162,
+          "compose": 0.169,
+          "pixels": 1.08
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1838
+      },
+      "intervalMs": {
+        "samples": 2819,
+        "p50": 17.5,
+        "p95": 37.5,
+        "p99": 75.20000000111759
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 60.351,
+      "postGC": false,
+      "heapUsed": 11946304,
+      "heapTotal": 27545600,
+      "domNodes": 14526,
+      "documents": 2
+    },
+    {
+      "time": 122199.59999999963,
+      "frames": 6229,
+      "tick": 7124,
+      "simSeconds": 118.73333333332788,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 44,
+      "flora": {
+        "growth": 113,
+        "regrowth": 0,
+        "waterDisplaced": 113,
+        "displacementSteps": 20862,
+        "refusedSpace": 20,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 133,
+        "pathVisits": 24546,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.16455017030239105,
+        "tissueResource": 0.16455017030239105,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 17,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 105.64999999999529,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 33,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 115.64999999999472,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 26,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 117.01666666666131,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 37,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 112.96666666666154,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.292,
+        "scanMs": 0.134,
+        "parts": {
+          "pre": 0.134,
+          "compose": 0.108,
+          "pixels": 0.899
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1872
+      },
+      "intervalMs": {
+        "samples": 3409,
+        "p50": 16.699999999254942,
+        "p95": 24.700000001117587,
+        "p99": 39.59999999962747
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 120.433,
+      "postGC": false,
+      "heapUsed": 9851100,
+      "heapTotal": 29118464,
+      "domNodes": 25041,
+      "documents": 2
+    },
+    {
+      "time": 182303.40000000037,
+      "frames": 9391,
+      "tick": 10713,
+      "simSeconds": 178.55000000003423,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 51,
+      "flora": {
+        "growth": 150,
+        "regrowth": 0,
+        "waterDisplaced": 150,
+        "displacementSteps": 27271,
+        "refusedSpace": 24,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 174,
+        "pathVisits": 31009,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.22000005841255188,
+        "tissueResource": 0.22000005841255188,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 21,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 176.166666666699,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 50,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 177.000000000033,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 33,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 175.76666666669868,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 46,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 178.30000000003403,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.705,
+        "scanMs": 0.161,
+        "parts": {
+          "pre": 0.161,
+          "compose": 0.12,
+          "pixels": 1.075
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1904
+      },
+      "intervalMs": {
+        "samples": 3162,
+        "p50": 17.199999999254942,
+        "p95": 31,
+        "p99": 53.29999999888241
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 180.547,
+      "postGC": false,
+      "heapUsed": 17761384,
+      "heapTotal": 46682112,
+      "domNodes": 35774,
+      "documents": 2
+    },
+    {
+      "time": 242385.59999999963,
+      "frames": 12676,
+      "tick": 14318,
+      "simSeconds": 238.63333333341538,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 66,
+      "flora": {
+        "growth": 180,
+        "regrowth": 0,
+        "waterDisplaced": 180,
+        "displacementSteps": 32285,
+        "refusedSpace": 27,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 207,
+        "pathVisits": 36065,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.26399996876716614,
+        "tissueResource": 0.26399996876716614,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 24,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 229.05000000007442,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 62,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 238.2833333334151,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 38,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 229.2333333334079,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 56,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 237.66666666674794,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.295,
+        "scanMs": 0.154,
+        "parts": {
+          "pre": 0.154,
+          "compose": 0.101,
+          "pixels": 0.893
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1928
+      },
+      "intervalMs": {
+        "samples": 3285,
+        "p50": 17,
+        "p95": 29.200000001117587,
+        "p99": 40
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 240.628,
+      "postGC": false,
+      "heapUsed": 16058860,
+      "heapTotal": 29118464,
+      "domNodes": 10730,
+      "documents": 2
+    },
+    {
+      "time": 302577,
+      "frames": 16118,
+      "tick": 17905,
+      "simSeconds": 298.4166666667239,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 200,
+        "regrowth": 0,
+        "waterDisplaced": 200,
+        "displacementSteps": 35567,
+        "refusedSpace": 31,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 231,
+        "pathVisits": 39384,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.29394998401403427,
+        "tissueResource": 0.29394998401403427,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 25,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 43,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 294.70000000006064,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 65,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 297.03333333339185,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.512,
+        "scanMs": 0.163,
+        "parts": {
+          "pre": 0.168,
+          "compose": 0.121,
+          "pixels": 1.046
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1937
+      },
+      "intervalMs": {
+        "samples": 3442,
+        "p50": 16.799999998882413,
+        "p95": 22.40000000037253,
+        "p99": 35
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 300.81,
+      "postGC": true,
+      "heapUsed": 8688576,
+      "heapTotal": 13389824,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 362678.5,
+      "frames": 19337,
+      "tick": 21482,
+      "simSeconds": 358.0333333333364,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 212,
+        "regrowth": 0,
+        "waterDisplaced": 212,
+        "displacementSteps": 37494,
+        "refusedSpace": 33,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 245,
+        "pathVisits": 41334,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.3111500069499016,
+        "tissueResource": 0.3111500069499016,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 25,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 47,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 342.316666666684,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 73,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 356.3833333333379,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.299,
+        "scanMs": 0.14,
+        "parts": {
+          "pre": 0.14,
+          "compose": 0.097,
+          "pixels": 0.884
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1941
+      },
+      "intervalMs": {
+        "samples": 3219,
+        "p50": 16.90000000037253,
+        "p95": 30.699999999254942,
+        "p99": 51.69999999925494
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 360.913,
+      "postGC": false,
+      "heapUsed": 16324792,
+      "heapTotal": 43798528,
+      "domNodes": 19084,
+      "documents": 2
+    },
+    {
+      "time": 422754,
+      "frames": 22680,
+      "tick": 25084,
+      "simSeconds": 418.0666666666151,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 221,
+        "regrowth": 0,
+        "waterDisplaced": 221,
+        "displacementSteps": 38891,
+        "refusedSpace": 37,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 258,
+        "pathVisits": 42758,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.32405002415180206,
+        "tissueResource": 0.32405002415180206,
+        "exportedResource": 0,
+        "lostCells": 0,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 25,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 50,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 413.7333333332857,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 79,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 409.76666666662265,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.483,
+        "scanMs": 0.128,
+        "parts": {
+          "pre": 0.128,
+          "compose": 0.128,
+          "pixels": 1.091
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1945
+      },
+      "intervalMs": {
+        "samples": 3343,
+        "p50": 16.800000000745058,
+        "p95": 27.100000001490116,
+        "p99": 36.90000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 420.989,
+      "postGC": false,
+      "heapUsed": 26302720,
+      "heapTotal": 45633536,
+      "domNodes": 49691,
+      "documents": 2
+    },
+    {
+      "time": 482837.0999999996,
+      "frames": 25866,
+      "tick": 28561,
+      "simSeconds": 476.0166666665624,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 228,
+        "regrowth": 0,
+        "waterDisplaced": 228,
+        "displacementSteps": 39982,
+        "refusedSpace": 41,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 269,
+        "pathVisits": 43873,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.33490003645420074,
+        "tissueResource": 0.3327000290155411,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 53,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 467.3166666665703,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 83,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 463.1666666665741,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.274,
+        "scanMs": 0.158,
+        "parts": {
+          "pre": 0.167,
+          "compose": 0.077,
+          "pixels": 0.894
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1950
+      },
+      "intervalMs": {
+        "samples": 3186,
+        "p50": 16.600000001490116,
+        "p95": 26.800000000745058,
+        "p99": 86.80000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 481.07,
+      "postGC": false,
+      "heapUsed": 12143324,
+      "heapTotal": 28332032,
+      "domNodes": 21361,
+      "documents": 2
+    },
+    {
+      "time": 542927.7000000011,
+      "frames": 29258,
+      "tick": 32156,
+      "simSeconds": 535.9333333331746,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 235,
+        "regrowth": 0,
+        "waterDisplaced": 235,
+        "displacementSteps": 41063,
+        "refusedSpace": 44,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 279,
+        "pathVisits": 44974,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.3450000509619713,
+        "tissueResource": 0.3428000435233116,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 56,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 520.8833333331883,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 87,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 519.5166666665228,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.292,
+        "scanMs": 0.128,
+        "parts": {
+          "pre": 0.128,
+          "compose": 0.122,
+          "pixels": 0.899
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1951
+      },
+      "intervalMs": {
+        "samples": 3392,
+        "p50": 16.799999998882413,
+        "p95": 24.59999999962747,
+        "p99": 36.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 541.16,
+      "postGC": false,
+      "heapUsed": 10077260,
+      "heapTotal": 44060672,
+      "domNodes": 11086,
+      "documents": 2
+    },
+    {
+      "time": 603063.4000000004,
+      "frames": 32696,
+      "tick": 35763,
+      "simSeconds": 596.0499999997866,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 242,
+        "regrowth": 0,
+        "waterDisplaced": 242,
+        "displacementSteps": 42059,
+        "refusedSpace": 47,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 289,
+        "pathVisits": 45989,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.354900062084198,
+        "tissueResource": 0.35270005464553833,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 93,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 581.7666666664662,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.31,
+        "scanMs": 0.148,
+        "parts": {
+          "pre": 0.151,
+          "compose": 0.087,
+          "pixels": 0.944
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3438,
+        "p50": 16.700000001117587,
+        "p95": 24.699999999254942,
+        "p99": 33.90000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 601.296,
+      "postGC": true,
+      "heapUsed": 9898052,
+      "heapTotal": 13127680,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 663109,
+      "frames": 35791,
+      "tick": 39292,
+      "simSeconds": 654.8666666663997,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 51,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 295,
+        "pathVisits": 46277,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.441,
+        "scanMs": 0.148,
+        "parts": {
+          "pre": 0.148,
+          "compose": 0.105,
+          "pixels": 1.05
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3095,
+        "p50": 17,
+        "p95": 32.19999999925494,
+        "p99": 62
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 661.341,
+      "postGC": false,
+      "heapUsed": 11868736,
+      "heapTotal": 43798528,
+      "domNodes": 13417,
+      "documents": 2
+    },
+    {
+      "time": 723195.2000000011,
+      "frames": 39125,
+      "tick": 42846,
+      "simSeconds": 714.0999999996792,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 54,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 298,
+        "pathVisits": 46289,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.261,
+        "scanMs": 0.105,
+        "parts": {
+          "pre": 0.106,
+          "compose": 0.107,
+          "pixels": 0.882
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3334,
+        "p50": 16.700000001117587,
+        "p95": 24.799999998882413,
+        "p99": 49.899999998509884
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 721.429,
+      "postGC": false,
+      "heapUsed": 22727388,
+      "heapTotal": 43798528,
+      "domNodes": 26075,
+      "documents": 2
+    },
+    {
+      "time": 783281.3000000007,
+      "frames": 42594,
+      "tick": 46450,
+      "simSeconds": 774.1666666662912,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 57,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 301,
+        "pathVisits": 46301,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.223,
+        "scanMs": 0.114,
+        "parts": {
+          "pre": 0.114,
+          "compose": 0.1,
+          "pixels": 0.858
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3469,
+        "p50": 16.59999999962747,
+        "p95": 23.699999999254942,
+        "p99": 33.90000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 781.515,
+      "postGC": false,
+      "heapUsed": 36540236,
+      "heapTotal": 77877248,
+      "domNodes": 21182,
+      "documents": 2
+    },
+    {
+      "time": 843376.5999999996,
+      "frames": 46097,
+      "tick": 50053,
+      "simSeconds": 834.2166666662366,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 61,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 305,
+        "pathVisits": 46317,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.268,
+        "scanMs": 0.147,
+        "parts": {
+          "pre": 0.148,
+          "compose": 0.08,
+          "pixels": 0.867
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3503,
+        "p50": 16.59999999962747,
+        "p95": 20.199999999254942,
+        "p99": 32.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 841.609,
+      "postGC": false,
+      "heapUsed": 36886280,
+      "heapTotal": 77877248,
+      "domNodes": 9558,
+      "documents": 2
+    },
+    {
+      "time": 903495.5,
+      "frames": 49551,
+      "tick": 53657,
+      "simSeconds": 894.2833333328487,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 64,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 308,
+        "pathVisits": 46329,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.273,
+        "scanMs": 0.132,
+        "parts": {
+          "pre": 0.132,
+          "compose": 0.125,
+          "pixels": 0.863
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3454,
+        "p50": 16.699999999254942,
+        "p95": 23.40000000037253,
+        "p99": 33.29999999888241
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 901.731,
+      "postGC": true,
+      "heapUsed": 10211132,
+      "heapTotal": 13651968,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 963594.8000000007,
+      "frames": 52782,
+      "tick": 57225,
+      "simSeconds": 953.7499999994612,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 67,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 311,
+        "pathVisits": 46341,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.432,
+        "scanMs": 0.161,
+        "parts": {
+          "pre": 0.161,
+          "compose": 0.097,
+          "pixels": 1.008
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3231,
+        "p50": 17,
+        "p95": 28.90000000037253,
+        "p99": 43.80000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 961.827,
+      "postGC": false,
+      "heapUsed": 17629688,
+      "heapTotal": 43536384,
+      "domNodes": 14413,
+      "documents": 2
+    },
+    {
+      "time": 1023695.0999999996,
+      "frames": 55914,
+      "tick": 60806,
+      "simSeconds": 1013.4333333327403,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 71,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 315,
+        "pathVisits": 46357,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 1,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.609,
+        "scanMs": 0.154,
+        "parts": {
+          "pre": 0.154,
+          "compose": 0.157,
+          "pixels": 1.15
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3132,
+        "p50": 17.300000000745058,
+        "p95": 32.19999999925494,
+        "p99": 49.90000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1021.935,
+      "postGC": false,
+      "heapUsed": 12493996,
+      "heapTotal": 44584960,
+      "domNodes": 25272,
+      "documents": 2
+    },
+    {
+      "time": 1083788.5999999996,
+      "frames": 58994,
+      "tick": 64371,
+      "simSeconds": 1072.849999999353,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 74,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 318,
+        "pathVisits": 46369,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.161,
+        "scanMs": 0.117,
+        "parts": {
+          "pre": 0.117,
+          "compose": 0.091,
+          "pixels": 0.957
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3080,
+        "p50": 17,
+        "p95": 33.79999999888241,
+        "p99": 65.80000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1082.02,
+      "postGC": false,
+      "heapUsed": 29913704,
+      "heapTotal": 78401536,
+      "domNodes": 18767,
+      "documents": 2
+    },
+    {
+      "time": 1143885.7000000011,
+      "frames": 62211,
+      "tick": 67915,
+      "simSeconds": 1131.916666665966,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 77,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 321,
+        "pathVisits": 46381,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.056,
+        "scanMs": 0.094,
+        "parts": {
+          "pre": 0.094,
+          "compose": 0.097,
+          "pixels": 0.859
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3217,
+        "p50": 16.799999998882413,
+        "p95": 29,
+        "p99": 61.40000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1142.118,
+      "postGC": false,
+      "heapUsed": 32541236,
+      "heapTotal": 78139392,
+      "domNodes": 29477,
+      "documents": 2
+    },
+    {
+      "time": 1204062.5,
+      "frames": 65288,
+      "tick": 71509,
+      "simSeconds": 1191.8166666659115,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 81,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 325,
+        "pathVisits": 46397,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.39,
+        "scanMs": 0.096,
+        "parts": {
+          "pre": 0.097,
+          "compose": 0.122,
+          "pixels": 1.146
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3077,
+        "p50": 17,
+        "p95": 35.80000000074506,
+        "p99": 59.59999999962747
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1202.302,
+      "postGC": true,
+      "heapUsed": 10103944,
+      "heapTotal": 13651968,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 1264157.0999999996,
+      "frames": 68448,
+      "tick": 75059,
+      "simSeconds": 1250.9833333325244,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 84,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 328,
+        "pathVisits": 46409,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.171,
+        "scanMs": 0.086,
+        "parts": {
+          "pre": 0.086,
+          "compose": 0.111,
+          "pixels": 0.974
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3160,
+        "p50": 17,
+        "p95": 30.90000000037253,
+        "p99": 55.79999999888241
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1262.393,
+      "postGC": false,
+      "heapUsed": 19738880,
+      "heapTotal": 43274240,
+      "domNodes": 14033,
+      "documents": 2
+    },
+    {
+      "time": 1324239.8000000007,
+      "frames": 71892,
+      "tick": 78653,
+      "simSeconds": 1310.8833333324699,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 87,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 331,
+        "pathVisits": 46421,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.991,
+        "scanMs": 0.083,
+        "parts": {
+          "pre": 0.083,
+          "compose": 0.097,
+          "pixels": 0.808
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3444,
+        "p50": 16.699999999254942,
+        "p95": 22.90000000037253,
+        "p99": 36.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1322.472,
+      "postGC": false,
+      "heapUsed": 10864696,
+      "heapTotal": 44847104,
+      "domNodes": 27070,
+      "documents": 2
+    },
+    {
+      "time": 1384331,
+      "frames": 75351,
+      "tick": 82251,
+      "simSeconds": 1370.849999999082,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 90,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 334,
+        "pathVisits": 46433,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.088,
+        "scanMs": 0.061,
+        "parts": {
+          "pre": 0.061,
+          "compose": 0.133,
+          "pixels": 0.891
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3459,
+        "p50": 16.699999999254942,
+        "p95": 22.40000000037253,
+        "p99": 34.399999998509884
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1382.563,
+      "postGC": false,
+      "heapUsed": 9452748,
+      "heapTotal": 77877248,
+      "domNodes": 21371,
+      "documents": 2
+    },
+    {
+      "time": 1444452.8000000007,
+      "frames": 78556,
+      "tick": 85819,
+      "simSeconds": 1430.3166666656946,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 94,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 338,
+        "pathVisits": 46449,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.266,
+        "scanMs": 0.134,
+        "parts": {
+          "pre": 0.134,
+          "compose": 0.174,
+          "pixels": 0.971
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3205,
+        "p50": 16.800000000745058,
+        "p95": 30.40000000037253,
+        "p99": 59.09999999962747
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1442.687,
+      "postGC": false,
+      "heapUsed": 14228868,
+      "heapTotal": 77877248,
+      "domNodes": 31599,
+      "documents": 2
+    },
+    {
+      "time": 1504596.7000000011,
+      "frames": 81829,
+      "tick": 89405,
+      "simSeconds": 1490.083333332307,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 97,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 341,
+        "pathVisits": 46461,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.101,
+        "scanMs": 0.068,
+        "parts": {
+          "pre": 0.068,
+          "compose": 0.112,
+          "pixels": 0.916
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3273,
+        "p50": 16.90000000037253,
+        "p95": 27.300000000745058,
+        "p99": 49.30000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1502.829,
+      "postGC": true,
+      "heapUsed": 9806152,
+      "heapTotal": 13651968,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 1564692.5,
+      "frames": 85123,
+      "tick": 92987,
+      "simSeconds": 1549.7833333322526,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 101,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 345,
+        "pathVisits": 46477,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.263,
+        "scanMs": 0.119,
+        "parts": {
+          "pre": 0.119,
+          "compose": 0.127,
+          "pixels": 1.058
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1952
+      },
+      "intervalMs": {
+        "samples": 3294,
+        "p50": 16.799999998882413,
+        "p95": 26.800000000745058,
+        "p99": 45.20000000111759
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1562.924,
+      "postGC": false,
+      "heapUsed": 17905268,
+      "heapTotal": 44847104,
+      "domNodes": 13159,
+      "documents": 2
+    },
+    {
+      "time": 1624789,
+      "frames": 88408,
+      "tick": 96567,
+      "simSeconds": 1609.449999998865,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 62,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 104,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 348,
+        "pathVisits": 46489,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.299,
+        "scanMs": 0.1,
+        "parts": {
+          "pre": 0.101,
+          "compose": 0.127,
+          "pixels": 1.098
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1962
+      },
+      "intervalMs": {
+        "samples": 3285,
+        "p50": 16.800000000745058,
+        "p95": 28,
+        "p99": 51.90000000037253
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1623.023,
+      "postGC": false,
+      "heapUsed": 17065452,
+      "heapTotal": 45633536,
+      "domNodes": 8276,
+      "documents": 2
+    },
+    {
+      "time": 1684880,
+      "frames": 91827,
+      "tick": 100154,
+      "simSeconds": 1669.233333332144,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 65,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 108,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 352,
+        "pathVisits": 46505,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.324,
+        "scanMs": 0.147,
+        "parts": {
+          "pre": 0.147,
+          "compose": 0.119,
+          "pixels": 1.058
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1964
+      },
+      "intervalMs": {
+        "samples": 3419,
+        "p50": 16.699999999254942,
+        "p95": 24,
+        "p99": 36.70000000111759
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1683.125,
+      "postGC": false,
+      "heapUsed": 29834900,
+      "heapTotal": 79187968,
+      "domNodes": 18024,
+      "documents": 2
+    },
+    {
+      "time": 1745001.8000000007,
+      "frames": 95182,
+      "tick": 103718,
+      "simSeconds": 1728.63333333209,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 66,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 110,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 354,
+        "pathVisits": 46513,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.272,
+        "scanMs": 0.107,
+        "parts": {
+          "pre": 0.12,
+          "compose": 0.108,
+          "pixels": 1.079
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1968
+      },
+      "intervalMs": {
+        "samples": 3355,
+        "p50": 16.699999999254942,
+        "p95": 25.699999999254942,
+        "p99": 42.30000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1743.235,
+      "postGC": false,
+      "heapUsed": 11910520,
+      "heapTotal": 78925824,
+      "domNodes": 30309,
+      "documents": 2
+    },
+    {
+      "time": 1805156.5999999996,
+      "frames": 98317,
+      "tick": 107311,
+      "simSeconds": 1788.5166666653688,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 67,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 114,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 358,
+        "pathVisits": 46529,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.159,
+        "scanMs": 0.104,
+        "parts": {
+          "pre": 0.104,
+          "compose": 0.084,
+          "pixels": 0.934
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 1968
+      },
+      "intervalMs": {
+        "samples": 3135,
+        "p50": 17.300000000745058,
+        "p95": 32.09999999962747,
+        "p99": 47.30000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1803.389,
+      "postGC": true,
+      "heapUsed": 9740992,
+      "heapTotal": 14176256,
+      "domNodes": 7683,
+      "documents": 2
+    },
+    {
+      "time": 1865250.5999999996,
+      "frames": 101582,
+      "tick": 110900,
+      "simSeconds": 1848.333333331981,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 117,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 361,
+        "pathVisits": 46541,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.275,
+        "scanMs": 0.114,
+        "parts": {
+          "pre": 0.114,
+          "compose": 0.125,
+          "pixels": 1.016
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2089
+      },
+      "intervalMs": {
+        "samples": 3265,
+        "p50": 17,
+        "p95": 28.199999999254942,
+        "p99": 49.80000000074506
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1863.486,
+      "postGC": false,
+      "heapUsed": 12571684,
+      "heapTotal": 44060672,
+      "domNodes": 14236,
+      "documents": 2
+    },
+    {
+      "time": 1925342.4000000004,
+      "frames": 104949,
+      "tick": 114500,
+      "simSeconds": 1908.3333333319265,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 121,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 365,
+        "pathVisits": 46557,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.081,
+        "scanMs": 0.082,
+        "parts": {
+          "pre": 0.082,
+          "compose": 0.098,
+          "pixels": 0.906
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3367,
+        "p50": 16.90000000037253,
+        "p95": 26.09999999962747,
+        "p99": 37.59999999962747
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1923.581,
+      "postGC": false,
+      "heapUsed": 21710188,
+      "heapTotal": 44584960,
+      "domNodes": 26781,
+      "documents": 2
+    },
+    {
+      "time": 1985467.8000000007,
+      "frames": 108192,
+      "tick": 118101,
+      "simSeconds": 1968.3499999985386,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 124,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 368,
+        "pathVisits": 46569,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.287,
+        "scanMs": 0.059,
+        "parts": {
+          "pre": 0.059,
+          "compose": 0.131,
+          "pixels": 1.103
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3243,
+        "p50": 16.899999998509884,
+        "p95": 30.90000000037253,
+        "p99": 39.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 1983.704,
+      "postGC": false,
+      "heapUsed": 38907596,
+      "heapTotal": 78139392,
+      "domNodes": 16775,
+      "documents": 2
+    },
+    {
+      "time": 2045569.4000000004,
+      "frames": 111197,
+      "tick": 121704,
+      "simSeconds": 2028.399999998484,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 128,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 372,
+        "pathVisits": 46585,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.113,
+        "scanMs": 0.075,
+        "parts": {
+          "pre": 0.075,
+          "compose": 0.144,
+          "pixels": 0.875
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3005,
+        "p50": 17.300000000745058,
+        "p95": 35.79999999888241,
+        "p99": 52.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2043.803,
+      "postGC": false,
+      "heapUsed": 23036916,
+      "heapTotal": 78401536,
+      "domNodes": 25949,
+      "documents": 2
+    },
+    {
+      "time": 2105696.4000000004,
+      "frames": 114420,
+      "tick": 125263,
+      "simSeconds": 2087.7166666656385,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 131,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 375,
+        "pathVisits": 46597,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.117,
+        "scanMs": 0.108,
+        "parts": {
+          "pre": 0.11,
+          "compose": 0.11,
+          "pixels": 0.901
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3223,
+        "p50": 17,
+        "p95": 27.699999999254942,
+        "p99": 62.899999998509884
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2103.937,
+      "postGC": true,
+      "heapUsed": 9326220,
+      "heapTotal": 13389824,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 2165791.700000001,
+      "frames": 117622,
+      "tick": 128826,
+      "simSeconds": 2147.099999999728,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 134,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 378,
+        "pathVisits": 46609,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.064,
+        "scanMs": 0.109,
+        "parts": {
+          "pre": 0.109,
+          "compose": 0.085,
+          "pixels": 0.869
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3202,
+        "p50": 17,
+        "p95": 28.599999997764826,
+        "p99": 59.19999999925494
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2164.024,
+      "postGC": false,
+      "heapUsed": 22185472,
+      "heapTotal": 43274240,
+      "domNodes": 12300,
+      "documents": 2
+    },
+    {
+      "time": 2225877.500000002,
+      "frames": 121084,
+      "tick": 132423,
+      "simSeconds": 2207.0500000004913,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 138,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 382,
+        "pathVisits": 46625,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.079,
+        "scanMs": 0.128,
+        "parts": {
+          "pre": 0.129,
+          "compose": 0.074,
+          "pixels": 0.876
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3462,
+        "p50": 16.799999997019768,
+        "p95": 22.800000000745058,
+        "p99": 35.599999997764826
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2224.111,
+      "postGC": false,
+      "heapUsed": 19140984,
+      "heapTotal": 43798528,
+      "domNodes": 25283,
+      "documents": 2
+    },
+    {
+      "time": 2285903.000000002,
+      "frames": 124513,
+      "tick": 136010,
+      "simSeconds": 2266.833333334586,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 141,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 385,
+        "pathVisits": 46637,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.14,
+        "scanMs": 0.084,
+        "parts": {
+          "pre": 0.084,
+          "compose": 0.082,
+          "pixels": 0.97
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3429,
+        "p50": 16.699999999254942,
+        "p95": 23.799999997019768,
+        "p99": 37.100000001490116
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2284.135,
+      "postGC": false,
+      "heapUsed": 17392628,
+      "heapTotal": 77877248,
+      "domNodes": 13718,
+      "documents": 2
+    },
+    {
+      "time": 2345985.500000002,
+      "frames": 127754,
+      "tick": 139554,
+      "simSeconds": 2325.9000000020046,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 145,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 389,
+        "pathVisits": 46653,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.131,
+        "scanMs": 0.068,
+        "parts": {
+          "pre": 0.068,
+          "compose": 0.126,
+          "pixels": 0.929
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3241,
+        "p50": 16.800000000745058,
+        "p95": 26.600000001490116,
+        "p99": 59.69999999925494
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2344.218,
+      "postGC": false,
+      "heapUsed": 41162248,
+      "heapTotal": 77877248,
+      "domNodes": 24253,
+      "documents": 2
+    },
+    {
+      "time": 2406109.200000001,
+      "frames": 131067,
+      "tick": 143103,
+      "simSeconds": 2385.0500000027578,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 147,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 391,
+        "pathVisits": 46661,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.138,
+        "scanMs": 0.097,
+        "parts": {
+          "pre": 0.098,
+          "compose": 0.103,
+          "pixels": 0.934
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3313,
+        "p50": 16.600000001490116,
+        "p95": 24.699999999254942,
+        "p99": 62.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2404.342,
+      "postGC": true,
+      "heapUsed": 9707552,
+      "heapTotal": 13651968,
+      "domNodes": 7682,
+      "documents": 2
+    },
+    {
+      "time": 2466201.299999999,
+      "frames": 134221,
+      "tick": 146664,
+      "simSeconds": 2444.4000000035135,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 151,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 395,
+        "pathVisits": 46677,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.256,
+        "scanMs": 0.089,
+        "parts": {
+          "pre": 0.095,
+          "compose": 0.136,
+          "pixels": 1.04
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3154,
+        "p50": 17.099999997764826,
+        "p95": 30.599999997764826,
+        "p99": 45.399999998509884
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2464.434,
+      "postGC": false,
+      "heapUsed": 15374760,
+      "heapTotal": 43274240,
+      "domNodes": 14761,
+      "documents": 2
+    },
+    {
+      "time": 2526297.799999999,
+      "frames": 137557,
+      "tick": 150251,
+      "simSeconds": 2504.183333337608,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 154,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 398,
+        "pathVisits": 46689,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.164,
+        "scanMs": 0.111,
+        "parts": {
+          "pre": 0.111,
+          "compose": 0.1,
+          "pixels": 0.949
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3336,
+        "p50": 16.799999997019768,
+        "p95": 25.5,
+        "p99": 46.5
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2524.532,
+      "postGC": false,
+      "heapUsed": 14776424,
+      "heapTotal": 44322816,
+      "domNodes": 27294,
+      "documents": 2
+    },
+    {
+      "time": 2586387.9000000004,
+      "frames": 141095,
+      "tick": 153853,
+      "simSeconds": 2564.2166666717058,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 158,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 402,
+        "pathVisits": 46705,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.348,
+        "scanMs": 0.25,
+        "parts": {
+          "pre": 0.25,
+          "compose": 0.084,
+          "pixels": 1.079
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2088
+      },
+      "intervalMs": {
+        "samples": 3538,
+        "p50": 16.600000001490116,
+        "p95": 20.399999998509884,
+        "p99": 28
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2584.62,
+      "postGC": false,
+      "heapUsed": 22385160,
+      "heapTotal": 78139392,
+      "domNodes": 21396,
+      "documents": 2
+    },
+    {
+      "time": 2646414.799999999,
+      "frames": 144611,
+      "tick": 157450,
+      "simSeconds": 2624.166666672469,
+      "grid": [
+        384,
+        240
+      ],
+      "residents": 68,
+      "flora": {
+        "growth": 244,
+        "regrowth": 0,
+        "waterDisplaced": 244,
+        "displacementSteps": 42329,
+        "refusedSpace": 161,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "pathQueries": 405,
+        "pathVisits": 46717,
+        "peakPathVisits": 678,
+        "resourceUptake": 0.35770006477832794,
+        "tissueResource": 0.3555000573396683,
+        "exportedResource": 0.002200007438659668,
+        "lostCells": 2,
+        "rootAdmissions": 4,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 1,
+            "kind": "seagrass",
+            "x": 165,
+            "y": 205,
+            "cells": 23,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 246.68333333342179,
+            "height": 17
+          },
+          {
+            "id": 4,
+            "kind": "fan",
+            "x": 242,
+            "y": 207,
+            "cells": 67,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 292.3166666667295,
+            "height": 31
+          },
+          {
+            "id": 5,
+            "kind": "lumen",
+            "x": 305,
+            "y": 200,
+            "cells": 57,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 550.6499999998279,
+            "height": 38
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 352,
+            "y": 197,
+            "cells": 95,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 623.2666666664285,
+            "height": 60
+          }
+        ],
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "exhibition": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 5
+        },
+        "hidden": false,
+        "paused": false,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "optics": {
+        "active": true,
+        "tier": 0,
+        "auto": true,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.071,
+        "scanMs": 0.1,
+        "parts": {
+          "pre": 0.1,
+          "compose": 0.091,
+          "pixels": 0.884
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 2130
+      },
+      "intervalMs": {
+        "samples": 3516,
+        "p50": 16.699999999254942,
+        "p95": 21.600000001490116,
+        "p99": 31.199999999254942
+      },
+      "protectedChanges": 0,
+      "finite": true,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "wallSeconds": 2644.647,
+      "postGC": false,
+      "heapUsed": 31662700,
+      "heapTotal": 78139392,
+      "domNodes": 12009,
+      "documents": 2
+    }
+  ],
+  "errors": [],
+  "method": "Natural live browser requestAnimationFrame and native steps in optional exhibition mode. No accelerated biological rates or direct step loop. Samples include actual frame count, simulation clock, population, flora, DOM nodes and post-GC retained heap (GC every fifth sample only). Software renderer and shared cloud CPU; not a physical GPU performance guarantee.",
+  "actualWallSeconds": 2700.057,
+  "finished": "2026-12-11T18:54:08.092Z",
+  "pass": true
+}

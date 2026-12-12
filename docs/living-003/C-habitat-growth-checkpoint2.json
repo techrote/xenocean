@@ -1,0 +1,113 @@
+{
+  "htmlSha256": "5c0caa8b7155dd2b0f74a58396bceed48bf0262ef61d79c663d105dd33db8cb6",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "grid": [
+    384,
+    240
+  ],
+  "seed": 71237,
+  "ticks": 1800,
+  "pass": true,
+  "candidateNote": "Intermediate wet-recipe witness. Its experimental dry service plinth was removed after a haulage regression; the seven wet recipes are unchanged.",
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "pass": true,
+      "roots": 4,
+      "initialCells": 4,
+      "finalCells": 39,
+      "grownCells": 35,
+      "waterBefore": 63436,
+      "waterAfter": 63436,
+      "resourceUptake": 0.055450260639190674,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 4
+    },
+    {
+      "id": "living-vent-basin",
+      "pass": true,
+      "roots": 6,
+      "initialCells": 6,
+      "finalCells": 65,
+      "grownCells": 59,
+      "waterBefore": 64666,
+      "waterAfter": 64666,
+      "resourceUptake": 0.09020045399665833,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 6
+    },
+    {
+      "id": "living-migration-corridor",
+      "pass": true,
+      "roots": 4,
+      "initialCells": 4,
+      "finalCells": 25,
+      "grownCells": 21,
+      "waterBefore": 71807,
+      "waterAfter": 71807,
+      "resourceUptake": 0.037400007247924805,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 4
+    },
+    {
+      "id": "living-silt-garden",
+      "pass": true,
+      "roots": 4,
+      "initialCells": 4,
+      "finalCells": 19,
+      "grownCells": 15,
+      "waterBefore": 66313,
+      "waterAfter": 66313,
+      "resourceUptake": 0.025649994611740112,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 4
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "pass": true,
+      "roots": 4,
+      "initialCells": 4,
+      "finalCells": 28,
+      "grownCells": 24,
+      "waterBefore": 57009,
+      "waterAfter": 57009,
+      "resourceUptake": 0.0343499481678009,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 4
+    },
+    {
+      "id": "living-research-station",
+      "pass": true,
+      "roots": 4,
+      "initialCells": 4,
+      "finalCells": 33,
+      "grownCells": 29,
+      "waterBefore": 38148,
+      "waterAfter": 38148,
+      "resourceUptake": 0.043049901723861694,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 4
+    },
+    {
+      "id": "living-colonial-gardens",
+      "pass": true,
+      "roots": 7,
+      "initialCells": 7,
+      "finalCells": 66,
+      "grownCells": 59,
+      "waterBefore": 71915,
+      "waterAfter": 71915,
+      "resourceUptake": 0.08545016497373581,
+      "resourceResidual": 0,
+      "changedProtected": 0,
+      "attached": 7
+    }
+  ]
+}

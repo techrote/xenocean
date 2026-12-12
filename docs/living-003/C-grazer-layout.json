@@ -1,0 +1,338 @@
+{
+  "htmlSha256": "5eaab212eacdff2bdb34a2615dfe3a3fa93f7144d95fa67e88f8773a17a86be8",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "w": 192,
+      "h": 120,
+      "seed": 71237,
+      "hashA": 4255612581,
+      "hashB": 4255612581,
+      "warnings": [],
+      "admission": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 15275
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "w": 192,
+      "h": 120,
+      "seed": 12345,
+      "hashA": 1610511554,
+      "hashB": 1610511554,
+      "warnings": [
+        "No full footprint for siltcomb",
+        "No full footprint for siltcomb"
+      ],
+      "admission": {
+        "actors": 16,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [
+          "No full footprint for siltcomb"
+        ],
+        "water": 15243
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "w": 384,
+      "h": 240,
+      "seed": 71237,
+      "hashA": 3695613890,
+      "hashB": 3695613890,
+      "warnings": [],
+      "admission": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 63436
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "w": 384,
+      "h": 240,
+      "seed": 12345,
+      "hashA": 3074984941,
+      "hashB": 3074984941,
+      "warnings": [],
+      "admission": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 63563
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "w": 512,
+      "h": 320,
+      "seed": 71237,
+      "hashA": 1009698466,
+      "hashB": 1009698466,
+      "warnings": [],
+      "admission": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 114196
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "w": 512,
+      "h": 320,
+      "seed": 12345,
+      "hashA": 2993363020,
+      "hashB": 2993363020,
+      "warnings": [],
+      "admission": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 114419
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 192,
+      "h": 120,
+      "seed": 71237,
+      "hashA": 3532560941,
+      "hashB": 3532560941,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 17318
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 192,
+      "h": 120,
+      "seed": 12345,
+      "hashA": 548667932,
+      "hashB": 548667932,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 17341
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 384,
+      "h": 240,
+      "seed": 71237,
+      "hashA": 2524324405,
+      "hashB": 2524324405,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 71915
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 384,
+      "h": 240,
+      "seed": 12345,
+      "hashA": 1684064861,
+      "hashB": 1684064861,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 72004
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 512,
+      "h": 320,
+      "seed": 71237,
+      "hashA": 483790460,
+      "hashB": 483790460,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 129204
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "w": 512,
+      "h": 320,
+      "seed": 12345,
+      "hashA": 2385134085,
+      "hashB": 2385134085,
+      "warnings": [],
+      "admission": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "bad": 0,
+        "overlap": 0,
+        "warnings": [],
+        "water": 128964
+      },
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "nativeGrazersAdmitted": true
+}

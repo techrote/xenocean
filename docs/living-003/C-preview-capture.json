@@ -1,0 +1,375 @@
+{
+  "htmlSha256": "bc012b45bb759d8d47fb661488606c389070c655be8440e00fefd558bc018c28",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "seed": 71237,
+  "ticks": 1800,
+  "grid": [
+    384,
+    240
+  ],
+  "opticalTier": 2,
+  "viewport": [
+    1920,
+    1080
+  ],
+  "exhibition": true,
+  "captureNotes": "Actual Exhibition mode; native control auto-hide; unretouched native world canvas; optical scan warmed for 64 frames.",
+  "boot": {
+    "product": {
+      "id": "xenocean-v6",
+      "title": "Xenocean v6 / Living Worlds",
+      "disposition": "Experimental / Draft / HOLD",
+      "defaultScene": "living-kelp-cathedral",
+      "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+      "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+      "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+      "sourceDigest": "77d623cbff5ca3e4e21249fcc18abea1d904251269cddab7e7e4ba6419fcde73",
+      "modules": 27
+    },
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "pass": true,
+  "errors": [],
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "name": "Kelp Cathedral",
+      "actors": 27,
+      "species": {
+        "ribbonray": 5,
+        "guppy": 5,
+        "seahorse": 3,
+        "clownfish": 3,
+        "lanternbell": 2,
+        "mossballfish": 4,
+        "decactopus": 1,
+        "siltcomb": 2,
+        "mossmunch": 2
+      },
+      "outbreakActors": 0,
+      "worldHash": 2142081444,
+      "imageSha256": "aa1dec319cb9c88e29443300f2d025563cd6565d125da1a3f7064642df48240b",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-vent-basin",
+      "name": "Emberwell Chimneys",
+      "actors": 17,
+      "species": {
+        "lanternbell": 4,
+        "sparkshrimp": 6,
+        "currentmender": 2,
+        "driftjelly": 2,
+        "catfish": 1,
+        "siltcomb": 2
+      },
+      "outbreakActors": 0,
+      "worldHash": 2240233086,
+      "imageSha256": "a64f399afcb0b0209de96e948182c0d104906e34e543c838ff41454a1698bcde",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-migration-corridor",
+      "name": "Azure Migration",
+      "actors": 27,
+      "species": {
+        "guppy": 10,
+        "ribbonray": 6,
+        "angelfish": 9,
+        "nanoshark": 1,
+        "lanternbell": 1
+      },
+      "outbreakActors": 0,
+      "worldHash": 230388203,
+      "imageSha256": "280bfae3dc52ae4bd36bcd6ccb40d535676ce96b30e185be68ec8b386ddd781e",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-silt-garden",
+      "name": "Abyssal Silt Garden",
+      "actors": 16,
+      "species": {
+        "siltcomb": 4,
+        "microcrab": 2,
+        "starfish": 1,
+        "catfish": 3,
+        "ratfish": 2,
+        "lanternbell": 4
+      },
+      "outbreakActors": 0,
+      "worldHash": 1886984977,
+      "imageSha256": "926181ab0c058e28540e3378473a1a99e5b1b408b72509cebcf424270c50d578",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-subglacial-reservoir",
+      "name": "Glassdark Reservoir",
+      "actors": 12,
+      "species": {
+        "lanternbell": 2,
+        "ribbonray": 2,
+        "seahorse": 3,
+        "guppy": 3,
+        "ratfish": 1,
+        "siltcomb": 1
+      },
+      "outbreakActors": 0,
+      "worldHash": 1002466404,
+      "imageSha256": "b2c754cb06a53480d01aeeb8a64853cd290d756aca8a6defec8027dfdbef68b8",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-regolith-colony",
+      "name": "Regolith Burrow Colony",
+      "actors": 10,
+      "species": {
+        "quasarmole": 2,
+        "orbitgrub": 2,
+        "dustmule": 2,
+        "pillarpede": 2,
+        "grubzilla": 1,
+        "ionbadger": 1
+      },
+      "outbreakActors": 0,
+      "worldHash": 824679333,
+      "imageSha256": "f0afe106a4245e398dbe57dc8f7336e927c54d397fbecd7f3d84837e0f1ad123",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-research-station",
+      "name": "Xenobiological Station",
+      "actors": 14,
+      "species": {
+        "currentmender": 4,
+        "guppy": 3,
+        "clownfish": 1,
+        "seahorse": 2,
+        "siltcomb": 2,
+        "lanternbell": 2
+      },
+      "outbreakActors": 0,
+      "worldHash": 699794570,
+      "imageSha256": "a2a730aee6bbb79c0038f291270f00f544e26e0ffa5d0d89720ae86ca968fdb6",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "name": "Suspended Colonial Gardens",
+      "actors": 20,
+      "species": {
+        "mossballfish": 6,
+        "lanternbell": 5,
+        "ribbonray": 2,
+        "seahorse": 2,
+        "guppy": 3,
+        "siltcomb": 1,
+        "mossmunch": 1
+      },
+      "outbreakActors": 0,
+      "worldHash": 334442397,
+      "imageSha256": "a9f130c4453e2b2dfd9c272d33152794a000d2544986cb8dcfdc8f6fb2c89ecc",
+      "presentation": {
+        "active": true,
+        "quiet": true,
+        "preferences": {
+          "lighting": false,
+          "pauseHidden": true,
+          "hideSeconds": 2
+        },
+        "hidden": false,
+        "paused": true,
+        "grid": [
+          384,
+          240
+        ],
+        "entries": 1,
+        "exits": 0,
+        "hiddenPauses": 0,
+        "resumptions": 0,
+        "blockedGestures": 0,
+        "observations": 0,
+        "resizes": 0,
+        "lightingUpdates": 0
+      },
+      "reducedFlash": true,
+      "disco": false,
+      "pass": true
+    }
+  ]
+}

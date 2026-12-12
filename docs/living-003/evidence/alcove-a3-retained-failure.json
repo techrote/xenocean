@@ -1,0 +1,66 @@
+{
+  "sourceCommit": "a926347caf4a67984680d1bc66ffc0408db9e4c2",
+  "fixture": "Native territorial pixelfry footprint; 46-cell displacement into protected U alcove x96..138, y38..112; 80 simulated seconds.",
+  "expected": "Reach within 8 cells of remembered home without protected overlap.",
+  "pass": false,
+  "actual": {
+    "closest": 30.77789255424157,
+    "x": 108.15051550007387,
+    "y": 78.2015953642251,
+    "stats": {
+      "ticks": 4801,
+      "decisions": 827,
+      "candidateVisits": 827,
+      "peakCandidates": 1,
+      "socialDecisions": 0,
+      "mixedDecisions": 0,
+      "modeChanges": 1,
+      "refugeQueries": 0,
+      "refugeFound": 0,
+      "routeQueries": 106,
+      "routesFound": 33,
+      "routeArrivals": 32,
+      "routeBlocked": 0,
+      "homeReturns": 0,
+      "schoolRejoins": 0,
+      "foodSearches": 0,
+      "patchReturns": 0,
+      "foodDepletions": 0,
+      "navNodes": 13568,
+      "peakNavNodes": 128,
+      "flowResponses": 0,
+      "resourceUptake": 0,
+      "respired": 0,
+      "initialReserve": 0.18,
+      "births": 0,
+      "deaths": 0,
+      "exported": 0,
+      "returned": 0,
+      "nativeMeals": 0,
+      "active": true,
+      "config": {
+        "enabled": true,
+        "social": false,
+        "sensing": true,
+        "resources": false,
+        "lifecycle": false
+      },
+      "population": {
+        "alcove-resident": 1
+      },
+      "activities": {
+        "return": 1
+      },
+      "reserve": 0.18,
+      "reserveResidual": 0,
+      "hungry": 1,
+      "live": 1,
+      "tracked": 1,
+      "bounds": {
+        "candidates": 72,
+        "navigationPerQuery": 128,
+        "navigationPerTick": 512
+      }
+    }
+  }
+}

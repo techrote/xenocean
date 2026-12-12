@@ -1,0 +1,1514 @@
+{
+  "kind": "focused-native-dry-route-development",
+  "browser": "Chromium headless shell 151; software renderer",
+  "grid": [
+    384,
+    240
+  ],
+  "scene": "living-regolith-colony",
+  "controlledRandomSeed": 628177,
+  "notes": [
+    "Intermediate cumulative snapshots; other concurrent source improvements may be present. This is a development witness, not final-head qualification.",
+    "Authored-only physical relief conserves material and restores local empty inventory space. Continued slumping still obstructs some routes; no equilibrium or successful surface haulage claim."
+  ],
+  "runs": [
+    {
+      "label": "before-relief",
+      "candidate": "candidate-physics-dry3.html",
+      "sha256": "176675611a87b1965ef0ada0bf5bc08f684215a2a3a8b7630d452302aa136154",
+      "samples": [
+        {
+          "tick": 900,
+          "simSeconds": 15.000000000000325,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 352,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 49.5,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 54,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 86,
+            "edges": 93,
+            "built": 75,
+            "broken": 4,
+            "pulses": 2,
+            "rings": 15,
+            "openSub": 5270,
+            "water": 0,
+            "mass": {
+              "cells": 47411,
+              "carried": 352,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 314.383,
+              "expected": 314.383,
+              "residual": 0,
+              "collector": 24,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 14.4,
+              "dig": 1.417,
+              "build": 0.8,
+              "growth": 0,
+              "dissipated": 5,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 352,
+              "deposited": 0,
+              "slumped": 192,
+              "consolidated": 5607,
+              "rescues": 218,
+              "reroutes": 0,
+              "ejected": 0,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 1,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 41,
+              "seamsFound": 1,
+              "oreDelivered": 0
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 96.5,
+              "y": 162.5,
+              "activity": "unload",
+              "carried": 118,
+              "capacity": 32,
+              "buried": true
+            },
+            {
+              "species": "orbitgrub",
+              "x": 87.5,
+              "y": 163.5,
+              "activity": "unload",
+              "carried": 29,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 97.5,
+              "y": 164.5,
+              "activity": "patrol",
+              "carried": 17,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 87.5,
+              "y": 165.5,
+              "activity": "filament",
+              "carried": 8,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 97.5,
+              "y": 159.5,
+              "activity": "tend",
+              "carried": 1,
+              "capacity": 10,
+              "buried": false
+            },
+            {
+              "species": "quasarmole",
+              "x": 245.5,
+              "y": 165.5,
+              "activity": "dig",
+              "carried": 15,
+              "capacity": 32,
+              "buried": true
+            },
+            {
+              "species": "orbitgrub",
+              "x": 246.5,
+              "y": 164.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 251.5,
+              "y": 166.5,
+              "activity": "deliver",
+              "carried": 68,
+              "capacity": 64,
+              "buried": true
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 165.5,
+              "activity": "filament",
+              "carried": 14,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 236.5,
+              "y": 163.5,
+              "activity": "dig",
+              "carried": 23,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 1800,
+          "simSeconds": 29.999999999999577,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 511,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 60.2,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 66.8,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 87,
+            "edges": 97,
+            "built": 76,
+            "broken": 4,
+            "pulses": 3,
+            "rings": 10,
+            "openSub": 5429,
+            "water": 0,
+            "mass": {
+              "cells": 47252,
+              "carried": 511,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 322.488,
+              "expected": 322.488,
+              "residual": 0,
+              "collector": 48,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 28.94,
+              "dig": 1.972,
+              "build": 1.6,
+              "growth": 0,
+              "dissipated": 5,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 511,
+              "deposited": 0,
+              "slumped": 384,
+              "consolidated": 5769,
+              "rescues": 444,
+              "reroutes": 0,
+              "ejected": 0,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 41,
+              "seamsFound": 1,
+              "oreDelivered": 0
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 68.5,
+              "y": 161.5,
+              "activity": "unload",
+              "carried": 123,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 87.5,
+              "y": 156.5,
+              "activity": "unload",
+              "carried": 48,
+              "capacity": 14,
+              "buried": true
+            },
+            {
+              "species": "dustmule",
+              "x": 96.5,
+              "y": 155.5,
+              "activity": "patrol",
+              "carried": 27,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 87.5,
+              "y": 161.5,
+              "activity": "filament",
+              "carried": 24,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 92.5,
+              "y": 154.5,
+              "activity": "tend",
+              "carried": 22,
+              "capacity": 10,
+              "buried": true
+            },
+            {
+              "species": "quasarmole",
+              "x": 245.5,
+              "y": 163.5,
+              "activity": "dig",
+              "carried": 39,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 230.5,
+              "y": 164.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 249.5,
+              "y": 168.5,
+              "activity": "deliver",
+              "carried": 79,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 163.5,
+              "activity": "filament",
+              "carried": 40,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 231.5,
+              "y": 163.5,
+              "activity": "deliver",
+              "carried": 50,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 3600,
+          "simSeconds": 59.999999999997875,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 738,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 74,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": false
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 90.2,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 90,
+            "edges": 111,
+            "built": 76,
+            "broken": 31,
+            "pulses": 1,
+            "rings": 22,
+            "openSub": 5655,
+            "water": 0,
+            "mass": {
+              "cells": 47025,
+              "carried": 738,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 334.926,
+              "expected": 334.926,
+              "residual": 0,
+              "collector": 95.366,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 57.94,
+              "dig": 1.979,
+              "build": 1.6,
+              "growth": 1.5,
+              "dissipated": 9.422,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 738,
+              "deposited": 0,
+              "slumped": 1097,
+              "consolidated": 6270,
+              "rescues": 970,
+              "reroutes": 7,
+              "ejected": 0,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 1,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 41,
+              "seamsFound": 2,
+              "oreDelivered": 0
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 70.5,
+              "y": 152.5,
+              "activity": "unload",
+              "carried": 123,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 69.5,
+              "y": 155.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 99.5,
+              "y": 147.5,
+              "activity": "unload",
+              "carried": 83,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 68.5,
+              "y": 154.5,
+              "activity": "unload",
+              "carried": 45,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 70.5,
+              "y": 153.5,
+              "activity": "unload",
+              "carried": 101,
+              "capacity": 10,
+              "buried": false
+            },
+            {
+              "species": "quasarmole",
+              "x": 245.5,
+              "y": 165.5,
+              "activity": "dig",
+              "carried": 64,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 236.5,
+              "y": 164.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 235.5,
+              "y": 166.5,
+              "activity": "deliver",
+              "carried": 88,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 239.5,
+              "y": 167.5,
+              "activity": "unload",
+              "carried": 45,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 231.5,
+              "y": 162.5,
+              "activity": "deliver",
+              "carried": 71,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 7200,
+          "simSeconds": 119.99999999999447,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 772,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 74,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": false
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 117.4,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 94,
+            "edges": 118,
+            "built": 76,
+            "broken": 55,
+            "pulses": 0,
+            "rings": 0,
+            "openSub": 5689,
+            "water": 0,
+            "mass": {
+              "cells": 46991,
+              "carried": 772,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 328.564,
+              "expected": 328.564,
+              "residual": 0,
+              "collector": 146.66,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 115.596,
+              "dig": 1.979,
+              "build": 1.6,
+              "growth": 1.5,
+              "dissipated": 9.422,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 772,
+              "deposited": 0,
+              "slumped": 1997,
+              "consolidated": 7297,
+              "rescues": 1472,
+              "reroutes": 12,
+              "ejected": 0,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 1,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 41,
+              "seamsFound": 2,
+              "oreDelivered": 0
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 74.5,
+              "y": 150.5,
+              "activity": "unload",
+              "carried": 123,
+              "capacity": 32,
+              "buried": true
+            },
+            {
+              "species": "orbitgrub",
+              "x": 76.5,
+              "y": 144.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": true
+            },
+            {
+              "species": "dustmule",
+              "x": 75.5,
+              "y": 144.5,
+              "activity": "unload",
+              "carried": 88,
+              "capacity": 64,
+              "buried": true
+            },
+            {
+              "species": "pillarpede",
+              "x": 71.5,
+              "y": 148.5,
+              "activity": "unload",
+              "carried": 45,
+              "capacity": 24,
+              "buried": true
+            },
+            {
+              "species": "grubzilla",
+              "x": 74.5,
+              "y": 150.5,
+              "activity": "unload",
+              "carried": 101,
+              "capacity": 10,
+              "buried": true
+            },
+            {
+              "species": "quasarmole",
+              "x": 245.5,
+              "y": 165.5,
+              "activity": "dig",
+              "carried": 79,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 236.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 59,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 230.5,
+              "y": 166.5,
+              "activity": "deliver",
+              "carried": 88,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 230.5,
+              "y": 165.5,
+              "activity": "unload",
+              "carried": 45,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 231.5,
+              "y": 163.5,
+              "activity": "deliver",
+              "carried": 85,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "with-relief",
+      "candidate": "candidate-physics-dry4.html",
+      "sha256": "ad2e4811f1973628469ff228d1e47ad14ecc7b6af30faeba261f7eac09b84f02",
+      "samples": [
+        {
+          "tick": 900,
+          "simSeconds": 15.000000000000325,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 306,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 55.1,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 54,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 84,
+            "edges": 91,
+            "built": 76,
+            "broken": 2,
+            "pulses": 2,
+            "rings": 20,
+            "openSub": 5224,
+            "water": 0,
+            "mass": {
+              "cells": 47457,
+              "carried": 306,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 318.647,
+              "expected": 318.647,
+              "residual": 0,
+              "collector": 24,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 14.484,
+              "dig": 1.269,
+              "build": 1.6,
+              "growth": 0,
+              "dissipated": 0,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 495,
+              "deposited": 189,
+              "slumped": 203,
+              "consolidated": 5585,
+              "rescues": 274,
+              "reroutes": 0,
+              "ejected": 189,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 33,
+              "seamsFound": 1,
+              "oreDelivered": 0,
+              "authoredRelief": 189
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 97.5,
+              "y": 160.5,
+              "activity": "unload",
+              "carried": 62,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 87.5,
+              "y": 161.5,
+              "activity": "unload",
+              "carried": 14,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 97.5,
+              "y": 162.5,
+              "activity": "patrol",
+              "carried": 18,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 87.5,
+              "y": 164.5,
+              "activity": "filament",
+              "carried": 5,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 93.5,
+              "y": 157.5,
+              "activity": "tend",
+              "carried": 4,
+              "capacity": 10,
+              "buried": false
+            },
+            {
+              "species": "quasarmole",
+              "x": 251.5,
+              "y": 162.5,
+              "activity": "dig",
+              "carried": 23,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 255.5,
+              "y": 165.5,
+              "activity": "unload",
+              "carried": 57,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 252.5,
+              "y": 169.5,
+              "activity": "deliver",
+              "carried": 64,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 164.5,
+              "activity": "filament",
+              "carried": 16,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 238.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 43,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 1800,
+          "simSeconds": 29.999999999999577,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 413,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 63.6,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 66.8,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 84,
+            "edges": 92,
+            "built": 76,
+            "broken": 8,
+            "pulses": 3,
+            "rings": 22,
+            "openSub": 5331,
+            "water": 0,
+            "mass": {
+              "cells": 47350,
+              "carried": 413,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 327.903,
+              "expected": 327.903,
+              "residual": 0,
+              "collector": 48,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 29.048,
+              "dig": 1.449,
+              "build": 1.6,
+              "growth": 0,
+              "dissipated": 0,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 1145,
+              "deposited": 732,
+              "slumped": 482,
+              "consolidated": 5856,
+              "rescues": 861,
+              "reroutes": 0,
+              "ejected": 732,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 33,
+              "seamsFound": 1,
+              "oreDelivered": 0,
+              "authoredRelief": 732
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 94.5,
+              "y": 159.5,
+              "activity": "unload",
+              "carried": 122,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 96.5,
+              "y": 162.5,
+              "activity": "unload",
+              "carried": 14,
+              "capacity": 14,
+              "buried": true
+            },
+            {
+              "species": "dustmule",
+              "x": 97.5,
+              "y": 162.5,
+              "activity": "patrol",
+              "carried": 20,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 92.5,
+              "y": 158.5,
+              "activity": "unload",
+              "carried": 23,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 92.5,
+              "y": 156.5,
+              "activity": "tend",
+              "carried": 10,
+              "capacity": 10,
+              "buried": false
+            },
+            {
+              "species": "quasarmole",
+              "x": 255.5,
+              "y": 163.5,
+              "activity": "unload",
+              "carried": 32,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 255.5,
+              "y": 165.5,
+              "activity": "unload",
+              "carried": 45,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 255.5,
+              "y": 167.5,
+              "activity": "deliver",
+              "carried": 63,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 167.5,
+              "activity": "filament",
+              "carried": 21,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 242.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 63,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 3600,
+          "simSeconds": 59.999999999997875,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 543,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 85.3,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": true
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 90.2,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 86,
+            "edges": 96,
+            "built": 76,
+            "broken": 27,
+            "pulses": 3,
+            "rings": 19,
+            "openSub": 5461,
+            "water": 0,
+            "mass": {
+              "cells": 47220,
+              "carried": 543,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 346.433,
+              "expected": 346.433,
+              "residual": 0,
+              "collector": 95.366,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 57.74,
+              "dig": 1.593,
+              "build": 1.6,
+              "growth": 0,
+              "dissipated": 0,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 2641,
+              "deposited": 2098,
+              "slumped": 1174,
+              "consolidated": 6434,
+              "rescues": 1876,
+              "reroutes": 0,
+              "ejected": 2098,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 33,
+              "seamsFound": 1,
+              "oreDelivered": 0,
+              "authoredRelief": 2098
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 77.5,
+              "y": 148.5,
+              "activity": "unload",
+              "carried": 122,
+              "capacity": 32,
+              "buried": true
+            },
+            {
+              "species": "orbitgrub",
+              "x": 95.5,
+              "y": 149.5,
+              "activity": "unload",
+              "carried": 53,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 103.5,
+              "y": 142.5,
+              "activity": "unload",
+              "carried": 63,
+              "capacity": 64,
+              "buried": true
+            },
+            {
+              "species": "pillarpede",
+              "x": 95.5,
+              "y": 154.5,
+              "activity": "unload",
+              "carried": 28,
+              "capacity": 24,
+              "buried": true
+            },
+            {
+              "species": "grubzilla",
+              "x": 92.5,
+              "y": 159.5,
+              "activity": "tend",
+              "carried": 39,
+              "capacity": 10,
+              "buried": true
+            },
+            {
+              "species": "quasarmole",
+              "x": 255.5,
+              "y": 164.5,
+              "activity": "unload",
+              "carried": 31,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 255.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 30,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 255.5,
+              "y": 169.5,
+              "activity": "deliver",
+              "carried": 63,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 168.5,
+              "activity": "filament",
+              "carried": 24,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 242.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 90,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        },
+        {
+          "tick": 7200,
+          "simSeconds": 119.99999999999447,
+          "diagnostics": {
+            "adopted": [
+              1
+            ],
+            "era": null,
+            "eraLog": [],
+            "actors": 10,
+            "roles": {
+              "ex": 3,
+              "scout": 2,
+              "haul": 2,
+              "build": 2,
+              "nurse": 1
+            },
+            "dormant": 0,
+            "carried": 603,
+            "colonies": [
+              {
+                "id": 0,
+                "name": "Ochre colony",
+                "store": 89.6,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 0,
+                "connected": false
+              },
+              {
+                "id": 1,
+                "name": "Cobalt colony",
+                "store": 117.4,
+                "bank": 3,
+                "members": 5,
+                "dormant": false,
+                "targets": 1,
+                "connected": true
+              }
+            ],
+            "nodes": 99,
+            "edges": 110,
+            "built": 76,
+            "broken": 44,
+            "pulses": 0,
+            "rings": 2,
+            "openSub": 5521,
+            "water": 0,
+            "mass": {
+              "cells": 47160,
+              "carried": 603,
+              "limbo": 0,
+              "total": 47763
+            },
+            "energy": {
+              "held": 335.845,
+              "expected": 335.845,
+              "residual": 0,
+              "collector": 146.66,
+              "mineral": 0,
+              "imported": 0,
+              "metabolism": 115.348,
+              "dig": 1.633,
+              "build": 1.6,
+              "growth": 0,
+              "dissipated": 4.234,
+              "initial": 312
+            },
+            "stats": {
+              "excavated": 4251,
+              "deposited": 3648,
+              "slumped": 1976,
+              "consolidated": 7313,
+              "rescues": 3073,
+              "reroutes": 0,
+              "ejected": 3648,
+              "escaped": 0,
+              "waterRefused": 0,
+              "waterSeen": 0,
+              "pillars": 0,
+              "reinforced": 0,
+              "filamentBuilt": 2,
+              "lumen": 0,
+              "recruited": 0,
+              "deaths": 0,
+              "transfers": 33,
+              "seamsFound": 1,
+              "oreDelivered": 0,
+              "authoredRelief": 3648
+            },
+            "seismic": null
+          },
+          "actors": [
+            {
+              "species": "quasarmole",
+              "x": 79.5,
+              "y": 145.5,
+              "activity": "unload",
+              "carried": 123,
+              "capacity": 32,
+              "buried": true
+            },
+            {
+              "species": "orbitgrub",
+              "x": 123.5,
+              "y": 130.5,
+              "activity": "unload",
+              "carried": 36,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 119.5,
+              "y": 130.5,
+              "activity": "unload",
+              "carried": 63,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 119.5,
+              "y": 130.5,
+              "activity": "unload",
+              "carried": 23,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "grubzilla",
+              "x": 92.5,
+              "y": 159.5,
+              "activity": "tend",
+              "carried": 101,
+              "capacity": 10,
+              "buried": true
+            },
+            {
+              "species": "quasarmole",
+              "x": 255.5,
+              "y": 163.5,
+              "activity": "unload",
+              "carried": 32,
+              "capacity": 32,
+              "buried": false
+            },
+            {
+              "species": "orbitgrub",
+              "x": 255.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 27,
+              "capacity": 14,
+              "buried": false
+            },
+            {
+              "species": "dustmule",
+              "x": 255.5,
+              "y": 169.5,
+              "activity": "deliver",
+              "carried": 63,
+              "capacity": 64,
+              "buried": false
+            },
+            {
+              "species": "pillarpede",
+              "x": 255.5,
+              "y": 168.5,
+              "activity": "filament",
+              "carried": 23,
+              "capacity": 24,
+              "buried": false
+            },
+            {
+              "species": "ionbadger",
+              "x": 242.5,
+              "y": 166.5,
+              "activity": "unload",
+              "carried": 112,
+              "capacity": 44,
+              "buried": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "checks": [
+    {
+      "test": "default click deposits nutrient",
+      "before": 0,
+      "after": 3.0000000000000018
+    },
+    {
+      "test": "default drag starts real current emitter",
+      "before": 0,
+      "after": 1
+    },
+    {
+      "test": "directional regional forcing",
+      "emitters": 3
+    },
+    {
+      "test": "temporary current emitter expires",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "test": "armed feed in lab",
+      "after": 3.0000000000000018
+    },
+    {
+      "test": "armed disturbance takes priority in player mode",
+      "after": 1
+    },
+    {
+      "test": "dry region refusal is visible",
+      "status": "Tool refused \u2014 choose eligible open water or unsaturated field."
+    },
+    {
+      "test": "aquatic inspector actual click",
+      "region": "dark-chamber"
+    },
+    {
+      "test": "general inspector actual click"
+    },
+    {
+      "test": "new tool disarms previous tool"
+    },
+    {
+      "test": "Escape disarms tool"
+    },
+    {
+      "test": "lab soil brush writes cells",
+      "before": 298,
+      "after": 311
+    },
+    {
+      "test": "lab erase writes cells",
+      "before": 311,
+      "after": 298
+    },
+    {
+      "test": "lab coolant refused in dry corridor",
+      "status": "water \u2014 no eligible cells changed (occupied, protected or region policy)."
+    },
+    {
+      "test": "equipped coolant adds local material",
+      "before": 1526,
+      "after": 1539
+    },
+    {
+      "test": "equipped vortex produces current",
+      "before": 0,
+      "after": 4
+    },
+    {
+      "test": "wrong gesture gets explicit instruction"
+    },
+    {
+      "test": "equipped tidal surge drag produces current",
+      "after": 5
+    },
+    {
+      "test": "phase heat brush owns player click",
+      "before": 0.7751851677894592,
+      "after": 0.8031482696533203
+    },
+    {
+      "test": "phase brush shift cools",
+      "before": 0.8031482696533203,
+      "after": 0.7751851677894592
+    },
+    {
+      "test": "scene replacement clears armed aquatic tool"
+    },
+    {
+      "test": "legacy Vibe-pick starts a compatible manual event",
+      "events": [
+        "time-lapse-spring"
+      ]
+    },
+    {
+      "test": "no browser page errors",
+      "errors": []
+    }
+  ],
+  "count": 23,
+  "browser": "Chromium",
+  "grid": [
+    184,
+    112
+  ],
+  "origin": "set_content",
+  "webgl2": false
+}

@@ -141,7 +141,7 @@ if (isMain) {
     const page = await browser.newPage({viewport: {width: 1280, height: 800}});
     page.on('pageerror', e => errs.push(name + ': ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errs.push(name + ': ' + m.text()); });
-    await page.goto(pathToFileURL(path.resolve(file)).href);
+    await page.goto(pathToFileURL(path.resolve(file)).href+'?scene=factory');
     await page.waitForTimeout(600);
     await page.evaluate(()=>{XO.ENV.setFeature('flashy',true);XO.ENV.setFeature('reducedFlash',false);});
     await installLook(page, name, {pulses: name === 'abyss' || name === 'vents'});

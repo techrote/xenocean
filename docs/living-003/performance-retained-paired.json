@@ -1,0 +1,2170 @@
+{
+  "engine": "chromium",
+  "version": "151.0.7922.34",
+  "ticks": 600,
+  "warm": 120,
+  "repetitions": 2,
+  "sizes": [
+    [
+      384,
+      240
+    ]
+  ],
+  "tier": "2",
+  "renderCount": 45,
+  "files": {
+    "v4": {
+      "name": "xenocean-v4.html",
+      "sha256": "05793371c78a89aef88dfd904242d37cc9cc0ba4d276f560ee29c73953b83624"
+    },
+    "v6": {
+      "name": "combined-003-performance-candidate.html",
+      "sha256": "2d4b4b5938d349c4ef4f7f9b71b0e75f149a2d456c9d351d239e36b9bb2fc5bc"
+    }
+  },
+  "rows": [
+    {
+      "edition": "v4",
+      "scene": "aquatic-critter-cove",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 23,
+      "actors": 30,
+      "initialWorldHash": 1478202944,
+      "measuredWater": 4518,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.012,
+        "crSpeed": 0.85
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.025,
+        "scanMs": 0.176,
+        "parts": {
+          "pre": 0.176,
+          "compose": 0.08,
+          "pixels": 0.75
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.223666666665425,
+        "p50": 1.1000000014901161,
+        "p95": 1.800000000745058,
+        "p99": 2.800000000745058,
+        "max": 12.300000000745058
+      },
+      "renderMs": {
+        "mean": 5.713333333283662,
+        "p50": 5.5,
+        "p95": 7.099999997764826,
+        "p99": 7.200000002980232,
+        "max": 7.200000002980232
+      },
+      "environment": {
+        "scene": "aquatic-critter-cove",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 30,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 15744
+          },
+          {
+            "id": "cove",
+            "cells": 76416
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 16.77
+        },
+        "perf": {
+          "stepMs": 1.167,
+          "envMs": 0.423,
+          "renderMs": 4.19
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "aquatic-critter-cove",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 23,
+      "actors": 30,
+      "initialWorldHash": 1478202944,
+      "measuredWater": 4518,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.012,
+        "crSpeed": 0.85
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.998,
+        "scanMs": 0.166,
+        "parts": {
+          "pre": 0.166,
+          "compose": 0.069,
+          "pixels": 0.749
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.1714999999975164,
+        "p50": 1.1000000014901161,
+        "p95": 1.6000000014901161,
+        "p99": 2.100000001490116,
+        "max": 3.199999999254942
+      },
+      "renderMs": {
+        "mean": 5.562222222238779,
+        "p50": 5.400000002235174,
+        "p95": 6.399999998509884,
+        "p99": 6.400000002235174,
+        "max": 6.400000002235174
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "aquatic-critter-cove",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 30,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 15744
+          },
+          {
+            "id": "cove",
+            "cells": 76416
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 16.77
+        },
+        "perf": {
+          "stepMs": 1.123,
+          "envMs": 0.405,
+          "renderMs": 4.09
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 26000000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v4",
+      "scene": "aquatic-spectral-reef",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 7,
+      "actors": 14,
+      "initialWorldHash": 1276978369,
+      "measuredWater": 8014,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.006,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.014,
+        "scanMs": 0.157,
+        "parts": {
+          "pre": 0.157,
+          "compose": 0.093,
+          "pixels": 0.745
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.467333333324641,
+        "p50": 1.3999999985098839,
+        "p95": 2.099999997764826,
+        "p99": 2.5,
+        "max": 4.5
+      },
+      "renderMs": {
+        "mean": 5.615555555538998,
+        "p50": 5.600000001490116,
+        "p95": 6.399999998509884,
+        "p99": 6.699999999254942,
+        "max": 6.699999999254942
+      },
+      "environment": {
+        "scene": "aquatic-spectral-reef",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 14,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 34108
+          },
+          {
+            "id": "reef",
+            "cells": 58052
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 4.814
+        },
+        "perf": {
+          "stepMs": 1.342,
+          "envMs": 0.464,
+          "renderMs": 3.694
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 24500000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "aquatic-spectral-reef",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 7,
+      "actors": 14,
+      "initialWorldHash": 1276978369,
+      "measuredWater": 8014,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.006,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.04,
+        "scanMs": 0.16,
+        "parts": {
+          "pre": 0.16,
+          "compose": 0.096,
+          "pixels": 0.764
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.5551666666629413,
+        "p50": 1.4000000022351742,
+        "p95": 2.600000001490116,
+        "p99": 3.7000000029802322,
+        "max": 4.600000001490116
+      },
+      "renderMs": {
+        "mean": 5.155555555555556,
+        "p50": 4.900000002235174,
+        "p95": 6.200000002980232,
+        "p99": 6.5,
+        "max": 6.5
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "aquatic-spectral-reef",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 14,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 34108
+          },
+          {
+            "id": "reef",
+            "cells": 58052
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 4.814
+        },
+        "perf": {
+          "stepMs": 1.456,
+          "envMs": 0.524,
+          "renderMs": 3.821
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v4",
+      "scene": "lua-crustdust",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 0,
+      "actors": 36,
+      "initialWorldHash": 3182868788,
+      "measuredWater": 0,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 3,
+        "surfaceFX": 1,
+        "crSpawn": 0.024,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.974,
+        "scanMs": 0.208,
+        "parts": {
+          "pre": 0.209,
+          "compose": 0.071,
+          "pixels": 0.677
+        },
+        "particles": 18,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.4921666666741173,
+        "p50": 1.199999999254942,
+        "p95": 2.5,
+        "p99": 6.199999999254942,
+        "max": 32.399999998509884
+      },
+      "renderMs": {
+        "mean": 8.097777777744664,
+        "p50": 8.099999997764826,
+        "p95": 9.800000000745058,
+        "p99": 13.200000002980232,
+        "max": 13.200000002980232
+      },
+      "environment": {
+        "scene": "lua-crustdust",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 36,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 116
+          },
+          {
+            "id": "vacuum",
+            "cells": 37838
+          },
+          {
+            "id": "station",
+            "cells": 34
+          },
+          {
+            "id": "surface",
+            "cells": 7578
+          },
+          {
+            "id": "regolith",
+            "cells": 36540
+          },
+          {
+            "id": "seams",
+            "cells": 867
+          },
+          {
+            "id": "bedrock",
+            "cells": 5805
+          },
+          {
+            "id": "colony-1",
+            "cells": 991
+          },
+          {
+            "id": "colony-2",
+            "cells": 1092
+          },
+          {
+            "id": "colony-3",
+            "cells": 975
+          },
+          {
+            "id": "caves",
+            "cells": 324
+          }
+        ],
+        "ledger": {
+          "field.temp": 50,
+          "field.nutrient": 1.236,
+          "field.chem": 1.621
+        },
+        "perf": {
+          "stepMs": 1.505,
+          "envMs": 0.287,
+          "renderMs": 4.507
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "lua-crustdust",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 0,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 0,
+      "actors": 36,
+      "initialWorldHash": 3182868788,
+      "measuredWater": 0,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 3,
+        "surfaceFX": 1,
+        "crSpawn": 0.024,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.991,
+        "scanMs": 0.189,
+        "parts": {
+          "pre": 0.196,
+          "compose": 0.093,
+          "pixels": 0.684
+        },
+        "particles": 18,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.6343333333482344,
+        "p50": 1.199999999254942,
+        "p95": 3.5,
+        "p99": 5.5,
+        "max": 98.59999999776483
+      },
+      "renderMs": {
+        "mean": 7.919999999966886,
+        "p50": 7.600000001490116,
+        "p95": 9.800000000745058,
+        "p99": 11,
+        "max": 11
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "lua-crustdust",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 36,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 116
+          },
+          {
+            "id": "vacuum",
+            "cells": 37838
+          },
+          {
+            "id": "station",
+            "cells": 34
+          },
+          {
+            "id": "surface",
+            "cells": 7578
+          },
+          {
+            "id": "regolith",
+            "cells": 36540
+          },
+          {
+            "id": "seams",
+            "cells": 867
+          },
+          {
+            "id": "bedrock",
+            "cells": 5805
+          },
+          {
+            "id": "colony-1",
+            "cells": 991
+          },
+          {
+            "id": "colony-2",
+            "cells": 1092
+          },
+          {
+            "id": "colony-3",
+            "cells": 975
+          },
+          {
+            "id": "caves",
+            "cells": 324
+          }
+        ],
+        "ledger": {
+          "field.temp": 50,
+          "field.nutrient": 1.236,
+          "field.chem": 1.621
+        },
+        "perf": {
+          "stepMs": 1.244,
+          "envMs": 0.276,
+          "renderMs": 4.675
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "aquatic-critter-cove",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 23,
+      "actors": 30,
+      "initialWorldHash": 1478202944,
+      "measuredWater": 4518,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.012,
+        "crSpeed": 0.85
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 1.072,
+        "scanMs": 0.188,
+        "parts": {
+          "pre": 0.189,
+          "compose": 0.103,
+          "pixels": 0.757
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.2913333333345751,
+        "p50": 1.1000000014901161,
+        "p95": 2.100000001490116,
+        "p99": 4.399999998509884,
+        "max": 5.5
+      },
+      "renderMs": {
+        "mean": 5.766666666666667,
+        "p50": 5.299999997019768,
+        "p95": 9.100000001490116,
+        "p99": 9.300000000745058,
+        "max": 9.300000000745058
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "aquatic-critter-cove",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 30,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 15744
+          },
+          {
+            "id": "cove",
+            "cells": 76416
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 16.77
+        },
+        "perf": {
+          "stepMs": 1.132,
+          "envMs": 0.425,
+          "renderMs": 4.819
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v4",
+      "scene": "aquatic-critter-cove",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 23,
+      "actors": 30,
+      "initialWorldHash": 1478202944,
+      "measuredWater": 4518,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.012,
+        "crSpeed": 0.85
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.98,
+        "scanMs": 0.159,
+        "parts": {
+          "pre": 0.16,
+          "compose": 0.083,
+          "pixels": 0.722
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.3328333333383005,
+        "p50": 1.199999999254942,
+        "p95": 2.199999999254942,
+        "p99": 3.199999999254942,
+        "max": 13.5
+      },
+      "renderMs": {
+        "mean": 5.351111111044884,
+        "p50": 5.199999999254942,
+        "p95": 6.199999999254942,
+        "p99": 6.5,
+        "max": 6.5
+      },
+      "environment": {
+        "scene": "aquatic-critter-cove",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 30,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 15744
+          },
+          {
+            "id": "cove",
+            "cells": 76416
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 16.77
+        },
+        "perf": {
+          "stepMs": 1.091,
+          "envMs": 0.381,
+          "renderMs": 4.016
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 24500000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "aquatic-spectral-reef",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 7,
+      "actors": 14,
+      "initialWorldHash": 1276978369,
+      "measuredWater": 8014,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.006,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.992,
+        "scanMs": 0.169,
+        "parts": {
+          "pre": 0.169,
+          "compose": 0.07,
+          "pixels": 0.741
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.6040000000037253,
+        "p50": 1.3999999985098839,
+        "p95": 3,
+        "p99": 5.800000000745058,
+        "max": 12.200000002980232
+      },
+      "renderMs": {
+        "mean": 5.07999999995033,
+        "p50": 4.900000002235174,
+        "p95": 5.899999998509884,
+        "p99": 6.100000001490116,
+        "max": 6.100000001490116
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "aquatic-spectral-reef",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 14,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 34108
+          },
+          {
+            "id": "reef",
+            "cells": 58052
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 4.814
+        },
+        "perf": {
+          "stepMs": 1.351,
+          "envMs": 0.476,
+          "renderMs": 3.62
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 29400000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v4",
+      "scene": "aquatic-spectral-reef",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 7,
+      "actors": 14,
+      "initialWorldHash": 1276978369,
+      "measuredWater": 8014,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 2,
+        "surfaceFX": 1,
+        "crSpawn": 0.006,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.975,
+        "scanMs": 0.175,
+        "parts": {
+          "pre": 0.175,
+          "compose": 0.056,
+          "pixels": 0.726
+        },
+        "particles": 0,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.4428333333320915,
+        "p50": 1.3999999985098839,
+        "p95": 2,
+        "p99": 2.899999998509884,
+        "max": 4.299999997019768
+      },
+      "renderMs": {
+        "mean": 4.993333333399561,
+        "p50": 4.800000000745058,
+        "p95": 6,
+        "p99": 6.199999999254942,
+        "max": 6.199999999254942
+      },
+      "environment": {
+        "scene": "aquatic-spectral-reef",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 14,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 34108
+          },
+          {
+            "id": "reef",
+            "cells": 58052
+          }
+        ],
+        "ledger": {
+          "field.nutrient": 4.814
+        },
+        "perf": {
+          "stepMs": 1.338,
+          "envMs": 0.465,
+          "renderMs": 3.631
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v6",
+      "scene": "lua-crustdust",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 0,
+      "actors": 36,
+      "initialWorldHash": 3182868788,
+      "measuredWater": 0,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 3,
+        "surfaceFX": 1,
+        "crSpawn": 0.024,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.974,
+        "scanMs": 0.206,
+        "parts": {
+          "pre": 0.207,
+          "compose": 0.096,
+          "pixels": 0.648
+        },
+        "particles": 18,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.3315000000099342,
+        "p50": 1.199999999254942,
+        "p95": 2.100000001490116,
+        "p99": 3.5,
+        "max": 9.300000000745058
+      },
+      "renderMs": {
+        "mean": 8.231111111077997,
+        "p50": 7.5,
+        "p95": 14.5,
+        "p99": 20.899999998509884,
+        "max": 20.899999998509884
+      },
+      "organisms": {
+        "ticks": 0,
+        "decisions": 0,
+        "candidateVisits": 0,
+        "peakCandidates": 0,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 0,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 0,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 0,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 0,
+        "peakNavNodes": 0,
+        "flowResponses": 0,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "gridRemaps": 0,
+        "remapRetirements": 0,
+        "homesClamped": 0,
+        "memoriesCropped": 0,
+        "active": false,
+        "config": {
+          "enabled": true,
+          "social": true,
+          "sensing": true,
+          "resources": true,
+          "lifecycle": false
+        },
+        "population": {},
+        "activities": {},
+        "reserve": 0,
+        "reserveResidual": 0,
+        "hungry": 0,
+        "live": 0,
+        "tracked": 0,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "physics": {
+        "ticks": 0,
+        "actorsVisited": 0,
+        "wakeEvents": 0,
+        "liquidWrites": 0,
+        "liquidWritesThisTick": 0,
+        "peakWrites": 0,
+        "sedimentMoves": 0,
+        "dryMoves": 0,
+        "sedimentThisTick": 0,
+        "resourcePairs": 0,
+        "resourceMoved": 0,
+        "resourceDrift": 0,
+        "refusedProtection": 0,
+        "refusedBoundary": 0,
+        "budgetDeferred": 0,
+        "peakVelocity": 0,
+        "sensed": 0,
+        "impulseX": 0,
+        "impulseY": 0,
+        "impulseMagnitude": 0,
+        "motionWork": 0,
+        "ms": 0,
+        "wakeMs": 0,
+        "sedimentMs": 0,
+        "transportMs": 0,
+        "active": false,
+        "settings": {
+          "wakes": true,
+          "sediment": true,
+          "resourceTransport": true,
+          "strength": 1,
+          "maxWrites": 512,
+          "maxSediment": 24,
+          "maxActors": 512,
+          "maxVelocity": 1.2
+        },
+        "disturbanceCells": 0,
+        "cursor": 0
+      },
+      "environment": {
+        "scene": "lua-crustdust",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 36,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 116
+          },
+          {
+            "id": "vacuum",
+            "cells": 37838
+          },
+          {
+            "id": "station",
+            "cells": 34
+          },
+          {
+            "id": "surface",
+            "cells": 7578
+          },
+          {
+            "id": "regolith",
+            "cells": 36540
+          },
+          {
+            "id": "seams",
+            "cells": 867
+          },
+          {
+            "id": "bedrock",
+            "cells": 5805
+          },
+          {
+            "id": "colony-1",
+            "cells": 991
+          },
+          {
+            "id": "colony-2",
+            "cells": 1092
+          },
+          {
+            "id": "colony-3",
+            "cells": 975
+          },
+          {
+            "id": "caves",
+            "cells": 324
+          }
+        ],
+        "ledger": {
+          "field.temp": 50,
+          "field.nutrient": 1.236,
+          "field.chem": 1.621
+        },
+        "perf": {
+          "stepMs": 1.305,
+          "envMs": 0.272,
+          "renderMs": 4.661
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "livingSpecies",
+          "organisms",
+          "livingPhysics",
+          "livingFlora",
+          "livingScenes",
+          "livingArt",
+          "livingUI",
+          "scenePreviews",
+          "livingPreviews",
+          "env-ui",
+          "exhibition"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 29400000,
+      "finite": true,
+      "errors": []
+    },
+    {
+      "edition": "v4",
+      "scene": "lua-crustdust",
+      "size": [
+        384,
+        240
+      ],
+      "repetition": 1,
+      "grid": [
+        384,
+        240
+      ],
+      "initialActors": 0,
+      "actors": 36,
+      "initialWorldHash": 3182868788,
+      "measuredWater": 0,
+      "admission": null,
+      "effectiveSettings": {
+        "simHz": 60,
+        "speed": 1,
+        "maxSteps": 5,
+        "renderFps": 60,
+        "pbrOn": 0,
+        "waterFX": 1,
+        "waterQuality": 3,
+        "surfaceFX": 1,
+        "crSpawn": 0.024,
+        "crSpeed": 1
+      },
+      "optics": {
+        "active": true,
+        "tier": 2,
+        "auto": false,
+        "cs": 6,
+        "fw": 64,
+        "fh": 40,
+        "ms": 0.981,
+        "scanMs": 0.204,
+        "parts": {
+          "pre": 0.205,
+          "compose": 0.079,
+          "pixels": 0.656
+        },
+        "particles": 18,
+        "pulses": 0,
+        "refract": 0,
+        "scatter": 0,
+        "lights": 0,
+        "surfaces": 0
+      },
+      "stepMs": {
+        "mean": 1.3013333333345751,
+        "p50": 1.1000000014901161,
+        "p95": 2.099999997764826,
+        "p99": 5.599999997764826,
+        "max": 15.399999998509884
+      },
+      "renderMs": {
+        "mean": 7.646666666616996,
+        "p50": 7.100000001490116,
+        "p95": 9.5,
+        "p99": 19.800000000745058,
+        "max": 19.800000000745058
+      },
+      "environment": {
+        "scene": "lua-crustdust",
+        "seed": 12345,
+        "W": 384,
+        "H": 240,
+        "tick": 720,
+        "simTime": 12,
+        "actors": 36,
+        "regions": [
+          {
+            "id": "world",
+            "cells": 116
+          },
+          {
+            "id": "vacuum",
+            "cells": 37838
+          },
+          {
+            "id": "station",
+            "cells": 34
+          },
+          {
+            "id": "surface",
+            "cells": 7578
+          },
+          {
+            "id": "regolith",
+            "cells": 36540
+          },
+          {
+            "id": "seams",
+            "cells": 867
+          },
+          {
+            "id": "bedrock",
+            "cells": 5805
+          },
+          {
+            "id": "colony-1",
+            "cells": 991
+          },
+          {
+            "id": "colony-2",
+            "cells": 1092
+          },
+          {
+            "id": "colony-3",
+            "cells": 975
+          },
+          {
+            "id": "caves",
+            "cells": 324
+          }
+        ],
+        "ledger": {
+          "field.temp": 50,
+          "field.nutrient": 1.236,
+          "field.chem": 1.621
+        },
+        "perf": {
+          "stepMs": 1.117,
+          "envMs": 0.282,
+          "renderMs": 4.59
+        },
+        "modules": [
+          "renderBase",
+          "fields",
+          "devices",
+          "ecology",
+          "eras",
+          "fluids",
+          "dry",
+          "optics",
+          "scenes",
+          "aquatic",
+          "scenePreviews",
+          "env-ui"
+        ]
+      },
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "heap": 27600000,
+      "finite": true,
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "host": {
+    "cpus": 9,
+    "model": "AMD EPYC 9V45 96-Core Processor",
+    "loadAtStart": [
+      0.7,
+      1.34,
+      3.38
+    ],
+    "loadAtEnd": [
+      1.58,
+      1.51,
+      3.38
+    ]
+  },
+  "method": "Fresh page and seeded initial scene for every repetition; paired v4/v6 order reverses on alternate repetitions. Warm-up precedes direct native step timings. Rendering is measured separately with a disclosed fixed optical tier (2 by default) so adaptive degradation cannot improve the result silently. Authored PBR, water and other features are retained; effective settings and actual renderer are recorded. Synchronous render timings measure CPU submission, not completion of asynchronous GPU work; the separate live rAF soak records actual frame intervals. Explicit population fixtures use native admission with normal species and footprint caps, then disable arrivals/lifecycle. Initial world hashes disclose authored geometry differences, so a product comparison is not automatically a causal optimization claim. Cloud host contention and software graphics limit transfer to a physical desktop.",
+  "pass": true
+}

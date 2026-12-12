@@ -6,7 +6,7 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)), src=path.resolve(here,'..'), root=path.resolve(src,'..');
-const evidence=path.join(root,'ci-evidence'), html=path.join(evidence,'xenocean-v3.html');
+const evidence=path.join(root,'ci-evidence'), html=path.join(evidence,'xenocean-v6.html');
 fs.mkdirSync(evidence,{recursive:true});
 const args=process.argv.slice(2), isStatic=args.includes('--static'), engine=args[args.indexOf('--browser')+1];
 if(!isStatic&&!['chromium','firefox'].includes(engine))throw Error('Specify --static or --browser chromium|firefox');
@@ -36,6 +36,7 @@ const browser=tests.filter(f=>!focused.includes(f));
 const browserArgs=engine==='firefox'?['--firefox']:[];
 if(built&&isStatic){
  for(const test of focused)run(test,[path.join(here,test)],120000);
+ for(const test of ['living-organisms.test.mjs','living-physics.test.mjs'])run(test,[path.join(here,test)],120000);
  for(const test of ['test_biome_presets.js','test_critter_behaviors.js','test_water_overlay.js'])run('generated-'+test,[path.join(root,'tools',test)],120000,null,{XO_APPLICATION:html});
  for(const test of tests)run('syntax-'+test,['--check',path.join(here,test)],60000);
  run('syntax-ci-browser',['--check',path.join(here,'ci-browser.mjs')],60000);

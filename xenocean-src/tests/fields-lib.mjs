@@ -32,7 +32,7 @@ export async function open(file = FILE, {deterministic = false} = {}) {
   page.on('pageerror', e => errs.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   if (deterministic) await page.addInitScript(DETERMINISTIC);
-  await page.goto(pathToFileURL(file).href);
+  await page.goto(pathToFileURL(file).href+'?scene=factory');
   await page.waitForFunction(() => globalThis.XO && XO.W > 0);
   if (!deterministic) await page.waitForTimeout(600);
   return {browser, page, errs};

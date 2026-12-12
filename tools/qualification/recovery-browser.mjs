@@ -45,7 +45,7 @@ try{
    s.capture=false;
   });
  },mode);
- await page.goto(pathToFileURL(application).href);
+ await page.goto(pathToFileURL(application).href+'?scene=factory');
  await page.waitForFunction(()=>window.PlayerAPI&&PlayerAPI.W>0&&+document.querySelector('#treeCount').textContent>0,undefined,{timeout:60000});
  await page.evaluate(()=>{PlayerAPI.param('speed',0);PlayerAPI.param('renderFps',12);});
  evidence.cases.push('boot');

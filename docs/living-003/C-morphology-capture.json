@@ -1,0 +1,119 @@
+{
+  "htmlSha256": "5a25ef22765e3389cf18af48d3214b783b6087e306b14e8a6e5f19d636837168",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "grid": [
+    192,
+    120
+  ],
+  "ticks": 2400,
+  "initialCells": 5,
+  "finalCells": 307,
+  "waterBefore": 19200,
+  "waterAfter": 19200,
+  "nutrientBefore": 1152.0000171661377,
+  "nutrientAfter": 1151.6030165553093,
+  "measuredUptake": 0.39700061082839966,
+  "resourceResidual": 0,
+  "protectedChanges": 0,
+  "native": [
+    {
+      "kind": "kelp",
+      "cells": 74,
+      "minY": 81,
+      "width": 9
+    },
+    {
+      "kind": "fan",
+      "cells": 55,
+      "minY": 81,
+      "width": 24
+    },
+    {
+      "kind": "filament",
+      "cells": 41,
+      "minY": 89,
+      "width": 41
+    },
+    {
+      "kind": "seagrass",
+      "cells": 100,
+      "minY": 86,
+      "width": 18
+    },
+    {
+      "kind": "lumen",
+      "cells": 37,
+      "minY": 81,
+      "width": 7
+    }
+  ],
+  "photographs": {
+    "before": {
+      "full": "flora-before.png",
+      "roots": "flora-before-roots.png",
+      "fullSha256": "0187f9425258e59d26f19f0ab47297e3a69fbdc9c8fea7bc8fa98728959a7eda",
+      "rootsSha256": "b486e0ce98d59c7f91079ca9b858a25a701c43027aad943c64bf518fe531f4eb"
+    },
+    "after": {
+      "full": "flora-after.png",
+      "roots": "flora-after-roots.png",
+      "fullSha256": "f185c3d717b8346867ac564a2a80319bf64d5e8ec0fa17bb27d3f2aa486c056c",
+      "rootsSha256": "b8ee4e11f0c0e32b4d98ffdd7cc3ab460791fd352a6b9ba25097137d943fd873"
+    }
+  },
+  "rootAdmissionUptake": 0.0065000057220458984,
+  "developmentUptake": 0.39050060510635376,
+  "captureSemantics": {
+    "withCapturesPass": true,
+    "withoutCapturesPass": true,
+    "identical": true,
+    "checks": [
+      {
+        "mode": "growth",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "dark",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "depleted",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "sealed",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "protected",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "obstacle",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "regrowth",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "detached",
+        "pass": true,
+        "identicalWithCapture": true
+      },
+      {
+        "mode": "contained",
+        "pass": true,
+        "identicalWithCapture": true
+      }
+    ]
+  }
+}

@@ -1,5 +1,15 @@
 // ENV panel (A4). Optional peers are discovered when a scene or UI is refreshed.
 let card=null, selectedCell=null, intensity=1, fieldsView='none', lastKind='';
+const FIELD_VIEWS=['none','temp','nutrient','chem','light','density','flow'];
+// One observation state shared by the full Environment panel and Living drawer.
+function setFieldView(value){
+  const next=value==null?'none':String(value);
+  if(!FIELD_VIEWS.includes(next))return false;
+  fieldsView=next;
+  const select=document.getElementById('xo-env-field');if(select)select.value=next;
+  if(ENV.modules.fields)ENV.modules.fields.debugView=next==='none'?null:next;
+  ENV.emit('fieldViewChange',next);return true;
+}
 function mount(host) {
   if (!host || card?.isConnected) return;
   card=document.createElement('div');card.className='card';card.id='xo-env-controls';host.append(card);
@@ -23,15 +33,39 @@ function mount(host) {
   for(const [v,t] of [[0,'Off'],[1,'Summary'],[2,'Detailed']])diag.append(new Option(t,String(v)));
   diag.onchange=()=>ENV.setFeature('diagnostics',Number(diag.value));
   const view=document.createElement('select');view.id='xo-env-field';label('Field overlay',view);card.append(view);
-  for(const k of ['none','temp','nutrient','chem','light','density','flow'])view.append(new Option(k,k));
-  view.onchange=()=>{fieldsView=view.value;if(ENV.modules.fields)ENV.modules.fields.debugView=fieldsView==='none'?null:fieldsView;};
+  for(const k of FIELD_VIEWS)view.append(new Option(k,k));
+  view.onchange=()=>setFieldView(view.value);
   const quality=document.createElement('select');quality.id='xo-env-optics-tier';label('Optics quality',quality);card.append(quality);
   for(const [v,t] of [['auto','Auto'],['0','Low'],['1','Medium'],['2','High']])quality.append(new Option(t,v));quality.onchange=()=>ENV.modules.optics?.setTier(quality.value==='auto'?'auto':Number(quality.value));
+  el('div','Reef critters').className='card-h';
+  const critterPick=el('select',null);critterPick.id='xo-reef-critter';
+  label('Choose a companion',critterPick);
+  for(const t of crTypes.filter(t=>t.reefCritter))critterPick.append(new Option(t.name,t.id));
+  const release=el('button','Place critter');release.id='xo-reef-place';release.type='button';release.className='btn';release.setAttribute('aria-pressed','false');
+  const note=el('p','Choose a companion, then click open water (starfish near the seabed). Habitat and population limits still apply.');
+  note.id='xo-reef-result';note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+  let releaseArmed=false;
+  release.onclick=()=>{
+    if(releaseArmed){envPointerDisarm();note.textContent='Placement cancelled.';return;}
+    const id=critterPick.value,t=crTypes.find(t=>t.id===id&&t.reefCritter);
+    if(!t)return;
+    envPointerArm({label:'Place '+t.name,clear:()=>{releaseArmed=false;release.setAttribute('aria-pressed','false');},apply:(x,y)=>{
+      const ok=PlayerAPI.critter(x,y,t.id);
+      const msg=ok?t.name+' released.':'Placement refused — check open habitat, critters enabled and population cap.';
+      note.textContent=msg;return msg;
+    }});
+    releaseArmed=true;release.setAttribute('aria-pressed','true');note.textContent='Click the world to release '+t.name+'.';
+  };
+  critterPick.onchange=()=>{if(releaseArmed){envPointerDisarm();note.textContent='Species changed; click Place critter again.';}};
   const inspect=el('button','Inspect next world click');inspect.type='button';inspect.className='btn';inspect.setAttribute('aria-pressed','false');
-  let armed=false;inspect.onclick=()=>{armed=!armed;inspect.setAttribute('aria-pressed',String(armed));status.textContent=armed?'Click a world cell to inspect':'Inspector disarmed';};
+  let armed=false;
   const result=el('pre','No cell selected');result.style.whiteSpace='pre-wrap';
   const hud=el('pre','');hud.style.whiteSpace='pre-wrap';hud.id='xo-env-hud';
-  cvs.addEventListener('pointerdown',e=>{if(!armed)return;const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;const x=Math.floor((e.clientX-r.left)*W/r.width),y=Math.floor((e.clientY-r.top)*H/r.height);if(!inb(x,y))return;selectedCell={x,y};armed=false;inspect.setAttribute('aria-pressed','false');e.preventDefault();e.stopImmediatePropagation();refresh();},true);
+  inspect.onclick=()=>{
+    if(armed){envPointerDisarm();status.textContent='Inspector disarmed';return;}
+    envPointerArm({label:'Environment inspector',clear:()=>{armed=false;inspect.setAttribute('aria-pressed','false');},apply:(x,y)=>{selectedCell={x:Math.floor(x),y:Math.floor(y)};refresh();status.textContent='Cell inspected';return 'Inspected cell '+selectedCell.x+', '+selectedCell.y+'.';}});
+    armed=true;inspect.setAttribute('aria-pressed','true');status.textContent='Click a world cell to inspect';
+  };
   function refresh(){
     for(const [k,n] of Object.entries(controls))n.checked=!!ENV.features[k];
     diag.value=String(Math.max(0,Math.min(2,Number(ENV.features.diagnostics)||0)));
@@ -50,4 +84,4 @@ function mount(host) {
   refresh();
 }
 ENV.on('ui',hosts=>mount(hosts?.env));mount(document.getElementById('envHost'));
-ENV.register('env-ui',{mount});
+ENV.register('env-ui',{mount,setFieldView,getFieldView:()=>fieldsView});

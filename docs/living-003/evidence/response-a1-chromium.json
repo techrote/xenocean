@@ -1,0 +1,900 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "52b8606fb2ef5b02d38c51aa3951aa31b5bae952ae17680f7ff2a429e87dc3f4",
+  "method": "Fresh page per condition; identical seeded native scene and single native pufferfish admission. Existing cast removed through the native critter switch. Monotonic browser clock advances one simulation interval per step. One localized disturbance pulse, no continuous stimulus, no wake writes or resource withdrawals. Not a performance benchmark.",
+  "rows": [
+    {
+      "name": "quieter left",
+      "direction": -1,
+      "sensing": true,
+      "initial": {
+        "world": 182419094,
+        "sub": 657562245,
+        "prot": 1123159045,
+        "flowX": 605092641,
+        "flowY": 577987235,
+        "actor": {
+          "species": "pufferfish",
+          "x": 96,
+          "y": 45,
+          "heading": 3.141592653589793,
+          "energy": 18
+        },
+        "rng": 2993727905,
+        "frame": 0
+      },
+      "start": {
+        "x": 95.99651743031738,
+        "y": 45.00023939616982
+      },
+      "gradient": {
+        "fraction": 1,
+        "wet": 1,
+        "u": 0,
+        "v": 0.01703999936580658,
+        "gx": 0,
+        "gy": 0,
+        "disturbance": 1,
+        "disturbanceY": 0,
+        "disturbanceX": -1,
+        "nutrient": 0.5398586556628318
+      },
+      "trajectory": [
+        {
+          "seconds": 0.25,
+          "x": 95.4021314316085,
+          "y": 45.02460423059939,
+          "vx": -0.054683542308552546,
+          "vy": 0.0021090079787953186,
+          "alarm": 0.5624999999999997,
+          "activity": "shelter",
+          "threatX": -0.8869205117225647,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.5,
+          "x": 94.51061444414944,
+          "y": 45.06288097805517,
+          "vx": -0.06544366021827841,
+          "vy": 0.0029951024667767,
+          "alarm": 0.4749999999999993,
+          "activity": "shelter",
+          "threatX": -0.786628007888794,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.75,
+          "x": 93.28914699166423,
+          "y": 45.12559164336691,
+          "vx": -0.09499818899874413,
+          "vy": 0.0051212029873966,
+          "alarm": 0.38749999999999896,
+          "activity": "shelter",
+          "threatX": -0.6187835335731506,
+          "threatY": 0
+        },
+        {
+          "seconds": 1,
+          "x": 91.78821833086597,
+          "y": 45.21097348590931,
+          "vx": -0.09822401334299968,
+          "vy": 0.005938916090478585,
+          "alarm": 0.2999999999999986,
+          "activity": "shelter",
+          "threatX": -0.5488117337226868,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.25,
+          "x": 90.50133763401163,
+          "y": 45.296031114908516,
+          "vx": -0.0735465789297649,
+          "vy": 0.005768200794335598,
+          "alarm": 0.2514452045162518,
+          "activity": "shelter",
+          "threatX": -0.4317105710506439,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.5,
+          "x": 89.47315270217298,
+          "y": 45.38174176749946,
+          "vx": -0.06534860201966808,
+          "vy": 0.005782187041759812,
+          "alarm": 0.19054707537094756,
+          "activity": "shelter",
+          "threatX": -0.3828929364681244,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.75,
+          "x": 88.52138132818438,
+          "y": 45.469882323559865,
+          "vx": -0.062247179999289415,
+          "vy": 0.006193904894352897,
+          "alarm": 0.166609596212705,
+          "activity": "shelter",
+          "threatX": -0.3011942505836487,
+          "threatY": 0
+        },
+        {
+          "seconds": 2,
+          "x": 87.59870977193697,
+          "y": 45.5711043125329,
+          "vx": -0.061032874085441335,
+          "vy": 0.007234081598525677,
+          "alarm": 0.11530466477076218,
+          "activity": "shelter",
+          "threatX": -0.2671353816986084,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.25,
+          "x": 86.69431547753422,
+          "y": 45.72226445618254,
+          "vx": -0.05980605343150103,
+          "vy": 0.011935492087332022,
+          "alarm": 0.027804664770762235,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.5,
+          "x": 85.80210015758108,
+          "y": 45.919579766912044,
+          "vx": -0.0592663586351847,
+          "vy": 0.01396756852715697,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.75,
+          "x": 84.91114400955492,
+          "y": 46.153260520256424,
+          "vx": -0.06124023256914768,
+          "vy": 0.017076422501951072,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3,
+          "x": 83.87577514458899,
+          "y": 46.45310550476747,
+          "vx": -0.0766375523402445,
+          "vy": 0.022629694440354342,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.25,
+          "x": 82.64845496754346,
+          "y": 46.82201183457011,
+          "vx": -0.08320131395876729,
+          "vy": 0.024803073081720584,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.5,
+          "x": 81.48336285409495,
+          "y": 47.1681230336791,
+          "vx": -0.07122850029386996,
+          "vy": 0.02110541541150468,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.75,
+          "x": 80.589373452424,
+          "y": 47.44508852973425,
+          "vx": -0.03142281449619588,
+          "vy": 0.011737419531606008,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 4,
+          "x": 80.61228736525952,
+          "y": 47.506591286783355,
+          "vx": 0.022154886646703176,
+          "vy": -0.0007111201769163245,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        }
+      ],
+      "finalWorld": 2826255581,
+      "protectedChanges": 0,
+      "liquidWrites": 0,
+      "resourceUptake": 0,
+      "finite": true
+    },
+    {
+      "name": "quieter left replay",
+      "direction": -1,
+      "sensing": true,
+      "initial": {
+        "world": 182419094,
+        "sub": 657562245,
+        "prot": 1123159045,
+        "flowX": 605092641,
+        "flowY": 577987235,
+        "actor": {
+          "species": "pufferfish",
+          "x": 96,
+          "y": 45,
+          "heading": 3.141592653589793,
+          "energy": 18
+        },
+        "rng": 2993727905,
+        "frame": 0
+      },
+      "start": {
+        "x": 95.99651743031738,
+        "y": 45.00023939616982
+      },
+      "gradient": {
+        "fraction": 1,
+        "wet": 1,
+        "u": 0,
+        "v": 0.01703999936580658,
+        "gx": 0,
+        "gy": 0,
+        "disturbance": 1,
+        "disturbanceY": 0,
+        "disturbanceX": -1,
+        "nutrient": 0.5398586556628318
+      },
+      "trajectory": [
+        {
+          "seconds": 0.25,
+          "x": 95.4021314316085,
+          "y": 45.02460423059939,
+          "vx": -0.054683542308552546,
+          "vy": 0.0021090079787953186,
+          "alarm": 0.5624999999999997,
+          "activity": "shelter",
+          "threatX": -0.8869205117225647,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.5,
+          "x": 94.51061444414944,
+          "y": 45.06288097805517,
+          "vx": -0.06544366021827841,
+          "vy": 0.0029951024667767,
+          "alarm": 0.4749999999999993,
+          "activity": "shelter",
+          "threatX": -0.786628007888794,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.75,
+          "x": 93.28914699166423,
+          "y": 45.12559164336691,
+          "vx": -0.09499818899874413,
+          "vy": 0.0051212029873966,
+          "alarm": 0.38749999999999896,
+          "activity": "shelter",
+          "threatX": -0.6187835335731506,
+          "threatY": 0
+        },
+        {
+          "seconds": 1,
+          "x": 91.78821833086597,
+          "y": 45.21097348590931,
+          "vx": -0.09822401334299968,
+          "vy": 0.005938916090478585,
+          "alarm": 0.2999999999999986,
+          "activity": "shelter",
+          "threatX": -0.5488117337226868,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.25,
+          "x": 90.50133763401163,
+          "y": 45.296031114908516,
+          "vx": -0.0735465789297649,
+          "vy": 0.005768200794335598,
+          "alarm": 0.2514452045162518,
+          "activity": "shelter",
+          "threatX": -0.4317105710506439,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.5,
+          "x": 89.47315270217298,
+          "y": 45.38174176749946,
+          "vx": -0.06534860201966808,
+          "vy": 0.005782187041759812,
+          "alarm": 0.19054707537094756,
+          "activity": "shelter",
+          "threatX": -0.3828929364681244,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.75,
+          "x": 88.52138132818438,
+          "y": 45.469882323559865,
+          "vx": -0.062247179999289415,
+          "vy": 0.006193904894352897,
+          "alarm": 0.166609596212705,
+          "activity": "shelter",
+          "threatX": -0.3011942505836487,
+          "threatY": 0
+        },
+        {
+          "seconds": 2,
+          "x": 87.59870977193697,
+          "y": 45.5711043125329,
+          "vx": -0.061032874085441335,
+          "vy": 0.007234081598525677,
+          "alarm": 0.11530466477076218,
+          "activity": "shelter",
+          "threatX": -0.2671353816986084,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.25,
+          "x": 86.69431547753422,
+          "y": 45.72226445618254,
+          "vx": -0.05980605343150103,
+          "vy": 0.011935492087332022,
+          "alarm": 0.027804664770762235,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.5,
+          "x": 85.80210015758108,
+          "y": 45.919579766912044,
+          "vx": -0.0592663586351847,
+          "vy": 0.01396756852715697,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.75,
+          "x": 84.91114400955492,
+          "y": 46.153260520256424,
+          "vx": -0.06124023256914768,
+          "vy": 0.017076422501951072,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3,
+          "x": 83.87577514458899,
+          "y": 46.45310550476747,
+          "vx": -0.0766375523402445,
+          "vy": 0.022629694440354342,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.25,
+          "x": 82.64845496754346,
+          "y": 46.82201183457011,
+          "vx": -0.08320131395876729,
+          "vy": 0.024803073081720584,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.5,
+          "x": 81.48336285409495,
+          "y": 47.1681230336791,
+          "vx": -0.07122850029386996,
+          "vy": 0.02110541541150468,
+          "alarm": 0,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.75,
+          "x": 80.589373452424,
+          "y": 47.44508852973425,
+          "vx": -0.03142281449619588,
+          "vy": 0.011737419531606008,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 4,
+          "x": 80.61228736525952,
+          "y": 47.506591286783355,
+          "vx": 0.022154886646703176,
+          "vy": -0.0007111201769163245,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        }
+      ],
+      "finalWorld": 2826255581,
+      "protectedChanges": 0,
+      "liquidWrites": 0,
+      "resourceUptake": 0,
+      "finite": true
+    },
+    {
+      "name": "quieter right",
+      "direction": 1,
+      "sensing": true,
+      "initial": {
+        "world": 182419094,
+        "sub": 657562245,
+        "prot": 1123159045,
+        "flowX": 605092641,
+        "flowY": 577987235,
+        "actor": {
+          "species": "pufferfish",
+          "x": 96,
+          "y": 45,
+          "heading": 3.141592653589793,
+          "energy": 18
+        },
+        "rng": 2993727905,
+        "frame": 0
+      },
+      "start": {
+        "x": 95.99651743031738,
+        "y": 45.00023939616982
+      },
+      "gradient": {
+        "fraction": 1,
+        "wet": 1,
+        "u": 0,
+        "v": 0.01703999936580658,
+        "gx": 0,
+        "gy": 0,
+        "disturbance": 1,
+        "disturbanceY": 0,
+        "disturbanceX": 1,
+        "nutrient": 0.5398586556628318
+      },
+      "trajectory": [
+        {
+          "seconds": 0.25,
+          "x": 96.54846288267149,
+          "y": 44.95193936101291,
+          "vx": 0.05292393559052755,
+          "vy": -0.00884342959049178,
+          "alarm": 0.5624999999999997,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.5,
+          "x": 97.40903557641353,
+          "y": 44.76093910291313,
+          "vx": 0.06253939501829109,
+          "vy": -0.015243637566982216,
+          "alarm": 0.4749999999999993,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.75,
+          "x": 98.54919058880547,
+          "y": 44.47156035801754,
+          "vx": 0.08709835418221701,
+          "vy": -0.021913810646871923,
+          "alarm": 0.38749999999999896,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1,
+          "x": 99.90680409783474,
+          "y": 44.1283064435497,
+          "vx": 0.08811961721846728,
+          "vy": -0.022333731220030018,
+          "alarm": 0.2999999999999986,
+          "activity": "shelter",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.25,
+          "x": 100.97734259887936,
+          "y": 43.856387994297556,
+          "vx": 0.03883239263072369,
+          "vy": -0.009959727236008575,
+          "alarm": 0.21249999999999844,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.5,
+          "x": 101.0267344767188,
+          "y": 43.8356219273663,
+          "vx": -0.01896280024442376,
+          "vy": 0.0040172459201883726,
+          "alarm": 0.1249999999999985,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.75,
+          "x": 100.54637718737422,
+          "y": 43.95349081296969,
+          "vx": -0.04020293607840131,
+          "vy": 0.009870386267216702,
+          "alarm": 0.03749999999999856,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2,
+          "x": 99.87083005894014,
+          "y": 44.11649641175729,
+          "vx": -0.04806658927287799,
+          "vy": 0.011489161919868707,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.25,
+          "x": 99.12343074548058,
+          "y": 44.29652757477972,
+          "vx": -0.05094849257828571,
+          "vy": 0.01203457577797451,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.5,
+          "x": 98.34887562849332,
+          "y": 44.47954209416832,
+          "vx": -0.05206998278536901,
+          "vy": 0.012275639594996335,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.75,
+          "x": 97.55850662958623,
+          "y": 44.662493857289405,
+          "vx": -0.05456538630204477,
+          "vy": 0.012499674842104014,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3,
+          "x": 96.63393122505266,
+          "y": 44.87224417408795,
+          "vx": -0.06854438613464708,
+          "vy": 0.015300467939241003,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.25,
+          "x": 95.52856423349952,
+          "y": 45.0467822942329,
+          "vx": -0.07545890429639712,
+          "vy": 0.00774997386205456,
+          "alarm": 0.0373180733372768,
+          "activity": "return",
+          "threatX": 0.10228421539068222,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.5,
+          "x": 95.11370709528066,
+          "y": 45.08937719945735,
+          "vx": 0.005783320046745644,
+          "vy": -0.00032393175787603923,
+          "alarm": 0.0006333480278651119,
+          "activity": "return",
+          "threatX": 0.09071797132492065,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.75,
+          "x": 95.48012877724166,
+          "y": 45.058960991530476,
+          "vx": 0.03608157233294662,
+          "vy": -0.0033701342008498614,
+          "alarm": 0.01721816596885523,
+          "activity": "return",
+          "threatX": 0.07136128097772598,
+          "threatY": 0
+        },
+        {
+          "seconds": 4,
+          "x": 96.12542350455766,
+          "y": 45.031973392129274,
+          "vx": 0.04737872222919748,
+          "vy": -0.0005350067110683199,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0.0632917657494545,
+          "threatY": 0
+        }
+      ],
+      "finalWorld": 2826255581,
+      "protectedChanges": 0,
+      "liquidWrites": 0,
+      "resourceUptake": 0,
+      "finite": true
+    },
+    {
+      "name": "sensing disabled",
+      "direction": -1,
+      "sensing": false,
+      "initial": {
+        "world": 182419094,
+        "sub": 657562245,
+        "prot": 1123159045,
+        "flowX": 605092641,
+        "flowY": 577987235,
+        "actor": {
+          "species": "pufferfish",
+          "x": 96,
+          "y": 45,
+          "heading": 3.141592653589793,
+          "energy": 18
+        },
+        "rng": 2993727905,
+        "frame": 0
+      },
+      "start": {
+        "x": 95.99651737719171,
+        "y": 45
+      },
+      "gradient": {
+        "fraction": 1,
+        "wet": 1,
+        "u": 0,
+        "v": 0.01703999936580658,
+        "gx": 0,
+        "gy": 0,
+        "disturbance": 1,
+        "disturbanceY": 0,
+        "disturbanceX": -1,
+        "nutrient": 0.5398586556982798
+      },
+      "trajectory": [
+        {
+          "seconds": 0.25,
+          "x": 95.64972432417552,
+          "y": 45,
+          "vx": -0.03541569550927193,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.5,
+          "x": 95.39010789523117,
+          "y": 45,
+          "vx": 0.011382699340771296,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 0.75,
+          "x": 95.46972380017978,
+          "y": 45,
+          "vx": -0.015612157932324067,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1,
+          "x": 95.48295221511741,
+          "y": 45,
+          "vx": 0.0020578512539799476,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.25,
+          "x": 95.49264863469563,
+          "y": 45,
+          "vx": -0.010476659698682056,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.5,
+          "x": 95.49038062464817,
+          "y": 45,
+          "vx": 0.0013079129938091683,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 1.75,
+          "x": 95.49056262605164,
+          "y": 45,
+          "vx": -0.009872769151243688,
+          "vy": 0,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2,
+          "x": 95.5886430058107,
+          "y": 44.84452314105196,
+          "vx": 0.009571824740206125,
+          "vy": -0.025726023745619386,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.25,
+          "x": 95.73816017545352,
+          "y": 44.299889888485616,
+          "vx": 0.01016309236666757,
+          "vy": -0.04294610018537526,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.5,
+          "x": 95.89128527683268,
+          "y": 43.59700359070079,
+          "vx": 0.010211638954260138,
+          "vy": -0.049314146587974506,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 2.75,
+          "x": 96.04681995355526,
+          "y": 42.82058307131707,
+          "vx": 0.010927981375502327,
+          "vy": -0.05578820892505121,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3,
+          "x": 96.23506477996287,
+          "y": 41.8440146265763,
+          "vx": 0.014081336641552866,
+          "vy": -0.07373267513585802,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.25,
+          "x": 96.31997871601007,
+          "y": 41.69467320270221,
+          "vx": 0.00029218878214010147,
+          "vy": 0.028148416553051447,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.5,
+          "x": 96.28192806668777,
+          "y": 42.358534093904254,
+          "vx": -0.00406527118624922,
+          "vy": 0.05110174732482875,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 3.75,
+          "x": 96.21039716475416,
+          "y": 43.141165379451905,
+          "vx": -0.005246971845380699,
+          "vy": 0.052771184146877204,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        },
+        {
+          "seconds": 4,
+          "x": 96.1262907562917,
+          "y": 43.93783342952659,
+          "vx": -0.0058721984594996,
+          "vy": 0.053319524554467534,
+          "alarm": 0,
+          "activity": "return",
+          "threatX": 0,
+          "threatY": 0
+        }
+      ],
+      "finalWorld": 2826255581,
+      "protectedChanges": 0,
+      "liquidWrites": 0,
+      "resourceUptake": 0,
+      "finite": true
+    }
+  ],
+  "errors": [],
+  "witnesses": {
+    "identicalInitialStates": true,
+    "exactControlledReplay": true,
+    "actualQuieterDirection": true,
+    "oppositeActualResponses": true,
+    "sensingOffRemovesAlarm": true,
+    "transientAlarmRecovers": true,
+    "finiteAndProtected": true,
+    "independentWakesAndResourcesOff": true
+  },
+  "pass": true
+}

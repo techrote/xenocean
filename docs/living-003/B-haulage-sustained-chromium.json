@@ -1,0 +1,5642 @@
+{
+  "engine": "chromium",
+  "file": "/workspace/scratch/d725713e1043/b-evidence/b3-recharge.html",
+  "sha256": "99bed4a7799798ce35854e90aa19737e7beeb65837dbee281ff1580d3113d406",
+  "time": "2026-12-11T18:02:46.297Z",
+  "scope": "Actual native simulation; explicit finite fixture reserves and ordinary authored habitat. Software browser, no physical GPU acceptance.",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "name": "authored repeated native haulage",
+      "ok": true,
+      "data": {
+        "errors": [],
+        "kind": "authored",
+        "ticks": 36000,
+        "sceneSeed": 6201206,
+        "grid": [
+          384,
+          240
+        ],
+        "initialActors": 10,
+        "initialMass": 45818,
+        "initialResource": 3616,
+        "finalResource": 2912,
+        "protectionChanges": 0,
+        "invalid": 0,
+        "maxStep": 2,
+        "deliveryEvents": [
+          {
+            "tick": 4870,
+            "units": 128,
+            "actors": [
+              {
+                "id": "ionbadger",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 1,
+                "inventory": 29
+              }
+            ]
+          },
+          {
+            "tick": 6436,
+            "units": 160,
+            "actors": [
+              {
+                "id": "ionbadger",
+                "x": 255.5,
+                "y": 163.5,
+                "trips": 2,
+                "inventory": 29
+              }
+            ]
+          },
+          {
+            "tick": 6669,
+            "units": 96,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 1,
+                "inventory": 20
+              },
+              {
+                "id": "ionbadger",
+                "x": 237.5,
+                "y": 164.5,
+                "trips": 2,
+                "inventory": 13
+              }
+            ]
+          },
+          {
+            "tick": 7790,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 259.5,
+                "y": 161.5,
+                "trips": 1,
+                "inventory": 9
+              },
+              {
+                "id": "ionbadger",
+                "x": 255.5,
+                "y": 163.5,
+                "trips": 3,
+                "inventory": 37
+              }
+            ]
+          },
+          {
+            "tick": 8203,
+            "units": 80,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 255.5,
+                "y": 163.5,
+                "trips": 2,
+                "inventory": 24
+              },
+              {
+                "id": "ionbadger",
+                "x": 240.5,
+                "y": 163.5,
+                "trips": 3,
+                "inventory": 0
+              }
+            ]
+          },
+          {
+            "tick": 8640,
+            "units": 144,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 238.5,
+                "y": 165.5,
+                "trips": 2,
+                "inventory": 18
+              },
+              {
+                "id": "ionbadger",
+                "x": 255.5,
+                "y": 163.5,
+                "trips": 4,
+                "inventory": 28
+              }
+            ]
+          },
+          {
+            "tick": 8927,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 3,
+                "inventory": 23
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "trips": 4,
+                "inventory": 28
+              }
+            ]
+          },
+          {
+            "tick": 21578,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 238.5,
+                "y": 164.5,
+                "trips": 3,
+                "inventory": 23
+              },
+              {
+                "id": "ionbadger",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 5,
+                "inventory": 37
+              }
+            ]
+          },
+          {
+            "tick": 21767,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 4,
+                "inventory": 24
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "trips": 5,
+                "inventory": 37
+              }
+            ]
+          },
+          {
+            "tick": 35627,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 5,
+                "inventory": 25
+              },
+              {
+                "id": "ionbadger",
+                "x": 274.5,
+                "y": 168.5,
+                "trips": 5,
+                "inventory": 37
+              }
+            ]
+          },
+          {
+            "tick": 35774,
+            "units": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "trips": 5,
+                "inventory": 25
+              },
+              {
+                "id": "ionbadger",
+                "x": 260.5,
+                "y": 163.5,
+                "trips": 6,
+                "inventory": 39
+              }
+            ]
+          }
+        ],
+        "trace": [
+          {
+            "tick": 600,
+            "delivered": 0,
+            "excavated": 457,
+            "slumped": 16,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 89.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 33,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 68.5,
+                "y": 155.5,
+                "mode": "scout",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 98.5,
+                "y": 158.5,
+                "mode": "backfill",
+                "inv": 26,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 86.5,
+                "y": 164.5,
+                "mode": "backfill",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 103.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 11,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 264.5,
+                "y": 167.5,
+                "mode": "backfill",
+                "inv": 87,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 243.5,
+                "y": 164.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 264.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 50,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 228.5,
+                "y": 180.5,
+                "mode": "dig",
+                "inv": 15,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 264.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 13,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 1200,
+            "delivered": 0,
+            "excavated": 958,
+            "slumped": 24,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 76.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 15,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 83.5,
+                "y": 158.5,
+                "mode": "backfill",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 73.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 85.5,
+                "y": 157.5,
+                "mode": "backfill",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 103.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 244.5,
+                "y": 164.5,
+                "mode": "backfill",
+                "inv": 57,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 245.5,
+                "y": 165.5,
+                "mode": "dig",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 249.5,
+                "y": 168.5,
+                "mode": "backfill",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 232.5,
+                "y": 165.5,
+                "mode": "backfill",
+                "inv": 18,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 245.5,
+                "y": 164.5,
+                "mode": "backfill",
+                "inv": 14,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 1800,
+            "delivered": 0,
+            "excavated": 1457,
+            "slumped": 25,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 87.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 77.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 78.5,
+                "y": 162.5,
+                "mode": "fetch",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 95.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 4,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 83.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 44,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 269.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 4,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 227.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 241.5,
+                "y": 165.5,
+                "mode": "backfill",
+                "inv": 61,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 230.5,
+                "y": 180.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 246.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 45,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 2400,
+            "delivered": 0,
+            "excavated": 1788,
+            "slumped": 30,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 81.5,
+                "y": 159.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 85.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 76.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 21,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 74.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 76.5,
+                "y": 160.5,
+                "mode": "tend",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 245.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 236.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 236.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 219.5,
+                "y": 174.5,
+                "mode": "reinforce",
+                "inv": 6,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 250.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 3000,
+            "delivered": 0,
+            "excavated": 2052,
+            "slumped": 34,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 101.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 101.5,
+                "y": 161.5,
+                "mode": "dig",
+                "inv": 12,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 79.5,
+                "y": 163.5,
+                "mode": "fetch",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 87.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 76.5,
+                "y": 161.5,
+                "mode": "tend",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 266.5,
+                "y": 164.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 236.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 228.5,
+                "y": 174.5,
+                "mode": "fetch",
+                "inv": 12,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 247.5,
+                "y": 164.5,
+                "mode": "reinforce",
+                "inv": 8,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 246.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 15,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 3600,
+            "delivered": 0,
+            "excavated": 2335,
+            "slumped": 34,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 89.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 87.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 84.5,
+                "y": 163.5,
+                "mode": "fetch",
+                "inv": 8,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 73.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 76.5,
+                "y": 161.5,
+                "mode": "tend",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 258.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 231.5,
+                "y": 164.5,
+                "mode": "dig",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 243.5,
+                "y": 163.5,
+                "mode": "fetch",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 251.5,
+                "y": 164.5,
+                "mode": "reinforce",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 268.5,
+                "y": 165.5,
+                "mode": "backfill",
+                "inv": 44,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 4200,
+            "delivered": 0,
+            "excavated": 2552,
+            "slumped": 51,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 100.5,
+                "y": 158.5,
+                "mode": "dig",
+                "inv": 4,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 86.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 84.5,
+                "y": 161.5,
+                "mode": "fetch",
+                "inv": 11,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 73.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 19,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 76.5,
+                "y": 161.5,
+                "mode": "tend",
+                "inv": 8,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 271.5,
+                "y": 165.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 226.5,
+                "y": 164.5,
+                "mode": "dig",
+                "inv": 7,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 259.5,
+                "y": 165.5,
+                "mode": "fetch",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 163.5,
+                "mode": "reinforce",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 257.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 4800,
+            "delivered": 0,
+            "excavated": 2821,
+            "slumped": 52,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 101.5,
+                "y": 161.5,
+                "mode": "dig",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 79.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 73.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 73.5,
+                "y": 162.5,
+                "mode": "backfill",
+                "inv": 22,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 75.5,
+                "y": 160.5,
+                "mode": "tend",
+                "inv": 6,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 259.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 231.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 12,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 168.5,
+                "mode": "fetch",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 163.5,
+                "mode": "reinforce",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 267.5,
+                "y": 168.5,
+                "mode": "deliver",
+                "inv": 29,
+                "ore": 128
+              }
+            ]
+          },
+          {
+            "tick": 5400,
+            "delivered": 128,
+            "excavated": 3042,
+            "slumped": 54,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 76.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 73.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 81.5,
+                "y": 161.5,
+                "mode": "fetch",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 72.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 68.5,
+                "y": 159.5,
+                "mode": "tend",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 166.5,
+                "mode": "dig",
+                "inv": 5,
+                "ore": 48
+              },
+              {
+                "id": "orbitgrub",
+                "x": 232.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 168.5,
+                "mode": "fetch",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 164.5,
+                "mode": "reinforce",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 263.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 6000,
+            "delivered": 128,
+            "excavated": 3225,
+            "slumped": 56,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 99.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 36,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 99.5,
+                "y": 159.5,
+                "mode": "dig",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 71.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 6,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 104.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 6,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 68.5,
+                "y": 159.5,
+                "mode": "tend",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 269.5,
+                "y": 166.5,
+                "mode": "dig",
+                "inv": 15,
+                "ore": 48
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 169.5,
+                "mode": "fetch",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 163.5,
+                "mode": "reinforce",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 273.5,
+                "y": 170.5,
+                "mode": "dig",
+                "inv": 9,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 6600,
+            "delivered": 288,
+            "excavated": 3398,
+            "slumped": 59,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 83.5,
+                "y": 157.5,
+                "mode": "dig",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 101.5,
+                "y": 160.5,
+                "mode": "backfill",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 91.5,
+                "y": 159.5,
+                "mode": "fetch",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 68.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 4,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 269.5,
+                "y": 169.5,
+                "mode": "deliver",
+                "inv": 20,
+                "ore": 96
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 171.5,
+                "mode": "fetch",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 163.5,
+                "mode": "reinforce",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 246.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 5,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 7200,
+            "delivered": 384,
+            "excavated": 3507,
+            "slumped": 59,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 100.5,
+                "y": 157.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 97.5,
+                "y": 159.5,
+                "mode": "dig",
+                "inv": 3,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 99.5,
+                "y": 158.5,
+                "mode": "backfill",
+                "inv": 16,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 92.5,
+                "y": 159.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 68.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 252.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 171.5,
+                "mode": "fetch",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 164.5,
+                "mode": "reinforce",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 16,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 7800,
+            "delivered": 400,
+            "excavated": 3684,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 77.5,
+                "y": 159.5,
+                "mode": "dig",
+                "inv": 0,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 80.5,
+                "y": 159.5,
+                "mode": "rest",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 100.5,
+                "y": 160.5,
+                "mode": "dig",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 74.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 258.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 9,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 271.5,
+                "y": 172.5,
+                "mode": "fetch",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 250.5,
+                "y": 164.5,
+                "mode": "reinforce",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 253.5,
+                "y": 163.5,
+                "mode": "backfill",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 8400,
+            "delivered": 480,
+            "excavated": 3919,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 73.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 5,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 70.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 29,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 91.5,
+                "y": 158.5,
+                "mode": "backfill",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 76.5,
+                "y": 159.5,
+                "mode": "tend",
+                "inv": 6,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 243.5,
+                "y": 163.5,
+                "mode": "dig",
+                "inv": 18,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 237.5,
+                "y": 167.5,
+                "mode": "dig",
+                "inv": 16,
+                "ore": 80
+              }
+            ]
+          },
+          {
+            "tick": 9000,
+            "delivered": 640,
+            "excavated": 4085,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 98.5,
+                "y": 155.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 99.5,
+                "y": 158.5,
+                "mode": "unload",
+                "inv": 33,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 69.5,
+                "y": 161.5,
+                "mode": "backfill",
+                "inv": 21,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 105.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 164.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 9600,
+            "delivered": 640,
+            "excavated": 4268,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 98.5,
+                "y": 155.5,
+                "mode": "unload",
+                "inv": 34,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 96.5,
+                "y": 158.5,
+                "mode": "dig",
+                "inv": 20,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 142.5,
+                "mode": "unload",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 166.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 10200,
+            "delivered": 640,
+            "excavated": 4443,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 102.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 96.5,
+                "y": 156.5,
+                "mode": "unload",
+                "inv": 35,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 96.5,
+                "y": 155.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 140.5,
+                "mode": "unload",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 166.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 10800,
+            "delivered": 640,
+            "excavated": 4613,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 102.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 36,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 164.5,
+                "mode": "rest",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 11400,
+            "delivered": 640,
+            "excavated": 4765,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 102.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "rest",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 12000,
+            "delivered": 640,
+            "excavated": 4925,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 108.5,
+                "y": 150.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 39,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 155.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 12600,
+            "delivered": 640,
+            "excavated": 5083,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 106.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 116.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 44,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 13200,
+            "delivered": 640,
+            "excavated": 5238,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 30,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 109.5,
+                "y": 148.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 49,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 261.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 13800,
+            "delivered": 640,
+            "excavated": 5402,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 113.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 53,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 14400,
+            "delivered": 640,
+            "excavated": 5564,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 97.5,
+                "y": 154.5,
+                "mode": "rest",
+                "inv": 55,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 15000,
+            "delivered": 640,
+            "excavated": 5734,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 115.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 60,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 261.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 15600,
+            "delivered": 640,
+            "excavated": 5899,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 120.5,
+                "y": 113.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 62,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 16200,
+            "delivered": 640,
+            "excavated": 6059,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 113.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 99.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 16800,
+            "delivered": 640,
+            "excavated": 6218,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 60.5,
+                "y": 159.5,
+                "mode": "backfill",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 98.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 99.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 17400,
+            "delivered": 640,
+            "excavated": 6333,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 102.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 18000,
+            "delivered": 640,
+            "excavated": 6343,
+            "slumped": 65,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 100.5,
+                "y": 152.5,
+                "mode": "rest",
+                "inv": 34,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 100.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 18600,
+            "delivered": 640,
+            "excavated": 6371,
+            "slumped": 67,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 110.5,
+                "y": 138.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 92.5,
+                "y": 154.5,
+                "mode": "rest",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 97.5,
+                "y": 154.5,
+                "mode": "rest",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 19200,
+            "delivered": 640,
+            "excavated": 6426,
+            "slumped": 69,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 115.5,
+                "y": 133.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 114.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 124.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 100.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 19800,
+            "delivered": 640,
+            "excavated": 6473,
+            "slumped": 69,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 120.5,
+                "y": 128.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 106.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 115.5,
+                "y": 153.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 125.5,
+                "y": 150.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 20400,
+            "delivered": 640,
+            "excavated": 6516,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 105.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 142.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 122.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 21000,
+            "delivered": 640,
+            "excavated": 6531,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 120.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 118.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 105.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 270.5,
+                "y": 167.5,
+                "mode": "dig",
+                "inv": 28,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 21600,
+            "delivered": 656,
+            "excavated": 6551,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 144.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 115.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 142.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 152.5,
+                "mode": "rest",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 237.5,
+                "y": 166.5,
+                "mode": "dig",
+                "inv": 23,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 22200,
+            "delivered": 672,
+            "excavated": 6567,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 140.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 125.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 152.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 22800,
+            "delivered": 672,
+            "excavated": 6575,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 102.5,
+                "y": 152.5,
+                "mode": "rest",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 152.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 23400,
+            "delivered": 672,
+            "excavated": 6583,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 122.5,
+                "y": 115.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 97.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 24000,
+            "delivered": 672,
+            "excavated": 6593,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 144.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 112.5,
+                "y": 146.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 24600,
+            "delivered": 672,
+            "excavated": 6599,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 144.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 149.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 25200,
+            "delivered": 672,
+            "excavated": 6604,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 139.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 122.5,
+                "y": 115.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 142.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 25800,
+            "delivered": 672,
+            "excavated": 6607,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 139.5,
+                "y": 110.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 122.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 117.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 26400,
+            "delivered": 672,
+            "excavated": 6610,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 119.5,
+                "y": 130.5,
+                "mode": "rest",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 92.5,
+                "y": 146.5,
+                "mode": "rest",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 148.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 27000,
+            "delivered": 672,
+            "excavated": 6611,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 92.5,
+                "y": 151.5,
+                "mode": "rest",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 92.5,
+                "y": 153.5,
+                "mode": "rest",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 143.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 27600,
+            "delivered": 672,
+            "excavated": 6617,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 116.5,
+                "y": 131.5,
+                "mode": "unload",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 107.5,
+                "y": 150.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 118.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 261.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 28200,
+            "delivered": 672,
+            "excavated": 6620,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 105.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 13,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 110.5,
+                "y": 147.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 28800,
+            "delivered": 672,
+            "excavated": 6624,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 102.5,
+                "y": 150.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 112.5,
+                "y": 145.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 29400,
+            "delivered": 672,
+            "excavated": 6627,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 136.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 110.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 147.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 30000,
+            "delivered": 672,
+            "excavated": 6633,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 140.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 117.5,
+                "y": 152.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 30600,
+            "delivered": 672,
+            "excavated": 6635,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 110.5,
+                "y": 147.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 31200,
+            "delivered": 672,
+            "excavated": 6637,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 141.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 31800,
+            "delivered": 672,
+            "excavated": 6638,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 120.5,
+                "y": 112.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 117.5,
+                "y": 154.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 32400,
+            "delivered": 672,
+            "excavated": 6641,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 139.5,
+                "y": 110.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 120.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 147.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 164.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 33000,
+            "delivered": 672,
+            "excavated": 6643,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 140.5,
+                "y": 111.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 120.5,
+                "y": 115.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 142.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 33600,
+            "delivered": 672,
+            "excavated": 6644,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 148.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 112.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 34200,
+            "delivered": 672,
+            "excavated": 6646,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 144.5,
+                "y": 110.5,
+                "mode": "unload",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 141.5,
+                "mode": "unload",
+                "inv": 63,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 261.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 34800,
+            "delivered": 672,
+            "excavated": 6651,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 137.5,
+                "y": 109.5,
+                "mode": "unload",
+                "inv": 31,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 114.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 111.5,
+                "y": 150.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 260.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 162.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "dig",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 35400,
+            "delivered": 672,
+            "excavated": 6655,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 135.5,
+                "y": 109.5,
+                "mode": "rest",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 113.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 110.5,
+                "y": 151.5,
+                "mode": "unload",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 238.5,
+                "y": 165.5,
+                "mode": "dig",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 271.5,
+                "y": 167.5,
+                "mode": "dig",
+                "inv": 37,
+                "ore": 0
+              }
+            ]
+          },
+          {
+            "tick": 36000,
+            "delivered": 704,
+            "excavated": 6660,
+            "slumped": 71,
+            "actors": [
+              {
+                "id": "quasarmole",
+                "x": 108.5,
+                "y": 140.5,
+                "mode": "rest",
+                "inv": 32,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 121.5,
+                "y": 113.5,
+                "mode": "unload",
+                "inv": 14,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 110.5,
+                "y": 151.5,
+                "mode": "rest",
+                "inv": 64,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 98.5,
+                "y": 153.5,
+                "mode": "dormant",
+                "inv": 24,
+                "ore": 0
+              },
+              {
+                "id": "grubzilla",
+                "x": 108.5,
+                "y": 143.5,
+                "mode": "dormant",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "quasarmole",
+                "x": 262.5,
+                "y": 163.5,
+                "mode": "unload",
+                "inv": 25,
+                "ore": 0
+              },
+              {
+                "id": "orbitgrub",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "rest",
+                "inv": 10,
+                "ore": 0
+              },
+              {
+                "id": "dustmule",
+                "x": 260.5,
+                "y": 165.5,
+                "mode": "dormant",
+                "inv": 2,
+                "ore": 0
+              },
+              {
+                "id": "pillarpede",
+                "x": 255.5,
+                "y": 163.5,
+                "mode": "dormant",
+                "inv": 1,
+                "ore": 0
+              },
+              {
+                "id": "ionbadger",
+                "x": 262.5,
+                "y": 162.5,
+                "mode": "unload",
+                "inv": 39,
+                "ore": 0
+              }
+            ]
+          }
+        ],
+        "timing": {
+          "samples": 35400,
+          "meanMs": 0.8817655367236374,
+          "p50Ms": 0.8000000007450581,
+          "p95Ms": 1.400000000372529,
+          "p99Ms": 2
+        },
+        "dry": {
+          "adopted": [
+            1
+          ],
+          "era": null,
+          "eraLog": [],
+          "actors": 10,
+          "roles": {
+            "ex": 3,
+            "scout": 2,
+            "haul": 2,
+            "build": 2,
+            "nurse": 1
+          },
+          "dormant": 4,
+          "carried": 221,
+          "colonies": [
+            {
+              "id": 0,
+              "name": "Ochre colony",
+              "store": 44.2,
+              "bank": 6,
+              "members": 5,
+              "dormant": false,
+              "targets": 2,
+              "connected": true
+            },
+            {
+              "id": 1,
+              "name": "Cobalt colony",
+              "store": 481.2,
+              "bank": 3,
+              "members": 5,
+              "dormant": false,
+              "targets": 2,
+              "connected": true
+            }
+          ],
+          "nodes": 124,
+          "edges": 219,
+          "built": 76,
+          "broken": 47,
+          "pulses": 2,
+          "rings": 1,
+          "openSub": 7156,
+          "water": 0,
+          "mass": {
+            "cells": 45597,
+            "carried": 221,
+            "limbo": 0,
+            "total": 45818
+          },
+          "energy": {
+            "held": 664.273,
+            "expected": 664.273,
+            "residual": 0,
+            "collector": 480,
+            "mineral": 422.4,
+            "imported": 0,
+            "metabolism": 492.343,
+            "dig": 23.518,
+            "build": 0,
+            "growth": 30,
+            "dissipated": 4.267,
+            "initial": 312
+          },
+          "stats": {
+            "excavated": 6660,
+            "deposited": 6439,
+            "slumped": 71,
+            "consolidated": 5708,
+            "rescues": 4551,
+            "reroutes": 1139,
+            "ejected": 2088,
+            "escaped": 0,
+            "waterRefused": 0,
+            "waterSeen": 0,
+            "pillars": 0,
+            "reinforced": 0,
+            "filamentBuilt": 0,
+            "lumen": 0,
+            "recruited": 0,
+            "deaths": 0,
+            "transfers": 289,
+            "seamsFound": 6,
+            "oreDelivered": 704,
+            "authoredRelief": 2088,
+            "gripAssists": 71349,
+            "deliveryTrips": 11,
+            "oreCollected": 704,
+            "mineralSpilled": 0,
+            "routeRepairs": 0,
+            "blockedRescues": 0,
+            "localPlans": 4500,
+            "localPlanNodes": 458595,
+            "localPlanDeferred": 0,
+            "localSpoilDeposits": 4317,
+            "serviceEnergy": 369.38961222049613,
+            "serviceRecoveries": 0
+          },
+          "seismic": null
+        },
+        "product": {
+          "id": "xenocean-v6",
+          "title": "Xenocean v6 / Living Worlds",
+          "disposition": "Experimental / Draft / HOLD",
+          "defaultScene": "living-kelp-cathedral",
+          "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+          "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+          "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+          "sourceDigest": "018a3f8f3c4b429dc87688fc9dee5e2cdd5ef191a84cf6f2d8eb21cae696f060",
+          "modules": 24
+        }
+      }
+    }
+  ]
+}

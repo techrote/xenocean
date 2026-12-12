@@ -1,0 +1,365 @@
+{
+  "mission": "LIVING-ENVIRONMENT-ENGINEERING-CLOSURE-004-A",
+  "capturedUTC": "2026-12-11T23:56:00Z",
+  "disposition": "Draft/HOLD",
+  "base": {
+    "commit": "4117b5790dd4fd74564fc6c02a8664a3c1dde0e5",
+    "tree": "c92a7fb1b118c40b9afb5cca39bd41b5ee3c4328",
+    "htmlSha256": "449d66947645b571a7470ad239c7e860f91d9a306774935e8f45b96eb1a4fc32"
+  },
+  "ecology": {
+    "commit": "738008767154f506ec2b950355a66db82165a271",
+    "tree": "6c84e8e0cdc09d945dc5deb28c981b50b207371d",
+    "htmlSha256": "3bf9c4a49d9e3d70c8f9ff21d462b74c6cb788f8acbacb7a407a0fbadac03d6d",
+    "ciRuns": [
+      48899765421,
+      48899765342,
+      48899765393
+    ],
+    "allJobsPassed": true
+  },
+  "selected": {
+    "commit": "dd72df2bff006b1900f230aa75cb7d0f963ce90e",
+    "tree": "9a6a2e466037eccd3d25069d6ddedfc0b7494905",
+    "sourceDigest": "213e8b97ad61b0bf18b40d85f8bc9800d888133992afb8c23a9909d98e59d600",
+    "htmlSha256": "ea4dda9e0ee5d3ebd8b79236c7e708b76a4a9a3106a210f1fb3aa2153c86ba00",
+    "ciRuns": [
+      48901233154,
+      48901233070,
+      48901233043
+    ],
+    "sourceAndEvaluator": "success",
+    "openCodeRecovery": "success",
+    "fullBrowser": "pending at inspection",
+    "guardDefault": 1
+  },
+  "grazing": {
+    "originalRun": 48862165304,
+    "originalArtifacts": [
+      16564962106,
+      16564507111
+    ],
+    "grid": [
+      256,
+      160
+    ],
+    "simHz": 60,
+    "seconds": 300,
+    "unchangedWitness": "xenocean-src/tests/living-authored-grazing-browser.mjs",
+    "baseline": [
+      [
+        "Chromium",
+        "Kelp",
+        11
+      ],
+      [
+        "Firefox",
+        "Kelp",
+        8
+      ],
+      [
+        "Chromium",
+        "Gardens",
+        0
+      ],
+      [
+        "Firefox",
+        "Gardens",
+        0
+      ]
+    ],
+    "columns": [
+      "engine",
+      "habitat",
+      "seed",
+      "onCells",
+      "offCells",
+      "onTransfer",
+      "onGrowth",
+      "offGrowth",
+      "firstObservationSeconds"
+    ],
+    "pinnedEcologyRows": [
+      [
+        "Chromium",
+        "Kelp",
+        6201201,
+        11,
+        0,
+        0.014200001955032349,
+        225,
+        237,
+        30
+      ],
+      [
+        "Firefox",
+        "Kelp",
+        6201201,
+        8,
+        0,
+        0.008800029754638672,
+        226,
+        237,
+        30
+      ],
+      [
+        "Chromium",
+        "Gardens",
+        6201208,
+        13,
+        0,
+        0.018199920654296875,
+        186,
+        205,
+        90
+      ],
+      [
+        "Firefox",
+        "Gardens",
+        6201208,
+        6,
+        0,
+        0.00839996337890625,
+        207,
+        205,
+        90
+      ]
+    ],
+    "allTenWitnessesBothEngines": true,
+    "localAdjacentSeed": [
+      "Chromium 144.0.7559.96",
+      "Gardens",
+      6201209,
+      7,
+      0,
+      0.009799957275390625,
+      244,
+      240,
+      90
+    ],
+    "localFinalFourRowsExactMatchEcology": true,
+    "localMaxReserveResidual": 3.387845559643665e-13,
+    "localMaxResourceResidual": 0,
+    "localMaxTransferDifference": 0,
+    "localMaxProtectedChanges": 0,
+    "localMaxSourceBudgetOverrun": 0,
+    "localPageErrors": 0
+  },
+  "dry": {
+    "method": "Fresh local in-memory Chromium 144.0.7559.96; native steps, fixed seed, no synthetic deliveries. Preceding B6 pinned evidence differs in browser and initialization; use matched local rows, not a cross-run performance comparison.",
+    "longColumns": [
+      "candidate",
+      "guard",
+      "ticks",
+      "trips",
+      "collected",
+      "delivered",
+      "lastDelivery",
+      "ejected",
+      "localSpoil",
+      "surfaceSpoil",
+      "occupiedBodyCellTicks",
+      "mass"
+    ],
+    "longRows": [
+      [
+        "B6 OFF",
+        0,
+        36000,
+        32,
+        1424,
+        1424,
+        34680,
+        7395,
+        14686,
+        0,
+        623978,
+        45818
+      ],
+      [
+        "B6 ON",
+        1,
+        36000,
+        26,
+        1744,
+        1744,
+        22158,
+        889,
+        3165,
+        0,
+        0,
+        45818
+      ],
+      [
+        "B7A",
+        1,
+        36000,
+        22,
+        1184,
+        1168,
+        34481,
+        477,
+        2216,
+        0,
+        0,
+        45818
+      ],
+      [
+        "B7B",
+        1,
+        36000,
+        12,
+        640,
+        640,
+        7832,
+        833,
+        3128,
+        37,
+        0,
+        45818
+      ],
+      [
+        "final default",
+        1,
+        36000,
+        26,
+        1744,
+        1744,
+        22158,
+        889,
+        3165,
+        0,
+        0,
+        45818
+      ]
+    ],
+    "matrixColumns": [
+      "seed",
+      "width",
+      "height",
+      "ticks",
+      "trips",
+      "collected",
+      "delivered",
+      "lastDelivery",
+      "bodyCellTicks",
+      "mass"
+    ],
+    "matrixB6On": [
+      [
+        6201206,
+        192,
+        120,
+        18000,
+        5,
+        368,
+        368,
+        3104,
+        0,
+        10805
+      ],
+      [
+        6201217,
+        384,
+        240,
+        18000,
+        8,
+        224,
+        224,
+        4443,
+        0,
+        46149
+      ],
+      [
+        6201229,
+        512,
+        320,
+        18000,
+        24,
+        1696,
+        1472,
+        16524,
+        0,
+        82006
+      ]
+    ],
+    "fixtureColumns": [
+      "kind",
+      "ticks",
+      "trips",
+      "collected",
+      "delivered",
+      "ejected",
+      "bodyCellTicks",
+      "mass"
+    ],
+    "finalFixtures": [
+      [
+        "flat",
+        7200,
+        4,
+        1152,
+        1152,
+        81,
+        0,
+        36168
+      ],
+      [
+        "protected",
+        3600,
+        0,
+        0,
+        0,
+        0,
+        0,
+        36168
+      ],
+      [
+        "blocked",
+        4800,
+        0,
+        320,
+        0,
+        0,
+        0,
+        36752
+      ]
+    ],
+    "allRows": {
+      "massResidual": 0,
+      "mineralResidual": 0,
+      "energyResidual": 0,
+      "protectionChanges": 0,
+      "invalidActors": 0,
+      "pageErrors": 0,
+      "maxActorStep": 2
+    },
+    "finalDefaultSamplesExactMatchExplicitB6On": true,
+    "experiments": [
+      {
+        "name": "B7A",
+        "exploratoryHtmlSha256": "65f2c74ab3b037966213113b944be51c3ed8b11df68158b20812d8f52cd38fdc",
+        "patchGitBlob": "5cc7d96a5ce0315740607d43da26da84827fa95f",
+        "patchSha256": "36d8c5637402646a0b5adf4984fc6b7c1eefac9855ab575823cfa42957a6b9c5",
+        "disposition": "rejected: lower throughput despite later delivery"
+      },
+      {
+        "name": "B7B",
+        "exploratoryHtmlSha256": "d94a8ff6571d6449e0b551bcb22866b5d7e5cf50fd8e60b7be1f8e76f1a06884",
+        "patchGitBlob": "67f28ea20a9da27a42eba8030f44242e1751f562",
+        "patchSha256": "1dde7a3aed8c951a207ef22d1dcdf3871ed583f6c976933f21c7d80fb18aedea",
+        "disposition": "rejected: early productivity stall"
+      }
+    ]
+  },
+  "historical": {
+    "comparison": "checkpoint-6 exact HTML vs final exact HTML, not direct old v4",
+    "worlds": 15,
+    "passed": 15,
+    "stageComparisons": 45,
+    "matchedInitial": 15,
+    "matchedFinal240Ticks": 15,
+    "errors": 0,
+    "rawLocalReceiptSha256": "4c6f6c54744a34d4ecdef93ece849e4cbe787744d5ebac340461a0593201f145"
+  }
+}

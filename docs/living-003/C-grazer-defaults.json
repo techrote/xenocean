@@ -1,0 +1,348 @@
+{
+  "htmlSha256": "2d4b4b5938d349c4ef4f7f9b71b0e75f149a2d456c9d351d239e36b9bb2fc5bc",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "grid": [
+    384,
+    240
+  ],
+  "seed": 71237,
+  "ticks": 1800,
+  "method": "Separate fresh runtimes with matched RNG/clock and authored casts. The sole intervention is crOutbreakShare=0 after scene load; ordinary arrival probability, species weights, food, lifespan and native admission remain unchanged. This compares thirty-second counts, not guaranteed continuous grazer occupancy.",
+  "pass": true,
+  "errors": [],
+  "rows": [
+    {
+      "id": "living-kelp-cathedral",
+      "outbreak": "authored",
+      "authoredChance": 0.35,
+      "usedChance": 0.35,
+      "normalArrivalChance": 0.004,
+      "grazerWeight": 0.4,
+      "initial": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 266,
+            "y": 185,
+            "age": 0,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "final": {
+        "actors": 34,
+        "species": {
+          "ribbonray": 4,
+          "guppy": 4,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 3,
+          "mossballfish": 3,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 13
+        },
+        "outbreak": 12,
+        "mossmunch": [
+          {
+            "x": 169.0472610012922,
+            "y": 202.8710451351228,
+            "age": 29.999999999999577,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 1
+          },
+          {
+            "x": 377.0539312652609,
+            "y": 129.47601418396232,
+            "age": 29.91666666666625,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 4
+          },
+          {
+            "x": 374.6800093031217,
+            "y": 172.66655009613277,
+            "age": 29.883333333332917,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 7
+          },
+          {
+            "x": 14.99581508567595,
+            "y": 158.17070496479283,
+            "age": 29.816666666666254,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 14.998595722449439,
+            "y": 157.594756892961,
+            "age": 29.79999999999959,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 375.4740486708231,
+            "y": 158.05362147456992,
+            "age": 29.783333333332923,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 375.48673705548026,
+            "y": 180.1474203823737,
+            "age": 29.699999999999594,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 373.3731073985494,
+            "y": 139.43979208514108,
+            "age": 29.68333333333293,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 2
+          },
+          {
+            "x": 7.588947936094382,
+            "y": 191.22685252648176,
+            "age": 29.63333333333293,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 375.6178362910681,
+            "y": 134.2626931261987,
+            "age": 29.48333333333294,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 1
+          },
+          {
+            "x": 7.997205129169827,
+            "y": 178.85938579002362,
+            "age": 29.433333333332943,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 376.1082915520083,
+            "y": 171.69939332345956,
+            "age": 18.85000000000021,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          },
+          {
+            "x": 372.03225254432436,
+            "y": 176.77116458880238,
+            "age": 11.666666666666826,
+            "outbreak": true,
+            "arrival": "edge",
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "living-kelp-cathedral",
+      "outbreak": "disabled",
+      "authoredChance": 0.35,
+      "usedChance": 0,
+      "normalArrivalChance": 0.004,
+      "grazerWeight": 0.4,
+      "initial": {
+        "actors": 17,
+        "species": {
+          "ribbonray": 3,
+          "guppy": 3,
+          "seahorse": 2,
+          "clownfish": 2,
+          "lanternbell": 2,
+          "mossballfish": 1,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 266,
+            "y": 185,
+            "age": 0,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "final": {
+        "actors": 27,
+        "species": {
+          "ribbonray": 5,
+          "guppy": 5,
+          "seahorse": 3,
+          "clownfish": 3,
+          "lanternbell": 2,
+          "mossballfish": 4,
+          "decactopus": 1,
+          "siltcomb": 2,
+          "mossmunch": 2
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 179.84156665207172,
+            "y": 171.54407639989344,
+            "age": 29.999999999999577,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          },
+          {
+            "x": 25.631583425473078,
+            "y": 53.22154118512916,
+            "age": 5.399999999999986,
+            "outbreak": false,
+            "arrival": "edge",
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "outbreak": "authored",
+      "authoredChance": 0.35,
+      "usedChance": 0.35,
+      "normalArrivalChance": 0.003,
+      "grazerWeight": 0.4,
+      "initial": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 281,
+            "y": 70,
+            "age": 0,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "final": {
+        "actors": 20,
+        "species": {
+          "mossballfish": 6,
+          "lanternbell": 5,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 3,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 298.2220244630675,
+            "y": 110.60940457155077,
+            "age": 29.999999999999577,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "id": "living-colonial-gardens",
+      "outbreak": "disabled",
+      "authoredChance": 0.35,
+      "usedChance": 0,
+      "normalArrivalChance": 0.003,
+      "grazerWeight": 0.4,
+      "initial": {
+        "actors": 14,
+        "species": {
+          "mossballfish": 3,
+          "lanternbell": 3,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 2,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 281,
+            "y": 70,
+            "age": 0,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "final": {
+        "actors": 20,
+        "species": {
+          "mossballfish": 6,
+          "lanternbell": 5,
+          "ribbonray": 2,
+          "seahorse": 2,
+          "guppy": 3,
+          "siltcomb": 1,
+          "mossmunch": 1
+        },
+        "outbreak": 0,
+        "mossmunch": [
+          {
+            "x": 298.2220244630675,
+            "y": 110.60940457155077,
+            "age": 29.999999999999577,
+            "outbreak": false,
+            "arrival": null,
+            "nativeMeals": 0
+          }
+        ]
+      },
+      "pass": true
+    }
+  ]
+}

@@ -87,7 +87,7 @@
 <body>
 <div id="app">
 <header id="bar">
-  <div class="brand">🪴 XENOFLORA LAB</div>
+  <div class="brand">◉ XENOCEAN v6</div>
   <button class="menu-btn" data-menu="scenes">SCENES ▾</button>
   <button class="menu-btn" data-menu="env">ENV ▾</button>
   <button class="menu-btn" data-menu="matter">MATTER ▾</button>
@@ -96,20 +96,20 @@
   <button class="menu-btn" data-menu="params">PARAMS ▾</button>
   <button class="menu-btn" data-menu="telemetry">TELEMETRY ▾</button>
   <button class="menu-btn" data-menu="presets">PRESETS ▾</button>
-  <div id="msg">Xenoflora substrate online.</div>
+  <div id="msg">Living Worlds · environmental laboratory</div>
   <div id="life" role="progressbar" aria-label="Biome vitality" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   <div id="drop">
     <section class="panel" data-panel="matter">
       <div class="grid-cards">
         <div class="card"><div class="card-h">Matter injector</div>
           <div class="toolgrid" id="tools">
-            <button class="btn tool active" data-m="seed">◉ Gene nodule</button>
+            <button class="btn tool" data-m="seed">◉ Gene nodule</button>
             <button class="btn tool" data-m="water">💧 Coolant</button>
             <button class="btn tool" data-m="soil">▦ Bio-soil</button>
             <button class="btn tool" data-m="sand">⋰ Silica sand</button>
             <button class="btn tool" data-m="sun">☄ Photon beam</button>
             <button class="btn tool" data-m="wind">≋ Wind field</button>
-            <button class="btn tool" data-m="eraser">⌫ Null field</button>
+            <button class="btn tool active" data-m="eraser">⌫ Null field</button>
           </div>
         </div>
         <div class="card"><div class="card-h">Brush</div><div id="brushHost"></div></div>
@@ -861,7 +861,8 @@ const PLASMA_THEMES=[
   ['Nebula ink',               ['17152F','252047','383161','514278','665081','56385F','382543','251C37']],
   ['Coral sunset',             ['291C35','44304B','654158','855661','9E6962','805451','5C3F49','3F2B40']],
   ['Rust and teal',            ['231F2B','443039','71463D','875E4C','69635A','3F6162','294754','242F40']],
-  ['Glacier moonlight',        ['111E30','1C3045','30465D','465F75','637F91','466678','2A485A','1C3041']]
+  ['Glacier moonlight',        ['111E30','1C3045','30465D','465F75','637F91','466678','2A485A','1C3041']],
+  ['Classic v1 plasma',        []]
 ];
 const prm=(g,k,l,d,min,max,step,tip='',commit=false)=>({g,k,l,d,min,max,step,tip,commit});
 // Six hue anchors correspond to red, yellow, green, cyan, blue and magenta.
@@ -942,7 +943,7 @@ const PARAMS=[
   prm('Wind','windRise','Lift swirl',.28,-10,10,.01,'Lift that depends on position across the gust.'),
   prm('Wind','windVMax','Wind speed cap',4.4,0,500,.01,'Maximum speed a gust can impart.'),
   prm('Wind','windMinDrag','Min drag step',.025,0,50,.001,'Smallest mouse movement that counts as a drag.'),
-  prm('Brush','brush','Brush radius (cells)',2,1,500,1,'Size of the paint and eraser brush.'),
+  prm('Brush','brush','Brush radius (cells)',6,1,500,1,'Size of the paint and eraser brush.'),
   prm('Matter','soilFraction','Soil share of seafloor',.84,0,1,.001,'Fraction of the top eighth of the seafloor that is soil instead of sand; deeper rows are all soil.'),
   prm('Matter','seafloorDepth','Seafloor depth (rows)',16,1,2048,1,'Starting seafloor depth. Default 16 rows (one quarter of the original 64). Applies on reboot.'),
   prm('Matter','bankHeight','Bank wave amplitude',4,0,512,.5,'Height of the wavy soil lip above the seafloor.'),
@@ -1024,7 +1025,7 @@ const PARAMS=[
   prm('Water overlay','waterHighlightStrength','Water highlights',1.42,0,5,.02,'Strength of water reflections and highlights.'),
   prm('Water overlay','waterEdgeStrength','Water edge response',1.18,0,5,.02,'Strength of highlights at the viewport shore.'),
   prm('Water overlay','waterRefractionStrength','Water refraction',1.05,0,4,.02,'Strength of scene refraction under WaterField waves.'),
-  prm('Water overlay','waterRipples','Interactive ripples',1,0,1,1,'Clicks and drags create WaterField ripples.'),
+  prm('Water overlay','waterRipples','Interactive ripples',0,0,1,1,'Optional WaterField ripples from pointer gestures (off by default).'),
 
   prm('xhaos (LUT only)','xhaosOn','Enable xhaos',0,0,1,1,'Bit-corrupts only the working plasma LUT.'),
   prm('xhaos (LUT only)','xhaosRatio','Bytes per flipped bit',8,1,4096,1,'One LUT bit is flipped for each N-byte window.'),
@@ -1051,6 +1052,7 @@ const PARAMS=[
   prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
+  prm('Critters','crRimLight','Sprite edge highlights',.42,0,1,.02,'Soften pale outer ink of reef companions; interior markings and eyes remain intact.'),
   prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
   prm('Critters','crPoll','Pollination multiplier',1,0,20,.05,'Scale pollination probability on contact.'),
@@ -1095,9 +1097,14 @@ let world,age,wet,sun,gene,vx,vy,moved,img,data;
 let envSub=new Uint8Array(0),envProt=new Uint8Array(0),envRegion=new Uint8Array(0);
 const envSubDef=new Uint8Array(32),envNoCurrent=new Uint8Array(256);
 let envRenderHook=null,envFitHook=null,envPaintFilter=null,envAllocHook=null,envEco=null;
+// Explicit living-world extensions. The native actor engine retains movement,
+// collision, hunting, admission and retirement authority.
+let envOrganisms=null,envLivingPhysics=null,envLivingFlora=null;
 // Cached scene composition decision; scene policy refreshes this rather than
 // scanning regions in every frame. Never alter the user's saved waterFX setting.
 let envWaterAllowed=true;
+let envSceneArt=null; /*ENV-HOOK(scene-art): render-only IDs*/
+let envAquaticMask=null; /*ENV-HOOK(aquatic): opt-in exact cell region IDs, 0 = excluded*/
 const cvs=$('#world'), ctx=cvs.getContext('2d',{alpha:false});
 const pbrCanvas=$('#pbrWorld');
 let pbrGL=null,pbrState=null,pbrFailed=false,pbrLost=false,pbrNotified=false;
@@ -1140,7 +1147,7 @@ out vec4 outColor;
 
 // Existing id order: roughness, metalness, emission, dielectric specular tint
 // (tint interpolates from white to the material's own hue).
-const vec4 mat[21]=vec4[21](
+const vec4 mat[23]=vec4[23](
   vec4(.99,.00,.00,.00), // EMPTY
   vec4(.96,.00,.00,.14), // SOIL
   vec4(.76,.02,.00,.24), // SAND
@@ -1161,7 +1168,9 @@ const vec4 mat[21]=vec4[21](
   vec4(.59,.02,.44,.22), // CORAL
   vec4(.48,.00,.00,.17), // TENDRIL
   vec4(.35,.00,.00,.14), // LILY
-  vec4(.52,.04,.00,.22)  // THORN
+  vec4(.52,.04,.00,.22), // THORN
+  vec4(.68,.00,.00,.20), // scene sprite
+  vec4(.56,.20,.00,.12)  // scene machinery
 );
 
 float heightAt(ivec2 p,ivec2 last){
@@ -1181,7 +1190,7 @@ void main(){
   vec4 pixel=texelFetch(uColor,p,0);
   vec3 src=pixel.rgb;
   int id=int(texelFetch(uId,p,0).r);
-  if(pixel.a==0.0 || id==0 || id>20){outColor=vec4(src,1);return;}
+  if(pixel.a==0.0 || id==0 || id>22){outColor=vec4(src,1);return;}
 
   vec4 m=mat[id];
   vec3 base=linearRGB(src);
@@ -1277,24 +1286,32 @@ function pbrDraw(){
     // Alias ImageData storage, without copying pixels or invoking DOM-source conversion.
     if(!s.bytes)s.bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
     // putImageData has already run, so the spare alpha byte can carry a per-pixel shading weight:
-    // critter sprite pixels are left unshaded (fading ones blend back in). render() resets alpha to 255.
-    if(P.crOn)for(const c of crActors){
-      const weight=c.fade?Math.round(255*(1-clamp(c.fade/crFadeSec,0,1))):0;
+    // Legacy tank critter pixels remain unshaded (fading ones blend back in); Worlds use projected art IDs.
+    if(!envSceneArt&&P.crOn)for(const c of crActors){
+      const fade=c.fade?clamp(c.fade/crFadeSec,0,1):1,arrival=c.arrival==='local'?clamp(c.age/c.arrivalDuration,0,1):1;
+      const weight=Math.round(255*(1-fade*arrival));
       for(const p of c.s.pixels){
         const i=crVisualIndex(c,p);
-        if(i<0||(c.terrainClip&&(crCellFlags[world[i]]&2)))continue;
+        if(i<0||((c.terrainClip||c.arrival==='edge'&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2)))continue;
         const a=4*i+3;
         s.bytes[a]=Math.round(s.bytes[a]*weight/255);
       }
     }
-    if(P.crOn)for(const p of crEffects){
+    if(!envSceneArt&&P.crOn)for(const p of crEffects){
       const x=Math.round(p.x),y=Math.round(p.y);
       if(inb(x,y))s.bytes[4*ix(x,y)+3]=0;
     }
     gl.activeTexture(gl.TEXTURE0);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,s.bytes);
     gl.activeTexture(gl.TEXTURE1);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,world);
+    // Scene art is a render-only material projection, not cellular matter.
+    let ids=world;
+    if(envSceneArt){
+      if(!s.artIds||s.artIds.length!==N)s.artIds=new Uint8Array(N);
+      ids=s.artIds;ids.set(world);
+      for(let i=0;i<N;i++)if(envSceneArt[i])ids[i]=envSceneArt[i];
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,ids);
     gl.activeTexture(gl.TEXTURE2);
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED_INTEGER,gl.UNSIGNED_BYTE,burnTimer);
 
@@ -1340,10 +1357,11 @@ let waterClock=0,waterLast=0,waterPointerTime=-Infinity,waterPointerX=0,waterPoi
 const waterFS=`#version 300 es
 precision highp float;
 const int MAX_RIPPLES=12;
-uniform sampler2D uField,uScene;
+uniform sampler2D uField,uScene,uRegionMask;
+uniform int uRegional;
 uniform vec2 uBuffer,uView,uLogicalSize;
 uniform vec4 uTank;
-uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength;
+uniform float uTime,uStrength,uWaveScale,uWaveSpeed,uFoamStrength,uRippleStrength,uFilterMix;
 uniform float uNormalStrength,uDetailStrength,uHighlightStrength,uEdgeStrength,uRefractionStrength;
 uniform int uQuality,uRippleCount,uLegacy;
 uniform vec2 uRipplePos[MAX_RIPPLES];
@@ -1373,10 +1391,17 @@ vec3 sceneAt(vec2 screenUV){
   if(any(lessThan(local,vec2(0.0)))||any(greaterThan(local,vec2(1.0))))return vec3(0.0);
   return texture(uScene,vec2(local.x,1.0-local.y)).rgb;
 }
+float regionAtUV(vec2 uv){
+  vec2 local=(vec2(uv.x,1.0-uv.y)*uView-uTank.xy)/max(uTank.zw,vec2(1.0));
+  if(any(lessThan(local,vec2(0.0)))||any(greaterThanEqual(local,vec2(1.0))))return 0.0;
+  return floor(texture(uRegionMask,local).r*255.0+.5);
+}
 void main(){
   vec2 vUV=gl_FragCoord.xy/uBuffer;
   vec4 fld=texture(uField,vUV);
-  float mask=fld.r;if(mask<.015){outColor=vec4(0);return;}
+  float region=0.0,mask=fld.r;
+  if(uRegional!=0){region=regionAtUV(vUV);mask=region>0.0?1.0:0.0;fld.g=1.0;}
+  if(mask<.015){outColor=vec4(0);return;}
   vec2 p=vec2(vUV.x*uLogicalSize.x,(1.0-vUV.y)*uLogicalSize.y);
   if(uLegacy!=0){
     float e=.65;
@@ -1385,8 +1410,9 @@ void main(){
     float diff=.42+.58*max(dot(n,L),0.0),fres=pow(1.0-max(n.z,0.0),2.0),spec=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.0),42.0);
     float c=legacyRidge(p.x*.14+p.y*.095+uTime*1.55)+legacyRidge(p.x*.065-p.y*.18-uTime*1.07),depth=.50+.50*sin(p.x*.025+p.y*.033);
     vec3 col=uLegacyColor*(.07+.16*diff+.08*depth)+vec3(.28,.75,1.0)*c*.09*uStrength+vec3(1.0)*spec*.34*uStrength+uLegacyColor*fres*.16;
-    float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres);
+    float a=mask*(.075+.11*uStrength+.055*c*uStrength+.04*fres)*uFilterMix;
     // Relay Moth blends the legacy pass additively over its scene framebuffer.
+    if(uRegional!=0){a*=.45;outColor=vec4(clamp(col,0.0,1.0)*a,a);return;}
     outColor=vec4(clamp(sceneAt(vUV)+col*a,0.0,1.0),1.0);return;
   }
   float h,crest,rfoam;vec2 grad;spectrum(p,h,grad,crest,rfoam);
@@ -1397,12 +1423,14 @@ void main(){
   float slope=clamp(length(grad)*3.0,0.0,1.0),micro=pow(clamp(slope*.76+crest*.16,0.0,1.0),2.2);
   float foam=clamp((shore*(.30+.24*micro)+rfoam)*uFoamStrength,0.0,1.15);
   vec2 refractUV=vUV+vec2(grad.x,-grad.y)*(0.0014+0.0011*uStrength)*uRefractionStrength;
+  if(uRegional!=0 && regionAtUV(refractUV)!=region)refractUV=vUV;
   vec3 under=sceneAt(clamp(refractUV,vec2(0),vec2(1)));
   vec3 water=uBaseColor*(.34+.42*diff);
   vec3 col=mix(under,under*(.74+.16*diff)+water,.40+.12*uStrength);
   col+=uHighlightColor*(spec*.72*uHighlightStrength+fres*.18*uHighlightStrength+micro*.055*uDetailStrength);
   col+=uFoamColor*foam*.62+uHighlightColor*edgeGlow*.075;
-  float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72);
+  float a=clamp(mask*(.38+.13*uStrength+.055*fres+.09*foam),0.0,.72)*uFilterMix;
+  if(uRegional!=0)a*=.36; // Preserve the local substrate/organism contrast.
   // The separate browser canvas needs premultiplied pixels to match the
   // original SRC_ALPHA / ONE_MINUS_SRC_ALPHA blend over the tank.
   outColor=vec4(clamp(col,vec3(0),vec3(1))*a,a);
@@ -1417,7 +1445,7 @@ waterCanvas.addEventListener('webglcontextrestored',()=>{
 waterReduced.addEventListener?.('change',()=>{waterRipples.length=0;waterLast=0;});
 
 function waterInit(gl){
-  const program=gl.createProgram();let scene=null,field=null;
+  const program=gl.createProgram();let scene=null,field=null,regionMask=null;
   if(!program)throw Error('Water program creation failed');
   try{
     for(const [kind,source] of [[gl.VERTEX_SHADER,pbrVS],[gl.FRAGMENT_SHADER,waterFS]]){
@@ -1431,9 +1459,9 @@ function waterInit(gl){
     }
     gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-    field=gl.createTexture();scene=gl.createTexture();
-    if(!field||!scene)throw Error('Water texture creation failed');
-    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST]]){
+    field=gl.createTexture();scene=gl.createTexture();regionMask=gl.createTexture();
+    if(!field||!scene||!regionMask)throw Error('Water texture creation failed');
+    for(const [unit,texture,filter] of [[gl.TEXTURE0,field,gl.LINEAR],[gl.TEXTURE1,scene,gl.NEAREST],[gl.TEXTURE2,regionMask,gl.NEAREST]]){
       gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
@@ -1443,8 +1471,12 @@ function waterInit(gl){
     gl.useProgram(program);
     gl.uniform1i(gl.getUniformLocation(program,'uField'),0);
     gl.uniform1i(gl.getUniformLocation(program,'uScene'),1);
+    gl.uniform1i(gl.getUniformLocation(program,'uRegionMask'),2);
+    // Initialise the third sampler even when the legacy path is selected.
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,regionMask);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(1));
     const u={};
-    for(const name of ['uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
+    for(const name of ['uFilterMix','uRegional','uBuffer','uView','uTank','uLogicalSize','uTime','uStrength','uWaveScale',
       'uWaveSpeed','uFoamStrength','uRippleStrength','uNormalStrength','uDetailStrength',
       'uHighlightStrength','uEdgeStrength','uRefractionStrength','uQuality','uLegacy',
       'uRippleCount','uRipplePos[0]','uRippleAge[0]','uRippleRadius[0]','uRippleAmp[0]',
@@ -1452,12 +1484,13 @@ function waterInit(gl){
       u[name]=gl.getUniformLocation(program,name);
     const maxView=gl.getParameter(gl.MAX_VIEWPORT_DIMS),maxBuffer=gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
     gl.disable(gl.BLEND);gl.disable(gl.DITHER);
-    return {program,scene,field,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
+    return {program,scene,field,regionMask,regionW:1,regionH:1,u,texW:0,texH:0,source:null,fieldW:0,fieldH:0,fieldQuality:0,
       maxW:Math.min(maxView[0],maxBuffer),maxH:Math.min(maxView[1],maxBuffer),
       maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE)};
   }catch(e){
     if(scene)gl.deleteTexture(scene);
     if(field)gl.deleteTexture(field);
+    if(regionMask)gl.deleteTexture(regionMask);
     gl.deleteProgram(program);throw e;
   }
 }
@@ -1503,6 +1536,15 @@ function waterDraw(now){
     if(waterCanvas.width!==w||waterCanvas.height!==h){waterCanvas.width=w;waterCanvas.height=h;}
     gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
     waterField(gl,s,quality,viewW,viewH);
+    const regional=!!envAquaticMask&&envAquaticMask.length===N;
+    if(regional){
+      if(W>s.maxTexture||H>s.maxTexture)throw Error('Regional mask exceeds texture limit');
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,s.regionMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      if(s.regionW!==W||s.regionH!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,W,H,0,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);s.regionW=W;s.regionH=H;}
+      else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RED,gl.UNSIGNED_BYTE,envAquaticMask);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+    }
     const source=P.pbrOn&&!pbrCanvas.hidden?pbrCanvas:cvs;
     const changed=s.texW!==source.width||s.texH!==source.height||s.source!==source;
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,s.scene);
@@ -1528,12 +1570,14 @@ function waterDraw(now){
       waterAmp[i]=r.amp;waterFoam[i]=r.foam;
     }
     gl.useProgram(s.program);
+    gl.uniform1i(s.u.uRegional,regional?1:0);
     gl.uniform2f(s.u.uBuffer,gl.drawingBufferWidth,gl.drawingBufferHeight);
     gl.uniform2f(s.u.uView,viewW,viewH);
     gl.uniform4f(s.u.uTank,rect.left,rect.top,rect.width,rect.height);
     gl.uniform2f(s.u.uLogicalSize,logicalW,logicalH);
     gl.uniform1f(s.u.uTime,waterClock);
     gl.uniform1f(s.u.uStrength,P.waterStrength);
+    gl.uniform1f(s.u.uFilterMix,typeof ENV!=='undefined'&&ENV.scene ? .45 : 1);
     gl.uniform1f(s.u.uWaveScale,P.waterWaveScale);
     gl.uniform1f(s.u.uWaveSpeed,P.waterWaveSpeed);
     gl.uniform1f(s.u.uFoamStrength,P.shoreFoamStrength);
@@ -1566,6 +1610,7 @@ function waterDraw(now){
     waterFailed=true;waterCanvas.hidden=true;waterLast=0;
     if(waterGL&&waterState&&!waterGL.isContextLost()){
       waterGL.deleteTexture(waterState.scene);waterGL.deleteTexture(waterState.field);
+      waterGL.deleteTexture(waterState.regionMask);
       waterGL.deleteProgram(waterState.program);
     }
     waterState=null;
@@ -1577,7 +1622,7 @@ function waterDraw(now){
 // Observe gestures in capture phase without consuming them: player tools and
 // ordinary painting still receive the original pointer events.
 function waterPointer(e){
-  if(e.target!==cvs||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
+  if(e.target!==cvs||!envWaterAllowed||envPointerTool||envPointerOwner||!P.waterFX||!P.waterRipples||waterReduced.matches||waterLost||waterFailed)return;
   if(e.type==='pointerdown'&&(e.button!==0||!e.isPrimary))return;
   if(e.type==='pointermove'&&!(e.buttons&1))return;
   const now=performance.now();
@@ -1594,7 +1639,7 @@ function waterPointer(e){
 document.addEventListener('pointerdown',waterPointer,{capture:true,passive:true});
 document.addEventListener('pointermove',waterPointer,{capture:true,passive:true});
 
-let selected='seed',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
+let selected='eraser',activeGene=0,paused=false,frame=0,score=0,messageTimer=0,rainTicks=0;
 let simulationAccumulator=0,lastLoopAt=0,lastRenderAt=0;
 let noiseHz=1,noisePhase=0,nextNoiseAt=0;
 const EPS=.075;
@@ -1722,7 +1767,8 @@ function cyclicPalette(anchors,size=256){
   });
 }
 function plasmaBankNames(){return PLASMA_THEMES.map(([name])=>name);}
-const plasmaBanks=PLASMA_THEMES.map(([,anchors])=>cyclicPalette(anchors));
+// Preserve the original v1 HSL orbit exactly as an additional selectable LUT bank.
+const plasmaBanks=PLASMA_THEMES.map(([name,anchors])=>name==='Classic v1 plasma'?Array.from({length:256},(_,i)=>{const u=i/256;return plasmaRGBHex(...plasmaHslToRgb(185+140*(u<=.5?u*2:(1-u)*2),78,53));}):cyclicPalette(anchors));
 try{
   const saved=JSON.parse(localStorage.getItem('xenoceanLutBanks'));
   if(Array.isArray(saved))saved.slice(0,plasmaBanks.length).forEach((v,i)=>{try{plasmaBanks[i]=validatePalette(v);}catch{}});
@@ -2111,6 +2157,9 @@ function remapGrid(w,h){
   };
   // Remove cropped embers using the OLD timer/stride; retain shared owners and fuel.
   for(let k=burnActive.length-1;k>=0;k--)if(index(burnActive[k])<0)burnRemove(k);
+  const living=typeof ENV!=='undefined'?ENV.modules?.organisms:null;
+  const remapMeta={oldW:ow,oldH:oh,newW:w,newH:h,dx,dy};
+  living?.beforeGridRemap?.(remapMeta);
   allocate(w,h);
   cellLayers().forEach((dst,j)=>copyOverlap(old[j],dst,ow,oh,w,h,dx,dy));
   for(let k=0;k<burnActive.length;k++)burnActive[k]=index(burnActive[k]);
@@ -2137,12 +2186,15 @@ function remapGrid(w,h){
   crViewedWorld=crGridView=null;crBuckets();
   for(const p of plantInst){
     p.dx+=dx;p.dy+=dy;
-    p.x=clamp(p.plan.x+p.dx,0,w-1);p.y=clamp(p.plan.y+p.dy,0,h-1);
+    if(p.prog.aquatic){p.x=p.plan.x+p.dx;p.y=p.plan.y+p.dy;}
+    else{p.x=clamp(p.plan.x+p.dx,0,w-1);p.y=clamp(p.plan.y+p.dy,0,h-1);}
   }
   if(down){lastGX=X(lastGX);lastGY=Y(lastGY);}
   const census=globalThis.crCensus=new Uint32Array(21);
   for(let i=0;i<N;i++)census[world[i]]++;
   coolantStock=census[WATER];
+  if(typeof envLivingFlora!=='undefined')envLivingFlora?.remap();
+  living?.afterGridRemap?.(remapMeta);
 }
 function applyGrid(settling=false){
   const [w,h]=wantedGrid(settling);
@@ -2276,6 +2328,24 @@ const CRITTER_SPECIES=[
   // Vine clearers (Terra): mostly outbreak-driven.
   { id: "vinevac", name: "Vinevac Swarm", kind: "swimmer", sprite: ["..b...b..", ".aaaaaaa.", "baaacaaab", ".aaaaaaa.", "..b...b.."], palette: { a: "#71fff0", b: "#b78cff", c: "#f6d9ff" }, speed: 0.42, turnRate: 0.22, spawnWeight: 0.6, maxCount: 30, lifespanSec: 1000, schooling: 0.9, currentFollow: 0.3, depth: [0.05, 0.9], eats: ["VINE", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.9, blurb: "Tiny vacuum drones that turn runaway vines into tasteful negative space." },
   { id: "thornmower", name: "Thornmower Mk. II", kind: "crawler", sprite: ["...bbbbb...", "..aaaaaaa..", ".aacaaaaaa.", "aaaaaaaaaaa", ".a.a.a.a.a.", "..b.....b.."], palette: { a: "#d8ff75", b: "#ffb85c", c: "#f7edff" }, speed: 0.12, turnRate: 0.16, spawnWeight: 0.35, maxCount: 6, lifespanSec: 1500, schooling: 0, currentFollow: 0.08, depth: [0.85, 1], eats: ["VINE", "THORN", "TENDRIL"], fleesFrom: ["glitchgator"], plantEffect: "graze", effectRate: 0.8, blurb: "A cheerful hedge-trimmer rover with a plasma mower deck and no reverse gear." },
+  // Reef companions: append to retain the existing species order.
+  {"id":"seahorse","name":"Seahorse","kind":"swimmer","sprite":[".....b.....","....bab....","...baaa....","...bacab...","...baaaabb.","....aaaabb.","..b.aa.....","..bbaab....","...baaa....","....baa....",".....aa....","..bb.aa....",".baabaa....",".ba..ab....","..bbbb....."],"palette":{"a":"#f9a05d","b":"#ffe09a","c":"#38234d"},"speed":0.115,"turnRate":0.07,"spawnWeight":2.1,"maxCount":8,"lifespanSec":1500,"schooling":0.08,"currentFollow":0.28,"depth":[0.32,0.86],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.15,"drinks":0.25,"reefCritter":true,"blurb":"A tiny upright kelp-horse with a curled tail and fluttering fin."},
+  {"id":"starfish","name":"Starfish","kind":"crawler","sprite":["......b......",".....bab.....",".....aaa.....","b....aaa....b","abbaaabaabbaa",".aaaababaaba.","..aaacbcaaa..","...baaaaaab..","...aaabaaa...","..aaab.baaa..",".aabb...bbaa.","..bb.....bb.."],"palette":{"a":"#f4889d","b":"#ffdba7","c":"#49274e"},"speed":0.055,"turnRate":0.055,"spawnWeight":1.8,"maxCount":8,"lifespanSec":2400,"schooling":0,"currentFollow":0.015,"depth":[0.8,1],"eats":["SEED"],"fleesFrom":[],"plantEffect":"none","effectRate":0,"drinks":0,"reefCritter":true,"blurb":"Five tiny arms and a sunny face; slowly creeps over the seabed."},
+  {"id":"angelfish","name":"Angelfish","kind":"swimmer","sprite":[".......b.......","......bab......","......baab.....",".....bbaab.....",".....bcaab.....","bb..bacaabb....","abbbacaaacabb..","baaaacaaacabbb.","abbbacaaaacba..","bb..bacaabb....",".....bcaab.....",".....bbaab.....","......baab.....",".......b.b.....","........b......"],"palette":{"a":"#f5bc48","b":"#d7f7ff","c":"#2a3b70"},"speed":0.245,"turnRate":0.12,"spawnWeight":2.5,"maxCount":12,"lifespanSec":1250,"schooling":0.62,"currentFollow":0.22,"depth":[0.16,0.68],"eats":["FROND","PETAL"],"fleesFrom":["glitchgator","coilviper"],"plantEffect":"graze","effectRate":0.13,"drinks":0.25,"reefCritter":true,"blurb":"A striped diamond with long fins, gliding in gentle little shoals."},
+  {"id":"bugeyedgoldfish","name":"Bug-eyed Goldfish","kind":"swimmer","sprite":["......bb.......",".....baab......","bb..baaaabb....","ab.baaaabbcb...","aabaaaabcccbba.","bbbaaaabcccbcb.","aabaaaabbcbccba","ab.baaaaaabbaa.","bb..baaaaaabb..",".....bbabbb....","......bb......."],"palette":{"a":"#f78b32","b":"#fff0b1","c":"#302342"},"speed":0.205,"turnRate":0.19,"spawnWeight":2.6,"maxCount":12,"lifespanSec":1400,"schooling":0.32,"currentFollow":0.23,"depth":[0.18,0.8],"eats":["SEED","PETAL","FROND"],"fleesFrom":["coilviper","glitchgator"],"plantEffect":"graze","effectRate":0.1,"drinks":0.25,"reefCritter":true,"blurb":"A round orange bubble with enormous curious eyes and a wagging tail."},
+  // Critter Cove: additional hand-authored companion sprites. Preserve prior order and IDs.
+  {"id":"pufferfish","name":"Puffer Fish","kind":"swimmer","sprite":[".......b.......","....b.bab.b....","...baaaaaaab...","b.baaabaaaabb..","abaaabaaaaacba.","baaaacaaaaacbba","abaaabaaaaaab..","..baaaabaaba...","...bbaaaaabb...","....b..b.b....."],"palette":{"a":"#e5ba58","b":"#fff1a5","c":"#48344c"},"speed":0.135,"turnRate":0.09,"spawnWeight":2.1,"maxCount":8,"lifespanSec":1600,"schooling":0.08,"currentFollow":0.16,"depth":[0.23,0.77],"eats":["PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"graze","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A spiky little balloon that puffs and bobs."},
+  {"id":"clownloach","name":"Clown Loach","kind":"swimmer","sprite":[".......bb.........","......baaab.......","bb..baacaaacaa....","abbbbaacaaacaacb..","baaaaacaaacaaaabb.","abbbbaacaaacaaaaab","bb..baacaaacaab.b.",".....b...b....b..."],"palette":{"a":"#f7a43d","b":"#ffe7a2","c":"#442b45"},"speed":0.27,"turnRate":0.16,"spawnWeight":2.3,"maxCount":12,"lifespanSec":1600,"schooling":0.62,"currentFollow":0.2,"depth":[0.55,0.9],"eats":["SEED","FROND"],"fleesFrom":["glitchgator"],"plantEffect":"graze","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Striped bottom-loving noodle with twitching barbels."},
+  {"id":"clownfish","name":"Clown Fish","kind":"swimmer","sprite":["......bb.......",".....baaab.....","bb..baabaaab...","abbbbaabaaaab..","baaaabbaaabcba.","abbbbaabaaaaba.","bb..baabaaaab..",".....bbaabb....",".......b......."],"palette":{"a":"#ff8734","b":"#fff4d5","c":"#472f47"},"speed":0.23,"turnRate":0.2,"spawnWeight":2.5,"maxCount":12,"lifespanSec":1600,"schooling":0.35,"currentFollow":0.19,"depth":[0.23,0.8],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Bright orange and creamy white, with a quick reef-side wiggle."},
+  {"id":"microcrab","name":"Microcrab","kind":"crawler","sprite":[".b.......b.","bab.....bab",".ab.bbb.ba.","..aababaab.",".abacacaba.","babaaaaabab",".a.a...a.a.","b.b.....b.b"],"palette":{"a":"#d9638c","b":"#ffd0bc","c":"#3d304c"},"speed":0.075,"turnRate":0.1,"spawnWeight":2,"maxCount":12,"lifespanSec":2200,"schooling":0,"currentFollow":0.02,"depth":[0.8,1],"eats":["SEED"],"fleesFrom":[],"plantEffect":"none","effectRate":0,"drinks":0,"reefCritter":true,"blurb":"Tiny claws, shiny eyes and a sideways seabed scuttle."},
+  {"id":"catfish","name":"Catfish","kind":"swimmer","sprite":["........bbb........",".......baaaab......","bb...baaaaaaaabb...","abbbbaaaaaaaaaacb..","baaaaaaaaaaaaaaabba","abbbbaaaaaaaaaab.bb","bb....bbaaaaabb.b..","......b...b...b..b."],"palette":{"a":"#9facc9","b":"#e1e8df","c":"#39445e"},"speed":0.17,"turnRate":0.11,"spawnWeight":1.8,"maxCount":8,"lifespanSec":1600,"schooling":0.1,"currentFollow":0.12,"depth":[0.62,0.94],"eats":["SEED"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A whiskered bottom cruiser, always investigating the silt."},
+  {"id":"ratfish","name":"Ratfish","kind":"swimmer","sprite":["............b........","...........bab.......",".........bbaaaab.....","........baaaaaaabb...","b...bbbbaaaaaaaaaacb.","abbbbaaaaaaaaaaaaabba","....bbbbaaaaaaaaabb..","........bbaaaaabb....","..........b..b......."],"palette":{"a":"#8bb6ba","b":"#d0f2e7","c":"#374c69"},"speed":0.19,"turnRate":0.08,"spawnWeight":1.6,"maxCount":7,"lifespanSec":1600,"schooling":0.06,"currentFollow":0.18,"depth":[0.4,0.87],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"Silvery chimera with a needle tail and broad little fins."},
+  {"id":"mossballfish","name":"Furry Mossball Fish","kind":"swimmer","sprite":["....b.b.b....","..babababab..",".baaaaaaaaab.","bbaabaabaaba.","baaaaaaaaaabb","baaabaaaacbba","bbaaaaaaacaba",".baabaaaaaab.","..babaaabab..","...b.b.b.b..."],"palette":{"a":"#70c76d","b":"#c9f59e","c":"#254b4c"},"speed":0.09,"turnRate":0.065,"spawnWeight":1.7,"maxCount":9,"lifespanSec":1600,"schooling":0.12,"currentFollow":0.62,"depth":[0.22,0.8],"eats":["FROND","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A fuzzy floating ball of moss with two curious eyes."},
+  {"id":"skunkclown","name":"Skunk Clown","kind":"swimmer","sprite":["........b......",".....bbbbbbb...","bb..baaaaaaab..","abbbbaaaaaaaab.","baaaaaaaaaaacba","abbbbaaaaaaaaba","bb..baaaaaaab..",".....bbaabbb..."],"palette":{"a":"#f2a0a0","b":"#fff5dc","c":"#59344d"},"speed":0.24,"turnRate":0.17,"spawnWeight":2.2,"maxCount":10,"lifespanSec":1600,"schooling":0.35,"currentFollow":0.18,"depth":[0.25,0.78],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Peach-pink clown with a continuous pale dorsal stripe."},
+  {"id":"threebandanemonefish","name":"Three-band Anemonefish","kind":"swimmer","sprite":[".......bb........","......bacab......","bb..baabcaabcab..","abbbbaabcaabcaba.","baaaabbbcaabcacba","abbbbaabcaabcaba.","bb..baabcaabcab..","......bacab......",".......bb........"],"palette":{"a":"#e88937","b":"#fff5e7","c":"#252d42"},"speed":0.21,"turnRate":0.18,"spawnWeight":2.1,"maxCount":10,"lifespanSec":1600,"schooling":0.42,"currentFollow":0.2,"depth":[0.26,0.76],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"Three crisp pale bands with dark edging and a tiny bold face."},
+  {"id":"guppy","name":"Guppy","kind":"swimmer","sprite":["bb...........","bab....bb....","baaab.baaab..","baaaaabaaaacb","baaaaabaaaaab","baaab.baaab..","bab....bb....","bb..........."],"palette":{"a":"#55d4ce","b":"#ffd16a","c":"#4d397d"},"speed":0.32,"turnRate":0.26,"spawnWeight":3,"maxCount":16,"lifespanSec":1600,"schooling":0.8,"currentFollow":0.24,"depth":[0.14,0.65],"eats":["PETAL","SEED"],"fleesFrom":["glitchgator"],"plantEffect":"pollinate","effectRate":0.12,"drinks":0.25,"reefCritter":true,"blurb":"A tiny turquoise dart with an extravagant golden fan tail."},
+  {"id":"nanoshark","name":"Nanoshark","kind":"swimmer","sprite":["..........b..........",".........bab.........","........baaab........","bb.....baaaaaabb.....","abbbbbbbaaaaaaaaabb..","baaaaaaaaaaaaaaaaacbb","abbbbbbbaaaaaaaaabbb.","bb.....baaaaaabb.....",".........baab........","..........bb........."],"palette":{"a":"#74a8e6","b":"#d6f3ff","c":"#314766"},"speed":0.34,"turnRate":0.12,"spawnWeight":1.7,"maxCount":6,"lifespanSec":1600,"schooling":0.14,"currentFollow":0.16,"depth":[0.25,0.85],"eats":["SEED"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A pocket-sized shark; sleek, curious, and peaceful in the cove."},
+  {"id":"decactopus","name":"Decactopus","kind":"swimmer","sprite":[".......bbbbbbb.......","......baaaaaaab......",".....baaaaaaaaab.....",".....baacaaacaab.....",".....baaaaaaaaab.....","......baaaaaaab......","....bbbbaaaaabbbb....","..baaaaaaaaaaaaaaab..",".a.a.a.a.a.a.a.a.a.a.",".a.a.a.a.a.a.a.a.a.a.","..b.b.b.b.b.b.b.b.b.b",".b.b.b.b.b.b.b.b.b.b."],"palette":{"a":"#ad82e7","b":"#f5b5ec","c":"#47325e"},"speed":0.125,"turnRate":0.085,"spawnWeight":1.6,"maxCount":6,"lifespanSec":1600,"schooling":0.04,"currentFollow":0.3,"depth":[0.35,0.88],"eats":["SEED","PETAL"],"fleesFrom":["glitchgator"],"plantEffect":"none","effectRate":0,"drinks":0.25,"reefCritter":true,"blurb":"A lavender ten-armed cephalopod with rippling tentacles."},
 ];
 const CRITTER_SPECIES_EXAMPLE=[
   {
@@ -2327,7 +2397,34 @@ const CR_MOTION={
   mossmunch:'dart',bloomboing:'dart',pixelfry:'dart',sparkshrimp:'dart',vinevac:'dart',
   coilviper:'serpentine',auroraeel:'serpentine',razorfin:'surge',glitchgator:'prowl',
   driftjelly:'pulse',belljelly:'pulse',moonmanta:'ray',
-  reefback:'glide',voidwhale:'glide',trenchleviathan:'glide'
+  reefback:'glide',voidwhale:'glide',trenchleviathan:'glide',
+  seahorse:'hover',starfish:'starstep',angelfish:'finglide',bugeyedgoldfish:'tailwag',
+  pufferfish:'puff',clownloach:'loach',clownfish:'tailwag',microcrab:'starstep',catfish:'whisker',ratfish:'ratglide',mossballfish:'fluff',skunkclown:'finglide',threebandanemonefish:'tailwag',guppy:'tailwag',nanoshark:'sharkglide',decactopus:'octopulse'
+};
+// Reef companions have distinct simulated-time routines, local ranges and social temperaments.
+const CR_REEF_ROUTINES={
+  seahorse:[.13,.12,'kelp','anchor browse hover return'],
+  starfish:[.18,.04,'floor','creep pause browse creep'],
+  angelfish:[.42,.26,'shoal','glide inspect glide turn'],
+  bugeyedgoldfish:[.29,.22,'curious','browse inspect glide pause'],
+  pufferfish:[.21,.16,'shy','hover browse pause glide'],
+  clownloach:[.34,.13,'bottom','forage dart forage pause'],
+  clownfish:[.16,.15,'clown','patrol inspect return patrol'],
+  microcrab:[.15,.05,'floor','creep pause scuttle creep'],
+  catfish:[.36,.14,'bottom','forage glide pause forage'],
+  ratfish:[.48,.24,'roam','glide glide turn inspect'],
+  mossballfish:[.26,.22,'drift','drift hover drift inspect'],
+  skunkclown:[.19,.16,'clown','patrol inspect return glide'],
+  threebandanemonefish:[.14,.14,'clown','patrol return patrol inspect'],
+  guppy:[.34,.28,'shoal','dart glide inspect dart'],
+  nanoshark:[.48,.30,'patrol','patrolwide glide turn patrolwide'],
+  decactopus:[.22,.20,'shy','hover inspect jet return']
+};
+const CR_REEF_MODES={
+  anchor:[2.8,.34],browse:[3.1,.72],hover:[2.5,.26],return:[3.5,.85],
+  creep:[3.2,.85],pause:[1.45,.07],glide:[3.7,.95],inspect:[1.7,.42],
+  turn:[2.1,.65],forage:[3.4,.70],dart:[1.4,1.55],patrol:[3.4,.90],
+  scuttle:[1.5,1.42],drift:[3.8,.60],patrolwide:[4.0,1.08],jet:[1.3,1.65]
 };
 // A small cast of hunters gets individual ranges, wind-ups, lunges and rests.
 // Rest after each attempt prevents one predator from vacuuming the whole shoal.
@@ -2348,7 +2445,13 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
   const pixels=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const col=rgb[s.sprite[y][x]];
-    if(col)pixels.push({x,y,col});
+    if(col){
+      // Only exposed pale ink is softened, not internal stripes or dark eyes.
+      const rim=!!s.reefCritter&&col===rgb.b&&(
+        y===0||y===h-1||x===0||x===w-1||s.sprite[y-1]?.[x]==='.'||
+        s.sprite[y+1]?.[x]==='.'||s.sprite[y][x-1]==='.'||s.sprite[y][x+1]==='.');
+      pixels.push(rim?{x,y,col,reefRim:true}:{x,y,col});
+    }
   }
   const tips=Array.from({length:8},(_,k)=>{
     const dx=Math.round(Math.cos(k*crTau/8)),dy=Math.round(Math.sin(k*crTau/8));
@@ -2366,6 +2469,8 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
     ?(CR_HUNTS[s.id]||CR_HUNT_DEFAULT):null;
   return {...s,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,hunt,
     motion:CR_MOTION[s.id]||(s.kind==='crawler'?'crawl':s.kind==='burrower'?'dig':'cruise'),
+    reefRoutine:CR_REEF_ROUTINES[s.id]||null,
+    reefModes:CR_REEF_ROUTINES[s.id]?.[3].split(' ')||null,
     maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),
     drinkPerSec:.1*pixels.length*Math.max(0,
       s.drinks??(s.kind==='swimmer'||s.kind==='drifter'?1:0)),
@@ -2375,7 +2480,7 @@ const crTypes=CRITTER_SPECIES_ACTIVE.map(s=>{
 const crEraRoles=new Map(crTypes.map(t=>{
   let role='other';
   if(t.hunt)role='hunter';
-  else if(t.id==='pixelfry'||t.id==='bloomboing')role='shoal';
+  else if(t.id==='pixelfry'||t.id==='bloomboing'||(t.reefCritter&&t.schooling>=.5))role='shoal';
   else if(t.kind==='burrower')role='dig';
   else if(t.kind==='drifter')role='drift';
   else if(t.plantEffect==='graze')role='graze';
@@ -2594,6 +2699,7 @@ function crMakeActor(s,x,y,heading,facing,outbreak=false){
     reverseTicks:0,faceLock:0,speed:0,wander:heading,bend:0,bendGoal:0,
     bendTicks:0,avoid:0,leg:0,rest:60+rand(241),goalX:x,goalY:y,
     terrainClip:false,fade:0,dead:false,next:-1,prey:null,rolled:false,
+    arrival:"local",arrivalDuration:.9,arrivalSide:0,
     motionPhase:Math.random()*crTau,huntPhase:'',huntTime:0,huntCooldown:0,
     huntTarget:null,trailWait:0,biteFlash:0};
 }
@@ -2756,7 +2862,11 @@ function crSpawn(){
   }
   const heading=leftEdge?0:Math.PI;
   if(envEco&&!envEco.birth(s,x,y,leftEdge?1:-1))return; /*ENV-HOOK(ecology)*/
-  crActors.push(crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter));
+  const entrant=crMakeActor(s,x,y,heading,leftEdge?1:-1,!!filter);
+  // Physics stays at the legal, fully in-bounds admission footprint. Only the
+  // projected sprite crosses the screen boundary during its short ingress.
+  if(!radial){entrant.arrival="edge";entrant.arrivalSide=leftEdge?1:-1;entrant.arrivalDuration=1.25;entrant.arrivalDistance=leftEdge?Math.floor(x)+s.right+2:W-Math.floor(x)+s.ox+1;}
+  crActors.push(entrant);
   if(!crSeen.has(s.id)){crSeen.add(s.id);crEraNotice(s.name+': '+s.blurb);}
 }
 
@@ -2778,26 +2888,127 @@ function crRecover(c,part=1){
   c.huntCooldown=c.s.hunt.recovery*part/Math.sqrt(Math.max(.25,P.crFerocity));
 }
 
+// Bounded waypoint queries run only on transitions; no global scans.
+function crReefVisit(c,x,y,ground){
+  const s=c.s,bx=Math.floor(x),by=Math.floor(y);
+  if(bx<s.ox||bx>W-1-s.right||by<s.oy||by>H-1-s.bottom)return false;
+  if(!crOpen(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
+  if(ground)return !crHardBox(s,bx,by);
+  return s.tips.every(p=>{
+    const i=crPixelIndex(s,bx,by,c.facing<0,p);
+    return i>=0&&!envProt[i]&&crOpen(world[i]);
+  });
+}
+const CR_REEF_PLANT_PROBES=[[-8,0],[8,0],[0,7],[0,-7],[-6,6],[6,6]];
+function crReefPick(c,ground,top,bottom){
+  const s=c.s,[radius,vertical,group]=s.reefRoutine,mode=c.reefMode;
+  const span=Math.min(W,H),r=Math.max(8,span*radius);
+  const local=group==='kelp'||group==='clown'||group==='shy'||group==='floor';
+  const home=mode==='return'||mode==='anchor';
+  const anchorX=home?c.reefHomeX:local?c.reefHomeX*.65+c.x*.35:c.x;
+  const anchorY=home?c.reefHomeY:local?c.reefHomeY*.65+c.y*.35:c.y;
+  const reach=r*(mode==='patrolwide'?1.45:home ? .35 : mode==='inspect' ? .45 : 1);
+  const lo=Math.ceil(top),hi=Math.max(lo,Math.floor(bottom));
+  let best=-Infinity,gx=c.x,gy=c.y;
+  for(let k=0;k<8;k++){
+    const ph=c.motionPhase+c.reefStep*2.399963+k*2.399963;
+    const dx=Math.cos(ph)*reach*(.55+.45*((k%3)/2));
+    const dy=Math.sin(ph)*span*vertical*(home ? .5 : 1);
+    const x=clamp(Math.round(anchorX+dx),s.ox,W-1-s.right);
+    let y=ground?Math.floor(c.y):clamp(Math.round(anchorY+dy),lo,hi);
+    // Bottom fish seek clear water in their lower depth band.
+    if(!ground&&group==='bottom'){
+      const start=clamp(Math.floor(bottom)-s.bottom-2,lo,hi);
+      for(let j=0;j<6;j++){const yy=start-j*3;if(yy<lo)break;if(crReefVisit(c,x,yy,false)){y=yy;break;}}
+    }
+    if(!crReefVisit(c,x,y,ground))continue;
+    const d=Math.hypot(x-c.x,y-c.y);
+    let score=Math.min(d,reach)*.035+Math.cos(ph-c.heading)*.35;
+    if(home)score-=Math.hypot(x-c.reefHomeX,y-c.reefHomeY)*.10;
+    if(group==='kelp'||group==='clown'||mode==='browse'||mode==='forage'){
+      let plants=0;
+      for(const [ox,oy] of CR_REEF_PLANT_PROBES){
+        if(inb(x+ox,y+oy)&&crPlants.has(world[ix(x+ox,y+oy)]))plants++;
+      }
+      score+=plants*((group==='kelp'||group==='clown') ? .9 : .42);
+      score+=1.2*(envEco?.reefNutrient?.(x,y)||0);
+    }
+    if(d>2&&score>best){best=score;gx=x;gy=y;}
+  }
+  c.reefGoalX=gx;c.reefGoalY=gy;
+}
+function crReefRoutine(c,ground,top,bottom){
+  const s=c.s,modes=s.reefModes;
+  if(c.reefHomeX==null){
+    c.reefHomeX=c.x;c.reefHomeY=clamp(c.y,top,bottom);
+    c.reefStep=Math.floor(c.motionPhase/crTau*modes.length);c.reefUntil=-1;
+    c.reefAlarm=0;
+  }
+  if(c.age>=c.reefUntil){
+    c.reefMode=modes[c.reefStep++%modes.length];
+    const mode=CR_REEF_MODES[c.reefMode];
+    c.reefUntil=c.age+mode[0]*(.85+.3*Math.random());
+    crReefPick(c,ground,top,bottom);
+  }
+  const mode=CR_REEF_MODES[c.reefMode],dx=c.reefGoalX-c.x,dy=ground?0:c.reefGoalY-c.y;
+  const d=Math.hypot(dx,dy),hold=c.reefMode==='pause'||c.reefMode==='hover'||c.reefMode==='anchor';
+  const ease=hold?clamp(d/12,.08,1):clamp(d/5,.20,1);
+  const phase=c.age+c.motionPhase;
+  const ux=d>.2?dx/d:Math.cos(phase*.8)*.16;
+  const uy=ground?0:d>.2?dy/d:Math.sin(phase*.9)*.20;
+  c.reefAimX=ux*1.7;c.reefAimY=uy*1.7;
+  c.reefPace=mode[1]*ease;
+}
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
-  c.prey=null;c.rolled=false;
+  c.prey=null;c.rolled=false;c.forageI=-1;
   const hunt=!!(P.crHunt&&s.hunt);
   if(!hunt){c.huntPhase='';c.huntTarget=null;c.huntTime=0;c.huntCooldown=0;}
   else c.huntCooldown=Math.max(0,c.huntCooldown-dt);
   let ax=0,ay=0,cx=0,cy=0,sepX=0,sepY=0,school=0,fx=0,fy=0;
   let nearest=null,preyDist=Infinity;
-  const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:24;
+  const living=typeof envOrganisms!=='undefined'&&envOrganisms?.handles(c)===true;
+  const reef=living?null:s.reefRoutine,group=reef?.[2];
+  let rx=0,ry=0,nearCount=0,alarm=0,interest=null,interestD=Infinity,affinity=0;
+  const range=hunt&&(!c.huntCooldown||c.huntPhase)?s.hunt.range:reef?36:24;
   const x0=Math.max(0,Math.floor((c.x-range)/16));
   const x1=Math.min(crCols-1,Math.floor((c.x+range)/16));
   const y0=Math.max(0,Math.floor((c.y-range)/16));
   const y1=Math.min(Math.ceil(H/16)-1,Math.floor((c.y+range)/16));
-  for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
+  if(!living||hunt)for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
     for(let j=crHeads[bx+by*crCols];j!==-1;j=crActors[j].next){
       const o=crActors[j];
       if(o===c||o.dead||o.fade)continue;
       const dx=o.x-c.x,dy=o.y-c.y,d2=dx*dx+dy*dy;
       if(d2>range*range)continue;
-      if(s.schooling&&o.s===s&&d2<=144){
+      if(reef){
+        const other=o.s.reefRoutine,og=other?.[2],dist=Math.sqrt(d2);
+        const spacing=clamp((s.w+o.s.w)*.30+(s.h+o.s.h)*.12,5,19);
+        if(dist<spacing){
+          // Personal space, including heterospecific neighbours. Coincident
+          // centres use a stable bucket ordering tie-break rather than jitter.
+          const ux=dist>.01?dx/dist:(s.id===o.s.id?(c.next===o.next?c.facing:c.next<o.next?1:-1):s.id<o.s.id?1:-1),uy=dist>.01?dy/dist:0;
+          const push=(1-dist/spacing)*3.1;
+          rx-=ux*push;ry-=uy*push;nearCount++;
+          if(group==='shy'||(group==='shoal'&&og==='patrol'))alarm=Math.max(alarm,1-dist/spacing);
+        }
+        const match=other&&(o.s===s||(group===og&&(group==='shoal'||group==='bottom'||group==='clown')));
+        if(match&&dist<32){
+          const w=o.s===s?1:.65,v=Math.hypot(o.vx,o.vy)||1;
+          ax+=o.vx/v*w;ay+=o.vy/v*w;cx+=dx*w;cy+=dy*w;affinity+=w;
+        }
+        const curious=group==='curious'||group==='patrol'||(group==='drift'&&og==='kelp');
+        if(curious&&other&&!match&&dist>spacing+2&&dist<30&&d2<interestD){
+          interest=o;interestD=d2;
+        }
+        if((group==='shy'||s.id==='guppy')&&og==='patrol'&&dist<27){
+          alarm=Math.max(alarm,.65*(1-dist/27));
+          // Nonlethal retreat from large patrol fish, even before contact.
+          if(dist>.01){rx-=dx/dist*.85*(1-dist/27);ry-=dy/dist*.85*(1-dist/27);nearCount++;}
+        }
+      }
+      if(!living&&!reef&&s.schooling&&o.s===s&&d2<=144){
         const v=Math.hypot(o.vx,o.vy)||1;
         ax+=o.vx/v;ay+=o.vy/v;cx+=dx;cy+=dy;school++;
         if(d2>.01&&d2<16){const k=(4-Math.sqrt(d2))/d2;sepX-=dx*k;sepY-=dy*k;}
@@ -2853,7 +3064,7 @@ function crSteer(c,currentsActive){
     const x=Math.round(c.x+r*Math.cos(a)),y=Math.round(c.y+r*Math.sin(a));
     if(!inb(x,y)||!s.food.has(world[ix(x,y)]))continue;
     const dx=x-c.x,dy=y-c.y,d2=dx*dx+dy*dy;
-    if(d2<best){best=d2;tx=dx;ty=dy;}
+    if(d2<best){best=d2;tx=dx;ty=dy;c.forageI=ix(x,y);}
   }
 
   const ground=s.kind==='crawler',urgent=fleeing||best<Infinity;
@@ -2881,6 +3092,26 @@ function crSteer(c,currentsActive){
     pace=.65+.28*Math.sin(t*1.35);sway=.2*Math.sin(t*.9);
   }else if(s.motion==='surge'){
     pace=.75+.25*Math.sin(t*2.3);sway=.35*Math.sin(t*1.7);
+  }else if(s.motion==='hover'){
+    pace=.50+.55*Math.max(0,Math.sin(t*3.8))**2;sway=.62*Math.sin(t*1.4);
+  }else if(s.motion==='finglide'){
+    pace=.83+.25*Math.sin(t*1.8);sway=.26*Math.sin(t*1.1);
+  }else if(s.motion==='tailwag'){
+    pace=.63+.53*Math.max(0,Math.sin(t*4.8))**2;sway=.40*Math.sin(t*2.6);
+  }else if(s.motion==='puff'){
+    pace=.42+.57*Math.max(0,Math.sin(t*2.8))**2;sway=.55*Math.sin(t*1.8);
+  }else if(s.motion==='loach'){
+    pace=.64+.6*Math.max(0,Math.sin(t*4.2))**2;sway=.42*Math.sin(t*2.7);
+  }else if(s.motion==='whisker'||s.motion==='ratglide'){
+    pace=.76+.22*Math.sin(t*1.9);sway=.23*Math.sin(t*1.1);
+  }else if(s.motion==='fluff'){
+    pace=.63+.23*Math.sin(t*1.3);sway=.84*Math.sin(t*.9);
+  }else if(s.motion==='sharkglide'){
+    pace=.93+.16*Math.sin(t*2.5);sway=.16*Math.sin(t*1.4);
+  }else if(s.motion==='octopulse'){
+    pace=.35+1.03*Math.max(0,Math.sin(t*2.9))**3;sway=.8*Math.sin(t*1.7);
+  }else if(s.motion==='starstep'){
+    pace=.38+.62*Math.max(0,Math.sin(t*2.1))**2;
   }else if(s.motion==='crawl'||s.motion==='dig'){
     pace=.5+.55*Math.max(0,Math.sin(t*(s.motion==='dig'?2.4:3)))**2;
   }
@@ -2895,7 +3126,7 @@ function crSteer(c,currentsActive){
   let sx=.8*Math.cos(c.wander),sy=ground?0:.8*Math.sin(c.wander)+(urgent?0:sway);
 
   // Occasional long roaming legs toward a waypoint across the tank.
-  if(!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
+  if(!living&&!reef&&!c.leg&&!urgent&&!c.avoid&&--c.rest<=0){
     const span=W-1-s.right-s.ox;
     const far=.65+.35*Math.random();
     c.goalX=s.ox+span*(c.x<s.ox+span*.5?far:1-far);
@@ -2904,7 +3135,7 @@ function crSteer(c,currentsActive){
     const dist=Math.hypot(along(c.goalX-c.x,c.goalY-c.y),ground?0:c.goalY-c.y);
     c.leg=120+Math.ceil(2*dist/Math.max(.02,v));
   }
-  if(c.leg){
+  if(!living&&!reef&&c.leg){
     const gx=along(c.goalX-c.x,c.goalY-c.y),gy=ground?0:c.goalY-c.y,d=Math.hypot(gx,gy);
     if(--c.leg===0||d<2){
       c.leg=0;
@@ -2913,6 +3144,37 @@ function crSteer(c,currentsActive){
     }else if(!urgent){
       sx+=2.2*gx/d;sy+=2.2*gy/d;
     }
+  }
+  if(reef){
+    crReefRoutine(c,ground,top,bottom);
+    c.reefAlarm=Math.max(alarm,(c.reefAlarm||0)-dt*.75);
+    c.reefReaction='routine';
+    if(!urgent){
+      sx=along(c.reefAimX,c.reefAimY);sy=ground?0:c.reefAimY+.16*sway;
+      pace*=c.reefPace;
+    }
+    if(affinity>0&&!fleeing){
+      const k=Math.max(.3,s.schooling)/affinity;
+      sx+=along(ax*.95+cx*.07,ay*.95+cy*.07)*k;
+      if(!ground)sy+=(ay*.95+cy*.07)*k;
+      if(!urgent){c.reefReaction='shoal';pace=Math.max(pace,.42);}
+    }
+    if(interest&&!urgent&&!nearCount){
+      const d=Math.sqrt(interestD),k=.78/d;
+      sx+=along(interest.x-c.x,interest.y-c.y)*k;
+      if(!ground)sy+=(interest.y-c.y)*k;
+      c.reefReaction='investigate';pace=Math.max(pace,.52);
+    }
+    if(nearCount&&!fleeing){
+      const k=1/Math.sqrt(nearCount);
+      sx+=along(rx,ry)*k;if(!ground)sy+=ry*k;
+      c.reefReaction=group==='shy'?'startled':'yield';
+      if(!urgent)pace=s.id==='pufferfish'?Math.min(pace,.36):Math.max(pace,.78);
+    }
+    if(c.reefAlarm>.1&&!urgent&&s.id==='decactopus'){
+      pace=Math.max(pace,1.3);c.reefReaction='retreat';
+    }
+    if(fleeing)c.reefReaction='flee';
   }
   if(school){
     const k=s.schooling/school;
@@ -2961,12 +3223,15 @@ function crSteer(c,currentsActive){
     c.dx+=k*along(P.plasmaFy*currentRowCos[y]+diag+rad*currentRadUY[i],-(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]));
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
+  if(living)envOrganisms.steer(c,dt); /*ENV-HOOK(living): before native movement*/
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
 }
 
 function crTouch(c,i){
   if(i<0||c.rolled)return;
-  const s=c.s,t=world[i];
+  const actorCell=ix(Math.floor(c.x),Math.floor(c.y));
+  if(envProt[i]||(envEco&&!envEco.canMove(actorCell,i)))return;
+  const s=c.s,t=world[i],foodGene=gene[i];
   if(!crPlants.has(t))return;
   const x=i%W,y=Math.floor(i/W);
   if(s.plantEffect==='graze'&&s.food.has(t)){
@@ -2974,6 +3239,8 @@ function crTouch(c,i){
     if(Math.random()>=s.effectRate*P.crGraze)return;
     if(t===BLOOM)set(x,y,FROND,gene[i]);
     else set(x,y,EMPTY);
+    if(world[i]!== (t===BLOOM?FROND:EMPTY))return;
+    if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,i,t,foodGene,'graze');
     if(t===VINE||t===TENDRIL){
       // Dense vine meshes: also bite up to two connected cells of the same material.
       const nearby=[];
@@ -2985,12 +3252,17 @@ function crTouch(c,i){
       for(let n=0;n<2&&n<nearby.length;n++){
         const j=n+rand(nearby.length-n),pick=nearby[j];
         nearby[j]=nearby[n];nearby[n]=pick;
-        if(Math.random()<s.effectRate*P.crGraze)set(pick[0],pick[1],EMPTY);
+        if(Math.random()<s.effectRate*P.crGraze){
+          const pi=ix(pick[0],pick[1]);
+          if(envProt[pi]||(envEco&&!envEco.canMove(actorCell,pi)))continue;
+          const pg=gene[pi];set(pick[0],pick[1],EMPTY);
+          if(world[pi]===EMPTY&&typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,t,pg,'graze');
+        }
       }
       // The bitten cell is gone, so any underwater fire starts on a surviving, unlit neighbour.
       for(const [nx,ny] of nearby){
         const ni=ix(nx,ny);
-        if(world[ni]===t&&!burnTimer[ni]){burnIgnite(nx,ny);break;}
+        if(world[ni]===t&&!burnTimer[ni]&&!envProt[ni]&&(!envEco||envEco.canMove(actorCell,ni))){burnIgnite(nx,ny);break;}
       }
     }
   }else if(s.plantEffect==='pollinate'){
@@ -3003,11 +3275,12 @@ function crTouch(c,i){
       const j=(start+k)%9,px=x+j%3-1,py=y+Math.floor(j/3)-1;
       if(!inb(px,py))continue;
       const pi=ix(px,py);
-      if(world[pi]===FROND){set(px,py,BLOOM,gene[pi]);found=true;break;}
+      if(world[pi]===FROND&&!envProt[pi]&&(!envEco||envEco.canMove(actorCell,pi))){const pg=gene[pi];set(px,py,BLOOM,pg);found=world[pi]===BLOOM;if(found){if(typeof envLivingFlora!=='undefined')envLivingFlora?.nativeInteraction(c,pi,FROND,pg,'pollinate');break;}}
     }
     if(!found)return;
   }else return;
   c.energy=Math.min(36,c.energy+2);
+  c.nativeMeals=(c.nativeMeals||0)+1;
   score++;
 }
 
@@ -3405,11 +3678,15 @@ function crTick(currentsActive){
   }
   // All neighbour decisions see the same positions and previous velocities.
   crBuckets();
+  if(typeof envOrganisms!=='undefined')envOrganisms?.beginTick(dt); /*ENV-HOOK(living)*/
   for(const c of crActors)if(!c.dead&&!c.fade)crSteer(c,currentsActive);
   for(const c of crActors)if(!c.dead&&!c.fade)crMove(c);
+  if(typeof envOrganisms!=='undefined'&&envOrganisms?.afterMove)
+    for(const c of crActors)if(!c.dead&&!c.fade)envOrganisms.afterMove(c,dt);
   // Both animals finish moving before any bites are resolved.
   for(const c of crActors)if(!c.dead&&!c.fade)crAttack(c);
   for(const c of crActors)if(!c.dead&&!c.fade)crWake(c,dt);
+  if(typeof envLivingPhysics!=='undefined')envLivingPhysics?.afterMove(crActors,dt); /*ENV-HOOK(living)*/
   for(const c of crActors)if(!c.dead&&!c.fade){crShoalSweep(c);crExcavate(c);}
   crDrinkTick(dt);
   crPrune(c=>!c.dead);
@@ -3428,7 +3705,12 @@ function crPreparePose(c){
     c.poseSway=t*3;
   }else if(s.motion==='ray'){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
+  }else if(s.reefCritter||s.livingCritter){
+    // Integer-pixel poses, not changes to the physical footprint.
+    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
+    c.poseFin=Math.round(Math.sin(t*hz));
   }
+  if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
 }
 function crVisualIndex(c,p){
   const s=c.s;
@@ -3440,25 +3722,57 @@ function crVisualIndex(c,p){
     const wing=p.y-s.oy;
     y-=Math.sign(wing)*Math.round(Math.abs(wing)/Math.max(1,s.oy)*c.poseFlap);
   }
-  return inb(x,y)?ix(x,y):-1;
+  else if(s.motion==='hover'&&p.x<=3&&p.y>=6&&p.y<=7)y+=c.poseFin;
+  else if(s.motion==='tailwag'&&p.x<=2)y+=c.poseFin;
+  else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
+  else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
+    y+=(p.x<s.ox?1:-1)*c.poseFin;
+  else if(s.motion==='puff'){
+    if(p.x<=2)y+=c.poseFin;
+    else if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*Math.max((c.reefAlarm||0)>.12?1:0,c.poseFin);
+  }else if(s.motion==='loach'||s.motion==='ratglide'||s.motion==='sharkglide'){
+    if(p.x<=Math.max(3,Math.floor(s.w*.25)))y+=c.poseFin;
+  }else if(s.motion==='whisker'){
+    if(p.x<=3||(p.x>=s.w-4&&p.y>=s.oy+2))y+=c.poseFin;
+  }else if(s.motion==='fluff'){
+    if(p.col===s.rgb.b&&(p.y<2||p.y>=s.h-2))y+=(p.y<s.oy?-1:1)*c.poseFin;
+  }else if(s.motion==='octopulse'&&p.y>=s.h-4){
+    y+=((p.x>>1)%2?1:-1)*c.poseFin;
+  }
+  const entering=c.arrival==="edge"&&c.age<c.arrivalDuration;
+  if(entering){
+    const t=clamp(c.age/c.arrivalDuration,0,1);
+    x-=c.arrivalSide*Math.ceil((c.arrivalDistance??s.w+2)*(1-t)*(1-t));
+  }
+  if(!inb(x,y))return -1;
+  const i=ix(x,y);
+  if(entering&&envEco&&!envEco.writeAllowed(i,envRegion[ix(Math.floor(c.x),Math.floor(c.y))]))return -1;
+  return i;
 }
 
+function crInk(s,p,channel){
+  const base=p.col[channel];
+  return p.reefRim?s.rgb.a[channel]+(base-s.rgb.a[channel])*clamp(P.crRimLight??.42,0,1):base;
+}
 function crDraw(){
   if(!P.crOn)return 0;
   let live=0;
   for(const c of crActors){
     const s=c.s;crPreparePose(c);
-    const a=c.fade?clamp(c.fade/crFadeSec,0,1):1;
+    const arrival=c.arrival==="local"?clamp(c.age/c.arrivalDuration,0,1):1;
+    const a=(c.fade?clamp(c.fade/crFadeSec,0,1):1)*arrival;
     const flash=clamp(c.biteFlash/.18,0,1)*.7;
     if(!c.fade)live++;
     for(const p of s.pixels){
       const i=crVisualIndex(c,p);if(i<0)continue;
       // Only needed if external terrain encased an actor and there
       // wasn't a free local pose. Ordinary drawing has no world probe.
-      if(c.terrainClip&&(crCellFlags[world[i]]&2))continue;
-      const k=4*i,rgb=p.col;
+      if((c.terrainClip||envSceneArt||c.arrival==="edge"&&c.age<c.arrivalDuration)&&(crCellFlags[world[i]]&2))continue;
+      if(envSceneArt&&a>0)envSceneArt[i]=21;
+      const k=4*i;
       for(let j=0;j<3;j++){
-        const ink=rgb[j]+(CR_BITE_FLASH[j]-rgb[j])*flash;
+        const base=crInk(s,p,j);
+        const ink=base+(CR_BITE_FLASH[j]-base)*flash;
         if(a===1)data[k+j]=ink;
         else data[k+j]+=(ink-data[k+j])*a;
       }
@@ -3467,7 +3781,8 @@ function crDraw(){
   for(const p of crEffects){
     const x=Math.round(p.x),y=Math.round(p.y);
     if(!inb(x,y))continue;
-    const k=4*ix(x,y),a=Math.min(1,p.life/.18);
+    const i=ix(x,y),k=4*i,a=Math.min(1,p.life/.18);
+    if(envSceneArt){if(crCellFlags[world[i]]&2)continue;envSceneArt[i]=21;}
     for(let j=0;j<3;j++)data[k+j]+=(p.col[j]-data[k+j])*a;
   }
   return live;
@@ -3537,11 +3852,29 @@ function plantFrame(x,y){
   const {gx,gy}=gravAt(x,y);
   return {ux:-gx,uy:-gy,sx:gy,sy:-gx};
 }
+// Authored wet Living Worlds use real mineral support, not the legacy tank's
+// floating wet-seed germination. Keep the historical and radial-gravity modes intact.
+function livingWetSettlement(){
+  return gravityMode===0&&ENV.scene?.id==='living-plasma-grove';
+}
+function livingLegacyPlantTarget(i){
+  const r=ENV.regions[envRegion[i]];
+  return r?.kind==='aquatic-water'||!!r?.policy?.dry;
+}
+function livingSeedCanRoot(x,y){
+  if(!livingLegacyPlantTarget(ix(x,y))||!inb(x,y+1))return false;
+  const t=world[ix(x,y+1)];return t===SOIL||t===SAND||t===ROCK;
+}
 function growPlant(x,y,g){
+  const rootedWetSeed=livingWetSettlement()&&inb(x,y)&&world[ix(x,y)]===SEED;
+  if(rootedWetSeed&&!livingSeedCanRoot(x,y))return;
   set(x,y,EMPTY); // Consume the seed (g was captured by the caller) so the recipe can place its root.
   if(genome[g]&&genome[g].prog){plantSpawn(x,y,g);score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');return;}
   const {ux,uy,sx,sy}=plantFrame(x,y);
-  const loc=(du,dv,t)=>put(x+du*sx+dv*ux,y+du*sy+dv*uy,t,g);
+  const loc=(du,dv,t)=>{
+    const xx=x+du*sx+dv*ux,yy=y+du*sy+dv*uy;
+    if(!rootedWetSeed||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,t,g);
+  };
   // Hand-shaped genomes: each draws a recognisable silhouette (tapered stem,
   // filled pinnae, blade clusters, cap, rosette) at a size that fills the tank.
   const taper=(h,w0,w1,t=STEM)=>{for(let k=0;k<h;k++){const w=w0+(w1-w0)*(k/Math.max(1,h-1));const r=Math.max(0,Math.round(w/2));for(let u=-r;u<=r;u++)loc(u,k,t);}};
@@ -3654,23 +3987,28 @@ function growPlant(x,y,g){
 const plantA={
   get W(){return W;},get H(){return H;},
   mats:{STEM,FROND,VINE,TENDRIL,REED,CORAL,CRYSTAL,THORN,GLOW,PETAL,LILY,POD,BLOOM,CACTUS,FUNGUS},
-  empty:(x,y)=>empty(Math.round(x),Math.round(y)),
+  empty:(x,y)=>plantCur?.prog?.aquatic&&ENV?.modules?.livingFlora
+    ?ENV.modules.livingFlora.canPlace(plantCur,Math.round(x),Math.round(y))
+    :empty(Math.round(x),Math.round(y))&&(!livingWetSettlement()||livingLegacyPlantTarget(ix(Math.round(x),Math.round(y)))),
   at:(x,y)=>{x=Math.round(x);y=Math.round(y);return inb(x,y)?world[ix(x,y)]:ROCK;},
   put:(x,y,t)=>{
     const c=plantCur;if(!c||c.cells>=c.max)return false;
     x=Math.round(x);y=Math.round(y);
-    if(!inb(x,y)||world[ix(x,y)]!==EMPTY)return false;
+    if(c.prog.aquatic&&ENV?.modules?.livingFlora)return ENV.modules.livingFlora.place(c,x,y,t);
+    if(!inb(x,y)||world[ix(x,y)]!==EMPTY||
+      (livingWetSettlement()&&(envProt[ix(x,y)]||!livingLegacyPlantTarget(ix(x,y)))))return false;
     set(x,y,t,c.g);c.cells++;c.idle=0;return true;
   },
   rand:n=>rand(n)
 };
-function plantSpawn(x,y,g){
+function plantSpawn(x,y,g,options){
   const prog=genome[g].prog;
   // Restraint: keep programmed plants sparse and small so the tank never becomes one giant mass.
-  if(plantInst.some(q=>Math.abs(q.x-x)<11&&Math.abs(q.y-y)<11))return;
-  {const c=globalThis.crCensus;if(c){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
-  if(plantInst.length>=28)plantInst.shift();
+  if(plantInst.some(q=>Math.abs(q.x-x)<(prog.aquatic?4:11)&&Math.abs(q.y-y)<(prog.aquatic?4:11)))return;
+  {const c=globalThis.crCensus;if(c&&!prog.aquatic){let n=0;for(let t=STEM;t<=THORN;t++)if(t!==ROCK)n+=c[t];if(n>.03*N)return;}}
+  if(plantInst.length>=28){if(prog.aquatic)return;plantInst.shift();}
   const p={x,y,g,prog,s:{},cells:0,max:Math.min(420,Math.floor((prog.maxCells||400)*.7)),every:Math.max(1,prog.every||6),acc:0,idle:0,age:0};
+  if(prog.aquatic){const limit=Number(options?.maxCells);p.max=Number.isFinite(limit)?Math.min(420,Math.max(8,Math.floor(limit))):160;p.s.options=options||{};}
   // Plans may capture a stride, packed indices, or a graph of absolute buds.
   // Keep that birth grid immutable and translate only at the live-world boundary.
   p.dx=p.dy=0;p.plan={x,y,s:p.s};
@@ -3686,8 +4024,11 @@ function plantSpawn(x,y,g){
     empty:(u,v)=>plantA.empty(wx(u,v),wy(u,v)),
     ground(u){for(let v=0;v<this.H;v++)if(!crOpen(this.at(u,v)))return v;return this.H;}};
   plantCur=p;
-  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){return;}
+  try{if(prog.init)prog.init(p.localPlan,p.view);}catch(e){plantCur=null;return;}
   plantInst.push(p);
+  plantCur=null;
+  if(prog.aquatic&&ENV?.modules?.livingFlora&&!ENV.modules.livingFlora.admit(p)){plantInst.pop();return;}
+  return p;
 }
 function plantTick(){
   for(let k=plantInst.length-1;k>=0;k--){
@@ -3697,7 +4038,7 @@ function plantTick(){
     while(alive&&p.acc>=p.every&&guard++<3){
       p.acc-=p.every;p.age+=p.every;plantCur=p;p.idle++;
       try{alive=p.prog.step(p.localPlan,p.view)!==false;}catch(e){alive=false;}
-      if(p.cells>=p.max||p.idle>60)alive=false;
+      if(!p.prog.aquatic&&(p.cells>=p.max||p.idle>60))alive=false;
     }
     if(!alive){plantInst[k]=plantInst[plantInst.length-1];plantInst.pop();}
   }
@@ -3750,7 +4091,7 @@ function step(){
   if(paused)return;frame++;
   syncGravity();coolantTick();
   if(rainTicks>0){rainTicks--;const n=Math.round(P.rainPerTick);for(let k=0;k<n;k++){
-    if(!gravityMode)set(rand(W),rand(Math.max(1,Math.floor(H*.2))),WATER);
+    if(!gravityMode){const x=rand(W),y=rand(Math.max(1,Math.floor(H*.2)));if(!ENV.scene?.id?.startsWith('living-')||empty(x,y))set(x,y,WATER);}
     else{const x=centralInlet(W),y=centralInlet(H);if(empty(x,y))set(x,y,WATER);}
   }}
   const sd=Math.max(1,Math.round(P.sunDecay));
@@ -3765,6 +4106,7 @@ function step(){
     for(let d=0;d<W+H-1;d++)currentDiagCos[d]=Math.cos(d*P.plasmaFd);
     for(let k=0;k<currentRadCos.length;k++)currentRadCos[k]=Math.cos(k*.25*P.plasmaFr-currentT*P.plasmaSr);
   }
+  const wetSettlement=livingWetSettlement();
   for(let y=H-1;y>=0;y--)for(let x=0;x<W;x++){
     const i=ix(x,y),t=world[i];
     if(!t||moved[i]===frame||envProt[i])continue; /*ENV-HOOK(core)*/
@@ -3802,6 +4144,12 @@ function step(){
       const water=t===WATER;
       normal[i]=ns*clamp(ns*normal[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
       tangent[i]=clamp(tangent[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
+      // A negatively buoyant seed exchanges cells with water instead of
+      // landing on the free surface as if water were solid. swap preserves
+      // all native cell layers and enforces protection/region policy.
+      if(wetSettlement&&t===SEED&&P.gravSolid>0&&normal[i]>EPS&&y+1<H&&world[i+W]===WATER&&swap(i,i+W)){
+        moved[i]=moved[i+W]=frame;normal[i+W]*=.985;continue;
+      }
       const tryMove=!water||P.coolantMoveChance>=1||Math.random()<P.coolantMoveChance;
       // Entrained coolant rasterizes its post-drag velocity so sideways flow carries it sideways.
       const entrained=water&&follow>=.5;
@@ -3848,13 +4196,13 @@ function step(){
       else if(tryMove&&!landed&&(!entrained||sx||sy)){tangent[at]*=.94;normal[at]*=.92;}
       if(t===SOIL&&wet[at])wet[at]--;
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
-      if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
+      if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand))&&(!wetSettlement||livingSeedCanRoot(ax,ay)))growPlant(ax,ay,gene[at]);
     }
     else if(gene[i]>=PLANT_BASE_GENES&&crPlants.has(t)){/* programmed plant cell: grows only via its program */}
     else if(t===STEM||t===REED||t===CACTUS||t===FUNGUS||t===CRYSTAL){
       const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
-      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&(radialPlants()||y>2&&!empty(x+gx,y+gy))&&empty(u,v)){set(u,v,t,gene[i]);age[i]=0;score++;}
-      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,POD,gene[i]);}
+      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&(radialPlants()||y>2&&!empty(x+gx,y+gy))&&empty(u,v)&&(!wetSettlement||livingLegacyPlantTarget(ix(u,v)))){set(u,v,t,gene[i]);age[i]=0;score++;}
+      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1,xx=u+d*gy,yy=v-d*gx;if(!wetSettlement||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,POD,gene[i]);}
     }
     else if(t===VINE||t===TENDRIL){
       // Tip-only growth: a cell with a same-kind cell above it rarely branches, so vines wander instead of fanning into a cone.
@@ -3862,11 +4210,11 @@ function step(){
         const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
         // Preserve legacy Down-mode edge probes; a rotated probe must not wrap rows.
         const occupied=d=>{const a=u+d*gy,b=v-d*gx;return (!radialPlants()||inb(a,b))&&world[ix(a,b)]===t;};
-        if(plantCrowd(x,y)<7&&(!(occupied(-1)||occupied(0)||occupied(1))||(Math.random()<.01&&plantCrowd(x,y)<4))){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,t,gene[i]);}
+        if(plantCrowd(x,y)<7&&(!(occupied(-1)||occupied(0)||occupied(1))||(Math.random()<.01&&plantCrowd(x,y)<4))){const d=Math.random()<.5?-1:1,xx=u+d*gy,yy=v-d*gx;if(!wetSettlement||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,t,gene[i]);}
       }
     }
     else if(t===FROND||t===GLOW||t===CORAL||t===LILY||t===PETAL||t===POD){
-      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&plantCrowd(x,y)<8){const {gx,gy}=gravAt(x,y);if(empty(x-gx,y-gy)){set(x-gx,y-gy,t,gene[i]);score++;}}
+      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&plantCrowd(x,y)<8){const {gx,gy}=gravAt(x,y);if(empty(x-gx,y-gy)&&(!wetSettlement||livingLegacyPlantTarget(ix(x-gx,y-gy)))){set(x-gx,y-gy,t,gene[i]);score++;}}
       if(age[i]>145&&Math.random()<pr(P.bloomRate*P.growthMul)&&t!==GLOW){world[i]=BLOOM;age[i]=0;score+=2;}
     }
     else if(t===BLOOM&&age[i]>800&&Math.random()<pr(.01*P.growthMul)){world[i]=FROND;age[i]=0;}
@@ -3878,26 +4226,31 @@ function step(){
 }
 
 // ---------- tools ----------
-function paint(gx,gy){
-  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return;
+function paint(gx,gy,tool=selected){
+  const x=Math.floor(gx),y=Math.floor(gy);if(!inb(x,y))return 0;
+  const anchor=envRegion[ix(x,y)];let changed=0;
   const b=Math.max(1,Math.round(P.brush)),b2=b*b;
   for(let dy=-b;dy<=b;dy++)for(let dx=-b;dx<=b;dx++){
     if(dx*dx+dy*dy>b2)continue;
     const xx=x+dx,yy=y+dy;if(!inb(xx,yy))continue;
     const i=ix(xx,yy);
-    if(envProt[i]||(envPaintFilter&&!envPaintFilter(i,selected)))continue; /*ENV-HOOK(core)*/
-    if(selected==='eraser'){envSub[i]=0;world[i]=EMPTY;age[i]=wet[i]=sun[i]=gene[i]=0;vx[i]=vy[i]=0;}
-    else if(selected==='sun'){sun[i]=Math.min(65535,sun[i]+P.sunPaint);if(world[i]===SEED)wet[i]=Math.max(wet[i],22);}
+    if(envProt[i]||(envEco&&!envEco.writeAllowed(i,anchor))||(envPaintFilter&&!envPaintFilter(i,tool)))continue; /*ENV-HOOK(core)*/
+    const before=world[i],beforeSun=sun[i],beforeWet=wet[i];
+    if(tool==='eraser'){envSub[i]=0;world[i]=EMPTY;age[i]=wet[i]=sun[i]=gene[i]=0;vx[i]=vy[i]=0;}
+    else if(tool==='sun'){sun[i]=Math.min(65535,sun[i]+P.sunPaint);if(world[i]===SEED)wet[i]=Math.max(wet[i],22);}
     else{
-      const type={soil:SOIL,sand:SAND,water:WATER,seed:SEED}[selected];
+      const type={soil:SOIL,sand:SAND,water:WATER,seed:SEED}[tool];
       if(type===SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;gene[i]=activeGene;wet[i]=Math.max(wet[i],4);age[i]=vx[i]=vy[i]=0;}
       else if(type!==SEED&&world[i]===EMPTY){envSub[i]=envSubDef[type];world[i]=type;age[i]=0;gene[i]=vx[i]=vy[i]=0;}
     }
+    if(world[i]!==before||sun[i]!==beforeSun||wet[i]!==beforeWet)changed++;
   }
+  return changed;
 }
-function paintLine(x0,y0,x1,y1){
+function paintLine(x0,y0,x1,y1,tool=selected){
   const d=Math.hypot(x1-x0,y1-y0),steps=Math.max(1,Math.ceil(d/Math.max(1,P.brush*.5)));
-  for(let s=0;s<=steps;s++){const t=s/steps;paint(x0+(x1-x0)*t,y0+(y1-y0)*t);}
+  let changed=0;for(let s=0;s<=steps;s++){const t=s/steps;changed+=paint(x0+(x1-x0)*t,y0+(y1-y0)*t,tool);}
+  return changed;
 }
 function blow(gx,gy,dx,dy,clicked=false){
   const x=Math.floor(gx),y=Math.floor(gy);
@@ -3978,7 +4331,10 @@ function render(){
     if(t===BLOOM||t===GLOW||t===POD)emitters++;
     const k=i*4;data[k]=r;data[k+1]=g;data[k+2]=b;data[k+3]=255;
   }
-  const liveCritters=crDraw();
+  // Legacy tank keeps original ordering; scene actors follow substance tint.
+  if(ENV.scene){if(!envSceneArt||envSceneArt.length!==N)envSceneArt=new Uint8Array(N);else envSceneArt.fill(0);}
+  else envSceneArt=null;
+  const liveCritters=envSceneArt?(P.crOn?crActors.reduce((n,c)=>n+Number(!c.fade),0):0):crDraw();
   if(envRenderHook)envRenderHook(data,crCensus); /*ENV-HOOK(core)*/
   ctx.putImageData(img,0,0);
   if(P.pbrOn)pbrDraw();
@@ -4465,6 +4821,10 @@ const drop=$('#drop'),menuBtns=$$('.menu-btn');
 let openMenu=null;
 function openDrop(name){
   openMenu=name;drop.classList.add('open');
+  document.body.classList.toggle('xo-scenes-open',name==='scenes');
+  document.body.classList.toggle('xo-env-open',name==='env');
+  document.getElementById('xu-scenes')?.setAttribute('aria-expanded',String(name==='scenes'));
+  document.getElementById('xu-living')?.setAttribute('aria-expanded',String(name==='env'));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.panel===name));
   menuBtns.forEach(b=>{
     const on=b.dataset.menu===name;
@@ -4473,6 +4833,8 @@ function openDrop(name){
 }
 function closeDrop(){
   openMenu=null;drop.classList.remove('open');
+  document.body.classList.remove('xo-scenes-open');document.getElementById('xu-scenes')?.setAttribute('aria-expanded','false');
+  document.body.classList.remove('xo-env-open');document.getElementById('xu-living')?.setAttribute('aria-expanded','false');
   menuBtns.forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
 }
 menuBtns.forEach(b=>{
@@ -4481,10 +4843,10 @@ menuBtns.forEach(b=>{
   b.setAttribute('aria-expanded','false');
   b.addEventListener('click',e=>{e.stopPropagation();if(openMenu===b.dataset.menu)closeDrop();else openDrop(b.dataset.menu);});
 });
-document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn'))closeDrop();});
+document.addEventListener('pointerdown',e=>{if(openMenu&&!drop.contains(e.target)&&!e.target.closest('.menu-btn,#xu-scenes,#xu-living'))closeDrop();});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&openMenu){
-    const b=menuBtns.find(b=>b.dataset.menu===openMenu);
+    const b=!document.body.classList.contains('lab-open')&&(openMenu==='scenes'||openMenu==='env')?document.getElementById(openMenu==='scenes'?'xu-scenes':'xu-living'):menuBtns.find(b=>b.dataset.menu===openMenu);
     closeDrop();b?.focus();
   }else if(e.key===' '&&!e.repeat&&!e.target.closest('button,a,input,select,textarea,[contenteditable]')){
     // Space is a global pause shortcut, but never hijack it from a focused control.
@@ -4501,7 +4863,7 @@ if(window.ResizeObserver)new ResizeObserver(stageResized).observe($('#stage'));
 
 // ---------- tools, genes, lab ----------
 const TOOL_MSG={seed:()=>genome[activeGene].name+' genome armed.',water:()=>'Coolant is seeking a low point.',soil:()=>'Bio-soil is a living foundation.',sand:()=>'Silica has been introduced.',sun:()=>'Photon beam deployed.',wind:()=>'Wind field armed: drag a vector for a vortex, or click for an updraft launch.',eraser:()=>'Null field engaged.'};
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;selected=b.dataset.m;$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;envPointerDisarm();selected=b.dataset.m;closeDrop();$$('.tool').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(TOOL_MSG[selected]());});
 $('#genes').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;activeGene=+b.dataset.g;$$('.gene').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});toast(genome[activeGene].name+' genome selected; deploy nodules.');});
 $$('.tool').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===selected)));
 $$('.gene').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.g===activeGene)));
@@ -4559,27 +4921,60 @@ $('#resetAll').onclick=()=>{const n=applyValues(DEF);toast('Reset applied ('+n+'
 $('#tipsToggle').addEventListener('change',e=>document.body.classList.toggle('tips',e.target.checked));
 
 // ---------- pointer ----------
-let down=false,lastGX=0,lastGY=0,windDragged=false;
+// Specialist tools claim an entire gesture before PlayerUI or the matter brush.
+// A one-shot tool clears its armed UI immediately but retains ownership until release.
+let envPointerTool=null,envPointerOwner=null;
+let manualStatusTimer=0;
+function manualNotice(text){
+  let n=document.getElementById('xo-action-status');
+  if(!n){n=document.createElement('output');n.id='xo-action-status';n.setAttribute('role','status');n.style.cssText='position:fixed;top:42px;left:50%;transform:translateX(-50%);z-index:25;pointer-events:none;max-width:85vw;padding:5px 10px;background:#07181de8;color:#d8ece8;border:1px solid #587a80;font:12px monospace';document.body.append(n);}
+  n.textContent=text;n.hidden=false;clearTimeout(manualStatusTimer);manualStatusTimer=setTimeout(()=>{n.hidden=true;},3500);
+}
+function envPointerDisarm(){const tool=envPointerTool;envPointerTool=null;tool?.clear?.();}
+function envPointerArm(tool){envPointerDisarm();envPointerTool=tool;closeDrop();manualNotice(tool.label+' — click the world; Esc cancels.');}
+function envPointerRelease(){const owner=envPointerOwner;envPointerOwner=null;if(owner&&cvs.hasPointerCapture(owner.id))cvs.releasePointerCapture(owner.id);}
+function resetPointerTools(){envPointerDisarm();envPointerRelease();down=false;globalThis.PlayerUI?.cancelGesture?.();}
+function routeEnvPointer(e){
+  if(e.type==='pointerdown'){
+    if(!envPointerTool||envPointerOwner||e.button!==0||!e.isPrimary)return;
+    const tool=envPointerTool;envPointerOwner={id:e.pointerId,tool};
+    cvs.setPointerCapture(e.pointerId);if(!tool.drag)envPointerDisarm();
+  }else if(!envPointerOwner||envPointerOwner.id!==e.pointerId)return;
+  const {tool}=envPointerOwner;e.preventDefault();e.stopImmediatePropagation();
+  if(e.type==='pointerup'||e.type==='pointercancel'){envPointerRelease();return;}
+  if(e.type==='pointermove'&&!tool.drag)return;
+  const [x,y]=toGrid(e);if(!inb(Math.floor(x),Math.floor(y)))return;
+  if(typeof ENV!=='undefined'&&ENV.recoveryRequired){manualNotice('Rebuild this scene before editing.');return;}
+  try{const msg=tool.apply(x,y,e);if(msg)manualNotice(msg);}catch(err){console.warn('World tool:',err);manualNotice('Tool failed: '+err.message);}
+}
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])cvs.addEventListener(t,routeEnvPointer,{capture:true,passive:false});
+cvs.addEventListener('lostpointercapture',e=>{if(envPointerOwner?.id===e.pointerId)envPointerOwner=null;down=false;});
+window.addEventListener('blur',resetPointerTools);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){envPointerDisarm();envPointerRelease();down=false;}});
+let down=false,lastGX=0,lastGY=0,windDragged=false,brushChanges=0,brushStartX=0,brushStartY=0,brushTool='eraser';
+function brushGestureActive(){return down;}
 function toGrid(e){const r=cvs.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
 cvs.addEventListener('pointerdown',e=>{
-  if(e.button>0)return;
-  down=true;windDragged=false;cvs.setPointerCapture(e.pointerId);
-  const [gx,gy]=toGrid(e);lastGX=gx;lastGY=gy;
-  if(selected!=='wind')paint(gx,gy);
+  if(e.button!==0||!e.isPrimary||down||ENV.recoveryRequired)return;
+  down=true;windDragged=false;brushChanges=0;brushTool=document.body.classList.contains('xu-playing')&&Player.nullField?'eraser':selected;cvs.setPointerCapture(e.pointerId);
+  const [gx,gy]=toGrid(e);lastGX=brushStartX=gx;lastGY=brushStartY=gy;
+  if(brushTool!=='wind')brushChanges+=paint(gx,gy,brushTool);
 });
 cvs.addEventListener('pointermove',e=>{
   if(!down)return;
   const [gx,gy]=toGrid(e);
-  if(selected==='wind'){
+  if(brushTool==='wind'){
     const dx=gx-lastGX,dy=gy-lastGY;
     if(Math.hypot(dx,dy)>P.windMinDrag){blow(gx,gy,dx,dy);windDragged=true;}
     lastGX=gx;lastGY=gy;
-  }else{paintLine(lastGX,lastGY,gx,gy);lastGX=gx;lastGY=gy;}
+  }else{brushChanges+=paintLine(lastGX,lastGY,gx,gy,brushTool);lastGX=gx;lastGY=gy;}
 });
 cvs.addEventListener('pointerup',e=>{
   if(!down)return;
   const [gx,gy]=toGrid(e);
-  if(selected==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);toast('Updraft pulse launched — drag a vector to steer the vortex.');}
+  if(brushTool==='wind'&&!windDragged){blow(gx,gy,1,-.8,true);}
+  if(brushTool==='wind'){const aq=ENV.modules.aquatic;if(aq?.isActive())manualNotice(aq.gesture('drag',[{x:brushStartX,y:brushStartY}],windDragged?{x:gx-brushStartX,y:gy-brushStartY}:{x:1,y:-.8},.5));else manualNotice('Wind impulse applied to eligible loose material.');}
+  else {const label=brushTool==='eraser'?'Null field':brushTool;manualNotice(brushChanges?label+' — '+brushChanges+' cell updates.':label+' — no eligible cells changed (occupied, protected or region policy).');}
   down=false;
 });
 cvs.addEventListener('pointercancel',()=>{down=false;});
@@ -5275,7 +5670,7 @@ globalThis.PlayerAPI=PlayerAPI;
   const unit=x=>Math.max(0,Math.min(1,x)), elapsed=x=>Number.isFinite(x)?Math.max(0,x):0;
   const api=()=>typeof PlayerAPI==='undefined'?null:PlayerAPI;
   const cell=(x,n)=>Math.min(n-1,Math.max(0,Math.round(x)));
-  let now=0, hand=null, equipped=null, autoRate=1;
+  let now=0, hand=null, equipped=null, autoRate=1, nullField=true;
   const noop=()=>{};
   const hooks={onEvent:noop,onCharge:noop,onEnd:noop,onChange:noop};
   const store='xenoceanTools2', ambient={has:()=>true}; // every event starts as an auto mod
@@ -5286,7 +5681,8 @@ globalThis.PlayerAPI=PlayerAPI;
     const m=saved?.modes?.[id];modes.set(id,validMode(m)?m:ambient.has(id)?'auto':'equip');
     return {id,name,glyph,blurb,trigger,get mode(){return modes.get(id);},set mode(v){setMode(id,v);}};
   });
-  if(modes.get(saved?.equipped)==='equip')equipped=saved.equipped;
+  // Null field is the intentional startup tool; retain ambient modes, not the previous manual selection.
+  if(modes.get(saved?.equipped)==='equip')modes.set(saved.equipped,'auto');
   if(Number.isFinite(saved?.autoRate))autoRate=Math.max(0,Math.min(2,saved.autoRate));
   function changed(){
     try{localStorage.setItem(store,JSON.stringify({modes:Object.fromEntries(modes),equipped,autoRate}));}catch{}
@@ -5297,7 +5693,8 @@ globalThis.PlayerAPI=PlayerAPI;
     modes.set(id,m);clocks.delete(id);if(equipped===id&&m!=='equip')equipped=null;changed();
   }
   function equip(id){
-    if((id!==null&&!defs.has(id))||id===equipped)return;
+    if((id!==null&&!defs.has(id))||(!nullField&&id===equipped))return;
+    nullField=false;
     if(equipped&&equipped!==id&&modes.get(equipped)==='equip'){modes.set(equipped,'auto');clocks.delete(equipped);}
     if(id!==null){modes.set(id,'equip');clocks.delete(id);}equipped=id;changed();
   }
@@ -5309,24 +5706,31 @@ globalThis.PlayerAPI=PlayerAPI;
   }
   function ready(d){return live.length<3&&!live.some(r=>r.ev.id===d.id)&&!(d.trigger==='drag'&&live.some(r=>r.def.trigger==='drag'))&&now-(last.get(d.id)??-Infinity)>=(d.cooldown||0);}
   function fire(type,path,dir,power,autoId=null){
-    const a=api();if(!a||live.length>=3)return;
-    const id=autoId??equipped;
+    const a=api(),manual=autoId===null;if(!a)return false;
+    if(manual&&ENV.recoveryRequired){manualNotice('Rebuild this scene before interacting.');return false;}
+    const id=autoId??equipped,aq=ENV.modules.aquatic;
+    if(manual&&id===null&&aq?.isActive()){const msg=aq.gesture(type,path,dir,power);manualNotice(msg);return true;}
+    const chosen=id===null?null:defs.get(id);
+    if(manual&&chosen&&chosen.trigger!==type&&chosen.trigger!=='any'){manualNotice(chosen.name+' — '+(chosen.trigger==='drag'?'drag across the world.':'click or hold without dragging.'));return false;}
+    if(manual&&chosen&&aq?.isActive()){const msg=aq.manualTool(id,type,path,dir,power);if(msg!==null){manualNotice(msg);return true;}}
+    if(manual&&live.length>=3){const autoRun=live.find(r=>r.ev.muse);if(autoRun)finish(autoRun);}
+    if(live.length>=3){if(manual)manualNotice('Tools busy — wait for a running event to finish.');return false;}
     let total=0,def;
     for(const d of id===null?defs.values():[defs.get(id)]){
-      if(modes.get(d.id)!==(autoId===null?'equip':'auto')||!ready(d))continue;
+      if((manual?(id===null?modes.get(d.id)==='off':modes.get(d.id)!=='equip'):modes.get(d.id)!=='auto')||!ready(d))continue;
       if(id===null&&d.trigger!==type&&d.trigger!=='any')continue;
       const distance=gap(vibe.energy,d.energy)**2+gap(vibe.weird,d.weird)**2;
       const repeat=recent.indexOf(d.id);
       const weight=Math.exp(-8*distance)*(repeat<0?1:[.08,.25,.5][repeat]);
       total+=weight;if(Math.random()*total<weight)def=d;
     }
-    if(!def)return;
+    if(!def){if(manual)manualNotice(chosen?chosen.name+' — active or cooling down.':'No compatible tool ready; choose another tool (T).');return false;}
     const ev={id:def.id,name:def.name,glyph:def.glyph,blurb:def.blurb,trigger:type,duration:def.duration??12,
       ...path[0],path,dir,power,vibe,t:0,s:{},muse:autoId!==null};
     const run={def,ev,api:a};live.push(run);last.set(def.id,now);
     recent.unshift(def.id);recent.length=Math.min(3,recent.length);
     try{def.start?.(ev,a);}catch(e){console.warn('Player start:',ev.id,e);finish(run);return;}
-    notify('onEvent',ev);
+    notify('onEvent',ev);if(manual)manualNotice(def.name+' — started.');return true;
   }
   const charge=h=>unit(Math.max(h.held,(h.time-h.start)/1000)/1.5);
   // Independent exponential clocks, in units of integrated hazard. At default
@@ -5345,10 +5749,12 @@ globalThis.PlayerAPI=PlayerAPI;
       fire(d.trigger==='drag'?'drag':'click',path,dir,.15+.5*vibe.energy,id);
     }
   }
-  const player={vibe,hooks,muse:true,tools,setMode,equip,get equipped(){return equipped;},
+  const player={vibe,hooks,muse:true,tools,setMode,equip,get equipped(){return equipped;},get nullField(){return nullField;},
+    equipNullField(){if(nullField)return;this.cancel();equip(null);nullField=true;notify('onChange');},
     get autoRate(){return autoRate;},set autoRate(v){if(!Number.isFinite(v))return;v=Math.min(2,Math.max(0,v));if(v!==autoRate){autoRate=v;changed();}},
     setVibe(e,w){if(Number.isFinite(e))vibe.energy=unit(e);if(Number.isFinite(w))vibe.weird=unit(w);},
     active:()=>live.map(r=>r.ev),
+    resetScene(){this.cancel();for(const run of live.slice())finish(run);last.clear();clocks.clear();recent.length=0;},
     cancel(){if(hand){const p=hand.path[0];hand=null;notify('onCharge',0,p.x,p.y);}},
     pointer(type,gx,gy,tMs){
       const a=api();if(!a||!Number.isFinite(gx)||!Number.isFinite(gy))return;
@@ -5450,15 +5856,16 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&!rateButton.contains(e.target))pop(false)},true);
     belt.onkeydown=e=>{if(e.key===' ')e.stopPropagation();if(e.key==='Escape'&&!box.hidden){pop(false);rateButton.focus();e.stopPropagation()}};
     let structure='', slots=[],cursorGlyph='';
+    const nullPick={id:'null-field',glyph:'⌫',name:'Null field',blurb:'Erase cells directly · N · brush radius from MATTER.'};
     const vibePick={id:null,glyph:'✦',name:'Vibe-pick',blurb:'Let the vibe choose each gesture.'};
-    function equip(id){if(playing()){Player.equip?.(Player.equipped===id?null:id);sync()}}
+    function equip(id){if(playing()){resetPointerTools();if(id==='null-field'){Player.equipNullField();manualNotice('Null field — brush radius '+P.brush+' cells. Click or drag to erase.');}else{Player.equip?.(Player.equipped===id?null:id);const t=Player.tools.find(t=>t.id===Player.equipped);manualNotice(t?t.name+' — '+(t.trigger==='drag'?'drag on the world':t.trigger==='click'?'click or hold on the world':'click or drag on the world'):'Vibe-pick — click or drag.');}sync();}}
     function toggle(id){const t=Player.tools?.find(t=>t.id===id);if(t&&playing()){Player.setMode?.(id,t.mode==='auto'?'equip':'auto');sync()}}
     function makeSlot(t,index){
-      const key=index<10?String(index):'',group=node('div',{class:'xu-slot'});
+      const key=t.id==='null-field'?'N':index<=10?String(index-1):'',group=node('div',{class:'xu-slot'});
       const pick=button(t.glyph||'◇',{'data-key':key,'aria-label':t.name,title:t.name+' — '+t.blurb+(key?' ['+key+']':'')});
       let held=false;pick.onclick=e=>{if(!held||e.detail===0)equip(t.id);held=false};group.append(pick);
       let auto=null;
-      if(t.id!=null){
+      if(t.id!=null&&t.id!=='null-field'){
         auto=button('A',{class:'xu-auto','aria-label':'Auto mod: '+t.name,title:'Toggle auto mod: '+t.name+' (also right-click or hold the glyph)'});
         auto.onclick=()=>toggle(t.id);group.append(auto);
         let timer,startX,startY;const cancel=()=>clearTimeout(timer);
@@ -5479,18 +5886,19 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     function sync(){
       const tools=Player.tools;belt.hidden=!Array.isArray(tools);
       if(belt.hidden){cursor('');pop(false);return}
-      const entries=[vibePick,...tools], signature=JSON.stringify(entries.map(t=>[t.id,t.name,t.blurb,t.glyph]));
+      const entries=[nullPick,vibePick,...tools], signature=JSON.stringify(entries.map(t=>[t.id,t.name,t.blurb,t.glyph]));
       if(signature!==structure){structure=signature;rail.replaceChildren();slots=entries.map(makeSlot)}
-      let glyph='';entries.forEach((t,i)=>{const active=(Player.equipped??null)===t.id;
+      let glyph='';entries.forEach((t,i)=>{const active=Player.nullField?t.id==='null-field':(Player.equipped??null)===t.id;
         slots[i].pick.setAttribute('aria-pressed',active);slots[i].auto?.setAttribute('aria-pressed',t.mode==='auto');
-        if(active&&i)glyph=t.glyph||'◇';
+        if(active&&t.id&&t.id!=='null-field')glyph=t.glyph||'◇';
       });cursor(glyph);
       const rate=Math.max(0,Math.min(2,Number(Player.autoRate??1)));slider.value=rate;number.value=rate+'×';rateButton.textContent='AUTO ×'+rate+' ▴';
     }
     slider.oninput=()=>{Player.autoRate=slider.valueAsNumber;sync()};
     document.addEventListener('keydown',e=>{
-      if(!playing()||belt.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,select,textarea,[role="textbox"]')||!/^\d$/.test(e.key))return;
-      const i=Number(e.key),tool=Player.tools?.[i-1];if(i&&!tool)return;e.preventDefault();equip(i?tool.id:null);slots[i]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(!playing()||belt.hidden||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.isContentEditable||e.target.closest?.('input,select,textarea,[role="textbox"]')||!/^([0-9]|n)$/i.test(e.key))return;
+      if(e.key.toLowerCase()==='n'){e.preventDefault();equip('null-field');slots[0]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});return;}
+      const i=Number(e.key),tool=Player.tools?.[i-1];if(i&&!tool)return;e.preventDefault();equip(i?tool.id:null);slots[i+1]?.pick.scrollIntoView({block:'nearest',inline:'nearest'});
     });
     const previous=hooks.onChange;hooks.onChange=function(...args){try{return previous?.apply(this,args)}finally{sync()}};
     sync();setInterval(sync,1000);
@@ -5501,7 +5909,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     const world=document.querySelector('#world'), stage=world.parentElement, body=document.body;
     document.head.append(node('style',{},css)); body.classList.add('xu','xu-playing');
     const lab=node('button',{id:'xu-lab',type:'button',class:'xu-glass','aria-controls':'bar','aria-expanded':'false',title:'Open or close laboratory tools'},'LAB');
-    lab.onclick=()=>lab.setAttribute('aria-expanded',body.classList.toggle('lab-open'));
+    lab.onclick=()=>{const open=body.classList.toggle('lab-open');lab.setAttribute('aria-expanded',open);lab.textContent=open?'PLAY':'LAB';down=false;envPointerRelease();setEnabled(!open);closeDrop();manualNotice(envPointerTool?envPointerTool.label+' — click the world; Esc cancels.':open?'Lab mode — choose MATTER to paint; ENV tools take priority.':'Player mode — click or drag; press T for tool belt.');};
     lab.onkeydown=e=>{if(e.key===' ') e.stopPropagation()};
     const deck=node('section',{id:'xu-deck',class:'xu-glass','aria-label':'Tank vibe'});
     deck.innerHTML=`<div class="xu-head"><span><b aria-hidden="true">≋</b> VIBE FIELD</span><output aria-hidden="true"></output></div>
@@ -5533,7 +5941,7 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
       card.style.setProperty('--life',life+'ms'); if(log.childElementCount>=3)log.lastElementChild.remove(); log.prepend(card);
       setTimeout(()=>{if(card.isConnected){card.classList.add('out');setTimeout(()=>card.remove(),320)}},life);
     }
-    const guide=node('div',{id:'xu-guide',class:'xu-glass'},'click, drag or hold on the tank — shape the vibe');
+    const guide=node('div',{id:'xu-guide',class:'xu-glass'},'Null field · click or drag to erase · N restores · T tools');
     try{guide.hidden=localStorage.getItem('xenocean.gesture-seen')==='1'}catch{}
     function dismiss(){if(guide.hidden||guide.classList.contains('read'))return;guide.classList.add('read');setTimeout(()=>guide.hidden=true,650);try{localStorage.setItem('xenocean.gesture-seen','1')}catch{}}
     body.append(lab,deck,log,guide);
@@ -5552,6 +5960,9 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
     }
     function input(e){
       if(!enabled)return;
+      // Direct Null field uses the same region-checked brush path as Lab.
+      // An in-progress showcase or brush retains its own gesture until release.
+      if(id===null&&(Player.nullField||brushGestureActive())){if(e.type==='pointerdown')dismiss();return;}
       e.stopImmediatePropagation();e.preventDefault();
       const down=e.type==='pointerdown';
       if(down?(id!==null||e.button!==0):id!==e.pointerId)return;
@@ -5579,13 +5990,13 @@ body.xu:not(.xu-playing) :is(#xu-deck,#xu-guide,#xu-film){display:none}
       const sx=w/api.W,sy=h/api.H, ink=`hsl(${hue} 94% 76%)`;
       function ring(p,r,alpha,color=ink,width=1,arc=2*Math.PI){ctx.globalAlpha=clamp(alpha);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc((p.x+.5)*sx,(p.y+.5)*sy,r,-Math.PI/2,arc-Math.PI/2);ctx.stroke()}
       for(const g of glows){if(!Number.isFinite(g.x+g.y+g.r))continue;const age=g.dur>0?clamp(g.t/g.dur):0;ring(g,Math.max(1,g.r*sx*(reduce?1:.68+.32*age)),g.alpha??(.75*(1-age)),g.color||ink,1.4)}
-      if(!reduce)for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
-      for(const p of waves){const f=(now-p.time)/650;ring(p,reduce?12:7+30*f,.8*(1-f));if(!reduce)ring(p,4+20*f,.4*(1-f))}
-      if(id!==null&&!dragged){ring(at,17,.3);ring(at,17,.95,ink,2,Math.PI*2*charge);ring(at,3,.9)}ctx.globalAlpha=1;
+      if(!reduce&&!ENV.modules.aquatic?.isActive())for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i],f=1-(now-a.time)/500;ctx.lineCap='round';ctx.globalAlpha=.5*f;ctx.strokeStyle=ink;ctx.lineWidth=1+3*f;ctx.beginPath();ctx.moveTo((a.x+.5)*sx,(a.y+.5)*sy);ctx.lineTo((b.x+.5)*sx,(b.y+.5)*sy);ctx.stroke()}
+      // No click/hold rings: gesture feedback is the material change and status text.
+      ctx.globalAlpha=1;
     }
-    instance={setEnabled,frame};
+    instance={setEnabled,frame,cancelGesture(){if(id!==null)end(at,performance.now(),true);trail.length=waves.length=0;charge=0;}};
   }
-  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt)};
+  window.PlayerUI={init,setEnabled:value=>instance?.setEnabled(value),frame:dt=>instance?.frame(dt),cancelGesture:()=>instance?.cancelGesture()};
 })();
 
 }
@@ -5594,14 +6005,14 @@ if(globalThis.PlayerUI&&globalThis.Player){PlayerUI.init(Player,PlayerAPI);if(Pl
 
 // ---------- calm layer: quiet defaults for player mode (popups, LAB, belt, vibe field) ----------
 (function(){
-  const KEY='xenoceanCalm',st={belt:0,beltMin:0,deckMin:0,popups:0};
+  const KEY='xenoceanCalm',st={belt:1,beltMin:0,deckMin:0,popups:0};
   try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
   const b=document.body,$q=q=>document.querySelector(q);
   const css=document.createElement('style');
   css.textContent=`
-    #xu-lab,#xu-log,#xu-guide,#msg{display:none!important}
-    body.lab-open #xu-lab{display:flex!important}
+    #xu-log,#xu-guide,#msg{display:none!important}
+    #xu-lab{display:flex!important}
     body.lab-open #msg,body.xc-popups #msg{display:block!important}
     body.xc-popups #xu-log{display:block!important}
     #xc-hot{position:fixed;z-index:23;top:0;left:0;width:26px;height:26px;cursor:default;opacity:0}

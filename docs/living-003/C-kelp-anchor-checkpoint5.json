@@ -1,0 +1,81 @@
+{
+  "htmlSha256": "8e1c3eaa84019c35e76d1f7d35a937fe46131d35efcb1e65ffa52ac33936c3d0",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "grid": [
+    384,
+    240
+  ],
+  "seed": 71237,
+  "ticks": 1800,
+  "pass": true,
+  "roots": {
+    "scene": "living-kelp-cathedral",
+    "requested": 7,
+    "accepted": 5,
+    "roots": [
+      {
+        "kind": "seagrass",
+        "ok": true,
+        "at": [
+          165,
+          205
+        ],
+        "id": 1
+      },
+      {
+        "kind": "fan",
+        "ok": true,
+        "at": [
+          242,
+          206
+        ],
+        "id": 4
+      },
+      {
+        "kind": "lumen",
+        "ok": true,
+        "at": [
+          305,
+          199
+        ],
+        "id": 5
+      },
+      {
+        "kind": "kelp",
+        "ok": true,
+        "at": [
+          276,
+          205
+        ],
+        "id": 6
+      },
+      {
+        "kind": "filament",
+        "ok": false,
+        "reason": "No eligible bounded substrate attachment"
+      },
+      {
+        "kind": "kelp",
+        "ok": false,
+        "reason": "No eligible bounded substrate attachment"
+      },
+      {
+        "kind": "kelp",
+        "ok": true,
+        "at": [
+          352,
+          196
+        ],
+        "id": 15
+      }
+    ]
+  },
+  "initialCells": 5,
+  "grownCells": 44,
+  "waterBefore": 63436,
+  "waterAfter": 63436,
+  "resourceUptake": 0.06945019960403442,
+  "resourceResidual": 0,
+  "changedProtected": 0
+}

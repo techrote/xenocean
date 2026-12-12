@@ -1,0 +1,19 @@
+PASS  legacy: world hash identical with/without ecology+eras (2500 ticks, rain+surprise+water+critter)  {"baseline":679750710,"withModules":679750710,"actors":[120,120],"water":[2888,2888]}
+PASS  legacy: no page errors  []
+PASS  profiles: every critter type and genome has a species profile  {"count":84,"missing":[]}
+PASS  late dry species have dry-only profiles and keep zero finite legacy spawn weights through admission/reset  {"before":[{"id":"dustmule","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.05,0.9],"needsLiquid":false,"substrate":"regolith","role":"haul","kind":"burrower","habitat":"substrate"}},{"id":"pillarpede","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.1,0.85],"needsLiquid":false,"substrate":"regolith","role":"build","kind":"burrower","habitat":"substrate"}}],"after":[{"id":"dustmule","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.05,0.9],"needsLiquid":false,"substrate":"regolith","role":"haul","kind":"burrower","habitat":"substrate"}},{"id":"pillarpede","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.1,0.85],"needsLiquid":false,"substrate":"regolith","role":"build","kind":"burrower","habitat":"substrate"}}],"reset":[{"id":"dustmule","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.05,0.9],"needsLiquid":false,"substrate":"regolith","role":"haul","kind":"burrower","habitat":"substrate"}},{"id":"pillarpede","weight":0,"profile":{"energy":"dry","aquatic":false,"dry":true,"temp":[0.1,0.85],"needsLiquid":false,"substrate":"regolith","role":"build","kind":"burrower","habitat":"substrate"}}]}
+PASS  dry scene: zero WATER cells over 5000 ticks (rain, surprise, director auto, PlayerAPI.water)  {"maxDryWater":0,"total":0,"directorEventsFired":15,"waterCalls":200,"refused":1319,"rainSuppressed":10}
+PASS  dry scene: storm never started (rainTicks stayed 0)  {"maxRain":0}
+PASS  dry scene: director actually ran events during the test  {"fired":15}
+PASS  dry scene: no liquid-dependent species admitted  {"species":["orbitgrub","ionbadger","grubzilla","quasarmole"],"reasons":{"substrate":88,"dry":196},"admitted":37}
+PASS  dry scene: paint filter refuses WATER, allows soil
+PASS  dry scene: dry energy hook active / dry compile path  {"dryEnergy":972.42,"dryCompiled":494,"trickleSuppressed":5000}
+PASS  dry region: zero WATER in dry left half over 5000 ticks while right half stays wet  {"maxDryWater":0,"wetSideWater":14374,"refusedWrites":63819,"fired":19}
+PASS  dry region: no swimmers/drifters inside the dry region  {"reasons":{"substrate":174,"dry":356}}
+PASS  containment: PlayerAPI water/soil/erase/sun/vortex/blow/seed never cross the compartment wall  {"before":1373260489,"after":1373260489,"refusedClip":1257}
+PASS  containment: 20 director events started+ticked next to the wall leave the other compartment untouched  {"after":1373260489,"failed":[]}
+PASS  containment: writes still land inside the anchor compartment  {"rightWater":3093}
+PASS  abiotic: no spawns, no new seeds/plants; geology/fluids keep running  {"b0":18,"b1":18,"actors":0,"water":880,"refused":15215}
+PASS  no page errors during policy tests  []
+
+17/17 checks passed

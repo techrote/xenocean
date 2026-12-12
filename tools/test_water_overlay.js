@@ -59,6 +59,8 @@ vm.runInNewContext(`
     waterNormalStrength:1.34,waterDetailStrength:1.12,waterHighlightStrength:1.42,
     waterEdgeStrength:1.18,waterRefractionStrength:1.05,waterRipples:1,pbrOn:0};
   const pbrVS='vertex',toast=()=>notices++;
+  let envAquaticMask=null,envWaterAllowed=true,envPointerTool=null,envPointerOwner=null;
+  const W=2,H=2,N=W*H;
   const cvs={width:320,height:240,getBoundingClientRect:()=>({left:40,top:60,width:720,height:480})};
   const pbrCanvas={width:320,height:240,hidden:true};
   const canvas={width:300,height:150,hidden:true,listeners:{},
@@ -70,7 +72,7 @@ vm.runInNewContext(`
     TEXTURE_2D:6,TEXTURE_MIN_FILTER:7,TEXTURE_MAG_FILTER:8,NEAREST:9,LINEAR:22,RGBA8:23,
     TEXTURE_WRAP_S:10,TEXTURE_WRAP_T:11,CLAMP_TO_EDGE:12,BLEND:13,DITHER:14,
     RGBA:15,UNSIGNED_BYTE:16,UNPACK_FLIP_Y_WEBGL:17,NO_ERROR:0,TRIANGLES:18,
-    MAX_VIEWPORT_DIMS:19,MAX_RENDERBUFFER_SIZE:20,MAX_TEXTURE_SIZE:24,
+    MAX_VIEWPORT_DIMS:19,MAX_RENDERBUFFER_SIZE:20,MAX_TEXTURE_SIZE:24,TEXTURE2:25,R8:26,RED:27,UNPACK_ALIGNMENT:28,
     uniforms:{},draws:0,images:0,fieldImages:0,updates:0,
     get drawingBufferWidth(){return canvas.width},get drawingBufferHeight(){return canvas.height},
     createProgram(){return {}},createShader(){return {}},createTexture(){return {}},
@@ -86,9 +88,10 @@ vm.runInNewContext(`
     disable(){},viewport(){},pixelStorei(){},getError(){return 0},isContextLost(){return false},
     texImage2D(...args){
       if(this.unit===this.TEXTURE0){this.fieldImages++;this.fieldSize=[args[3],args[4]];this.fieldData=args[args.length-1];}
+      else if(this.unit===this.TEXTURE2){this.maskSize=[args[3],args[4]];this.maskData=Array.from(args[args.length-1]);this.maskImages=(this.maskImages||0)+1;}
       else{this.lastSource=args[args.length-1];this.images++}
     },
-    texSubImage2D(...args){this.lastSource=args[args.length-1];this.updates++},
+    texSubImage2D(...args){if(this.unit===this.TEXTURE2){this.maskData=Array.from(args[args.length-1]);this.maskUpdates=(this.maskUpdates||0)+1;}else{this.lastSource=args[args.length-1];this.updates++}},
     drawArrays(){this.draws++}
   };
   const console={warn(){warnings++}};
@@ -106,6 +109,14 @@ vm.runInNewContext(`
   waterDraw(1100);
   assert.equal(gl.images,1);assert.equal(gl.updates,1);assert.equal(gl.draws,2);
   assert.equal(gl.fieldImages,1,'unchanged shoreline texture is cached');
+  if (${overlay.includes('uRegionMask')}) {
+    assert.equal(gl.uniforms.uRegional,0);
+    assert.deepEqual(gl.maskSize,[1,1]);
+    envAquaticMask=new Uint8Array([1,0,2,0]);waterDraw(1101);
+    assert.equal(gl.uniforms.uRegional,1);assert.deepEqual(gl.maskSize,[2,2]);assert.deepEqual(gl.maskData,[1,0,2,0]);
+    envAquaticMask[1]=2;waterDraw(1102);assert.deepEqual(gl.maskData,[1,2,2,0]);assert.equal(gl.maskUpdates,1);
+    envAquaticMask=null;waterDraw(1103);assert.equal(gl.uniforms.uRegional,0);
+  }
   const controls={
     waterStrength:'uStrength',waterWaveScale:'uWaveScale',waterWaveSpeed:'uWaveSpeed',
     shoreFoamStrength:'uFoamStrength',waterRippleStrength:'uRippleStrength',
@@ -126,6 +137,10 @@ vm.runInNewContext(`
   const pointer=(x,y,target=cvs)=>({type:'pointerdown',target,button:0,buttons:1,
     isPrimary:true,clientX:x,clientY:y});
   waterPointer(pointer(200,180,{}));assert.equal(waterRipples.length,0);
+  if (${overlay.includes('envPointerTool')}) {
+    envPointerTool={};waterPointer(pointer(200,180));assert.equal(waterRipples.length,0);envPointerTool=null;
+    envWaterAllowed=false;waterPointer(pointer(200,180));assert.equal(waterRipples.length,0);envWaterAllowed=true;
+  }
   waterPointer(pointer(200,180));waterDraw(1300);
   assert.equal(gl.uniforms.uRippleCount,1);
   assert.equal(gl.uniforms['uRipplePos[0]'][0],160);

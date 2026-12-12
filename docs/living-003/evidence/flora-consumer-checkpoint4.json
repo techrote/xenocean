@@ -1,0 +1,2511 @@
+{
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "htmlSha256": "32a47a6cc0c8da04fccc52c98d2651bbfe227859c14a77e0d4c36f490a9eb6b2",
+  "requiresPaidTissueTransfer": true,
+  "method": "Fresh runtime per condition, matched seed and controlled clock. Authored native aquatic roots grow for 60 simulated seconds with macro-actors disabled. One eligible native grazer is admitted next to genuinely newly grown edible tissue through PlayerAPI. Growth pauses during the 20-second grazing comparison to isolate consumption, then resumes without the grazer for the flora loss/regrowth audit. Field-resource feeding is OFF throughout; successful native bites can award native energy and appetite relief, never an invented reserve credit. Protection is an explicit third intervention.",
+  "rows": [
+    {
+      "condition": "grazing-on",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "1d8a6776ae7aa94eab7a25237ff04f438fd0fd1e659d42e6fdc79fc9aa5e3c88",
+        "modules": 27
+      },
+      "organicReceiver": true,
+      "beforeGrowth": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 655,
+        "refusedSpace": 10,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 15,
+        "pathVisits": 1441,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.00700002908706665,
+        "tissueResource": 0.00700002908706665,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 1,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 40
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "initial": {
+        "world": 31823397,
+        "sub": 840799003,
+        "prot": 1133208005,
+        "gene": 243322171,
+        "rng": 2815343057,
+        "actor": {
+          "species": "mossmunch",
+          "x": 227,
+          "y": 109,
+          "heading": 3.141592653589793,
+          "energy": 10,
+          "hunger": 0.85,
+          "reserve": 0.18
+        },
+        "target": {
+          "x": 227,
+          "y": 114,
+          "material": 6,
+          "gene": 34
+        },
+        "grownTissue": 43,
+        "flora": {
+          "growth": 93,
+          "regrowth": 0,
+          "waterDisplaced": 93,
+          "displacementSteps": 11493,
+          "refusedSpace": 14,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 1,
+          "refusedCapacity": 0,
+          "pathQueries": 107,
+          "pathVisits": 12403,
+          "peakPathVisits": 164,
+          "resourceUptake": 0.13435015082359314,
+          "tissueResource": 0.13435015082359314,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "lostCells": 0,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 4,
+              "kind": "seagrass",
+              "x": 108,
+              "y": 136,
+              "cells": 8,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 54.399999999998194,
+              "height": 11
+            },
+            {
+              "id": 6,
+              "kind": "fan",
+              "x": 161,
+              "y": 136,
+              "cells": 20,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.56666666666468,
+              "height": 21
+            },
+            {
+              "id": 8,
+              "kind": "lumen",
+              "x": 206,
+              "y": 132,
+              "cells": 18,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.71666666666467,
+              "height": 26
+            },
+            {
+              "id": 9,
+              "kind": "kelp",
+              "x": 184,
+              "y": 136,
+              "cells": 19,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 56.5833333333314,
+              "height": 42
+            },
+            {
+              "id": 18,
+              "kind": "kelp",
+              "x": 235,
+              "y": 130,
+              "cells": 28,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 59.39999999999791,
+              "height": 40
+            }
+          ],
+          "ownedCells": 93,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        }
+      },
+      "growthResourceCost": 0.1273501217365265,
+      "final": {
+        "x": 227.7227956558994,
+        "y": 115.22549648069861,
+        "energy": 34,
+        "hunger": 0.10509413191353924,
+        "reserve": 0.1858799743652344
+      },
+      "nativeMeals": 12,
+      "hasNativeForageHook": true,
+      "trajectory": [
+        {
+          "seconds": 0.5,
+          "x": 227.44188109214306,
+          "y": 110.87055523608089,
+          "energy": 10,
+          "hunger": 0.8521831519655881,
+          "nativeMeals": 0,
+          "activity": "graze"
+        },
+        {
+          "seconds": 1,
+          "x": 227.96097399371143,
+          "y": 114.71013371020851,
+          "energy": 12,
+          "hunger": 0.7848898785266644,
+          "nativeMeals": 1,
+          "activity": "graze"
+        },
+        {
+          "seconds": 1.5,
+          "x": 227.85937205846162,
+          "y": 115.30686742885175,
+          "energy": 14,
+          "hunger": 0.717391715998153,
+          "nativeMeals": 2,
+          "activity": "graze"
+        },
+        {
+          "seconds": 2,
+          "x": 228.3672890879853,
+          "y": 115.78983339680595,
+          "energy": 18,
+          "hunger": 0.5796478457898651,
+          "nativeMeals": 4,
+          "activity": "graze"
+        },
+        {
+          "seconds": 2.5,
+          "x": 228.93294725751994,
+          "y": 115.93270854346271,
+          "energy": 24,
+          "hunger": 0.3720082498537677,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 3,
+          "x": 229.0832132176409,
+          "y": 115.51123857663214,
+          "energy": 24,
+          "hunger": 0.37445415958034334,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 3.5,
+          "x": 229.0832132176409,
+          "y": 115.51123857663214,
+          "energy": 24,
+          "hunger": 0.37704186422725755,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 4,
+          "x": 229.0832132176409,
+          "y": 115.51123857663214,
+          "energy": 24,
+          "hunger": 0.3797175050961183,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 4.5,
+          "x": 229.0832132176409,
+          "y": 115.51123857663214,
+          "energy": 24,
+          "hunger": 0.38235533569282765,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 5,
+          "x": 229.0832132176409,
+          "y": 115.51123857663214,
+          "energy": 24,
+          "hunger": 0.3849640663407326,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 5.5,
+          "x": 229.48263807679538,
+          "y": 116.6438217068902,
+          "energy": 24,
+          "hunger": 0.3874498657924824,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 6,
+          "x": 229.608008691614,
+          "y": 119.6622613010855,
+          "energy": 24,
+          "hunger": 0.3900252260479362,
+          "nativeMeals": 7,
+          "activity": "graze"
+        },
+        {
+          "seconds": 6.5,
+          "x": 228.37411757532524,
+          "y": 118.37641320809851,
+          "energy": 28,
+          "hunger": 0.25237322652650906,
+          "nativeMeals": 9,
+          "activity": "explore"
+        },
+        {
+          "seconds": 7,
+          "x": 226.96969000956105,
+          "y": 116.12185422314641,
+          "energy": 28,
+          "hunger": 0.2548012309763783,
+          "nativeMeals": 9,
+          "activity": "explore"
+        },
+        {
+          "seconds": 7.5,
+          "x": 226.0689768588912,
+          "y": 115.85412799398964,
+          "energy": 28,
+          "hunger": 0.25721041990973775,
+          "nativeMeals": 9,
+          "activity": "explore"
+        },
+        {
+          "seconds": 8,
+          "x": 227.41963082268705,
+          "y": 115.99391270941456,
+          "energy": 28,
+          "hunger": 0.25949620132749684,
+          "nativeMeals": 9,
+          "activity": "explore"
+        },
+        {
+          "seconds": 8.5,
+          "x": 226.5097083096038,
+          "y": 115.90999959066465,
+          "energy": 28,
+          "hunger": 0.2617266981764617,
+          "nativeMeals": 9,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9,
+          "x": 226.05316096895552,
+          "y": 116.21549551039948,
+          "energy": 28,
+          "hunger": 0.26399661911986944,
+          "nativeMeals": 9,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9.5,
+          "x": 227.72633102390827,
+          "y": 115.09915996666214,
+          "energy": 28,
+          "hunger": 0.26632475644069864,
+          "nativeMeals": 9,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10,
+          "x": 228.96563637846063,
+          "y": 115.24518229894419,
+          "energy": 28,
+          "hunger": 0.26862542576308673,
+          "nativeMeals": 9,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10.5,
+          "x": 227.63523579670448,
+          "y": 114.56860401653259,
+          "energy": 30,
+          "hunger": 0.20093275826741652,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11,
+          "x": 226.00015310751382,
+          "y": 115.80070078569618,
+          "energy": 30,
+          "hunger": 0.2033314196331742,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11.5,
+          "x": 226.11368348106166,
+          "y": 115.43430680153469,
+          "energy": 30,
+          "hunger": 0.20567481739371624,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12,
+          "x": 227.97921836519586,
+          "y": 114.89704153194012,
+          "energy": 30,
+          "hunger": 0.20803307005420946,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12.5,
+          "x": 228.99097674138147,
+          "y": 115.36937166074642,
+          "energy": 30,
+          "hunger": 0.21040750536824968,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13,
+          "x": 227.0988919462135,
+          "y": 115.30129212676516,
+          "energy": 30,
+          "hunger": 0.21270316306464104,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13.5,
+          "x": 226.00420675459563,
+          "y": 115.8411575801829,
+          "energy": 30,
+          "hunger": 0.2150484789752784,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14,
+          "x": 226.89300823483126,
+          "y": 113.22489644608305,
+          "energy": 30,
+          "hunger": 0.21744444710670133,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14.5,
+          "x": 227.51540515546864,
+          "y": 112.81350782533706,
+          "energy": 30,
+          "hunger": 0.21971918352959713,
+          "nativeMeals": 10,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15,
+          "x": 228.04234337247175,
+          "y": 112.80143201837097,
+          "energy": 32,
+          "hunger": 0.15182405490466283,
+          "nativeMeals": 11,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15.5,
+          "x": 228.71321990003517,
+          "y": 112.50717383240172,
+          "energy": 32,
+          "hunger": 0.1539313653642048,
+          "nativeMeals": 11,
+          "activity": "browse"
+        },
+        {
+          "seconds": 16,
+          "x": 228.2920421956337,
+          "y": 111.70386278677917,
+          "energy": 34,
+          "hunger": 0.08620814674425895,
+          "nativeMeals": 12,
+          "activity": "browse"
+        },
+        {
+          "seconds": 16.5,
+          "x": 226.03124272318485,
+          "y": 111.8663816165112,
+          "energy": 34,
+          "hunger": 0.08857899927657004,
+          "nativeMeals": 12,
+          "activity": "browse"
+        },
+        {
+          "seconds": 17,
+          "x": 227.09070521839664,
+          "y": 112.06232110722254,
+          "energy": 34,
+          "hunger": 0.0908922950279829,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 17.5,
+          "x": 228.99979412030032,
+          "y": 111.80863182063324,
+          "energy": 34,
+          "hunger": 0.09327918027443716,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18,
+          "x": 227.37849249803128,
+          "y": 112.59794525422558,
+          "energy": 34,
+          "hunger": 0.09563345326351834,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18.5,
+          "x": 225.96227407641814,
+          "y": 114.24313020876512,
+          "energy": 34,
+          "hunger": 0.0980893298473745,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19,
+          "x": 227.68764463610714,
+          "y": 115.20862494896193,
+          "energy": 34,
+          "hunger": 0.10047142981229804,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19.5,
+          "x": 228.9413359987583,
+          "y": 115.69110395108568,
+          "energy": 34,
+          "hunger": 0.10279744566568018,
+          "nativeMeals": 12,
+          "activity": "explore"
+        },
+        {
+          "seconds": 20,
+          "x": 227.7227956558994,
+          "y": 115.22549648069861,
+          "energy": 34,
+          "hunger": 0.10509413191353924,
+          "nativeMeals": 12,
+          "activity": "browse"
+        }
+      ],
+      "organisms": {
+        "ticks": 1201,
+        "decisions": 189,
+        "candidateVisits": 189,
+        "peakCandidates": 1,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 5,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 20,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 4,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 28,
+        "peakNavNodes": 2,
+        "flowResponses": 1141,
+        "resourceUptake": 0,
+        "materialUptake": 0.00839996337890625,
+        "respired": 0.0025199890136718755,
+        "initialReserve": 0.18,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 12,
+        "nativeMealEnergy": 24,
+        "grazingIntents": 4,
+        "active": true,
+        "config": {
+          "enabled": true,
+          "social": false,
+          "sensing": true,
+          "resources": false,
+          "lifecycle": false
+        },
+        "population": {
+          "mossmunch": 1
+        },
+        "activities": {
+          "browse": 1
+        },
+        "reserve": 0.1858799743652344,
+        "reserveResidual": -3.382710778154774e-17,
+        "hungry": 0,
+        "live": 1,
+        "tracked": 1,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "grownTissueRemoved": 6,
+      "protectedFoodChanges": 0,
+      "floraBeforeAudit": {
+        "growth": 93,
+        "regrowth": 0,
+        "waterDisplaced": 93,
+        "displacementSteps": 11493,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 107,
+        "pathVisits": 12403,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.13435015082359314,
+        "tissueResource": 0.1259501874446869,
+        "exportedResource": 0,
+        "consumerTransfer": 0.00839996337890625,
+        "consumedCells": 6,
+        "lostCells": 6,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.56666666666468,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 19,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 56.5833333333314,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 22,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 59.39999999999791,
+            "height": 40
+          }
+        ],
+        "ownedCells": 87,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "finite": true,
+      "floraAfterAudit": {
+        "growth": 97,
+        "regrowth": 0,
+        "waterDisplaced": 97,
+        "displacementSteps": 11947,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 111,
+        "pathVisits": 12861,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.1403501331806183,
+        "tissueResource": 0.13195016980171204,
+        "exportedResource": 0,
+        "consumerTransfer": 0.00839996337890625,
+        "consumedCells": 6,
+        "lostCells": 6,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 22,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 83.53333333332988,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.63333333332999,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 23,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.61666666666332,
+            "height": 40
+          }
+        ],
+        "ownedCells": 91,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      }
+    },
+    {
+      "condition": "grazing-off",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "1d8a6776ae7aa94eab7a25237ff04f438fd0fd1e659d42e6fdc79fc9aa5e3c88",
+        "modules": 27
+      },
+      "organicReceiver": true,
+      "beforeGrowth": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 655,
+        "refusedSpace": 10,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 15,
+        "pathVisits": 1441,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.00700002908706665,
+        "tissueResource": 0.00700002908706665,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 1,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 40
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "initial": {
+        "world": 31823397,
+        "sub": 840799003,
+        "prot": 1133208005,
+        "gene": 243322171,
+        "rng": 2815343057,
+        "actor": {
+          "species": "mossmunch",
+          "x": 227,
+          "y": 109,
+          "heading": 3.141592653589793,
+          "energy": 10,
+          "hunger": 0.85,
+          "reserve": 0.18
+        },
+        "target": {
+          "x": 227,
+          "y": 114,
+          "material": 6,
+          "gene": 34
+        },
+        "grownTissue": 43,
+        "flora": {
+          "growth": 93,
+          "regrowth": 0,
+          "waterDisplaced": 93,
+          "displacementSteps": 11493,
+          "refusedSpace": 14,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 1,
+          "refusedCapacity": 0,
+          "pathQueries": 107,
+          "pathVisits": 12403,
+          "peakPathVisits": 164,
+          "resourceUptake": 0.13435015082359314,
+          "tissueResource": 0.13435015082359314,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "lostCells": 0,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 4,
+              "kind": "seagrass",
+              "x": 108,
+              "y": 136,
+              "cells": 8,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 54.399999999998194,
+              "height": 11
+            },
+            {
+              "id": 6,
+              "kind": "fan",
+              "x": 161,
+              "y": 136,
+              "cells": 20,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.56666666666468,
+              "height": 21
+            },
+            {
+              "id": 8,
+              "kind": "lumen",
+              "x": 206,
+              "y": 132,
+              "cells": 18,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.71666666666467,
+              "height": 26
+            },
+            {
+              "id": 9,
+              "kind": "kelp",
+              "x": 184,
+              "y": 136,
+              "cells": 19,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 56.5833333333314,
+              "height": 42
+            },
+            {
+              "id": 18,
+              "kind": "kelp",
+              "x": 235,
+              "y": 130,
+              "cells": 28,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 59.39999999999791,
+              "height": 40
+            }
+          ],
+          "ownedCells": 93,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        }
+      },
+      "growthResourceCost": 0.1273501217365265,
+      "final": {
+        "x": 227.46728596259905,
+        "y": 110.99770348800634,
+        "energy": 10,
+        "hunger": 0.9542931134692901,
+        "reserve": 0.18
+      },
+      "nativeMeals": 0,
+      "hasNativeForageHook": true,
+      "trajectory": [
+        {
+          "seconds": 0.5,
+          "x": 227.18210336444125,
+          "y": 109.23118640467922,
+          "energy": 10,
+          "hunger": 0.8520486467892614,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 1,
+          "x": 227.45628828852426,
+          "y": 110.72386365782019,
+          "energy": 10,
+          "hunger": 0.854244210538302,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 1.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8566013273616214,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 2,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8588877686330513,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 2.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8613586498175603,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 3,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.863816138596793,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 3.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8661424059095202,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 4,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8687164376496486,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 4.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8712141471800937,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8736376271994813,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 5.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8760004727537068,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 6,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8785300712662042,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 6.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8812882458784927,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 7,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8841013440007073,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 7.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8868361601278507,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 8,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8892228528702854,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 8.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8915023800300697,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8940136412473381,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8967686313367563,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.8995815610902933,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9024039208264427,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.905227819179176,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9079817970575814,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9104307171137425,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9128610653175832,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9151463295645803,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9176579120682231,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9204149303184564,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9232282156939832,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9260510038508476,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9288749839430891,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 16,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9316989436736735,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 16.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9345231791601778,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 17,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9373474333173889,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 17.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.940171473223533,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.942995659629037,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9458200718155464,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.948644503583551,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19.5,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.951468945990505,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 20,
+          "x": 227.46728596259905,
+          "y": 110.99770348800634,
+          "energy": 10,
+          "hunger": 0.9542931134692901,
+          "nativeMeals": 0,
+          "activity": "explore"
+        }
+      ],
+      "organisms": {
+        "ticks": 1201,
+        "decisions": 291,
+        "candidateVisits": 291,
+        "peakCandidates": 1,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 4,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 31,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 28,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 31,
+        "peakNavNodes": 1,
+        "flowResponses": 1136,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0.18,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "active": true,
+        "config": {
+          "enabled": true,
+          "social": false,
+          "sensing": true,
+          "resources": false,
+          "lifecycle": false
+        },
+        "population": {
+          "mossmunch": 1
+        },
+        "activities": {
+          "explore": 1
+        },
+        "reserve": 0.18,
+        "reserveResidual": 0,
+        "hungry": 1,
+        "live": 1,
+        "tracked": 1,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "grownTissueRemoved": 0,
+      "protectedFoodChanges": 0,
+      "floraBeforeAudit": {
+        "growth": 93,
+        "regrowth": 0,
+        "waterDisplaced": 93,
+        "displacementSteps": 11493,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 107,
+        "pathVisits": 12403,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.13435015082359314,
+        "tissueResource": 0.13435015082359314,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.56666666666468,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 19,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 56.5833333333314,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 28,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 59.39999999999791,
+            "height": 40
+          }
+        ],
+        "ownedCells": 93,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "finite": true,
+      "floraAfterAudit": {
+        "growth": 97,
+        "regrowth": 0,
+        "waterDisplaced": 97,
+        "displacementSteps": 11947,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 111,
+        "pathVisits": 12861,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.1403501331806183,
+        "tissueResource": 0.1403501331806183,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 22,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 83.53333333332988,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.63333333332999,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 29,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.59999999999665,
+            "height": 40
+          }
+        ],
+        "ownedCells": 97,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      }
+    },
+    {
+      "condition": "protected-on",
+      "product": {
+        "id": "xenocean-v6",
+        "title": "Xenocean v6 / Living Worlds",
+        "disposition": "Experimental / Draft / HOLD",
+        "defaultScene": "living-kelp-cathedral",
+        "description": "Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.",
+        "cumulativeBase": "f1c3b542775499356eef8b05ca7099a142b6c447",
+        "behaviouralDonor": "78d78af8daa625df31346505294b35396b261b74",
+        "sourceDigest": "1d8a6776ae7aa94eab7a25237ff04f438fd0fd1e659d42e6fdc79fc9aa5e3c88",
+        "modules": 27
+      },
+      "organicReceiver": true,
+      "beforeGrowth": {
+        "growth": 5,
+        "regrowth": 0,
+        "waterDisplaced": 5,
+        "displacementSteps": 655,
+        "refusedSpace": 10,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 0,
+        "refusedCapacity": 0,
+        "pathQueries": 15,
+        "pathVisits": 1441,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.00700002908706665,
+        "tissueResource": 0.00700002908706665,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 1,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 1,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 0,
+            "height": 40
+          }
+        ],
+        "ownedCells": 5,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "initial": {
+        "world": 31823397,
+        "sub": 840799003,
+        "prot": 1133208005,
+        "gene": 243322171,
+        "rng": 2815343057,
+        "actor": {
+          "species": "mossmunch",
+          "x": 227,
+          "y": 109,
+          "heading": 3.141592653589793,
+          "energy": 10,
+          "hunger": 0.85,
+          "reserve": 0.18
+        },
+        "target": {
+          "x": 227,
+          "y": 114,
+          "material": 6,
+          "gene": 34
+        },
+        "grownTissue": 43,
+        "flora": {
+          "growth": 93,
+          "regrowth": 0,
+          "waterDisplaced": 93,
+          "displacementSteps": 11493,
+          "refusedSpace": 14,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 1,
+          "refusedCapacity": 0,
+          "pathQueries": 107,
+          "pathVisits": 12403,
+          "peakPathVisits": 164,
+          "resourceUptake": 0.13435015082359314,
+          "tissueResource": 0.13435015082359314,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "lostCells": 0,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 4,
+              "kind": "seagrass",
+              "x": 108,
+              "y": 136,
+              "cells": 8,
+              "max": 90,
+              "attached": true,
+              "lastGrowth": 54.399999999998194,
+              "height": 11
+            },
+            {
+              "id": 6,
+              "kind": "fan",
+              "x": 161,
+              "y": 136,
+              "cells": 20,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.56666666666468,
+              "height": 21
+            },
+            {
+              "id": 8,
+              "kind": "lumen",
+              "x": 206,
+              "y": 132,
+              "cells": 18,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 57.71666666666467,
+              "height": 26
+            },
+            {
+              "id": 9,
+              "kind": "kelp",
+              "x": 184,
+              "y": 136,
+              "cells": 19,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 56.5833333333314,
+              "height": 42
+            },
+            {
+              "id": 18,
+              "kind": "kelp",
+              "x": 235,
+              "y": 130,
+              "cells": 28,
+              "max": 140,
+              "attached": true,
+              "lastGrowth": 59.39999999999791,
+              "height": 40
+            }
+          ],
+          "ownedCells": 93,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        }
+      },
+      "growthResourceCost": 0.1273501217365265,
+      "final": {
+        "x": 227.99080111695318,
+        "y": 109.56270613878434,
+        "energy": 10,
+        "hunger": 0.960141983537235,
+        "reserve": 0.18
+      },
+      "nativeMeals": 0,
+      "hasNativeForageHook": true,
+      "trajectory": [
+        {
+          "seconds": 0.5,
+          "x": 227.2033048795786,
+          "y": 109.13836598870874,
+          "energy": 10,
+          "hunger": 0.8520475582091724,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 1,
+          "x": 227.6589227825993,
+          "y": 109.48999259764499,
+          "energy": 10,
+          "hunger": 0.8541496652870328,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 1.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.856226917515645,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 2,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8585758096558327,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 2.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8612898239003582,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 3,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8640959787775264,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 3.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8669181076613653,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 4,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8697426708455511,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 4.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8725675924189127,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8753925675815987,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 5.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8782175517722879,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 6,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8810425358253681,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 6.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8838674803857555,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 7,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8866924393744541,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 7.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8895174129497947,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 8,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8923423985530397,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 8.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8951673771872826,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.8979923516091105,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 9.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9008173361523519,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9036423211488346,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 10.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9064673005575029,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9092922824132383,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 11.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9121172646914939,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.914942248346364,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 12.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9177672271583461,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9205922127342633,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 13.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9234171901827761,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9262421732219758,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 14.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9290671621181542,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9318921544183703,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 15.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9347171480076142,
+          "nativeMeals": 0,
+          "activity": "browse"
+        },
+        {
+          "seconds": 16,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.937542139618475,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 16.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9403671279898663,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 17,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9431921089741058,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 17.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9460170884379553,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9488420720669052,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 18.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9516670368015137,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.9544920145793571,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 19.5,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.957316999476382,
+          "nativeMeals": 0,
+          "activity": "explore"
+        },
+        {
+          "seconds": 20,
+          "x": 227.99080111695318,
+          "y": 109.56270613878434,
+          "energy": 10,
+          "hunger": 0.960141983537235,
+          "nativeMeals": 0,
+          "activity": "explore"
+        }
+      ],
+      "organisms": {
+        "ticks": 1201,
+        "decisions": 301,
+        "candidateVisits": 301,
+        "peakCandidates": 1,
+        "socialDecisions": 0,
+        "mixedDecisions": 0,
+        "modeChanges": 4,
+        "refugeQueries": 0,
+        "refugeFound": 0,
+        "routeQueries": 30,
+        "routesFound": 0,
+        "routeArrivals": 0,
+        "routeBlocked": 30,
+        "detourRoutes": 0,
+        "detourReversals": 0,
+        "homeReturns": 0,
+        "schoolRejoins": 0,
+        "foodSearches": 0,
+        "patchReturns": 0,
+        "foodDepletions": 0,
+        "navNodes": 30,
+        "peakNavNodes": 1,
+        "flowResponses": 1152,
+        "resourceUptake": 0,
+        "materialUptake": 0,
+        "respired": 0,
+        "initialReserve": 0.18,
+        "births": 0,
+        "deaths": 0,
+        "exported": 0,
+        "returned": 0,
+        "nativeMeals": 0,
+        "nativeMealEnergy": 0,
+        "grazingIntents": 0,
+        "active": true,
+        "config": {
+          "enabled": true,
+          "social": false,
+          "sensing": true,
+          "resources": false,
+          "lifecycle": false
+        },
+        "population": {
+          "mossmunch": 1
+        },
+        "activities": {
+          "explore": 1
+        },
+        "reserve": 0.18,
+        "reserveResidual": 0,
+        "hungry": 1,
+        "live": 1,
+        "tracked": 1,
+        "bounds": {
+          "candidates": 72,
+          "navigationPerQuery": 128,
+          "navigationPerTick": 512
+        }
+      },
+      "grownTissueRemoved": 0,
+      "protectedFoodChanges": 0,
+      "floraBeforeAudit": {
+        "growth": 93,
+        "regrowth": 0,
+        "waterDisplaced": 93,
+        "displacementSteps": 11493,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 107,
+        "pathVisits": 12403,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.13435015082359314,
+        "tissueResource": 0.13435015082359314,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.56666666666468,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 19,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 56.5833333333314,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 28,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 59.39999999999791,
+            "height": 40
+          }
+        ],
+        "ownedCells": 93,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      },
+      "finite": true,
+      "floraAfterAudit": {
+        "growth": 97,
+        "regrowth": 0,
+        "waterDisplaced": 97,
+        "displacementSteps": 11946,
+        "refusedSpace": 14,
+        "refusedPolicy": 0,
+        "refusedNutrient": 0,
+        "refusedLight": 0,
+        "refusedAttachment": 1,
+        "refusedCapacity": 0,
+        "pathQueries": 111,
+        "pathVisits": 12860,
+        "peakPathVisits": 164,
+        "resourceUptake": 0.1403501331806183,
+        "tissueResource": 0.1403501331806183,
+        "exportedResource": 0,
+        "consumerTransfer": 0,
+        "consumedCells": 0,
+        "lostCells": 0,
+        "rootAdmissions": 5,
+        "budgetDeferred": 0,
+        "enabled": true,
+        "colonies": [
+          {
+            "id": 4,
+            "kind": "seagrass",
+            "x": 108,
+            "y": 136,
+            "cells": 8,
+            "max": 90,
+            "attached": true,
+            "lastGrowth": 54.399999999998194,
+            "height": 11
+          },
+          {
+            "id": 6,
+            "kind": "fan",
+            "x": 161,
+            "y": 136,
+            "cells": 22,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 83.53333333332988,
+            "height": 21
+          },
+          {
+            "id": 8,
+            "kind": "lumen",
+            "x": 206,
+            "y": 132,
+            "cells": 18,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 57.71666666666467,
+            "height": 26
+          },
+          {
+            "id": 9,
+            "kind": "kelp",
+            "x": 184,
+            "y": 136,
+            "cells": 20,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.63333333332999,
+            "height": 42
+          },
+          {
+            "id": 18,
+            "kind": "kelp",
+            "x": 235,
+            "y": 130,
+            "cells": 29,
+            "max": 140,
+            "attached": true,
+            "lastGrowth": 81.59999999999665,
+            "height": 40
+          }
+        ],
+        "ownedCells": 97,
+        "resourceResidual": 0,
+        "limits": {
+          "pathNodes": 2048,
+          "placementsPerTick": 8,
+          "colonies": 24
+        },
+        "waterReservoir": 0
+      }
+    }
+  ],
+  "errors": [],
+  "witnesses": {
+    "matchedInitialGrowthAndAdmission": true,
+    "actualResourcePaidGrowth": true,
+    "actualNativeConsumption": true,
+    "nativeEnergyAndAppetite": true,
+    "grazingOffRemovesMechanism": true,
+    "protectedMaterialRefused": true,
+    "noDuplicateFieldWithdrawal": true,
+    "nativeReserveMatchesPaidTransfer": true,
+    "realFloraLossAccount": true,
+    "paidTissueTransfer": true,
+    "finite": true
+  },
+  "pass": true
+}

@@ -224,8 +224,9 @@ const types = {
       } else if (want === 1 && d.stock > 0) { // close: extend the gate downward; waits if a cell is occupied
         let k = n - 1; while (k >= 0 && world[d.cells[k]] === ROCK) k--;
         const i = d.cells[k];
-        if (i !== undefined && world[i] === EMPTY && !envProt[i]) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
-        else { d.jam++; d.state = 'jammed'; }
+        const actorHere = i !== undefined && gateActorAt(i);
+        if (i !== undefined && world[i] === EMPTY && !envProt[i] && !actorHere) { gateSet(d, i, true); d.present++; d.stock--; d.jam = 0; d.state = 'closing'; }
+        else { d.jam++; d.state = actorHere ? 'organism in gate · waiting' : 'jammed'; }
       } else d.state = want ? 'closed' : 'open';
       d.pos = n ? d.present / n : 0;
     },
@@ -266,6 +267,17 @@ function shutterRect(d) {
   return {x0: cx - hw, x1: cx + hw, y0: cy - hh, y1: cy + hh};
 }
 function allowedGate(d, i) { return !envProt[i] && world[i] === EMPTY; }
+function gateActorAt(i) {
+  const x=i%W,y=(i-x)/W;
+  // Native collision bounds are authoritative. A conservative full sprite box
+  // also covers transparent holes and both facing directions during a turn.
+  for(const c of crActors){
+    if(c.dead||c.fade||!c.s)continue;
+    const left=Math.floor(c.x)-c.s.ox,top=Math.floor(c.y)-c.s.oy;
+    if(x>=left&&x<left+c.s.w&&y>=top&&y<top+c.s.h)return true;
+  }
+  return false;
+}
 function gateSet(d, i, solid) {
   if (solid) { envProt[i] = 0; set(i % W, (i / W) | 0, ROCK); envSub[i] = ENV.SUB[d.sub.toUpperCase()] || 0; envProt[i] = 1; d.owned.add(i); }
   else if (d.owned.has(i) && envProt[i] && world[i] === ROCK && envSub[i] === ENV.SUB[d.sub.toUpperCase()]) { envProt[i] = 0; set(i % W, (i / W) | 0, EMPTY); d.owned.delete(i); }
@@ -556,8 +568,39 @@ const DRAW = {
 };
 DRAW.cooler = DRAW.heater;
 function poly(ctx, pts) { ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+// Integer cell-aligned machine sprites, independent of display resolution.
+const PIXEL_DEVICE = {
+  pump:['..###..','.H+++H.','#+++++#','#o+I+o#','#+++++#','.H+++H.','..###..'],
+  valve:['...H...','...+...','.#####.','#++I++#','.#####.','...+...','...#...'],
+  heater:['.#####.','#H+++H#','#o+o+o#','#o+o+o#','#++I++#','#H+++H#','.#####.'],
+  cooler:['.#####.','#H+++H#','#o+o+o#','#o+o+o#','#++I++#','#H+++H#','.#####.'],
+  lamp:['..###..','.H+++H.','#+++++#','#H+I+H#','.ooo...','.......','.......'],
+  vent:['..ooo..','..###..','..H+H..','..#+#..','.##I##.','#+++++#','#######'],
+  injector:['...H...','..#+#..','..#I#..','..#+#..','.#####.','#+++++#','#######'],
+  shutter:['#######','#H+++H#','#o+o+o#','#o+I+o#','#o+o+o#','#H+++H#','#######'],
+  condenser:['.#####.','#H+++H#','#o+o+o#','#o+o+o#','#++I++#','.##+##.','..###..'],
+  sluice:['#.....#','#HHHHH#','#+++++#','#++I++#','#+++++#','#HHHHH#','#.....#'],
+  scaffold:['#.....#','.#...#.','..#.#..','...I...','..#.#..','.#...#.','#.....#']
+};
+const pixelInk={'#':[19,29,36],H:[126,149,157],'+':[62,82,91],o:[33,49,60]};
+const rgbHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ENV.on('render',rgba=>{
+  if(!envSceneArt||!devs.size)return;
+  for(const d of devs.values()){
+    const art=PIXEL_DEVICE[d.type];if(!art)continue;
+    const x0=cxOf(d)-3,y0=cyOf(d)-3,indicator=rgbHex(ledColor(d));
+    for(let y=0;y<art.length;y++)for(let x=0;x<art[y].length;x++){
+      const a=art[y][x];if(a==='.'||!inb(x0+x,y0+y))continue;
+      const i=ix(x0+x,y0+y);if(!allowed(d,i))continue;
+      const rgb=a==='I'?indicator:a==='o'&&d.type==='heater'&&d.level>.02?[Math.round(75+110*Math.min(1,d.level)),65,39]:a==='o'&&d.type==='cooler'&&d.level>.02?[51,111,170]:pixelInk[a];
+      if(!rgb)continue;const k=i*4;rgba[k]=rgb[0];rgba[k+1]=rgb[1];rgba[k+2]=rgb[2];envSceneArt[i]=22;
+    }
+  }
+},3);
 ENV.on('overlay', (ctx, scale) => {
   if (!devs.size) return;
+  // Vector engineering annotations are explicit detailed diagnostics only.
+  if(envSceneArt&&ENV.features.diagnostics<2)return;
   const u = Math.max(4, Math.min(12, scale * 1.9));
   ctx.save();
   for (const d of devs.values()) {

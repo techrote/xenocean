@@ -203,8 +203,30 @@ function sanitizeEnv(e, warn) {
   for (const d of Array.isArray(e.devices) ? e.devices.slice(0, 64) : []) {
     if (!plain(d) || !DEVICE_TYPES.includes(d.type)) { warn('env device ignored'); continue; }
     const o = {}; for (const [k, v] of Object.entries(d)) if (typeof v === 'number' && Number.isFinite(v)) o[k] = v; else if (typeof v === 'string' || typeof v === 'boolean') o[k] = typeof v === 'string' ? v.slice(0, 60) : v;
-    o.x = num(d.x, 0, 1, .5); o.y = num(d.y, 0, 1, .5); out.devices.push(o);
+    o.x = num(d.x, 0, 1, .5); o.y = num(d.y, 0, 1, .5);
+    // These are consumed by the existing device engine. Previously the flat
+    // scalar-only filter silently discarded pump destinations and schedules.
+    if (plain(d.to)) o.to = {x:num(d.to.x,0,1,.5),y:num(d.to.y,0,1,.5)};
+    if (plain(d.cycle)) o.cycle = {period:num(d.cycle.period,.1,3600,30),duty:num(d.cycle.duty,0,1,.5),phase:num(d.cycle.phase,0,1,0)};
+    out.devices.push(o);
   }
+  // Explicit optional capabilities; absent metadata preserves historical worlds.
+  if (plain(e.living)) {
+    out.living={};
+    for(const k of ['enabled','social','sensing','resources','lifecycle','wakes','sediment','resourceTransport'])
+      if(k in e.living)out.living[k]=!!e.living[k];
+    for(const [k,lo,hi] of [['wakeStrength',0,3],['wakeBudget',0,2048],['sedimentBudget',0,128],['decisionHz',1,30]])
+      if(k in e.living)out.living[k]=num(e.living[k],lo,hi,lo);
+  }
+  if(e.flow==='physical'||e.flow==='legacy')out.flow=e.flow;
+  if(plain(e.flowParams)){
+    out.flowParams={};
+    for(const [k,lo,hi] of [['beta',0,10],['damp',0,10],['iters',1,24],['gain',0,4],['vmax',0,1],['critter',0,4],['speedK',0,8],['follow',0,60]])
+      if(k in e.flowParams)out.flowParams[k]=num(e.flowParams[k],lo,hi,lo);
+  }
+  if(Array.isArray(e.circulation))out.circulation=e.circulation.slice(0,16).filter(plain).map(c=>({
+    x:num(c.x,0,1,.5),y:num(c.y,0,1,.5),r:num(c.r,.01,1,.25),strength:num(c.strength,-2,2,.1),
+    period:num(c.period,0,3600,0),phase:num(c.phase,-Math.PI*2,Math.PI*2,0)}));
   if (plain(e.light)) {
     const L = e.light;
     out.light = {mode: ['none', 'top', 'side', 'lamps'].includes(L.mode) ? L.mode : 'none', dir: Array.isArray(L.dir) ? [num(L.dir[0], -1, 1, 0), num(L.dir[1], -1, 1, 1)] : [0, 1],
@@ -215,6 +237,24 @@ function sanitizeEnv(e, warn) {
     out.optics = {attenuation: num(O.attenuation, 0, 1, .5), haze: num(O.haze, 0, 1, .2), scatter: num(O.scatter, 0, 1, .2),
       palette: Array.isArray(O.palette) ? O.palette.slice(0, 8).filter(c => Array.isArray(c)).map(c => c.slice(0, 3).map(v => num(v, 0, 255, 0))) : null,
       ...(O.particles != null ? {particles: num(O.particles, 0, 1, 0)} : {}), ...(O.caustics != null ? {caustics: num(O.caustics, 0, 1, 0)} : {})};
+    // The optical engine accepts these structured capabilities. Preserve the
+    // historical numeric/array forms unchanged; only explicit new forms opt in.
+    const rgb=(v,fallback)=>[0,1,2].map(k=>num(v?.[k],0,255,fallback[k]));
+    if(plain(O.palette)){
+      out.optics.palette={};
+      for(const k of ['deep','haze','shaft','particle'])
+        if(Array.isArray(O.palette[k]))out.optics.palette[k]=rgb(O.palette[k],[0,0,0]);
+    }
+    if(plain(O.haze))out.optics.haze={
+      color:rgb(O.haze.color,[214,140,62]),density:num(O.haze.density,0,1,.3),
+      top:num(O.haze.top,0,1,0),bottom:num(O.haze.bottom,0,1,.5),
+      bands:num(O.haze.bands,0,64,4),drift:num(O.haze.drift,-1,1,.04)};
+    if('fromFields' in O)out.optics.fromFields=!!O.fromFields;
+    for(const [k,lo,hi,fallback] of [['exposure',0,4,1.08],['inscatter',0,2,.07],['shafts',0,4,.7],['bloom',0,4,.8],['emptyAtt',0,4,1],['waterAtt',0,4,1.15]])
+      if(k in O)out.optics[k]=num(O[k],lo,hi,fallback);
+    const kinds=['marine','mineral','organic','dust','none'];
+    if(typeof O.particles==='string'&&kinds.includes(O.particles))out.optics.particles=O.particles;
+    else if(Array.isArray(O.particles))out.optics.particles=[...new Set(O.particles.filter(k=>kinds.includes(k)))].slice(0,4);
   }
   return out;
 }
@@ -810,7 +850,9 @@ function load(id, opts = {}) {
         const x = Math.round(d.x + Math.cos(a) * r), y = Math.round(d.y + Math.sin(a) * r * .7);
         if (!inb(x, y)) continue;
         if (d.region != null && envRegion[ix(x, y)] !== d.region) continue;
+        const before=crActors.length;
         ok = PlayerAPI.critter(x, y, d.id);
+        if(ok&&crActors.length>before)crActors[crActors.length-1].arrival=null;
       }
       placedActors.push({id: d.id, ok});
     }
@@ -958,7 +1000,8 @@ setup = function () {
     const s = readStoreS();
     for (const raw of Object.values(plain(s.user) ? s.user : {})) importScene(raw, {save: false});
     const q = parseURL();
-    if (q && q.id !== 'factory') { const r = load(q.id, {seed: q.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
+    // An explicit URL (including ?scene=factory) takes precedence over the new default.
+    if (q?.id !== 'factory') { const r = load(q?.id || globalThis.XO_PRODUCT?.defaultScene || 'trappist1e-terminator', {seed: q?.seed, checkpoint: false}); if (r.ok || r.needsRebuild) return; }
   }
   return prevSetup();
 };

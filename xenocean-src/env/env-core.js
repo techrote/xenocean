@@ -40,6 +40,12 @@ const ENV = (() => {
   E.profileSteps = (count=240) => {
     const n=Math.min(1200,Math.max(1,Math.floor(count)||240)), base=E.emit;
     const rows=new Map();
+    const oldPlantTick=plantTick,oldCritterTick=crTick;
+    const native=(name,fn)=>function(...args){
+      let row=rows.get(name);if(!row){row={hook:name,order:null,totalMs:0,calls:0};rows.set(name,row);}
+      const started=performance.now();try{return fn(...args);}finally{row.totalMs+=performance.now()-started;row.calls++;}
+    };
+    plantTick=native('native:plantTick',oldPlantTick);crTick=native('native:crTick',oldCritterTick);
     E.emit=(evt,...args)=>{
       if(evt!=='preStep'&&evt!=='postStep')return base(evt,...args);
       const list=listeners.get(evt)||[];
@@ -52,8 +58,11 @@ const ENV = (() => {
         finally{row.totalMs+=performance.now()-t;row.calls++;}
       }
     };
+    const started=performance.now();
     try{for(let i=0;i<n;i++)step();}
-    finally{E.emit=base;}
+    finally{E.emit=base;plantTick=oldPlantTick;crTick=oldCritterTick;}
+    const totalMs=performance.now()-started,attributed=[...rows.values()].reduce((s,row)=>s+row.totalMs,0);
+    rows.set('native:remaining',{hook:'native:material-and-bookkeeping-estimate',order:null,totalMs:Math.max(0,totalMs-attributed),calls:n});
     return [...rows.values()].map(row=>({...row,msPerTick:row.totalMs/n})).sort((a,b)=>b.totalMs-a.totalMs);
   };
   // Transactional lifecycle callers need failures to propagate, unlike frame hooks.
@@ -164,6 +173,10 @@ const ENV = (() => {
   envAllocHook = () => E.emit('alloc');
   envRenderHook = (d, census) => { const t0 = performance.now(); E.emit('render', d, census); E.perf.renderMs += .1 * (performance.now() - t0 - E.perf.renderMs); E.drawOverlay(); };
   envFitHook = () => { E.fitOverlay(); E.emit('fit'); };
+  // Material tint, device art, aquatic art, critters, optics, regional medium.
+  E.on('render',()=>{if(envSceneArt)crDraw();},5);
+  E.on('sceneUnload',()=>{resetPointerTools();Player.resetScene?.();},-100);
+  E.on('alloc',resetPointerTools,-100);
 
   // step(): pre/post environment hooks with measured cost.
   const baseStep = step;
@@ -238,9 +251,12 @@ const ENV = (() => {
 // Test/debug handle. Read-mostly; tests may call step()/render() to drive deterministic ticks.
 globalThis.XO = {
   ENV, P, DEF, PARAMS, LOOKS, genome, crTypes, crActors, crEraRows,
+  product:globalThis.XO_PRODUCT||null,
   get W() { return W; }, get H() { return H; }, get N() { return N; },
   get world() { return world; }, get envSub() { return envSub; }, get envProt() { return envProt; }, get envRegion() { return envRegion; },
   get wet() { return wet; }, get sun() { return sun; }, get gene() { return gene; },
+  get vx() { return vx; }, get vy() { return vy; }, get age() { return age; },
+  get sceneArt() { return envSceneArt; }, // render-only debug IDs, null in legacy mode
   get paused() { return paused; }, set paused(v) { paused = !!v; },
   get frame() { return frame; }, get rainTicks() { return rainTicks; },
   step: () => step(), render: () => render(), setup: () => setup(), applyValues: o => applyValues(o), setParam: (k, v) => setParam(k, v),

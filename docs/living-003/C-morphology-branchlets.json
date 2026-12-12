@@ -1,0 +1,142 @@
+{
+  "htmlSha256": "2d4b4b5938d349c4ef4f7f9b71b0e75f149a2d456c9d351d239e36b9bb2fc5bc",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "grid": [
+    192,
+    120
+  ],
+  "ticks": 2400,
+  "initialCells": 5,
+  "finalCells": 337,
+  "waterBefore": 19200,
+  "waterAfter": 19200,
+  "nutrientBefore": 1152.0000171661377,
+  "nutrientAfter": 1151.5760174393654,
+  "measuredUptake": 0.42399972677230835,
+  "rootAdmissionUptake": 0.0065000057220458984,
+  "developmentUptake": 0.41749972105026245,
+  "resourceResidual": 0,
+  "protectedChanges": 0,
+  "native": [
+    {
+      "kind": "kelp",
+      "cells": 74,
+      "minY": 81,
+      "width": 9
+    },
+    {
+      "kind": "fan",
+      "cells": 55,
+      "minY": 81,
+      "width": 24
+    },
+    {
+      "kind": "filament",
+      "cells": 71,
+      "minY": 87,
+      "width": 41
+    },
+    {
+      "kind": "seagrass",
+      "cells": 100,
+      "minY": 86,
+      "width": 18
+    },
+    {
+      "kind": "lumen",
+      "cells": 37,
+      "minY": 81,
+      "width": 7
+    }
+  ],
+  "photographs": {
+    "before": {
+      "full": "flora-before.png",
+      "roots": "flora-before-roots.png",
+      "fullSha256": "0187f9425258e59d26f19f0ab47297e3a69fbdc9c8fea7bc8fa98728959a7eda",
+      "rootsSha256": "b486e0ce98d59c7f91079ca9b858a25a701c43027aad943c64bf518fe531f4eb"
+    },
+    "after": {
+      "full": "flora-after.png",
+      "roots": "flora-after-roots.png",
+      "fullSha256": "50afaf9a8c86bd9cd3f90507f21235897df491eaa8ec8855b6167f8dcffb839b",
+      "rootsSha256": "0a8eb6460f646fc00b6961bb38c4169a12598851940ad11504ec1f576da56f87"
+    }
+  },
+  "allFixturesPass": true,
+  "checks": [
+    {
+      "mode": "growth",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "dark",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "depleted",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "sealed",
+      "pass": true,
+      "waterBefore": 21120,
+      "waterAfter": 21120,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "protected",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "obstacle",
+      "pass": true,
+      "waterBefore": 19195,
+      "waterAfter": 19195,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "regrowth",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "detached",
+      "pass": true,
+      "waterBefore": 19200,
+      "waterAfter": 19200,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    },
+    {
+      "mode": "contained",
+      "pass": true,
+      "waterBefore": 19008,
+      "waterAfter": 19008,
+      "protectedChanges": 0,
+      "resourceResidual": 0
+    }
+  ]
+}

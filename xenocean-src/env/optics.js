@@ -300,6 +300,10 @@ function lampList() {
   const out = [];
   for (const l of cfg.lamps) if (l.on) out.push(l);
   for (const h of handles.light.values()) if (h.on) out.push(h);
+  if(ENV.scene)for(const e of ENV.modules.fields?.emitters?.()||[]){
+    if(e.kind!=='light'||!e.on||!(e.intensity>0))continue;
+    out.push({...lampDesc({x:e.x,y:e.y,r:e.r,intensity:e.intensity,dir:[Math.cos(e.angle||0),Math.sin(e.angle||0)],spread:(e.cone||.45)*180/Math.PI,beam:0},false),region:e.region});
+  }
   return out;
 }
 function composeLamps(t) {
@@ -317,6 +321,7 @@ function composeLamps(t) {
     for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
       const px = (cx + .5) * cs - lx, py = (cy + .5) * cs - ly, d = Math.hypot(px, py);
       if (d >= R) continue;
+      if(l.region>=0){const i=Math.min(W-1,Math.floor((cx+.5)*cs))+Math.min(H-1,Math.floor((cy+.5)*cs))*W;if(envRegion[i]!==l.region)continue;}
       let w = 1 - d / R; w *= w;
       let cone = 1;
       if (dir) { const cd = d > 1e-3 ? (px * dir[0] + py * dir[1]) / d : 1; cone = clamp01((cd - cosS) / Math.max(.02, 1 - cosS) * 1.6); cone *= cone; w *= .25 + .75 * cone; }
@@ -334,6 +339,9 @@ function compose(t) {
   const R = ENV.features.realism, Fl = ENV.features.flashy;
   const lamps = composeLamps(t);
   const amb = cfg.ambient, ex = cfg.exposure, hz = R ? cfg.haze : null, inS = cfg.inscatter, deep = cfg.deep;
+  // In authored scenes retain 45% of the unfiltered palette in the composed lighting transfer.
+  // Dedicated optical experiments keep their full-strength reference transfer.
+  const mix = ENV.scene && !devCfg ? .55 : 1;
   const shafts = Fl && cfg.intensity > 0 ? cfg.shafts * (tier ? 1 : .6) : 0;
   const shaftCol = cfg.shaftCol ? cfg.shaftCol.map(v => v / 255) : cfg.color;
   const bloomK = Fl ? cfg.bloom * 3.2 : 0, emitLightK = R ? .006 * (1 + cfg.bloom) : 0;
@@ -390,8 +398,8 @@ function compose(t) {
         gr *= 1 - f; gg *= 1 - f; gb *= 1 - f;
         ar += hz.color[0] * f * lum; ag += hz.color[1] * f * lum; ab += hz.color[2] * f * lum;
       }
-      cG[k3] = gr; cG[k3 + 1] = gg; cG[k3 + 2] = gb;
-      cA[k3] = ar; cA[k3 + 1] = ag; cA[k3 + 2] = ab;
+      cG[k3] = 1 + (gr-1)*mix; cG[k3 + 1] = 1 + (gg-1)*mix; cG[k3 + 2] = 1 + (gb-1)*mix;
+      cA[k3] = ar*mix; cA[k3 + 1] = ag*mix; cA[k3 + 2] = ab*mix;
       let or = 0, og = 0, ob = 0;
       if (shafts > 0 && open > .05) {
         const s = shaftTab[(x * -dy + y * dx - pMin) | 0] * shaftQTab[(x * dx + y * dy - qMin) | 0] * open;
@@ -403,7 +411,7 @@ function compose(t) {
         const lum = .3 + .7 * Math.min(1, (lr + lg + lb) * .333), s = scat[c] * lum * open * .55;
         or += scatCol[0] * s; og += scatCol[1] * s; ob += scatCol[2] * s;
       }
-      cO[k3] = or; cO[k3 + 1] = og; cO[k3 + 2] = ob;
+      cO[k3] = or*mix; cO[k3 + 1] = og*mix; cO[k3 + 2] = ob*mix;
       anyAdd += ar + ag + ab + or + og + ob;
     }
   }
@@ -468,7 +476,7 @@ function applyPixels(d) {
       const sOr = dOr * dw, sOg = dOg * dw, sOb = dOb * dw;
       for (let x = xs; x < xe; x++, i++) {
         const p = i << 2;
-        if (open[wld[i]]) { d[p] = d[p] * gr + ar + or; d[p + 1] = d[p + 1] * gg + ag + og; d[p + 2] = d[p + 2] * gb + ab + ob; }
+        if (open[wld[i]] && !envSceneArt?.[i]) { d[p] = d[p] * gr + ar + or; d[p + 1] = d[p + 1] * gg + ag + og; d[p + 2] = d[p + 2] * gb + ab + ob; }
         else { d[p] = d[p] * gr + ar; d[p + 1] = d[p + 1] * gg + ag; d[p + 2] = d[p + 2] * gb + ab; }
         gr += sGr; gg += sGg; gb += sGb; ar += sAr; ag += sAg; ab += sAb; or += sOr; og += sOg; ob += sOb;
       }
@@ -480,6 +488,7 @@ function applyPixels(d) {
 // comes from the amortised scan (stale entries are re-validated against the current material).
 let emitSave = new Uint8ClampedArray(0);
 function emitterFloor(i) {
+  if(envSceneArt?.[i])return 0; // foreground art cannot inherit buried material emission
   const t = world[i]; let e = TYPE_EMIT[t]; const s = envSub[i];
   if (s && subEmit[s] > e && (subType[s] < 0 || subType[s] === t)) e = subEmit[s] * .9 + .1;
   return e * .9;
@@ -702,7 +711,8 @@ function adaptTier(ms) {
 
 // ---------- main render pass ----------
 function pass(d) {
-  if (!active()) { lastSim = -1; return; }
+  // Keep the original plasma compositing visible in the sparse storm habitat.
+  if (ENV.scene?.id==='living-plasma-grove'||!active()) { lastSim = -1; return; }
   const t0 = performance.now();
   ensureGrid();
   const t = ENV.simTime;

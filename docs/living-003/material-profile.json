@@ -1,0 +1,1531 @@
+{
+  "htmlSha256": "b58f02a093bab8602b38d19a9d0c8b7027c353abb6ac786900487c64eeaee2c9",
+  "engine": "151.0.7922.34",
+  "rows": [
+    {
+      "ageTicks": 1800,
+      "initial": {
+        "tick": 0,
+        "actors": 17,
+        "water": 63436,
+        "flora": {
+          "growth": 5,
+          "regrowth": 0,
+          "waterDisplaced": 5,
+          "displacementSteps": 967,
+          "refusedSpace": 10,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 0,
+          "refusedCapacity": 0,
+          "pathQueries": 15,
+          "pathVisits": 1588,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.00700002908706665,
+          "tissueResource": 0.00700002908706665,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "lostCells": 0,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 1,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 60
+            }
+          ],
+          "ownedCells": 5,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "before": {
+        "tick": 1800,
+        "actors": 44,
+        "water": 63436,
+        "flora": {
+          "growth": 44,
+          "regrowth": 0,
+          "waterDisplaced": 44,
+          "displacementSteps": 8363,
+          "refusedSpace": 10,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 0,
+          "refusedCapacity": 0,
+          "pathQueries": 54,
+          "pathVisits": 9035,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.0634501576423645,
+          "tissueResource": 0.061250150203704834,
+          "exportedResource": 0,
+          "consumerTransfer": 0.002200007438659668,
+          "consumedCells": 2,
+          "lostCells": 2,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 3,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 22.100000000000026,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 9,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 27.749999999999705,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 8,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 27.899999999999697,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 11,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 29.383333333332946,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 11,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 28.483333333332997,
+              "height": 60
+            }
+          ],
+          "ownedCells": 42,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "after": {
+        "tick": 3600,
+        "actors": 48,
+        "water": 63436,
+        "flora": {
+          "growth": 73,
+          "regrowth": 3,
+          "waterDisplaced": 73,
+          "displacementSteps": 13707,
+          "refusedSpace": 11,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 1,
+          "refusedCapacity": 0,
+          "pathQueries": 84,
+          "pathVisits": 14425,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.10345014929771423,
+          "tissueResource": 0.10015013813972473,
+          "exportedResource": 0,
+          "consumerTransfer": 0.003300011157989502,
+          "consumedCells": 3,
+          "lostCells": 3,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 7,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 57.083333333331375,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 10,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 57.24999999999803,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 15,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 56.16666666666476,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 17,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 57.86666666666466,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 21,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 57.76666666666467,
+              "height": 60
+            }
+          ],
+          "ownedCells": 70,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "batches": [
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2382.8999999277294,
+            "calls": 600,
+            "msPerTick": 3.971499999879549
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 406.2999999858439,
+            "calls": 600,
+            "msPerTick": 0.6771666666430731
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 202.40000004693866,
+            "calls": 600,
+            "msPerTick": 0.3373333334115644
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 135.1999999433756,
+            "calls": 600,
+            "msPerTick": 0.22533333323895932
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 39.599999997764826,
+            "calls": 600,
+            "msPerTick": 0.0659999999962747
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 37.00000010058284,
+            "calls": 600,
+            "msPerTick": 0.06166666683430473
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 9.899999994784594,
+            "calls": 600,
+            "msPerTick": 0.016499999991307655
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 2.699999999254942,
+            "calls": 600,
+            "msPerTick": 0.004499999998758237
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 1.8000000044703484,
+            "calls": 600,
+            "msPerTick": 0.0030000000074505806
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 0.6999999992549419,
+            "calls": 600,
+            "msPerTick": 0.0011666666654249031
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0.6000000052154064,
+            "calls": 600,
+            "msPerTick": 0.001000000008692344
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0.30000000074505806,
+            "calls": 600,
+            "msPerTick": 0.0005000000012417634
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.29999999701976776,
+            "calls": 600,
+            "msPerTick": 0.0004999999950329462
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          }
+        ],
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2382.0000000186265,
+            "calls": 600,
+            "msPerTick": 3.9700000000310443
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 397.79999997094274,
+            "calls": 600,
+            "msPerTick": 0.6629999999515712
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 200.19999996200204,
+            "calls": 600,
+            "msPerTick": 0.3336666666033367
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 134.9000000320375,
+            "calls": 600,
+            "msPerTick": 0.22483333338672917
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 39.700000025331974,
+            "calls": 600,
+            "msPerTick": 0.06616666670888663
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 37.19999998062849,
+            "calls": 600,
+            "msPerTick": 0.06199999996771415
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 4.99999999627471,
+            "calls": 600,
+            "msPerTick": 0.008333333327124517
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 2.100000001490116,
+            "calls": 600,
+            "msPerTick": 0.003500000002483527
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 0.6000000014901161,
+            "calls": 600,
+            "msPerTick": 0.0010000000024835269
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 0.4999999962747097,
+            "calls": 600,
+            "msPerTick": 0.0008333333271245162
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          }
+        ],
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2371.599999960512,
+            "calls": 600,
+            "msPerTick": 3.9526666666008534
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 398.30000000447035,
+            "calls": 600,
+            "msPerTick": 0.6638333333407839
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 225.20000002905726,
+            "calls": 600,
+            "msPerTick": 0.3753333333817621
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 138.6999999433756,
+            "calls": 600,
+            "msPerTick": 0.23116666657229265
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 39.20000005885959,
+            "calls": 600,
+            "msPerTick": 0.06533333343143265
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 35.30000001937151,
+            "calls": 600,
+            "msPerTick": 0.05883333336561918
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 4,
+            "calls": 600,
+            "msPerTick": 0.006666666666666667
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 3.499999988824129,
+            "calls": 600,
+            "msPerTick": 0.005833333314706882
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 2.1999999955296516,
+            "calls": 600,
+            "msPerTick": 0.003666666659216086
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 1.2000000029802322,
+            "calls": 600,
+            "msPerTick": 0.0020000000049670537
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0.3999999947845936,
+            "calls": 600,
+            "msPerTick": 0.0006666666579743226
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0.30000000074505806,
+            "calls": 600,
+            "msPerTick": 0.0005000000012417634
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          }
+        ]
+      ],
+      "settings": {
+        "grid": [
+          384,
+          240
+        ],
+        "simHz": 60,
+        "crCap": 68,
+        "growthMul": 0.42
+      }
+    },
+    {
+      "ageTicks": 18000,
+      "initial": {
+        "tick": 0,
+        "actors": 17,
+        "water": 63436,
+        "flora": {
+          "growth": 5,
+          "regrowth": 0,
+          "waterDisplaced": 5,
+          "displacementSteps": 967,
+          "refusedSpace": 10,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 0,
+          "refusedCapacity": 0,
+          "pathQueries": 15,
+          "pathVisits": 1588,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.00700002908706665,
+          "tissueResource": 0.00700002908706665,
+          "exportedResource": 0,
+          "consumerTransfer": 0,
+          "consumedCells": 0,
+          "lostCells": 0,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 1,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 1,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 0,
+              "height": 60
+            }
+          ],
+          "ownedCells": 5,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "before": {
+        "tick": 18000,
+        "actors": 68,
+        "water": 63430,
+        "flora": {
+          "growth": 311,
+          "regrowth": 3,
+          "waterDisplaced": 311,
+          "displacementSteps": 55102,
+          "refusedSpace": 94,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 4,
+          "refusedCapacity": 0,
+          "pathQueries": 405,
+          "pathVisits": 57064,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.4380498081445694,
+          "tissueResource": 0.4347497969865799,
+          "exportedResource": 0,
+          "consumerTransfer": 0.003300011157989502,
+          "consumedCells": 3,
+          "lostCells": 3,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 55,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 287.5000000000672,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 58,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 292.9666666667289,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 47,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 293.7500000000615,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 66,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 298.16666666672415,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 82,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 294.0666666667279,
+              "height": 60
+            }
+          ],
+          "ownedCells": 308,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "after": {
+        "tick": 19800,
+        "actors": 68,
+        "water": 63430,
+        "flora": {
+          "growth": 329,
+          "regrowth": 3,
+          "waterDisplaced": 329,
+          "displacementSteps": 58019,
+          "refusedSpace": 101,
+          "refusedPolicy": 0,
+          "refusedNutrient": 0,
+          "refusedLight": 0,
+          "refusedAttachment": 4,
+          "refusedCapacity": 0,
+          "pathQueries": 430,
+          "pathVisits": 60062,
+          "peakPathVisits": 209,
+          "resourceUptake": 0.4638998359441757,
+          "tissueResource": 0.4605998247861862,
+          "exportedResource": 0,
+          "consumerTransfer": 0.003300011157989502,
+          "consumedCells": 3,
+          "lostCells": 3,
+          "rootAdmissions": 5,
+          "budgetDeferred": 0,
+          "enabled": true,
+          "colonies": [
+            {
+              "id": 1,
+              "kind": "seagrass",
+              "x": 165,
+              "y": 205,
+              "cells": 56,
+              "max": 90,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 305.48333333338417,
+              "height": 17
+            },
+            {
+              "id": 4,
+              "kind": "fan",
+              "x": 242,
+              "y": 206,
+              "cells": 58,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 292.9666666667289,
+              "height": 31
+            },
+            {
+              "id": 5,
+              "kind": "lumen",
+              "x": 305,
+              "y": 199,
+              "cells": 49,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 325.90000000003226,
+              "height": 38
+            },
+            {
+              "id": 6,
+              "kind": "kelp",
+              "x": 276,
+              "y": 205,
+              "cells": 74,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 329.75000000002876,
+              "height": 62
+            },
+            {
+              "id": 15,
+              "kind": "kelp",
+              "x": 352,
+              "y": 196,
+              "cells": 89,
+              "max": 140,
+              "attached": true,
+              "rootCropped": false,
+              "lastGrowth": 326.08333333336543,
+              "height": 60
+            }
+          ],
+          "ownedCells": 326,
+          "resourceResidual": 0,
+          "limits": {
+            "pathNodes": 2048,
+            "placementsPerTick": 8,
+            "colonies": 24
+          },
+          "waterReservoir": 0
+        },
+        "finite": true
+      },
+      "batches": [
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2548.5999999791384,
+            "calls": 600,
+            "msPerTick": 4.247666666631897
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 443.5999999642372,
+            "calls": 600,
+            "msPerTick": 0.7393333332737287
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 347.30000004172325,
+            "calls": 600,
+            "msPerTick": 0.5788333334028721
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 246.20000004768372,
+            "calls": 600,
+            "msPerTick": 0.4103333334128062
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 148.30000000074506,
+            "calls": 600,
+            "msPerTick": 0.24716666666790843
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 38.49999998137355,
+            "calls": 600,
+            "msPerTick": 0.06416666663562258
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 4.299999997019768,
+            "calls": 600,
+            "msPerTick": 0.007166666661699613
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 2.8999999947845936,
+            "calls": 600,
+            "msPerTick": 0.004833333324640989
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 1.7999999970197678,
+            "calls": 600,
+            "msPerTick": 0.0029999999950329464
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 1.5000000037252903,
+            "calls": 600,
+            "msPerTick": 0.0025000000062088174
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.4000000022351742,
+            "calls": 600,
+            "msPerTick": 0.000666666670391957
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0.4000000022351742,
+            "calls": 600,
+            "msPerTick": 0.000666666670391957
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0.3999999947845936,
+            "calls": 600,
+            "msPerTick": 0.0006666666579743226
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0.3999999947845936,
+            "calls": 600,
+            "msPerTick": 0.0006666666579743226
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.3999999947845936,
+            "calls": 600,
+            "msPerTick": 0.0006666666579743226
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.30000000074505806,
+            "calls": 600,
+            "msPerTick": 0.0005000000012417634
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          }
+        ],
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2437.40000006184,
+            "calls": 600,
+            "msPerTick": 4.0623333334364
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 410.70000003650784,
+            "calls": 600,
+            "msPerTick": 0.6845000000608464
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 315.69999996572733,
+            "calls": 600,
+            "msPerTick": 0.5261666666095456
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 244.79999997094274,
+            "calls": 600,
+            "msPerTick": 0.4079999999515712
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 147.09999991208315,
+            "calls": 600,
+            "msPerTick": 0.24516666652013858
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 41.90000005438924,
+            "calls": 600,
+            "msPerTick": 0.06983333342398207
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 3,
+            "calls": 600,
+            "msPerTick": 0.005
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 2.699999999254942,
+            "calls": 600,
+            "msPerTick": 0.004499999998758237
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 2.199999999254942,
+            "calls": 600,
+            "msPerTick": 0.0036666666654249034
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 1.3999999985098839,
+            "calls": 600,
+            "msPerTick": 0.0023333333308498063
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0.8999999910593033,
+            "calls": 600,
+            "msPerTick": 0.0014999999850988388
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.6999999992549419,
+            "calls": 600,
+            "msPerTick": 0.0011666666654249031
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.5000000074505806,
+            "calls": 600,
+            "msPerTick": 0.0008333333457509677
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.4000000022351742,
+            "calls": 600,
+            "msPerTick": 0.000666666670391957
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0.4000000022351742,
+            "calls": 600,
+            "msPerTick": 0.000666666670391957
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0.30000000074505806,
+            "calls": 600,
+            "msPerTick": 0.0005000000012417634
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0.29999999701976776,
+            "calls": 600,
+            "msPerTick": 0.0004999999950329462
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          }
+        ],
+        [
+          {
+            "hook": "native:material-and-bookkeeping-estimate",
+            "order": null,
+            "totalMs": 2445.999999962747,
+            "calls": 600,
+            "msPerTick": 4.076666666604578
+          },
+          {
+            "hook": "preStep:2:anonymous",
+            "order": 0,
+            "totalMs": 431.1000000163913,
+            "calls": 600,
+            "msPerTick": 0.7185000000273188
+          },
+          {
+            "hook": "native:crTick",
+            "order": null,
+            "totalMs": 285.40000005438924,
+            "calls": 600,
+            "msPerTick": 0.4756666667573154
+          },
+          {
+            "hook": "postStep:9:stepAquatic",
+            "order": 30,
+            "totalMs": 223.4000000283122,
+            "calls": 600,
+            "msPerTick": 0.3723333333805203
+          },
+          {
+            "hook": "postStep:0:anonymous",
+            "order": -10,
+            "totalMs": 149.2999999411404,
+            "calls": 600,
+            "msPerTick": 0.24883333323523402
+          },
+          {
+            "hook": "postStep:5:anonymous",
+            "order": 10,
+            "totalMs": 37.50000001490116,
+            "calls": 600,
+            "msPerTick": 0.06250000002483527
+          },
+          {
+            "hook": "native:plantTick",
+            "order": null,
+            "totalMs": 3.699999988079071,
+            "calls": 600,
+            "msPerTick": 0.006166666646798452
+          },
+          {
+            "hook": "postStep:11:anonymous",
+            "order": 100,
+            "totalMs": 2.8999999947845936,
+            "calls": 600,
+            "msPerTick": 0.004833333324640989
+          },
+          {
+            "hook": "postStep:2:anonymous",
+            "order": 0,
+            "totalMs": 1.3999999985098839,
+            "calls": 600,
+            "msPerTick": 0.0023333333308498063
+          },
+          {
+            "hook": "postStep:10:finishStep",
+            "order": 35,
+            "totalMs": 1.2999999970197678,
+            "calls": 600,
+            "msPerTick": 0.002166666661699613
+          },
+          {
+            "hook": "postStep:8:anonymous",
+            "order": 20,
+            "totalMs": 0.5,
+            "calls": 600,
+            "msPerTick": 0.0008333333333333334
+          },
+          {
+            "hook": "postStep:4:tick",
+            "order": 5,
+            "totalMs": 0.20000000298023224,
+            "calls": 600,
+            "msPerTick": 0.00033333333830038705
+          },
+          {
+            "hook": "preStep:0:anonymous",
+            "order": -100,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "postStep:3:anonymous",
+            "order": 0,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "postStep:7:anonymous",
+            "order": 11,
+            "totalMs": 0.19999999925494194,
+            "calls": 600,
+            "msPerTick": 0.0003333333320915699
+          },
+          {
+            "hook": "preStep:1:anonymous",
+            "order": -50,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:13:anonymous",
+            "order": 130,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:14:anonymous",
+            "order": 140,
+            "totalMs": 0.10000000149011612,
+            "calls": 600,
+            "msPerTick": 0.00016666666915019353
+          },
+          {
+            "hook": "postStep:1:anonymous",
+            "order": -10,
+            "totalMs": 0.09999999776482582,
+            "calls": 600,
+            "msPerTick": 0.00016666666294137638
+          },
+          {
+            "hook": "postStep:6:anonymous",
+            "order": 10,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          },
+          {
+            "hook": "postStep:12:anonymous",
+            "order": 110,
+            "totalMs": 0,
+            "calls": 600,
+            "msPerTick": 0
+          }
+        ]
+      ],
+      "settings": {
+        "grid": [
+          384,
+          240
+        ],
+        "simHz": 60,
+        "crCap": 68,
+        "growthMul": 0.42
+      }
+    }
+  ],
+  "errors": [],
+  "method": "Two fresh ordinary Kelp runtimes develop through real native steps for 30 and 300 simulated seconds before three 600-tick explicit profiling batches. No native species, material or optical features are stripped. Native plant/actor functions are wrapped only during the debug profiling call and restored afterward. The remaining material/bookkeeping estimate is total profiled time minus measured hooks and those two native functions; it includes profiling overhead. Shared-host instrumented diagnostics are not the accepted throughput comparison or physical GPU evidence.",
+  "pass": true
+}

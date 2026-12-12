@@ -1,0 +1,260 @@
+{
+  "disposition": "intermediate checkpoint receipts; final candidate must be qualified separately",
+  "htmlSha256": "5973be6db9c8606b49f234de91d7f3704e2ba49060bdaf19565a2f482c21d158",
+  "sourceDigest": "7a56ff78fe0577de6c0c39cdf5daf8ef2ebd04596e7ff43244ed094fd34a6807",
+  "firefox": {
+    "version": "153.0",
+    "pass": true,
+    "errors": [],
+    "stagingPairs": 138,
+    "sceneCount": 23,
+    "rows": [
+      {
+        "id": "enceladus-vents",
+        "pass": true,
+        "initial": 8,
+        "actors": 18,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.5100473704011875,
+        "badVelocity": 0
+      },
+      {
+        "id": "europa-abyss",
+        "pass": true,
+        "initial": 9,
+        "actors": 16,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.32416311271606657,
+        "badVelocity": 0
+      },
+      {
+        "id": "titan-kraken",
+        "pass": true,
+        "initial": 6,
+        "actors": 13,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 1.3352886129538963,
+        "badVelocity": 0
+      },
+      {
+        "id": "trappist1e-terminator",
+        "pass": true,
+        "initial": 5,
+        "actors": 20,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.5953274288805838,
+        "badVelocity": 0
+      },
+      {
+        "id": "lhs1140b-eyeball",
+        "pass": true,
+        "initial": 8,
+        "actors": 23,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.7376653077304745,
+        "badVelocity": 0
+      },
+      {
+        "id": "toi270d-continuum",
+        "pass": true,
+        "initial": 8,
+        "actors": 19,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0,
+        "badVelocity": 0
+      },
+      {
+        "id": "lua-facility",
+        "pass": true,
+        "initial": 6,
+        "actors": 6,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 1.6029874284266694,
+        "badVelocity": 0
+      },
+      {
+        "id": "lua-crustdust",
+        "pass": true,
+        "initial": 0,
+        "actors": 20,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-luminous-abyss",
+        "pass": true,
+        "initial": 3,
+        "actors": 7,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.2572577893733978,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-spectral-reef",
+        "pass": true,
+        "initial": 7,
+        "actors": 10,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.25406190752983093,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-tidal-estuary",
+        "pass": true,
+        "initial": 3,
+        "actors": 6,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.23122276365756989,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-plankton-weather",
+        "pass": true,
+        "initial": 3,
+        "actors": 5,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.23086529970169067,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-submerged-facility",
+        "pass": true,
+        "initial": 6,
+        "actors": 6,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.5418413877487183,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-vortex-garden",
+        "pass": true,
+        "initial": 3,
+        "actors": 9,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.19761930406093597,
+        "badVelocity": 0
+      },
+      {
+        "id": "aquatic-critter-cove",
+        "pass": true,
+        "initial": 23,
+        "actors": 26,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.22015361487865448,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-kelp-cathedral",
+        "pass": true,
+        "initial": 16,
+        "actors": 16,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.26581841707229614,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-vent-basin",
+        "pass": true,
+        "initial": 13,
+        "actors": 16,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.2725590467453003,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-migration-corridor",
+        "pass": true,
+        "initial": 17,
+        "actors": 17,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.28960803151130676,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-silt-garden",
+        "pass": true,
+        "initial": 12,
+        "actors": 13,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.3117494583129883,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-subglacial-reservoir",
+        "pass": true,
+        "initial": 11,
+        "actors": 12,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.2886505424976349,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-regolith-colony",
+        "pass": true,
+        "initial": 10,
+        "actors": 10,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-research-station",
+        "pass": true,
+        "initial": 13,
+        "actors": 14,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.29917085446762104,
+        "badVelocity": 0
+      },
+      {
+        "id": "living-colonial-gardens",
+        "pass": true,
+        "initial": 13,
+        "actors": 13,
+        "finite": true,
+        "changedProtected": 0,
+        "peakLiquidVelocity": 0.2869369089603424,
+        "badVelocity": 0
+      }
+    ]
+  },
+  "chromiumWebGL": {
+    "pass": true,
+    "errors": [],
+    "caseNames": [
+      "new default scene and direct tool",
+      "legacy boot",
+      "disco palette cycling opt-in and reduced-flash defaults",
+      "preset to wet scene, devices and progression",
+      "dry world rendering policy and progression",
+      "authored scene rebuild, not legacy exit",
+      "return to legacy",
+      "one-click gallery and lateral aquatic arrival",
+      "four reef companion placements and motion",
+      "Critter Cove all sixteen live species across three grids"
+    ]
+  }
+}

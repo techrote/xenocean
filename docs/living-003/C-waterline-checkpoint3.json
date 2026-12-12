@@ -1,0 +1,49 @@
+{
+  "htmlSha256": "dc0090ab53d791e288ab22b41396c529ed2c403c2290cc4f8614bac86cd74cec",
+  "engine": "chromium",
+  "version": "159.0.8154.59",
+  "checks": [
+    {
+      "name": "Actual connected-water fringe changes only eligible pixels",
+      "pass": true,
+      "data": {
+        "before": 918569436,
+        "after": 918569436,
+        "changed": 55,
+        "invalid": 0,
+        "invalidPixels": [],
+        "totalDifference": 12168,
+        "controlDifference": 0,
+        "metrics": {
+          "active": true,
+          "enabled": true,
+          "flora": true,
+          "plumes": true,
+          "turbidity": true,
+          "waterline": true,
+          "plantCells": 5997,
+          "luminousCells": 59,
+          "edgeCells": 3244,
+          "plumeCells": 0,
+          "turbidCells": 68,
+          "fringeCells": 55,
+          "renderMs": 0.6658408269331201,
+          "cacheMs": 0.40000000037252903,
+          "ventWindows": 0
+        },
+        "water": 63436
+      }
+    },
+    {
+      "name": "EMPTY and protected-water guards remain optically inactive",
+      "pass": true,
+      "data": {
+        "empty": 0,
+        "protectedPixels": 0,
+        "targets": 55
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true
+}
