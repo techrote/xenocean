@@ -1052,6 +1052,7 @@ const PARAMS=[
   prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
+  prm('Critters','crSoftFlora','Pass through soft foliage',0,0,1,1,'Allow animals to traverse unprotected flexible foliage; mineral, structural and rigid biological barriers still block movement.'),
   prm('Critters','crRimLight','Sprite edge highlights',.42,0,1,.02,'Soften pale outer ink of reef companions; interior markings and eyes remain intact.'),
   prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
@@ -2371,6 +2372,20 @@ const crMaterials={SEED,STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,CACTUS,REED,
                    CRYSTAL,PETAL,POD,CORAL,TENDRIL,LILY,THORN};
 const crPlants=new Set(Object.values(crMaterials));
 const crOpen=t=>t===EMPTY||t===WATER;
+// Keep material openness separate from actor-only traversal. Never alter liquid,
+// growth, recruitment, or terrain support globally when the exhibit option is on.
+const crSoftTypes=new Set([STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,REED,PETAL,POD,TENDRIL,LILY]);
+const crPassMaterial=t=>crOpen(t)||!!P.crSoftFlora&&crSoftTypes.has(t);
+const crActorCellFlag=i=>i<0||i>=world.length||envProt[i]?2:crPassMaterial(world[i])?0:2;
+function crActorFootprintOpen(s,bx,by,burrow=false){
+  const x=bx-s.ox,y=by-s.oy;
+  if(x<0||y<0||x+s.w>W||y+s.h>H)return false;
+  for(let yy=y;yy<y+s.h;yy++)for(let xx=x;xx<x+s.w;xx++){
+    const i=ix(xx,yy),t=world[i];
+    if(envProt[i]||(!crPassMaterial(t)&&!(burrow&&(t===SOIL||t===SAND))))return false;
+  }
+  return true;
+}
 const crTau=2*Math.PI, crFadeSec=.75;
 const crActors=[], crSeen=new Set(), crEffects=[], CR_BITE_FLASH=[255,190,154];
 // Ecosystem eras: role weights are selection odds, not quotas.
@@ -2723,6 +2738,7 @@ function crFourFlags(i){
 function crRowFlags(x,y,w){
   if(x<0||x+w>W||y<0||y>=H)return 2;
   let i=ix(x,y);
+  if(P.crSoftFlora){for(let k=0;k<w;k++)if(crActorCellFlag(i+k))return 2;return 0;}
   if(w===1)return crCellFlags[world[i]];
   if(crViewedWorld!==world){
     crViewedWorld=world;
@@ -2765,6 +2781,43 @@ function crSurface(s,x,y,reach){
   return NaN;
 }
 
+
+/* Native curated-cast substitution: find a legal footprint before retiring the
+ * old resident. No material write, reset, recruitment or other actor removal. */
+function crReplaceExhibitHero(heroIds,id){
+  if(!heroIds.includes(id)||!P.crOn)return {ok:false,error:'Centerpiece choice unavailable'};
+  const s=crTypes.find(t=>t.id===id),heroes=crActors.filter(c=>heroIds.includes(c.s.id));
+  if(!s||s.w>W||s.h>H)return {ok:false,error:'No room for this species'};
+  if(heroes.length===1&&heroes[0].s===s&&!heroes[0].dead&&!heroes[0].fade)return {ok:true,id,unchanged:true};
+  if(crActors.length-heroes.length>=Math.floor(P.crCap))return {ok:false,error:'Population cap reached'};
+  const companions=crActors.filter(c=>!heroIds.includes(c.s.id)&&!c.dead&&!c.fade);
+  const safe=(x,y)=>{
+    if(!crActorFootprintOpen(s,x,y))return false;
+    if(envEco?.birth&&!envEco.birth(s,x,y,1))return false;
+    return companions.every(c=>x+s.right<Math.floor(c.x)-c.s.ox||x-s.ox>Math.floor(c.x)+c.s.right||y+s.bottom<Math.floor(c.y)-c.s.oy||y-s.oy>Math.floor(c.y)+c.s.bottom);
+  };
+  let pos=null;
+  if(s.kind==='crawler'){
+    const center=Math.floor(W*.49),stride=Math.max(1,Math.floor(W/120)),start=Math.floor(H*.85)-s.bottom;
+    for(let k=0;k<120&&!pos;k++){
+      const dx=k===0?0:Math.ceil(k/2)*stride*(k%2?1:-1),x=center+dx;
+      if(x<s.ox||x>W-1-s.right)continue;
+      const y=crSurface(s,x,clamp(start,s.oy,H-1-s.bottom),Math.ceil(H*.26));
+      if(Number.isFinite(y)&&safe(x,y)&&crRowFlags(x-s.ox,y+s.bottom+1,s.w))pos=[x,y+.5];
+    }
+  }else{
+    for(let k=0;k<96&&!pos;k++){
+      const a=k*2.399963,r=Math.min(W,H)*.38*Math.sqrt(k/95);
+      const x=clamp(Math.round(W*.48+Math.cos(a)*r),s.ox,W-1-s.right),y=clamp(Math.round(H*.52+Math.sin(a)*r*.72),s.oy,H-1-s.bottom);
+      if(safe(x,y))pos=[x+.5,y+.5];
+    }
+  }
+  if(!pos)return {ok:false,error:'No clear supported location; the current resident was kept'};
+  const actor=crMakeActor(s,pos[0],pos[1],0,1);actor.arrival=null;
+  crPrune(c=>!heroIds.includes(c.s.id));crActors.push(actor);
+  return {ok:true,id,x:actor.x,y:actor.y};
+}
+
 function crDeflect(c,dx,dy,wallX,wallY){
   const h=Math.atan2(wallY?-dy:dy,wallX?-dx:dx);
   c.heading=c.wander=h;
@@ -2794,11 +2847,11 @@ function crUpdateFace(c,wallFace){
 function crWallSurface(s,x,y){
   const {gx,gy}=gravAt(x,y);
   let cx=Math.round(x),cy=Math.round(y);
-  if(!inb(cx,cy)||!crOpen(world[ix(cx,cy)]))return null;
+  if(!inb(cx,cy)||(P.crSoftFlora?crActorCellFlag(ix(cx,cy))!==0:!crOpen(world[ix(cx,cy)])))return null;
   for(let k=0;k<Math.max(W,H);k++){
     const nx=cx+gx,ny=cy+gy;
     if(!inb(nx,ny))return null;
-    if(!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
+    if(P.crSoftFlora?crActorCellFlag(ix(nx,ny))!==0:!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
     cx=nx;cy=ny;
   }
   return null;
@@ -2892,12 +2945,13 @@ function crRecover(c,part=1){
 function crReefVisit(c,x,y,ground){
   const s=c.s,bx=Math.floor(x),by=Math.floor(y);
   if(bx<s.ox||bx>W-1-s.right||by<s.oy||by>H-1-s.bottom)return false;
-  if(!crOpen(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(!crPassMaterial(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(P.crSoftFlora&&!crActorFootprintOpen(s,bx,by,s.kind==='burrower'))return false;
   if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
   if(ground)return !crHardBox(s,bx,by);
   return s.tips.every(p=>{
     const i=crPixelIndex(s,bx,by,c.facing<0,p);
-    return i>=0&&!envProt[i]&&crOpen(world[i]);
+    return i>=0&&!envProt[i]&&crPassMaterial(world[i]);
   });
 }
 const CR_REEF_PLANT_PROBES=[[-8,0],[8,0],[0,7],[0,-7],[-6,6],[6,6]];
@@ -2960,6 +3014,86 @@ function crReefRoutine(c,ground,top,bottom){
   c.reefAimX=ux*1.7;c.reefAimY=uy*1.7;
   c.reefPace=mode[1]*ease;
 }
+// Exhibit-only intent controller. Native crMove/crWalk still own every collision and position update.
+// No damage, prey retirement or cosmetic-only pursuit: both animals react to actual live positions.
+function crDuncanSight(c,o){
+  const dx=o.x-c.x,dy=o.y-c.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
+  for(let k=1;k<n;k++){const x=Math.floor(c.x+dx*k/n),y=Math.floor(c.y+dy*k/n);
+    if(!inb(x,y)||crActorCellFlag(ix(x,y)))return false;
+  }return true;
+}
+function crDuncanNearest(c,id,r){
+  let near=null,best=r*r;
+  for(const o of crActors){if(o===c||o.dead||o.fade||o.s.id!==id)continue;
+    const d=(o.x-c.x)**2+(o.y-c.y)**2;if(d<best&&crDuncanSight(c,o)){best=d;near=o;}}
+  return near;
+}
+function crDuncanAim(c,want){
+  const s=c.s,top=Math.max(s.oy+2,H*.28),bottom=Math.min(H-1-s.bottom,H*.86);
+  let best=-Infinity,h=want;
+  for(const turn of [0,.48,-.48,.96,-.96,1.57,-1.57,2.5,-2.5,Math.PI]){
+    const a=want+turn,dx=Math.cos(a),dy=Math.sin(a);let clear=true;
+    for(const k of [2,5,9]){const x=Math.floor(c.x+dx*k),y=Math.floor(c.y+dy*k);
+      if(!crActorFootprintOpen(s,x,y)){clear=false;break;}}
+    if(!clear)continue;
+    const y=c.y+dy*9,score=Math.cos(turn)-Math.max(0,top-y,y-bottom)*.035;
+    if(score>best){best=score;h=a;}}
+  return h;
+}
+function crDuncanMotion(c,dt){
+  if(c.s.id!=='duncan_coralshrimp'&&c.s.id!=='duncan_crayfish')return;
+  const scale=clamp(P.crSpeed/.83,0,3),r=Math.max(50,Math.min(96,W*.23));
+  c.duncanLeft=(c.duncanLeft||0)-dt;
+  if(c.s.id==='duncan_coralshrimp'){
+    const crab=crDuncanNearest(c,'duncan_crayfish',r);
+    c.duncanCool=Math.max(0,(c.duncanCool||0)-dt);
+    const trapped=c.avoid>0&&Math.hypot(c.vx,c.vy)<.015&&c.duncanMode!=='hover';
+    if(crab&&c.duncanMode!=='evade'&&!c.duncanCool){
+      c.duncanMode='evade';c.duncanLeft=.25+Math.random()*.19;c.duncanCool=.46;
+      const dx=c.x-crab.x,dy=c.y-crab.y;
+      c.duncanAim=crDuncanAim(c,Math.atan2(dy-8-Math.abs(dx)*.42,dx||c.facing));
+      c.duncanEvades=(c.duncanEvades||0)+1;
+    }else if(c.duncanLeft<=0||trapped){
+      if(c.duncanMode==='dart'||c.duncanMode==='evade'){
+        c.duncanMode='hover';c.duncanLeft=.16+Math.random()*.47;
+      }else{
+        c.duncanMode='dart';c.duncanLeft=.10+Math.random()*.22;
+        const a=(Math.random()-.5)*Math.PI*1.4+(Math.random()<.5?0:Math.PI),target=H*(.65+.13*Math.sin(c.motionPhase));
+        const h=Math.atan2(Math.sin(a)+clamp((target-c.y)*.035,-1.2,1.2),Math.cos(a));
+        c.duncanAim=crDuncanAim(c,h);c.duncanDarts=(c.duncanDarts||0)+1;
+      }
+    }
+    if(c.duncanMode==='hover'){
+      c.dx=scale*.045*Math.sin(c.age*12+c.motionPhase);c.dy=scale*.025*Math.cos(c.age*9+c.motionPhase);
+    }else{
+      const h=c.duncanAim??c.heading,burst=(c.duncanMode==='evade'?1.28:.84)*scale;
+      c.dx=Math.cos(h)*burst;c.dy=Math.sin(h)*burst;c.heading=h;
+      // A tail-powered escape moves backwards; the animal still looks at its pursuer.
+      const face=c.duncanMode==='evade'&&crab?Math.sign(crab.x-c.x):Math.sign(c.dx);
+      if(face){c.facing=face;c.faceLock=12;c.reverseTicks=0;}
+    }
+  }else{
+    const shrimp=crDuncanNearest(c,'duncan_coralshrimp',r*1.18);
+    if(c.duncanLeft<=0||c.avoid>0&&c.duncanMode==='advance'){
+      if(c.duncanMode==='glare'&&shrimp){
+        c.duncanMode='advance';c.duncanLeft=1.35+Math.random()*.85;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;c.duncanThreats=(c.duncanThreats||0)+1;
+      }else if(c.duncanMode==='advance'){
+        c.duncanMode='brood';c.duncanLeft=.65+Math.random()*.8;
+      }else if(shrimp){
+        c.duncanMode='glare';c.duncanLeft=.42+Math.random()*.3;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;
+      }else{
+        c.duncanMode='patrol';c.duncanLeft=1.4+Math.random()*1.8;
+        c.duncanDir=c.avoid>0?Math.sign(Math.cos(c.wander))||-c.facing:c.x<W*.28?1:c.x>W*.72?-1:Math.random()<.5?-1:1;
+      }
+    }
+    if(shrimp&&c.duncanMode==='advance'&&Math.abs(shrimp.x-c.x)>5)c.duncanDir=Math.sign(shrimp.x-c.x);
+    const dir=c.duncanDir||c.facing,pace=c.duncanMode==='advance'?.15:c.duncanMode==='patrol'?.075:0;
+    c.dx=dir*pace*scale;c.dy=0;
+    if(c.duncanMode==='glare'||pace){c.facing=dir;c.faceLock=12;c.reverseTicks=0;}
+    if(pace)c.heading=dir>0?0:Math.PI;
+  }
+}
+
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
   c.prey=null;c.rolled=false;c.forageI=-1;
@@ -3094,6 +3228,10 @@ function crSteer(c,currentsActive){
     pace=.75+.25*Math.sin(t*2.3);sway=.35*Math.sin(t*1.7);
   }else if(s.motion==='hover'){
     pace=.50+.55*Math.max(0,Math.sin(t*3.8))**2;sway=.62*Math.sin(t*1.4);
+  }else if(s.motion==='cuttlehover'){
+    pace=.48+.36*Math.max(0,Math.sin(t*1.8))**2;sway=.25*Math.sin(t*.9);
+  }else if(s.motion==='shrimpjet'){
+    pace=.42+.8*Math.max(0,Math.sin(t*3.3))**4;sway=.34*Math.sin(t*1.8);
   }else if(s.motion==='finglide'){
     pace=.83+.25*Math.sin(t*1.8);sway=.26*Math.sin(t*1.1);
   }else if(s.motion==='tailwag'){
@@ -3110,6 +3248,8 @@ function crSteer(c,currentsActive){
     pace=.93+.16*Math.sin(t*2.5);sway=.16*Math.sin(t*1.4);
   }else if(s.motion==='octopulse'){
     pace=.35+1.03*Math.max(0,Math.sin(t*2.9))**3;sway=.8*Math.sin(t*1.7);
+  }else if(s.motion==='craystep'){
+    pace=.45+.5*Math.max(0,Math.sin(t*2.6))**2;
   }else if(s.motion==='starstep'){
     pace=.38+.62*Math.max(0,Math.sin(t*2.1))**2;
   }else if(s.motion==='crawl'||s.motion==='dig'){
@@ -3224,6 +3364,7 @@ function crSteer(c,currentsActive){
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
   if(living)envOrganisms.steer(c,dt); /*ENV-HOOK(living): before native movement*/
+  if(living&&s.coolantDisplay)crDuncanMotion(c,dt);
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
 }
 
@@ -3445,7 +3586,7 @@ function crWalk(c,left,tip){
       // Only the entering column can present a new side obstacle.
       const edge=dir>0?bx+s.right:bx-s.ox;
       for(let r=foot;r>=ay-s.oy;r--){
-        const f=crCellFlags[world[ix(edge,r)]];
+        const f=P.crSoftFlora?crActorCellFlag(ix(edge,r)):crCellFlags[world[ix(edge,r)]];
         if(!f)continue;
         // Step up a low terrain lip. A taller hard face is a wall,
         // not a vine. A plant face can be ascended over many ticks.
@@ -3509,7 +3650,7 @@ function crMove(c){
       const i=crPixelIndex(s,nx,ny,left,tip);
       crTouch(c,i);
       const t=world[i];
-      if(!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
+      if(P.crSoftFlora?!crActorFootprintOpen(s,Math.floor(nx),Math.floor(ny),burrow):!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
         crDeflect(c,dx,dy,true,true);
         break;
       }
@@ -3707,10 +3848,12 @@ function crPreparePose(c){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
   }else if(s.reefCritter||s.livingCritter){
     // Integer-pixel poses, not changes to the physical footprint.
-    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
+    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,craystep:2.6,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
   }
   if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
+  if(s.id==='duncan_coralshrimp'){c.duncanLeg=Math.round(Math.sin(c.age*22+c.motionPhase));c.duncanAntenna=Math.round(Math.sin(c.age*13+c.motionPhase));}
+  else if(s.id==='duncan_crayfish'){c.duncanLeg=Math.round(Math.sin(c.age*7+c.motionPhase));c.duncanPinch=c.duncanMode==='glare'||c.duncanMode==='advance'?Math.round((1+Math.sin(c.age*8))*1.2):Math.round((1+Math.sin(c.age*2.2))*.5);}
 }
 function crVisualIndex(c,p){
   const s=c.s;
@@ -3724,7 +3867,19 @@ function crVisualIndex(c,p){
   }
   else if(s.motion==='hover'&&p.x<=3&&p.y>=6&&p.y<=7)y+=c.poseFin;
   else if(s.motion==='tailwag'&&p.x<=2)y+=c.poseFin;
+  else if(s.motion==='cuttlehover'){
+    if(p.x>s.w*.77)y+=((p.y&1)?1:-1)*c.poseFin;
+    else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
+  }else if(s.motion==='shrimpjet'){
+    if(p.x<6)y+=(c.duncanMode==='dart'||c.duncanMode==='evade'?1:0)+(c.duncanLeg||0);
+    else if(p.y>=10)y+=((p.x>>1)%2?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=20&&p.y<=5)y+=Math.round((p.x-19)/12*(c.duncanAntenna||0));
+  }
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
+  else if(s.motion==='craystep'){
+    if(p.y>=16&&p.x>=12&&p.x<=29)y+=((Math.floor((p.x-12)/3)&1)?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=36&&p.y>=2&&p.y<=16){const upper=p.y<9,mid=upper?5:12;y+=Math.round(Math.sign(mid-p.y)*(c.duncanPinch||0)*(p.x-35)/12);}
+  }
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
   else if(s.motion==='puff'){
@@ -3750,8 +3905,11 @@ function crVisualIndex(c,p){
   return i;
 }
 
-function crInk(s,p,channel){
-  const base=p.col[channel];
+const CR_DUNCAN_TINTS=[null,{a:[221,142,36],d:[255,218,112],e:[132,72,31]},{a:[31,143,193],d:[109,231,246],e:[29,64,114]}];
+function crInk(s,p,channel,c){
+  const palette=s.id==='duncan_coralshrimp'?CR_DUNCAN_TINTS[c?.duncanTint||0]:null;
+  const ink=palette&&(p.col===s.rgb.a?palette.a:p.col===s.rgb.d?palette.d:p.col===s.rgb.e?palette.e:null);
+  const base=(ink||p.col)[channel];
   return p.reefRim?s.rgb.a[channel]+(base-s.rgb.a[channel])*clamp(P.crRimLight??.42,0,1):base;
 }
 function crDraw(){
@@ -3771,7 +3929,7 @@ function crDraw(){
       if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i;
       for(let j=0;j<3;j++){
-        const base=crInk(s,p,j);
+        const base=crInk(s,p,j,c);
         const ink=base+(CR_BITE_FLASH[j]-base)*flash;
         if(a===1)data[k+j]=ink;
         else data[k+j]+=(ink-data[k+j])*a;

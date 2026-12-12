@@ -28,22 +28,64 @@ jobs:
       - name: Reproduce the committed offline evaluator
         run: |
           node xenocean-src/build.mjs --out xenocean-v6.html --check
+          node xenocean-src/build.mjs --duncan --check
+          node xenocean-src/tests/duncan-hero.test.mjs
           node xenocean-src/tests/living-organisms.test.mjs
           node xenocean-src/tests/living-physics.test.mjs
           git rev-parse HEAD > SOURCE-COMMIT.txt
           git rev-parse HEAD^{tree} > SOURCE-TREE.txt
-          sha256sum xenocean-v6.html > SHA256SUMS.txt
+          sha256sum xenocean-v6.html xenocean-duncans-barbershop.html > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Xenocean-v6-Living-Worlds-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             xenocean-v6.html
+            xenocean-duncans-barbershop.html
+            docs/duncan-001/
             docs/living-002/
             docs/living-003/
             docs/living-004/
             SOURCE-COMMIT.txt
             SOURCE-TREE.txt
             SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+  duncan-exhibit:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify exact standalone and native alternative
+        run: |
+          node xenocean-src/build.mjs --duncan --check
+          node xenocean-src/tests/duncan-hero.test.mjs
+      - name: Install pinned browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/xo-tools" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          echo "XO_PLAYWRIGHT=$RUNNER_TEMP/xo-tools" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/xo-tools/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - name: Actual exhibit and native centerpiece selection
+        run: |
+          node tools/qualification/duncan-exhibit.mjs --engine ${{ matrix.engine }} --out ci-evidence/duncan
+          sha256sum xenocean-duncans-barbershop.html > ci-evidence/duncan/SHA256SUMS.txt
+          git rev-parse HEAD > ci-evidence/duncan/SOURCE-COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Duncan-exhibit-${{ matrix.engine }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            xenocean-duncans-barbershop.html
+            ci-evidence/duncan/
           if-no-files-found: error
           retention-days: 30
   browser:

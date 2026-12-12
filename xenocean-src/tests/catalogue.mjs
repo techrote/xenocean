@@ -7,6 +7,6 @@ export const RETAINED_SCENES=[
 ];
 export const LIVING_SCENES=[
   'living-kelp-cathedral','living-vent-basin','living-migration-corridor','living-silt-garden',
-  'living-subglacial-reservoir','living-regolith-colony','living-research-station','living-colonial-gardens','living-plasma-grove'
+  'living-subglacial-reservoir','living-regolith-colony','living-research-station','living-colonial-gardens','living-plasma-grove','living-duncans-barbershop'
 ];
 export const EXPECTED_SCENES=[...RETAINED_SCENES,...LIVING_SCENES];

@@ -11,17 +11,20 @@ import {fileURLToPath} from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
+const duncan = args.includes('--duncan');
 const outArg = args.indexOf('--out');
 if(outArg>=0&&!args[outArg+1])throw new Error('--out requires a path');
-const out = outArg >= 0 ? path.resolve(args[outArg + 1]) : path.resolve(here, '..', 'xenocean-v6.html');
+const out = outArg >= 0 ? path.resolve(args[outArg + 1]) : path.resolve(here, '..', duncan ? 'xenocean-duncans-barbershop.html' : 'xenocean-v6.html');
 const manifestText=fs.readFileSync(path.join(here, 'env', 'manifest.json'), 'utf8').replace(/\r\n/g,'\n');
 const manifest = JSON.parse(manifestText);
 const productText=fs.readFileSync(path.join(here,'product.json'),'utf8').replace(/\r\n/g,'\n');
 const product=JSON.parse(productText);
+if(duncan)Object.assign(product,{"id":"xenocean-duncans-barbershop","title":"Xenocean — Duncan's Barbershop Fishtank","defaultScene":"living-duncans-barbershop","description":"A curated living coolant reef: one cuttlefish, coral shrimp and silver-blue shoalers. Offline Xenocean exhibition."});
 const digest=createHash('sha256');
 const hashFile=(name,src)=>digest.update(name+'\0'+src+'\0');
 hashFile('env/manifest.json',manifestText);hashFile('product.json',productText);
 hashFile('build.mjs',fs.readFileSync(fileURLToPath(import.meta.url),'utf8').replace(/\r\n/g,'\n'));
+if(duncan)hashFile('variant','duncan');
 let core = fs.readFileSync(path.join(here, 'core.html'), 'utf8').replace(/\r\n/g, '\n');
 hashFile('core.html',core);
 
