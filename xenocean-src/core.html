@@ -3850,11 +3850,29 @@ function plantFrame(x,y){
   const {gx,gy}=gravAt(x,y);
   return {ux:-gx,uy:-gy,sx:gy,sy:-gx};
 }
+// Authored wet Living Worlds use real mineral support, not the legacy tank's
+// floating wet-seed germination. Keep the historical and radial-gravity modes intact.
+function livingWetSettlement(){
+  return gravityMode===0&&ENV.scene?.id?.startsWith('living-')&&!ENV.policy?.dry;
+}
+function livingLegacyPlantTarget(i){
+  const r=ENV.regions[envRegion[i]];
+  return r?.kind==='aquatic-water'||!!r?.policy?.dry;
+}
+function livingSeedCanRoot(x,y){
+  if(!livingLegacyPlantTarget(ix(x,y))||!inb(x,y+1))return false;
+  const t=world[ix(x,y+1)];return t===SOIL||t===SAND||t===ROCK;
+}
 function growPlant(x,y,g){
+  const rootedWetSeed=livingWetSettlement()&&inb(x,y)&&world[ix(x,y)]===SEED;
+  if(rootedWetSeed&&!livingSeedCanRoot(x,y))return;
   set(x,y,EMPTY); // Consume the seed (g was captured by the caller) so the recipe can place its root.
   if(genome[g]&&genome[g].prog){plantSpawn(x,y,g);score+=10;if(Math.random()<.3)toast(genome[g].name+' has compiled into the biome.');return;}
   const {ux,uy,sx,sy}=plantFrame(x,y);
-  const loc=(du,dv,t)=>put(x+du*sx+dv*ux,y+du*sy+dv*uy,t,g);
+  const loc=(du,dv,t)=>{
+    const xx=x+du*sx+dv*ux,yy=y+du*sy+dv*uy;
+    if(!rootedWetSeed||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,t,g);
+  };
   // Hand-shaped genomes: each draws a recognisable silhouette (tapered stem,
   // filled pinnae, blade clusters, cap, rosette) at a size that fills the tank.
   const taper=(h,w0,w1,t=STEM)=>{for(let k=0;k<h;k++){const w=w0+(w1-w0)*(k/Math.max(1,h-1));const r=Math.max(0,Math.round(w/2));for(let u=-r;u<=r;u++)loc(u,k,t);}};
@@ -3969,13 +3987,14 @@ const plantA={
   mats:{STEM,FROND,VINE,TENDRIL,REED,CORAL,CRYSTAL,THORN,GLOW,PETAL,LILY,POD,BLOOM,CACTUS,FUNGUS},
   empty:(x,y)=>plantCur?.prog?.aquatic&&ENV?.modules?.livingFlora
     ?ENV.modules.livingFlora.canPlace(plantCur,Math.round(x),Math.round(y))
-    :empty(Math.round(x),Math.round(y)),
+    :empty(Math.round(x),Math.round(y))&&(!livingWetSettlement()||livingLegacyPlantTarget(ix(Math.round(x),Math.round(y)))),
   at:(x,y)=>{x=Math.round(x);y=Math.round(y);return inb(x,y)?world[ix(x,y)]:ROCK;},
   put:(x,y,t)=>{
     const c=plantCur;if(!c||c.cells>=c.max)return false;
     x=Math.round(x);y=Math.round(y);
     if(c.prog.aquatic&&ENV?.modules?.livingFlora)return ENV.modules.livingFlora.place(c,x,y,t);
-    if(!inb(x,y)||world[ix(x,y)]!==EMPTY)return false;
+    if(!inb(x,y)||world[ix(x,y)]!==EMPTY||
+      (livingWetSettlement()&&(envProt[ix(x,y)]||!livingLegacyPlantTarget(ix(x,y)))))return false;
     set(x,y,t,c.g);c.cells++;c.idle=0;return true;
   },
   rand:n=>rand(n)
@@ -4085,6 +4104,7 @@ function step(){
     for(let d=0;d<W+H-1;d++)currentDiagCos[d]=Math.cos(d*P.plasmaFd);
     for(let k=0;k<currentRadCos.length;k++)currentRadCos[k]=Math.cos(k*.25*P.plasmaFr-currentT*P.plasmaSr);
   }
+  const wetSettlement=livingWetSettlement();
   for(let y=H-1;y>=0;y--)for(let x=0;x<W;x++){
     const i=ix(x,y),t=world[i];
     if(!t||moved[i]===frame||envProt[i])continue; /*ENV-HOOK(core)*/
@@ -4122,6 +4142,12 @@ function step(){
       const water=t===WATER;
       normal[i]=ns*clamp(ns*normal[i]+(water?P.gravWater:P.gravSolid),-P.vMaxUp,P.vMaxDown);
       tangent[i]=clamp(tangent[i]*(water?P.dragWater:P.dragSolid),-P.vMaxSide,P.vMaxSide);
+      // A negatively buoyant seed exchanges cells with water instead of
+      // landing on the free surface as if water were solid. swap preserves
+      // all native cell layers and enforces protection/region policy.
+      if(wetSettlement&&t===SEED&&P.gravSolid>0&&normal[i]>EPS&&y+1<H&&world[i+W]===WATER&&swap(i,i+W)){
+        moved[i]=moved[i+W]=frame;normal[i+W]*=.985;continue;
+      }
       const tryMove=!water||P.coolantMoveChance>=1||Math.random()<P.coolantMoveChance;
       // Entrained coolant rasterizes its post-drag velocity so sideways flow carries it sideways.
       const entrained=water&&follow>=.5;
@@ -4168,13 +4194,13 @@ function step(){
       else if(tryMove&&!landed&&(!entrained||sx||sy)){tangent[at]*=.94;normal[at]*=.92;}
       if(t===SOIL&&wet[at])wet[at]--;
       if(water)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(inb(ax+dx,ay+dy)){const near=ix(ax+dx,ay+dy);if(world[near]===SOIL||world[near]===SEED)wet[near]=Math.min(P.wetMax,wet[near]+P.wetSpread);}
-      if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand)))growPlant(ax,ay,gene[at]);
+      if(t===SEED&&j<0&&Math.abs(vx[at])<.13&&(wet[at]>P.compileWet||sun[at]>0)&&age[at]>P.compileAge+rand(Math.max(1,P.compileAgeRand))&&(!wetSettlement||livingSeedCanRoot(ax,ay)))growPlant(ax,ay,gene[at]);
     }
     else if(gene[i]>=PLANT_BASE_GENES&&crPlants.has(t)){/* programmed plant cell: grows only via its program */}
     else if(t===STEM||t===REED||t===CACTUS||t===FUNGUS||t===CRYSTAL){
       const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
-      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&(radialPlants()||y>2&&!empty(x+gx,y+gy))&&empty(u,v)){set(u,v,t,gene[i]);age[i]=0;score++;}
-      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,POD,gene[i]);}
+      if(age[i]>82&&Math.random()<pr(P.stemRate*P.growthMul)&&(radialPlants()||y>2&&!empty(x+gx,y+gy))&&empty(u,v)&&(!wetSettlement||livingLegacyPlantTarget(ix(u,v)))){set(u,v,t,gene[i]);age[i]=0;score++;}
+      if(t===FUNGUS&&age[i]>45&&Math.random()<pr(P.emitRate*P.growthMul)){const d=Math.random()<.5?-1:1,xx=u+d*gy,yy=v-d*gx;if(!wetSettlement||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,POD,gene[i]);}
     }
     else if(t===VINE||t===TENDRIL){
       // Tip-only growth: a cell with a same-kind cell above it rarely branches, so vines wander instead of fanning into a cone.
@@ -4182,11 +4208,11 @@ function step(){
         const {gx,gy}=gravAt(x,y),u=x-gx,v=y-gy;
         // Preserve legacy Down-mode edge probes; a rotated probe must not wrap rows.
         const occupied=d=>{const a=u+d*gy,b=v-d*gx;return (!radialPlants()||inb(a,b))&&world[ix(a,b)]===t;};
-        if(plantCrowd(x,y)<7&&(!(occupied(-1)||occupied(0)||occupied(1))||(Math.random()<.01&&plantCrowd(x,y)<4))){const d=Math.random()<.5?-1:1;put(u+d*gy,v-d*gx,t,gene[i]);}
+        if(plantCrowd(x,y)<7&&(!(occupied(-1)||occupied(0)||occupied(1))||(Math.random()<.01&&plantCrowd(x,y)<4))){const d=Math.random()<.5?-1:1,xx=u+d*gy,yy=v-d*gx;if(!wetSettlement||(inb(xx,yy)&&livingLegacyPlantTarget(ix(xx,yy))))put(xx,yy,t,gene[i]);}
       }
     }
     else if(t===FROND||t===GLOW||t===CORAL||t===LILY||t===PETAL||t===POD){
-      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&plantCrowd(x,y)<8){const {gx,gy}=gravAt(x,y);if(empty(x-gx,y-gy)){set(x-gx,y-gy,t,gene[i]);score++;}}
+      if(age[i]>105&&Math.random()<pr(P.frondRate*P.growthMul)&&plantCrowd(x,y)<8){const {gx,gy}=gravAt(x,y);if(empty(x-gx,y-gy)&&(!wetSettlement||livingLegacyPlantTarget(ix(x-gx,y-gy)))){set(x-gx,y-gy,t,gene[i]);score++;}}
       if(age[i]>145&&Math.random()<pr(P.bloomRate*P.growthMul)&&t!==GLOW){world[i]=BLOOM;age[i]=0;score+=2;}
     }
     else if(t===BLOOM&&age[i]>800&&Math.random()<pr(.01*P.growthMul)){world[i]=FROND;age[i]=0;}

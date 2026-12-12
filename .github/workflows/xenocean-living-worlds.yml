@@ -76,6 +76,11 @@ jobs:
         shell: bash
         run: |
           node tools/qualification/living-scenes.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --all --ticks 480 --out ci-evidence/living-${{ matrix.engine }}
+      - name: Upper-waterline seed settlement and rooted growth
+        if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
+        shell: bash
+        run: |
+          node tools/qualification/living-surface-browser.mjs --html xenocean-v6.html --engine ${{ matrix.engine }} --out ci-evidence/surface-${{ matrix.engine }}.json
       - name: Native organism mechanisms
         if: ${{ !cancelled() && steps.browser_install.outcome == 'success' && steps.reproduce.outcome == 'success' }}
         shell: bash
