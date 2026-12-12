@@ -3014,6 +3014,86 @@ function crReefRoutine(c,ground,top,bottom){
   c.reefAimX=ux*1.7;c.reefAimY=uy*1.7;
   c.reefPace=mode[1]*ease;
 }
+// Exhibit-only intent controller. Native crMove/crWalk still own every collision and position update.
+// No damage, prey retirement or cosmetic-only pursuit: both animals react to actual live positions.
+function crDuncanSight(c,o){
+  const dx=o.x-c.x,dy=o.y-c.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
+  for(let k=1;k<n;k++){const x=Math.floor(c.x+dx*k/n),y=Math.floor(c.y+dy*k/n);
+    if(!inb(x,y)||crActorCellFlag(ix(x,y)))return false;
+  }return true;
+}
+function crDuncanNearest(c,id,r){
+  let near=null,best=r*r;
+  for(const o of crActors){if(o===c||o.dead||o.fade||o.s.id!==id)continue;
+    const d=(o.x-c.x)**2+(o.y-c.y)**2;if(d<best&&crDuncanSight(c,o)){best=d;near=o;}}
+  return near;
+}
+function crDuncanAim(c,want){
+  const s=c.s,top=Math.max(s.oy+2,H*.28),bottom=Math.min(H-1-s.bottom,H*.86);
+  let best=-Infinity,h=want;
+  for(const turn of [0,.48,-.48,.96,-.96,1.57,-1.57,2.5,-2.5,Math.PI]){
+    const a=want+turn,dx=Math.cos(a),dy=Math.sin(a);let clear=true;
+    for(const k of [2,5,9]){const x=Math.floor(c.x+dx*k),y=Math.floor(c.y+dy*k);
+      if(!crActorFootprintOpen(s,x,y)){clear=false;break;}}
+    if(!clear)continue;
+    const y=c.y+dy*9,score=Math.cos(turn)-Math.max(0,top-y,y-bottom)*.035;
+    if(score>best){best=score;h=a;}}
+  return h;
+}
+function crDuncanMotion(c,dt){
+  if(c.s.id!=='duncan_coralshrimp'&&c.s.id!=='duncan_crayfish')return;
+  const scale=clamp(P.crSpeed/.83,0,3),r=Math.max(50,Math.min(96,W*.23));
+  c.duncanLeft=(c.duncanLeft||0)-dt;
+  if(c.s.id==='duncan_coralshrimp'){
+    const crab=crDuncanNearest(c,'duncan_crayfish',r);
+    c.duncanCool=Math.max(0,(c.duncanCool||0)-dt);
+    const trapped=c.avoid>0&&Math.hypot(c.vx,c.vy)<.015&&c.duncanMode!=='hover';
+    if(crab&&c.duncanMode!=='evade'&&!c.duncanCool){
+      c.duncanMode='evade';c.duncanLeft=.25+Math.random()*.19;c.duncanCool=.46;
+      const dx=c.x-crab.x,dy=c.y-crab.y;
+      c.duncanAim=crDuncanAim(c,Math.atan2(dy-8-Math.abs(dx)*.42,dx||c.facing));
+      c.duncanEvades=(c.duncanEvades||0)+1;
+    }else if(c.duncanLeft<=0||trapped){
+      if(c.duncanMode==='dart'||c.duncanMode==='evade'){
+        c.duncanMode='hover';c.duncanLeft=.16+Math.random()*.47;
+      }else{
+        c.duncanMode='dart';c.duncanLeft=.10+Math.random()*.22;
+        const a=(Math.random()-.5)*Math.PI*1.4+(Math.random()<.5?0:Math.PI),target=H*(.65+.13*Math.sin(c.motionPhase));
+        const h=Math.atan2(Math.sin(a)+clamp((target-c.y)*.035,-1.2,1.2),Math.cos(a));
+        c.duncanAim=crDuncanAim(c,h);c.duncanDarts=(c.duncanDarts||0)+1;
+      }
+    }
+    if(c.duncanMode==='hover'){
+      c.dx=scale*.045*Math.sin(c.age*12+c.motionPhase);c.dy=scale*.025*Math.cos(c.age*9+c.motionPhase);
+    }else{
+      const h=c.duncanAim??c.heading,burst=(c.duncanMode==='evade'?1.28:.84)*scale;
+      c.dx=Math.cos(h)*burst;c.dy=Math.sin(h)*burst;c.heading=h;
+      // A tail-powered escape moves backwards; the animal still looks at its pursuer.
+      const face=c.duncanMode==='evade'&&crab?Math.sign(crab.x-c.x):Math.sign(c.dx);
+      if(face){c.facing=face;c.faceLock=12;c.reverseTicks=0;}
+    }
+  }else{
+    const shrimp=crDuncanNearest(c,'duncan_coralshrimp',r*1.18);
+    if(c.duncanLeft<=0||c.avoid>0&&c.duncanMode==='advance'){
+      if(c.duncanMode==='glare'&&shrimp){
+        c.duncanMode='advance';c.duncanLeft=1.35+Math.random()*.85;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;c.duncanThreats=(c.duncanThreats||0)+1;
+      }else if(c.duncanMode==='advance'){
+        c.duncanMode='brood';c.duncanLeft=.65+Math.random()*.8;
+      }else if(shrimp){
+        c.duncanMode='glare';c.duncanLeft=.42+Math.random()*.3;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;
+      }else{
+        c.duncanMode='patrol';c.duncanLeft=1.4+Math.random()*1.8;
+        c.duncanDir=c.avoid>0?Math.sign(Math.cos(c.wander))||-c.facing:c.x<W*.28?1:c.x>W*.72?-1:Math.random()<.5?-1:1;
+      }
+    }
+    if(shrimp&&c.duncanMode==='advance'&&Math.abs(shrimp.x-c.x)>5)c.duncanDir=Math.sign(shrimp.x-c.x);
+    const dir=c.duncanDir||c.facing,pace=c.duncanMode==='advance'?.15:c.duncanMode==='patrol'?.075:0;
+    c.dx=dir*pace*scale;c.dy=0;
+    if(c.duncanMode==='glare'||pace){c.facing=dir;c.faceLock=12;c.reverseTicks=0;}
+    if(pace)c.heading=dir>0?0:Math.PI;
+  }
+}
+
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
   c.prey=null;c.rolled=false;c.forageI=-1;
@@ -3284,6 +3364,7 @@ function crSteer(c,currentsActive){
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
   if(living)envOrganisms.steer(c,dt); /*ENV-HOOK(living): before native movement*/
+  if(living&&s.coolantDisplay)crDuncanMotion(c,dt);
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
 }
 
@@ -3771,6 +3852,8 @@ function crPreparePose(c){
     c.poseFin=Math.round(Math.sin(t*hz));
   }
   if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
+  if(s.id==='duncan_coralshrimp'){c.duncanLeg=Math.round(Math.sin(c.age*22+c.motionPhase));c.duncanAntenna=Math.round(Math.sin(c.age*13+c.motionPhase));}
+  else if(s.id==='duncan_crayfish'){c.duncanLeg=Math.round(Math.sin(c.age*7+c.motionPhase));c.duncanPinch=c.duncanMode==='glare'||c.duncanMode==='advance'?Math.round((1+Math.sin(c.age*8))*1.2):Math.round((1+Math.sin(c.age*2.2))*.5);}
 }
 function crVisualIndex(c,p){
   const s=c.s;
@@ -3787,11 +3870,15 @@ function crVisualIndex(c,p){
   else if(s.motion==='cuttlehover'){
     if(p.x>s.w*.77)y+=((p.y&1)?1:-1)*c.poseFin;
     else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
-  }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
+  }else if(s.motion==='shrimpjet'){
+    if(p.x<6)y+=(c.duncanMode==='dart'||c.duncanMode==='evade'?1:0)+(c.duncanLeg||0);
+    else if(p.y>=10)y+=((p.x>>1)%2?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=20&&p.y<=5)y+=Math.round((p.x-19)/12*(c.duncanAntenna||0));
+  }
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
   else if(s.motion==='craystep'){
-    if(p.y>=s.h-3&&p.x>s.w*.16&&p.x<s.w*.70)y+=((p.x>>1)%2?1:-1)*c.poseFin;
-    else if(p.x>s.w*.77&&p.y<s.h*.7)y+=c.poseFin;
+    if(p.y>=16&&p.x>=12&&p.x<=29)y+=((Math.floor((p.x-12)/3)&1)?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=36&&p.y>=2&&p.y<=16){const upper=p.y<9,mid=upper?5:12;y+=Math.round(Math.sign(mid-p.y)*(c.duncanPinch||0)*(p.x-35)/12);}
   }
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
@@ -3818,8 +3905,11 @@ function crVisualIndex(c,p){
   return i;
 }
 
-function crInk(s,p,channel){
-  const base=p.col[channel];
+const CR_DUNCAN_TINTS=[null,{a:[221,142,36],d:[255,218,112],e:[132,72,31]},{a:[31,143,193],d:[109,231,246],e:[29,64,114]}];
+function crInk(s,p,channel,c){
+  const palette=s.id==='duncan_coralshrimp'?CR_DUNCAN_TINTS[c?.duncanTint||0]:null;
+  const ink=palette&&(p.col===s.rgb.a?palette.a:p.col===s.rgb.d?palette.d:p.col===s.rgb.e?palette.e:null);
+  const base=(ink||p.col)[channel];
   return p.reefRim?s.rgb.a[channel]+(base-s.rgb.a[channel])*clamp(P.crRimLight??.42,0,1):base;
 }
 function crDraw(){
@@ -3839,7 +3929,7 @@ function crDraw(){
       if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i;
       for(let j=0;j<3;j++){
-        const base=crInk(s,p,j);
+        const base=crInk(s,p,j,c);
         const ink=base+(CR_BITE_FLASH[j]-base)*flash;
         if(a===1)data[k+j]=ink;
         else data[k+j]+=(ink-data[k+j])*a;

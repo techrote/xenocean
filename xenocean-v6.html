@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 c39bad15107631083dcaaad2ad80ad4fe764b52512f66ff11c100cf1636aef28. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 6f7ff68624678e81002078b426058c38c5b848d2cdc1a8775bb05d38615c7797. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"c39bad15107631083dcaaad2ad80ad4fe764b52512f66ff11c100cf1636aef28","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"6f7ff68624678e81002078b426058c38c5b848d2cdc1a8775bb05d38615c7797","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -3016,6 +3016,86 @@ function crReefRoutine(c,ground,top,bottom){
   c.reefAimX=ux*1.7;c.reefAimY=uy*1.7;
   c.reefPace=mode[1]*ease;
 }
+// Exhibit-only intent controller. Native crMove/crWalk still own every collision and position update.
+// No damage, prey retirement or cosmetic-only pursuit: both animals react to actual live positions.
+function crDuncanSight(c,o){
+  const dx=o.x-c.x,dy=o.y-c.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/2));
+  for(let k=1;k<n;k++){const x=Math.floor(c.x+dx*k/n),y=Math.floor(c.y+dy*k/n);
+    if(!inb(x,y)||crActorCellFlag(ix(x,y)))return false;
+  }return true;
+}
+function crDuncanNearest(c,id,r){
+  let near=null,best=r*r;
+  for(const o of crActors){if(o===c||o.dead||o.fade||o.s.id!==id)continue;
+    const d=(o.x-c.x)**2+(o.y-c.y)**2;if(d<best&&crDuncanSight(c,o)){best=d;near=o;}}
+  return near;
+}
+function crDuncanAim(c,want){
+  const s=c.s,top=Math.max(s.oy+2,H*.28),bottom=Math.min(H-1-s.bottom,H*.86);
+  let best=-Infinity,h=want;
+  for(const turn of [0,.48,-.48,.96,-.96,1.57,-1.57,2.5,-2.5,Math.PI]){
+    const a=want+turn,dx=Math.cos(a),dy=Math.sin(a);let clear=true;
+    for(const k of [2,5,9]){const x=Math.floor(c.x+dx*k),y=Math.floor(c.y+dy*k);
+      if(!crActorFootprintOpen(s,x,y)){clear=false;break;}}
+    if(!clear)continue;
+    const y=c.y+dy*9,score=Math.cos(turn)-Math.max(0,top-y,y-bottom)*.035;
+    if(score>best){best=score;h=a;}}
+  return h;
+}
+function crDuncanMotion(c,dt){
+  if(c.s.id!=='duncan_coralshrimp'&&c.s.id!=='duncan_crayfish')return;
+  const scale=clamp(P.crSpeed/.83,0,3),r=Math.max(50,Math.min(96,W*.23));
+  c.duncanLeft=(c.duncanLeft||0)-dt;
+  if(c.s.id==='duncan_coralshrimp'){
+    const crab=crDuncanNearest(c,'duncan_crayfish',r);
+    c.duncanCool=Math.max(0,(c.duncanCool||0)-dt);
+    const trapped=c.avoid>0&&Math.hypot(c.vx,c.vy)<.015&&c.duncanMode!=='hover';
+    if(crab&&c.duncanMode!=='evade'&&!c.duncanCool){
+      c.duncanMode='evade';c.duncanLeft=.25+Math.random()*.19;c.duncanCool=.46;
+      const dx=c.x-crab.x,dy=c.y-crab.y;
+      c.duncanAim=crDuncanAim(c,Math.atan2(dy-8-Math.abs(dx)*.42,dx||c.facing));
+      c.duncanEvades=(c.duncanEvades||0)+1;
+    }else if(c.duncanLeft<=0||trapped){
+      if(c.duncanMode==='dart'||c.duncanMode==='evade'){
+        c.duncanMode='hover';c.duncanLeft=.16+Math.random()*.47;
+      }else{
+        c.duncanMode='dart';c.duncanLeft=.10+Math.random()*.22;
+        const a=(Math.random()-.5)*Math.PI*1.4+(Math.random()<.5?0:Math.PI),target=H*(.65+.13*Math.sin(c.motionPhase));
+        const h=Math.atan2(Math.sin(a)+clamp((target-c.y)*.035,-1.2,1.2),Math.cos(a));
+        c.duncanAim=crDuncanAim(c,h);c.duncanDarts=(c.duncanDarts||0)+1;
+      }
+    }
+    if(c.duncanMode==='hover'){
+      c.dx=scale*.045*Math.sin(c.age*12+c.motionPhase);c.dy=scale*.025*Math.cos(c.age*9+c.motionPhase);
+    }else{
+      const h=c.duncanAim??c.heading,burst=(c.duncanMode==='evade'?1.28:.84)*scale;
+      c.dx=Math.cos(h)*burst;c.dy=Math.sin(h)*burst;c.heading=h;
+      // A tail-powered escape moves backwards; the animal still looks at its pursuer.
+      const face=c.duncanMode==='evade'&&crab?Math.sign(crab.x-c.x):Math.sign(c.dx);
+      if(face){c.facing=face;c.faceLock=12;c.reverseTicks=0;}
+    }
+  }else{
+    const shrimp=crDuncanNearest(c,'duncan_coralshrimp',r*1.18);
+    if(c.duncanLeft<=0||c.avoid>0&&c.duncanMode==='advance'){
+      if(c.duncanMode==='glare'&&shrimp){
+        c.duncanMode='advance';c.duncanLeft=1.35+Math.random()*.85;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;c.duncanThreats=(c.duncanThreats||0)+1;
+      }else if(c.duncanMode==='advance'){
+        c.duncanMode='brood';c.duncanLeft=.65+Math.random()*.8;
+      }else if(shrimp){
+        c.duncanMode='glare';c.duncanLeft=.42+Math.random()*.3;c.duncanDir=Math.sign(shrimp.x-c.x)||c.facing;
+      }else{
+        c.duncanMode='patrol';c.duncanLeft=1.4+Math.random()*1.8;
+        c.duncanDir=c.avoid>0?Math.sign(Math.cos(c.wander))||-c.facing:c.x<W*.28?1:c.x>W*.72?-1:Math.random()<.5?-1:1;
+      }
+    }
+    if(shrimp&&c.duncanMode==='advance'&&Math.abs(shrimp.x-c.x)>5)c.duncanDir=Math.sign(shrimp.x-c.x);
+    const dir=c.duncanDir||c.facing,pace=c.duncanMode==='advance'?.15:c.duncanMode==='patrol'?.075:0;
+    c.dx=dir*pace*scale;c.dy=0;
+    if(c.duncanMode==='glare'||pace){c.facing=dir;c.faceLock=12;c.reverseTicks=0;}
+    if(pace)c.heading=dir>0?0:Math.PI;
+  }
+}
+
 function crSteer(c,currentsActive){
   const s=c.s,dt=1/Math.max(1,P.simHz);
   c.prey=null;c.rolled=false;c.forageI=-1;
@@ -3286,6 +3366,7 @@ function crSteer(c,currentsActive){
     c.dy-=k*(P.plasmaFx*currentColCos[x]+diag+rad*currentRadUX[i]);
   }
   if(living)envOrganisms.steer(c,dt); /*ENV-HOOK(living): before native movement*/
+  if(living&&s.coolantDisplay)crDuncanMotion(c,dt);
   if(s.kind==='crawler')c.dy=0; // project motion onto the support surface
 }
 
@@ -3773,6 +3854,8 @@ function crPreparePose(c){
     c.poseFin=Math.round(Math.sin(t*hz));
   }
   if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
+  if(s.id==='duncan_coralshrimp'){c.duncanLeg=Math.round(Math.sin(c.age*22+c.motionPhase));c.duncanAntenna=Math.round(Math.sin(c.age*13+c.motionPhase));}
+  else if(s.id==='duncan_crayfish'){c.duncanLeg=Math.round(Math.sin(c.age*7+c.motionPhase));c.duncanPinch=c.duncanMode==='glare'||c.duncanMode==='advance'?Math.round((1+Math.sin(c.age*8))*1.2):Math.round((1+Math.sin(c.age*2.2))*.5);}
 }
 function crVisualIndex(c,p){
   const s=c.s;
@@ -3789,11 +3872,15 @@ function crVisualIndex(c,p){
   else if(s.motion==='cuttlehover'){
     if(p.x>s.w*.77)y+=((p.y&1)?1:-1)*c.poseFin;
     else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
-  }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
+  }else if(s.motion==='shrimpjet'){
+    if(p.x<6)y+=(c.duncanMode==='dart'||c.duncanMode==='evade'?1:0)+(c.duncanLeg||0);
+    else if(p.y>=10)y+=((p.x>>1)%2?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=20&&p.y<=5)y+=Math.round((p.x-19)/12*(c.duncanAntenna||0));
+  }
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
   else if(s.motion==='craystep'){
-    if(p.y>=s.h-3&&p.x>s.w*.16&&p.x<s.w*.70)y+=((p.x>>1)%2?1:-1)*c.poseFin;
-    else if(p.x>s.w*.77&&p.y<s.h*.7)y+=c.poseFin;
+    if(p.y>=16&&p.x>=12&&p.x<=29)y+=((Math.floor((p.x-12)/3)&1)?1:-1)*(c.duncanLeg||0);
+    else if(p.x>=36&&p.y>=2&&p.y<=16){const upper=p.y<9,mid=upper?5:12;y+=Math.round(Math.sign(mid-p.y)*(c.duncanPinch||0)*(p.x-35)/12);}
   }
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
@@ -3820,8 +3907,11 @@ function crVisualIndex(c,p){
   return i;
 }
 
-function crInk(s,p,channel){
-  const base=p.col[channel];
+const CR_DUNCAN_TINTS=[null,{a:[221,142,36],d:[255,218,112],e:[132,72,31]},{a:[31,143,193],d:[109,231,246],e:[29,64,114]}];
+function crInk(s,p,channel,c){
+  const palette=s.id==='duncan_coralshrimp'?CR_DUNCAN_TINTS[c?.duncanTint||0]:null;
+  const ink=palette&&(p.col===s.rgb.a?palette.a:p.col===s.rgb.d?palette.d:p.col===s.rgb.e?palette.e:null);
+  const base=(ink||p.col)[channel];
   return p.reefRim?s.rgb.a[channel]+(base-s.rgb.a[channel])*clamp(P.crRimLight??.42,0,1):base;
 }
 function crDraw(){
@@ -3841,7 +3931,7 @@ function crDraw(){
       if(envSceneArt&&a>0)envSceneArt[i]=21;
       const k=4*i;
       for(let j=0;j<3;j++){
-        const base=crInk(s,p,j);
+        const base=crInk(s,p,j,c);
         const ink=base+(CR_BITE_FLASH[j]-base)*flash;
         if(a===1)data[k+j]=ink;
         else data[k+j]+=(ink-data[k+j])*a;
@@ -15275,41 +15365,55 @@ const exhibitSpecies=[
   blurb:'A pearl-and-copper mantle, gently rippling fins and long periods of hovering in the open nave.',
   livingProfile:{role:'shelter',family:'cephalopod',social:.03,flow:.05,forage:'none',wake:'fin',impulse:.12,territory:.64,shelter:.12,curiosity:.68,rest:.52,depth:[.23,.70],period:22}
  },{
-  id:'duncan_coralshrimp',name:'Coral shrimp',kind:'swimmer',motion:'shrimpjet',coolantDisplay:true,
+  id:'duncan_coralshrimp',name:'Candy-striped shrimp',kind:'swimmer',motion:'shrimpjet',coolantDisplay:true,
   sprite:[
-   '..........b.b',
-   '.........b.b',
-   '...bb..bbabb',
-   '.badabbdaacb',
-   'badaaaddaaaab',
-   '.baabbbbaabb',
-   '...b.b.b.b',
-   '....b.b.b'
-  ],palette:{a:'#e76b61',b:'#ffd0a1',c:'#392f46',d:'#b63756'},
-  speed:.21,turnRate:.16,spawnWeight:0,maxCount:4,lifespanSec:86400,
-  schooling:.18,currentFollow:.045,depth:[.58,.86],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
-  blurb:'Small warm coral-red scavengers with quick antenna-led excursions along the lower planting.',
-  livingProfile:{role:'scavenger',family:'shrimp',social:.18,flow:.05,forage:'nutrient',wake:'jet',impulse:.07,sediment:'none',territory:.32,shelter:.30,curiosity:.75,rest:.42,depth:[.58,.86],period:12}
+   '........................fffffff',
+   '......................ff.......',
+   '....................ff.........',
+   '...................f.bbbbbb....',
+   '.............bbbdddbb.bb...bb..',
+   '.e.......bdddbbbddicdb.......bb',
+   '.dee..ebbbbaabbbddccdge........',
+   'eeddeddbbbbaabbbddddde.........',
+   '.ededaabbbbaabbaabdae..........',
+   '..edeeeabbbabbaeffff...........',
+   '..ddeeffeeaaaaff.bh.ffff.......',
+   '.ddeee..ffffffe...hbb..........',
+   '.eeee.....hfh..fff.hhhh........',
+   '............fff................'
+  ],palette:{"a":"#cb3d2b","b":"#ffead0","c":"#101a25","d":"#ff8756","e":"#76222c","f":"#e9b4a4","g":"#f9b964","h":"#65434b","i":"#fffcdf"},
+  speed:0.62,turnRate:0.55,spawnWeight:0,maxCount:4,lifespanSec:86400,
+  schooling:0,currentFollow:0.02,depth:[0.43,0.88],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Restless striped shrimp with long antennae, rapid tail flicks and explosive evasive darts.',
+  livingProfile:{"role":"scavenger","family":"shrimp","social":0.12,"flow":0.02,"forage":"none","wake":"jet","impulse":0.1,"sediment":"none","territory":0.18,"shelter":0.15,"curiosity":0.9,"rest":0.25,"depth":[0.43,0.88],"period":8}
  },{
-  id:'duncan_crayfish',name:'Copper crayfish',kind:'crawler',motion:'craystep',coolantDisplay:true,
+  id:'duncan_crayfish',name:'Grumpy copper crayfish',kind:'crawler',motion:'craystep',coolantDisplay:true,
   sprite:[
-   '....................b.......b..',
-   '.....................b.....b...',
-   '...........bbbbbb.....b...b....',
-   '....bbbbbbbdaddddbb....bb..bb..',
-   '..bbdaabadaadaadaabbbbab.babb.',
-   '.bdaadeadaadaadaaadabccbaaabb.',
-   'bdaabbbdaadaadaadaadacbaaaaaab',
-   '.bdaaaabdaadaadaadabbb.baabbb.',
-   '..bbbbbaabbbbaabbbba.bb.bbb...',
-   '......a.a.a.a.a...a..b.........',
-   '.....b..b..b..b..b..b.........',
-   '....b..b..b..b..b..b..........'
-  ],palette:{a:'#c85f3d',b:'#ffc086',c:'#292a39',d:'#e99153',e:'#833c42'},
-  speed:.105,turnRate:.10,spawnWeight:0,maxCount:1,lifespanSec:86400,
-  schooling:0,currentFollow:0,depth:[.71,1],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
-  blurb:'Copper shell, segmented tail, long antennae and two bright claws. Walks and pauses on the actual seabed.',
-  livingProfile:{role:'scavenger',family:'crayfish',social:.05,flow:0,forage:'none',wake:'none',impulse:0,sediment:'none',territory:.24,shelter:.15,curiosity:.78,rest:.30,depth:[.72,.98],period:13}
+   '....................................fffffb.....',
+   '.................................fff......ffff.',
+   '................................f....eeeee.....',
+   '..............................ff.eeedddddeee...',
+   '.......................a.....f..eeddaaaaeeeff..',
+   '...................aggggdaa.f.ffeaaaaeeeee...ff',
+   '..................aaddddggee.f.eaaeeeaaaeee....',
+   '..............eeeeadddaaadcceeeaaa...eeeeaee...',
+   '.e.......eeeeeedeaaaaaaaacciccaaa..eeeee..e....',
+   '.dee...eeeaededaeaaaaadaaaccceaa.eeadddgeee....',
+   'eedaaeaaededaedaaeaaaaaadaaaeeeeeaddddddddaee..',
+   'eeadaeaedaedaaeaaeaaaaaaaeeeeddaaaaadaeeeeeee..',
+   '.eeadeaedaaeaaeaaaeeeeeeeeaddaaddaaaace....e...',
+   '..adaeeeeeaeaaaaaaaeeeeeeeeaaaaaeeeaaaaeeeagae.',
+   '.edaeee.eeeeeeaaaaaaeeeeeeeeeaee...eaadaaadde..',
+   '.deeee......edeeeeeeeeeeeee.e.......eeedddeee..',
+   'e...........ed.ed.ed.ed.ed..............e......',
+   '............ed.ed.ed.ed.ed.....................',
+   '.............dd.dd.dd.dd.dd....................',
+   '..............e..e..e..e..e....................'
+  ],palette:{"a":"#cb3d2b","b":"#ffead0","c":"#101a25","d":"#ff8756","e":"#76222c","f":"#e9b4a4","g":"#f9b964","h":"#65434b","i":"#fffcdf"},
+  speed:0.12,turnRate:0.08,spawnWeight:0,maxCount:1,lifespanSec:86400,
+  schooling:0,currentFollow:0,depth:[0.71,1],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Heavy segmented shell, angry eyes and two articulated pincers. Threatens shrimp but cannot catch them.',
+  livingProfile:{"role":"scavenger","family":"crayfish","social":0,"flow":0,"forage":"none","wake":"none","impulse":0,"sediment":"none","territory":0.2,"shelter":0.15,"curiosity":0.7,"rest":0.3,"depth":[0.72,0.98],"period":14}
  },{
   id:'duncan_silverfin',name:'Silver-blue shoaler',kind:'swimmer',motion:'tailwag',coolantDisplay:true,
   sprite:[
@@ -17530,6 +17634,7 @@ habitat({
 defineSub('duncan_charcoal',ROCK,[29,37,45],['rock','solid'],{grain:.055,mix:.97});
 defineSub('duncan_brass',ROCK,[155,121,72],['solid','structure'],{grain:.025,mix:.97});
 defineSub('duncan_steel',ROCK,[75,94,108],['solid','structure'],{grain:.04,mix:.96});
+defineSub('duncan_coolant',WATER,[54,151,166],['liquid'],{grain:.035,mix:.78,emissive:.04});
 habitat({
  id:'living-duncans-barbershop',name:"Duncan's Barbershop Fishtank",seed:62120413,
  variant:'Cuttlefish or crayfish · silver shoal · luminous coolant',
@@ -17540,11 +17645,11 @@ habitat({
  notes:['Speculative digital aquarium; not real animal husbandry. The open plasma medium supports the exhibit species.','Soft foliage is passable only for creatures, not liquid or terrain. Protected and rigid geometry remains solid.','Recruitment, predation, lifecycle and drinking are off by default to retain the curated cast.'],
  target:{actors:[10,10],populated:[.025,.20]},
  params:{crCap:10,crSpawn:0,crOutbreakShare:0,crDrain:0,crHunt:0,crGraze:0,crPoll:0,crDrink:0,eraOn:0,crSoftFlora:1,crSpeed:.83,crRimLight:.88,
-  plasmaOn:1,plasmaTheme:1,pixelTheme:0,plasmaAmount:1.25,plasmaVoidWeight:.56,plasmaCoolantWeight:.82,plasmaEmittersWeight:.42,plasmaFoliageWeight:.03,plasmaHueShiftSpeed:.45,
-  gravityMode:0,gravSolid:.115,gravWater:.045,currentsOn:1,currentStrength:2.1,currentUpwell:0,currentCoolantWeight:.72,currentSeedWeight:.10,currentSedimentWeight:.04,
-  coolantEntrainment:.90,coolantMoveChance:.50,coolantTarget:.045,coolantTrickleOn:1,coolantRate:1.5,coolantEvapBand:.015,coolantEvapRate:.002,
+  plasmaOn:1,plasmaTheme:1,pixelTheme:0,plasmaAmount:1.25,plasmaVoidWeight:.44,plasmaCoolantWeight:1.05,plasmaEmittersWeight:.42,plasmaFoliageWeight:.03,plasmaHueShiftSpeed:.45,
+  gravityMode:0,gravSolid:.115,gravWater:.008,currentsOn:1,currentStrength:4.4,currentUpwell:.12,currentCoolantWeight:.90,currentSeedWeight:.10,currentSedimentWeight:.04,
+  coolantEntrainment:1.02,coolantMoveChance:.68,coolantTarget:.12,coolantTrickleOn:1,coolantRate:18,coolantEvapBand:.015,coolantEvapRate:.004,
   rainPerTick:520,rainTicks:3,waterFX:0,growthMul:.28,detailOn:0,pbrOn:0},
- substances:{WATER:'living_coolant',ROCK:'duncan_charcoal'},
+ substances:{WATER:'duncan_coolant',ROCK:'duncan_charcoal'},
  spawn:{critters:{duncan_cuttlefish:0,duncan_crayfish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
  env:{flow:'legacy',light:{mode:'top',dir:[0,1],color:[222,239,247],intensity:.86},
   sources:[source('nutrient',.21,.80,.022,120,'duncan-reef',.12),source('nutrient',.79,.80,.022,120,'duncan-reef',.12)],
@@ -17566,11 +17671,20 @@ habitat({
   for(const [u,h,lean]of [[.075,.25,.03],[.205,.32,.035],[.815,.29,-.035],[.955,.27,-.035]])ribbon(c,u,h,lean);
   meadow(c,.31,.07,.045,5);meadow(c,.68,.07,.035,5);
   filament(c,.13,null,.075);filament(c,.88,null,.085);
-  c.pool(0,1,{fraction:.04,within:r,region:r,minY:.02,maxY:.96,sub:'living_coolant'});
+  // A bounded physical charge: a shallow bed stock and suspended droplets in loose wave bands.
+  // Every droplet is a native WATER cell, transported by the existing plasma-current solver.
+  c.pool(0,1,{fraction:.03,within:r,region:r,minY:.02,maxY:.96,sub:'duncan_coolant'});
+  let suspended=Math.round(c.N*.09);
+  for(let k=0;k<c.N*5&&suspended>0;k++){
+    const x=c.X(.025+.95*c.rng.float()),y=c.Y(.055+.73*c.rng.float()),i=x+y*c.W;
+    const u=x/c.W,v=y/c.H,band=.36+.64*Math.pow(.5+.5*Math.sin(u*16-v*21+Math.sin(v*12)),2);
+    if(c.layers.region[i]===r&&c.empty(x,y)&&c.rng.float()<band&&c.setCell(x,y,WATER,'duncan_coolant',{region:r}))suspended--;
+  }
   admit(c,[['duncan_cuttlefish',.48,.52],
     ['duncan_coralshrimp',.30,.76],['duncan_coralshrimp',.54,.80],['duncan_coralshrimp',.73,.76],
     ['duncan_silverfin',.36,.27],['duncan_silverfin',.43,.24],['duncan_silverfin',.50,.29],
     ['duncan_silverfin',.57,.25],['duncan_silverfin',.64,.30],['duncan_silverfin',.70,.23]],r);
+  c.after(()=>{let k=0;for(const a of crActors)if(a.s.id==='duncan_coralshrimp')a.duncanTint=k++%3;});
   causticLight(c,48);
   c.notice('Curated cast: one pearl cuttlefish, three coral shrimp, six silver-blue shoalers. Original coolant storms remain available.');
  }
