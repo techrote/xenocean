@@ -108,6 +108,20 @@ try{
   assert.equal(report.duncan.scene,'living-duncans-barbershop');assert.deepEqual(report.duncan.cast,{duncan_cuttlefish:1,duncan_coralshrimp:3,duncan_silverfin:6});
   assert.equal(report.duncan.soft,1);assert.equal(report.duncan.exhibit,true);assert.equal(report.duncan.reducedFlash,true);assert.equal(report.duncan.disco,false);
   await page.waitForTimeout(100);await page.screenshot({path:path.join(out,'duncan-standalone-exhibition.png')});
+  await page.evaluate(()=>{globalThis.__duncanWorld=XO.ENV.hashWorld();globalThis.__duncanCompanions=XO.crActors.filter(c=>c.s.id!=='duncan_cuttlefish');XO.ENV.modules.exhibition.reveal();});
+  await page.locator('#xo-exhibit-duncan').click();
+  const switched=await page.evaluate(()=>{
+    const c=XO.crActors.find(c=>c.s.id==='duncan_crayfish'),cast=XO.crActors.map(c=>c.s.id);
+    const same=XO.ENV.hashWorld()===globalThis.__duncanWorld&&globalThis.__duncanCompanions.every(c=>XO.crActors.includes(c)&&!c.dead);
+    return {cast,same,kind:c?.s.kind,hero:XO.ENV.modules.duncanExhibit.hero()};
+  });
+  assert.equal(switched.hero,'crayfish');assert.equal(switched.kind,'crawler');assert.equal(switched.cast.length,10);assert.ok(!switched.cast.includes('duncan_cuttlefish')&&switched.same);
+  await page.evaluate(()=>{XO.paused=false;for(let k=0;k<480;k++)XO.step();XO.paused=true;XO.render();});
+  await page.locator('#world').screenshot({path:path.join(out,'duncan-crayfish.png')});
+  await page.evaluate(()=>XO.ENV.modules.exhibition.reveal());
+  await page.locator('#xo-exhibit-duncan').click();
+  assert.equal(await page.evaluate(()=>XO.ENV.modules.duncanExhibit.hero()),'cuttlefish');
+  report.duncan.crayfish=switched;
   report.pass=rows.every(r=>r.pass)&&errors.length===0;
 }catch(e){report.failure=e.stack||String(e);report.pass=false;console.error(report.failure);}
 finally{

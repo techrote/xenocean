@@ -130,6 +130,26 @@ const exhibitSpecies=[
   blurb:'Small warm coral-red scavengers with quick antenna-led excursions along the lower planting.',
   livingProfile:{role:'scavenger',family:'shrimp',social:.18,flow:.05,forage:'nutrient',wake:'jet',impulse:.07,sediment:'none',territory:.32,shelter:.30,curiosity:.75,rest:.42,depth:[.58,.86],period:12}
  },{
+  id:'duncan_crayfish',name:'Copper crayfish',kind:'crawler',motion:'craystep',coolantDisplay:true,
+  sprite:[
+   '....................b.......b..',
+   '.....................b.....b...',
+   '...........bbbbbb.....b...b....',
+   '....bbbbbbbdaddddbb....bb..bb..',
+   '..bbdaabadaadaadaabbbbab.babb.',
+   '.bdaadeadaadaadaaadabccbaaabb.',
+   'bdaabbbdaadaadaadaadacbaaaaaab',
+   '.bdaaaabdaadaadaadabbb.baabbb.',
+   '..bbbbbaabbbbaabbbba.bb.bbb...',
+   '......a.a.a.a.a...a..b.........',
+   '.....b..b..b..b..b..b.........',
+   '....b..b..b..b..b..b..........'
+  ],palette:{a:'#c85f3d',b:'#ffc086',c:'#292a39',d:'#e99153',e:'#833c42'},
+  speed:.105,turnRate:.10,spawnWeight:0,maxCount:1,lifespanSec:86400,
+  schooling:0,currentFollow:0,depth:[.71,1],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Copper shell, segmented tail, long antennae and two bright claws. Walks and pauses on the actual seabed.',
+  livingProfile:{role:'scavenger',family:'crayfish',social:.05,flow:0,forage:'none',wake:'none',impulse:0,sediment:'none',territory:.24,shelter:.15,curiosity:.78,rest:.30,depth:[.72,.98],period:13}
+ },{
   id:'duncan_silverfin',name:'Silver-blue shoaler',kind:'swimmer',motion:'tailwag',coolantDisplay:true,
   sprite:[
    'b....bbb',
@@ -166,7 +186,7 @@ function compile(s) {
   });
   const food=new Set(s.eats.filter(k=>Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k]));
   return {...s,livingCritter:true,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,
-    maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
+    maxCount:s.coolantDisplay?s.maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
     reefRoutine:null,reefModes:null,hunt:null,diet:new Set(s.eats),food,threats:new Set(s.fleesFrom)};
 }
 for(const species of [...originals,...exhibitSpecies]){

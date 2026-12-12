@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 fd6113d2b5fc0c784bae3565c81dff8ffffa69c7b399d39291c261a2c83ce68e. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 f360ddcaf8e668b5ae715a3046e7cfe425ac39fc7a5c39156d556f83765a3666. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-duncans-barbershop","title":"Xenocean — Duncan's Barbershop Fishtank","disposition":"Experimental / Draft / HOLD","defaultScene":"living-duncans-barbershop","description":"A curated living coolant reef: one cuttlefish, coral shrimp and silver-blue shoalers. Offline Xenocean exhibition.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"fd6113d2b5fc0c784bae3565c81dff8ffffa69c7b399d39291c261a2c83ce68e","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-duncans-barbershop","title":"Xenocean — Duncan's Barbershop Fishtank","disposition":"Experimental / Draft / HOLD","defaultScene":"living-duncans-barbershop","description":"A curated living coolant reef: one cuttlefish, coral shrimp and silver-blue shoalers. Offline Xenocean exhibition.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"f360ddcaf8e668b5ae715a3046e7cfe425ac39fc7a5c39156d556f83765a3666","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -2783,6 +2783,43 @@ function crSurface(s,x,y,reach){
   return NaN;
 }
 
+
+/* Native curated-cast substitution: find a legal footprint before retiring the
+ * old resident. No material write, reset, recruitment or other actor removal. */
+function crReplaceExhibitHero(heroIds,id){
+  if(!heroIds.includes(id)||!P.crOn)return {ok:false,error:'Centerpiece choice unavailable'};
+  const s=crTypes.find(t=>t.id===id),heroes=crActors.filter(c=>heroIds.includes(c.s.id));
+  if(!s||s.w>W||s.h>H)return {ok:false,error:'No room for this species'};
+  if(heroes.length===1&&heroes[0].s===s&&!heroes[0].dead&&!heroes[0].fade)return {ok:true,id,unchanged:true};
+  if(crActors.length-heroes.length>=Math.floor(P.crCap))return {ok:false,error:'Population cap reached'};
+  const companions=crActors.filter(c=>!heroIds.includes(c.s.id)&&!c.dead&&!c.fade);
+  const safe=(x,y)=>{
+    if(!crActorFootprintOpen(s,x,y))return false;
+    if(envEco?.birth&&!envEco.birth(s,x,y,1))return false;
+    return companions.every(c=>x+s.right<Math.floor(c.x)-c.s.ox||x-s.ox>Math.floor(c.x)+c.s.right||y+s.bottom<Math.floor(c.y)-c.s.oy||y-s.oy>Math.floor(c.y)+c.s.bottom);
+  };
+  let pos=null;
+  if(s.kind==='crawler'){
+    const center=Math.floor(W*.49),stride=Math.max(1,Math.floor(W/120)),start=Math.floor(H*.85)-s.bottom;
+    for(let k=0;k<120&&!pos;k++){
+      const dx=k===0?0:Math.ceil(k/2)*stride*(k%2?1:-1),x=center+dx;
+      if(x<s.ox||x>W-1-s.right)continue;
+      const y=crSurface(s,x,clamp(start,s.oy,H-1-s.bottom),Math.ceil(H*.26));
+      if(Number.isFinite(y)&&safe(x,y)&&crRowFlags(x-s.ox,y+s.bottom+1,s.w))pos=[x,y+.5];
+    }
+  }else{
+    for(let k=0;k<96&&!pos;k++){
+      const a=k*2.399963,r=Math.min(W,H)*.38*Math.sqrt(k/95);
+      const x=clamp(Math.round(W*.48+Math.cos(a)*r),s.ox,W-1-s.right),y=clamp(Math.round(H*.52+Math.sin(a)*r*.72),s.oy,H-1-s.bottom);
+      if(safe(x,y))pos=[x+.5,y+.5];
+    }
+  }
+  if(!pos)return {ok:false,error:'No clear supported location; the current resident was kept'};
+  const actor=crMakeActor(s,pos[0],pos[1],0,1);actor.arrival=null;
+  crPrune(c=>!heroIds.includes(c.s.id));crActors.push(actor);
+  return {ok:true,id,x:actor.x,y:actor.y};
+}
+
 function crDeflect(c,dx,dy,wallX,wallY){
   const h=Math.atan2(wallY?-dy:dy,wallX?-dx:dx);
   c.heading=c.wander=h;
@@ -3133,6 +3170,8 @@ function crSteer(c,currentsActive){
     pace=.93+.16*Math.sin(t*2.5);sway=.16*Math.sin(t*1.4);
   }else if(s.motion==='octopulse'){
     pace=.35+1.03*Math.max(0,Math.sin(t*2.9))**3;sway=.8*Math.sin(t*1.7);
+  }else if(s.motion==='craystep'){
+    pace=.45+.5*Math.max(0,Math.sin(t*2.6))**2;
   }else if(s.motion==='starstep'){
     pace=.38+.62*Math.max(0,Math.sin(t*2.1))**2;
   }else if(s.motion==='crawl'||s.motion==='dig'){
@@ -3730,7 +3769,7 @@ function crPreparePose(c){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
   }else if(s.reefCritter||s.livingCritter){
     // Integer-pixel poses, not changes to the physical footprint.
-    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
+    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,craystep:2.6,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
   }
   if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
@@ -3752,6 +3791,10 @@ function crVisualIndex(c,p){
     else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
   }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
+  else if(s.motion==='craystep'){
+    if(p.y>=s.h-3&&p.x>s.w*.16&&p.x<s.w*.70)y+=((p.x>>1)%2?1:-1)*c.poseFin;
+    else if(p.x>s.w*.77&&p.y<s.h*.7)y+=c.poseFin;
+  }
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
   else if(s.motion==='puff'){
@@ -15248,6 +15291,26 @@ const exhibitSpecies=[
   blurb:'Small warm coral-red scavengers with quick antenna-led excursions along the lower planting.',
   livingProfile:{role:'scavenger',family:'shrimp',social:.18,flow:.05,forage:'nutrient',wake:'jet',impulse:.07,sediment:'none',territory:.32,shelter:.30,curiosity:.75,rest:.42,depth:[.58,.86],period:12}
  },{
+  id:'duncan_crayfish',name:'Copper crayfish',kind:'crawler',motion:'craystep',coolantDisplay:true,
+  sprite:[
+   '....................b.......b..',
+   '.....................b.....b...',
+   '...........bbbbbb.....b...b....',
+   '....bbbbbbbdaddddbb....bb..bb..',
+   '..bbdaabadaadaadaabbbbab.babb.',
+   '.bdaadeadaadaadaaadabccbaaabb.',
+   'bdaabbbdaadaadaadaadacbaaaaaab',
+   '.bdaaaabdaadaadaadabbb.baabbb.',
+   '..bbbbbaabbbbaabbbba.bb.bbb...',
+   '......a.a.a.a.a...a..b.........',
+   '.....b..b..b..b..b..b.........',
+   '....b..b..b..b..b..b..........'
+  ],palette:{a:'#c85f3d',b:'#ffc086',c:'#292a39',d:'#e99153',e:'#833c42'},
+  speed:.105,turnRate:.10,spawnWeight:0,maxCount:1,lifespanSec:86400,
+  schooling:0,currentFollow:0,depth:[.71,1],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Copper shell, segmented tail, long antennae and two bright claws. Walks and pauses on the actual seabed.',
+  livingProfile:{role:'scavenger',family:'crayfish',social:.05,flow:0,forage:'none',wake:'none',impulse:0,sediment:'none',territory:.24,shelter:.15,curiosity:.78,rest:.30,depth:[.72,.98],period:13}
+ },{
   id:'duncan_silverfin',name:'Silver-blue shoaler',kind:'swimmer',motion:'tailwag',coolantDisplay:true,
   sprite:[
    'b....bbb',
@@ -15284,7 +15347,7 @@ function compile(s) {
   });
   const food=new Set(s.eats.filter(k=>Object.prototype.hasOwnProperty.call(crMaterials,k)).map(k=>crMaterials[k]));
   return {...s,livingCritter:true,rgb,w,h,ox,oy,right:w-1-ox,bottom:h-1-oy,area:w*h,pixels,tips,
-    maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
+    maxCount:s.coolantDisplay?s.maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
     reefRoutine:null,reefModes:null,hunt:null,diet:new Set(s.eats),food,threats:new Set(s.fleesFrom)};
 }
 for(const species of [...originals,...exhibitSpecies]){
@@ -15311,7 +15374,7 @@ const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
 const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,rejoin:.92,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
-const STROKE_RATE=Object.freeze({cuttlehover:2.0,shrimpjet:3.3,hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
+const STROKE_RATE=Object.freeze({cuttlehover:2.0,shrimpjet:3.3,craystep:2.6,hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
 const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
 const roles = {
@@ -17469,8 +17532,8 @@ defineSub('duncan_brass',ROCK,[155,121,72],['solid','structure'],{grain:.025,mix
 defineSub('duncan_steel',ROCK,[75,94,108],['solid','structure'],{grain:.04,mix:.96});
 habitat({
  id:'living-duncans-barbershop',name:"Duncan's Barbershop Fishtank",seed:62120413,
- variant:'Pearl cuttlefish · silver shoal · luminous coolant',
- description:'A restrained, charcoal-and-brass exhibition reef. One pearl cuttlefish, three coral shrimp and six silver-blue shoalers move through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
+ variant:'Cuttlefish or crayfish · silver shoal · luminous coolant',
+ description:'A restrained, charcoal-and-brass exhibition reef. Choose a pearl cuttlefish or copper crayfish as the centerpiece, with three coral shrimp and six silver-blue shoalers moving through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
  mechanism:'Native plasma-driven coolant circulation, curated native animals and selective soft foliage traversal',
  look:'Midnight reef',location:"Duncan's Barbershop · bespoke exhibition",
  features:['living-world','bespoke-exhibit','plasma','soft-flora','schooling'],
@@ -17482,7 +17545,7 @@ habitat({
   coolantEntrainment:.90,coolantMoveChance:.50,coolantTarget:.045,coolantTrickleOn:1,coolantRate:1.5,coolantEvapBand:.015,coolantEvapRate:.002,
   rainPerTick:520,rainTicks:3,waterFX:0,growthMul:.28,detailOn:0,pbrOn:0},
  substances:{WATER:'living_coolant',ROCK:'duncan_charcoal'},
- spawn:{critters:{duncan_cuttlefish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
+ spawn:{critters:{duncan_cuttlefish:0,duncan_crayfish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
  env:{flow:'legacy',light:{mode:'top',dir:[0,1],color:[222,239,247],intensity:.86},
   sources:[source('nutrient',.21,.80,.022,120,'duncan-reef',.12),source('nutrient',.79,.80,.022,120,'duncan-reef',.12)],
   living:{...living,wakes:false,sediment:false,lifecycle:false}},
@@ -17512,6 +17575,23 @@ habitat({
   c.notice('Curated cast: one pearl cuttlefish, three coral shrimp, six silver-blue shoalers. Original coolant storms remain available.');
  }
 });
+
+
+const duncanHeroes=Object.freeze({cuttlefish:'duncan_cuttlefish',crayfish:'duncan_crayfish'});
+const duncanActive=()=>ENV.scene?.id==='living-duncans-barbershop';
+function duncanHero(){
+  if(!duncanActive())return null;
+  const c=crActors.find(c=>!c.dead&&!c.fade&&Object.values(duncanHeroes).includes(c.s.id));
+  return c?Object.keys(duncanHeroes).find(k=>duncanHeroes[k]===c.s.id):null;
+}
+function chooseDuncanHero(choice){
+  if(!duncanActive())return {ok:false,error:'Load Duncan’s habitat first'};
+  if(!Object.hasOwn(duncanHeroes,choice))return {ok:false,error:'Unknown centerpiece'};
+  const r=crReplaceExhibitHero(Object.values(duncanHeroes),duncanHeroes[choice]);
+  if(r.ok){ENV.emit('duncanHeroChanged',choice);render();}
+  return r;
+}
+ENV.register('duncanExhibit',{active:duncanActive,hero:duncanHero,choose:chooseDuncanHero});
 
 ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
 ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});
@@ -18044,6 +18124,20 @@ function covePreview(){
   });return 'data:image/svg+xml,'+encodeURIComponent(svg+'</svg>');
 }
 const coveSpritePreview=covePreview();
+
+function duncanPreview(){
+  // Clearly identified source-sprite composition, not a runtime screenshot.
+  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="200" height="125" viewBox="0 0 200 125" shape-rendering="crispEdges"><defs><linearGradient id="p" x2="0" y2="1"><stop stop-color="#18364c"/><stop offset="1" stop-color="#10232f"/></linearGradient></defs><rect width="200" height="125" fill="url(#p)"/><path d="M0 114 Q25 100 45 113 T150 112 Q180 101 200 110 V125 H0Z" fill="#29333b"/><rect y="121" width="200" height="2" fill="#9b7948"/>';
+  for(const [x,h,side] of [[10,58,1],[23,75,1],[34,50,-1],[165,48,1],[180,70,-1],[190,52,-1]]){
+    svg+='<path d="M'+x+' 112 Q'+(x+side*13)+' '+(112-h*.5)+' '+(x+side*5)+' '+(112-h)+'" stroke="#3e806d" stroke-width="2" fill="none"/>';
+    for(let k=1;k<=5;k++){const y=112-k*h/6,xx=x+side*k*1.3;svg+='<path d="M'+xx+' '+y+' q'+(k%2?13:-13)+' -8 '+(k%2?17:-17)+' -5 q'+(k%2?-7:7)+' 5 '+(k%2?-17:17)+' 5Z" fill="'+(k%2?'#73a987':'#467e6d')+'"/>';}
+  }
+  const placement=[['duncan_cuttlefish',100,64,1.8],['duncan_crayfish',128,107,.82],['duncan_coralshrimp',67,99,.78],['duncan_silverfin',74,32,.75],['duncan_silverfin',91,39,.75],['duncan_silverfin',109,31,.75],['duncan_silverfin',125,39,.75]];
+  for(const [id,cx,cy,scale]of placement){const t=crTypes.find(s=>s.id===id);if(!t)continue;for(const p of t.pixels)svg+='<rect x="'+(cx+(p.x-t.ox)*scale)+'" y="'+(cy+(p.y-t.oy)*scale)+'" width="'+scale+'" height="'+scale+'" fill="rgb('+p.col.join(',')+')"/>';}
+  return 'data:image/svg+xml,'+encodeURIComponent(svg+'</svg>');
+}
+const duncanSpritePreview=duncanPreview();
+
 let panel = null;
 function mount(host) {
   if (!host || panel?.isConnected) return;
@@ -18084,6 +18178,16 @@ function mount(host) {
   const status=el('p','');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const cards=el('div');cards.id='xo-scene-catalogue';
   const actions=el('div');actions.className='xo-scene-actions';
+  const heroControls=el('div',null,actions);heroControls.hidden=true;
+  el('span','Centerpiece: ',heroControls);
+  const heroButtons={};
+  for(const [id,name]of [['cuttlefish','Cuttlefish'],['crayfish','Crayfish']]){
+    const b=el('button',name,heroControls);b.type='button';b.className='btn';b.id='xo-duncan-'+id;
+    b.onclick=()=>{const r=ENV.modules.duncanExhibit.choose(id);status.textContent=r.ok?name+' selected; the other residents and habitat are unchanged.':r.error;syncDuncan();};
+    heroButtons[id]=b;
+  }
+  function syncDuncan(){const D=ENV.modules.duncanExhibit;heroControls.hidden=!D?.active();for(const [id,b]of Object.entries(heroButtons))b.setAttribute('aria-pressed',String(D?.hero()===id));}
+  ENV.on('duncanHeroChanged',syncDuncan);ENV.on('sceneLoaded',syncDuncan);ENV.on('reset',syncDuncan);
   const advanced=el('details');advanced.id='xo-scene-advanced';el('summary','Advanced · seeds, locks, import and export',advanced);
   const controls=el('div',null,advanced);controls.className='xo-advanced';
   const label=(name,control)=>{const l=el('label',name,controls);l.htmlFor=control.id;controls.append(control);};
@@ -18109,7 +18213,7 @@ function mount(host) {
     const groups=[['Living Worlds · original v6 habitats',s=>s.id.startsWith('living-')&&!s.imported],['Aquatic worlds · Critter Cove collection',s=>s.id.startsWith('aquatic-')&&!s.imported],['Planetary and experimental worlds',s=>!s.id.startsWith('aquatic-')&&!s.id.startsWith('living-')&&!s.imported],['Imported worlds',s=>s.imported]];
     for(const [name,match] of groups){const scenes=list.filter(match);if(!scenes.length)continue;el('div',name,cards).className='xo-group';const grid=el('div',null,cards);grid.className='xo-scene-grid';
       for(const s of scenes){const b=el('button',null,grid);b.type='button';b.className='xo-scene-tile';b.dataset.sceneId=s.id;b.setAttribute('aria-label','Load '+s.name);b.title=s.description||s.name;
-        if(s.id==='aquatic-critter-cove'&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Source-sprite preview of the sixteen aquarium companions (not an engine screenshot)';img.width=200;img.height=125;img.decoding='async';img.src=coveSpritePreview;}else if(previews[s.id]&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Runtime view of '+s.name;img.width=200;img.height=125;img.decoding='async';img.src=previews[s.id];}else{const empty=el('div','Preview unavailable',b);empty.className='xo-preview empty';}
+        if(s.id==='aquatic-critter-cove'&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Source-sprite preview of the sixteen aquarium companions (not an engine screenshot)';img.width=200;img.height=125;img.decoding='async';img.src=coveSpritePreview;}else if(s.id==='living-duncans-barbershop'&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Source-sprite illustration of the two alternative Duncan centerpieces (not an engine screenshot)';img.width=200;img.height=125;img.decoding='async';img.src=duncanSpritePreview;}else if(previews[s.id]&&!s.imported){const img=el('img',null,b);img.className='xo-preview';img.alt='Runtime view of '+s.name;img.width=200;img.height=125;img.decoding='async';img.src=previews[s.id];}else{const empty=el('div','Preview unavailable',b);empty.className='xo-preview empty';}
         const copy=el('div',null,b);copy.className='xo-tile-copy';el('strong',s.name,copy);const subtitle=s.variant&&s.variant!==s.name?s.variant:(s.description||s.fluidLabel);const caption=el('small',subtitle,copy);tiles.set(s.id,{b,caption,variant:subtitle});
         b.onclick=()=>execute(()=>SC.load(s.id,{seed:s.seed,locks:locks.value}),true);
       }
@@ -18123,7 +18227,7 @@ function mount(host) {
   btn('Export JSON',()=>{text.value=SC.exportScene(select.value)||'';return {ok:!!text.value};});
   btn('Import JSON',()=>{const r=SC.importScene(text.value);if(r.ok){refresh(false);select.value=r.id;seed.value=selected()?.seed??0;details();}return r;});
   btn('Share URL',()=>{text.value=SC.shareURL()||'';return {ok:!!text.value};});
-  SC.setUI({refresh});ENV.on('sceneLoaded',()=>refresh());ENV.on('reset',()=>refresh());refresh();
+  SC.setUI({refresh});ENV.on('sceneLoaded',()=>refresh());ENV.on('reset',()=>refresh());refresh();syncDuncan();
 }
 ENV.on('ui',hosts=>mount(hosts?.scenes));mount(document.getElementById('envScenesHost'));
 
@@ -18311,6 +18415,12 @@ function mount(){
   btn('Fullscreen','xo-exhibit-fullscreen',requestFullscreen);
   btn('Pause','xo-exhibit-pause',()=>{paused=!paused;resetClock();document.getElementById('xo-exhibit-pause').textContent=paused?'Resume':'Pause';reveal();});
   btn('Player','xo-exhibit-player',()=>exit({lab:false}));btn('Lab','xo-exhibit-lab',()=>exit({lab:true}));
+  const duncanButton=btn('Use crayfish','xo-exhibit-duncan',()=>{
+    const D=ENV.modules.duncanExhibit,next=D.hero()==='crayfish'?'cuttlefish':'crayfish',r=D.choose(next);
+    say(r.ok?'Centerpiece switched. The habitat and other residents are unchanged.':r.error);syncHero();reveal();
+  });
+  function syncHero(){const D=ENV.modules.duncanExhibit;duncanButton.hidden=!D?.active();duncanButton.textContent=D?.hero()==='crayfish'?'Use cuttlefish':'Use crayfish';}
+  ENV.on('duncanHeroChanged',syncHero);ENV.on('sceneLoaded',syncHero);ENV.on('reset',syncHero);syncHero();
   const details=node('details',null,bar);node('summary','Exhibition settings',details);
   function toggle(id,text,key){const label=node('label',null,details),input=node('input',null,label);input.type='checkbox';input.id=id;label.append(document.createTextNode(text));input.onchange=()=>configure({[key]:input.checked});}
   toggle('xo-exhibit-lighting','Slow lighting variation (ten-minute cycle)','lighting');toggle('xo-exhibit-hidden','Pause while this tab is hidden','pauseHidden');

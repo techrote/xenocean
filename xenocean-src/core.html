@@ -2781,6 +2781,43 @@ function crSurface(s,x,y,reach){
   return NaN;
 }
 
+
+/* Native curated-cast substitution: find a legal footprint before retiring the
+ * old resident. No material write, reset, recruitment or other actor removal. */
+function crReplaceExhibitHero(heroIds,id){
+  if(!heroIds.includes(id)||!P.crOn)return {ok:false,error:'Centerpiece choice unavailable'};
+  const s=crTypes.find(t=>t.id===id),heroes=crActors.filter(c=>heroIds.includes(c.s.id));
+  if(!s||s.w>W||s.h>H)return {ok:false,error:'No room for this species'};
+  if(heroes.length===1&&heroes[0].s===s&&!heroes[0].dead&&!heroes[0].fade)return {ok:true,id,unchanged:true};
+  if(crActors.length-heroes.length>=Math.floor(P.crCap))return {ok:false,error:'Population cap reached'};
+  const companions=crActors.filter(c=>!heroIds.includes(c.s.id)&&!c.dead&&!c.fade);
+  const safe=(x,y)=>{
+    if(!crActorFootprintOpen(s,x,y))return false;
+    if(envEco?.birth&&!envEco.birth(s,x,y,1))return false;
+    return companions.every(c=>x+s.right<Math.floor(c.x)-c.s.ox||x-s.ox>Math.floor(c.x)+c.s.right||y+s.bottom<Math.floor(c.y)-c.s.oy||y-s.oy>Math.floor(c.y)+c.s.bottom);
+  };
+  let pos=null;
+  if(s.kind==='crawler'){
+    const center=Math.floor(W*.49),stride=Math.max(1,Math.floor(W/120)),start=Math.floor(H*.85)-s.bottom;
+    for(let k=0;k<120&&!pos;k++){
+      const dx=k===0?0:Math.ceil(k/2)*stride*(k%2?1:-1),x=center+dx;
+      if(x<s.ox||x>W-1-s.right)continue;
+      const y=crSurface(s,x,clamp(start,s.oy,H-1-s.bottom),Math.ceil(H*.26));
+      if(Number.isFinite(y)&&safe(x,y)&&crRowFlags(x-s.ox,y+s.bottom+1,s.w))pos=[x,y+.5];
+    }
+  }else{
+    for(let k=0;k<96&&!pos;k++){
+      const a=k*2.399963,r=Math.min(W,H)*.38*Math.sqrt(k/95);
+      const x=clamp(Math.round(W*.48+Math.cos(a)*r),s.ox,W-1-s.right),y=clamp(Math.round(H*.52+Math.sin(a)*r*.72),s.oy,H-1-s.bottom);
+      if(safe(x,y))pos=[x+.5,y+.5];
+    }
+  }
+  if(!pos)return {ok:false,error:'No clear supported location; the current resident was kept'};
+  const actor=crMakeActor(s,pos[0],pos[1],0,1);actor.arrival=null;
+  crPrune(c=>!heroIds.includes(c.s.id));crActors.push(actor);
+  return {ok:true,id,x:actor.x,y:actor.y};
+}
+
 function crDeflect(c,dx,dy,wallX,wallY){
   const h=Math.atan2(wallY?-dy:dy,wallX?-dx:dx);
   c.heading=c.wander=h;
@@ -3131,6 +3168,8 @@ function crSteer(c,currentsActive){
     pace=.93+.16*Math.sin(t*2.5);sway=.16*Math.sin(t*1.4);
   }else if(s.motion==='octopulse'){
     pace=.35+1.03*Math.max(0,Math.sin(t*2.9))**3;sway=.8*Math.sin(t*1.7);
+  }else if(s.motion==='craystep'){
+    pace=.45+.5*Math.max(0,Math.sin(t*2.6))**2;
   }else if(s.motion==='starstep'){
     pace=.38+.62*Math.max(0,Math.sin(t*2.1))**2;
   }else if(s.motion==='crawl'||s.motion==='dig'){
@@ -3728,7 +3767,7 @@ function crPreparePose(c){
     c.poseFlap=Math.max(0,Math.sin(t*2.2))*1.4;
   }else if(s.reefCritter||s.livingCritter){
     // Integer-pixel poses, not changes to the physical footprint.
-    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1})[s.motion]||2.1;
+    const hz=({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,craystep:2.6,starstep:2.1})[s.motion]||2.1;
     c.poseFin=Math.round(Math.sin(t*hz));
   }
   if(typeof envOrganisms!=='undefined')envOrganisms?.pose?.(c); /*ENV-HOOK(living): rendering only*/
@@ -3750,6 +3789,10 @@ function crVisualIndex(c,p){
     else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
   }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
+  else if(s.motion==='craystep'){
+    if(p.y>=s.h-3&&p.x>s.w*.16&&p.x<s.w*.70)y+=((p.x>>1)%2?1:-1)*c.poseFin;
+    else if(p.x>s.w*.77&&p.y<s.h*.7)y+=c.poseFin;
+  }
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
   else if(s.motion==='puff'){

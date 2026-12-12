@@ -86,6 +86,12 @@ function mount(){
   btn('Fullscreen','xo-exhibit-fullscreen',requestFullscreen);
   btn('Pause','xo-exhibit-pause',()=>{paused=!paused;resetClock();document.getElementById('xo-exhibit-pause').textContent=paused?'Resume':'Pause';reveal();});
   btn('Player','xo-exhibit-player',()=>exit({lab:false}));btn('Lab','xo-exhibit-lab',()=>exit({lab:true}));
+  const duncanButton=btn('Use crayfish','xo-exhibit-duncan',()=>{
+    const D=ENV.modules.duncanExhibit,next=D.hero()==='crayfish'?'cuttlefish':'crayfish',r=D.choose(next);
+    say(r.ok?'Centerpiece switched. The habitat and other residents are unchanged.':r.error);syncHero();reveal();
+  });
+  function syncHero(){const D=ENV.modules.duncanExhibit;duncanButton.hidden=!D?.active();duncanButton.textContent=D?.hero()==='crayfish'?'Use cuttlefish':'Use crayfish';}
+  ENV.on('duncanHeroChanged',syncHero);ENV.on('sceneLoaded',syncHero);ENV.on('reset',syncHero);syncHero();
   const details=node('details',null,bar);node('summary','Exhibition settings',details);
   function toggle(id,text,key){const label=node('label',null,details),input=node('input',null,label);input.type='checkbox';input.id=id;label.append(document.createTextNode(text));input.onchange=()=>configure({[key]:input.checked});}
   toggle('xo-exhibit-lighting','Slow lighting variation (ten-minute cycle)','lighting');toggle('xo-exhibit-hidden','Pause while this tab is hidden','pauseHidden');

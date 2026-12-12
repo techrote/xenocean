@@ -719,8 +719,8 @@ defineSub('duncan_brass',ROCK,[155,121,72],['solid','structure'],{grain:.025,mix
 defineSub('duncan_steel',ROCK,[75,94,108],['solid','structure'],{grain:.04,mix:.96});
 habitat({
  id:'living-duncans-barbershop',name:"Duncan's Barbershop Fishtank",seed:62120413,
- variant:'Pearl cuttlefish · silver shoal · luminous coolant',
- description:'A restrained, charcoal-and-brass exhibition reef. One pearl cuttlefish, three coral shrimp and six silver-blue shoalers move through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
+ variant:'Cuttlefish or crayfish · silver shoal · luminous coolant',
+ description:'A restrained, charcoal-and-brass exhibition reef. Choose a pearl cuttlefish or copper crayfish as the centerpiece, with three coral shrimp and six silver-blue shoalers moving through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
  mechanism:'Native plasma-driven coolant circulation, curated native animals and selective soft foliage traversal',
  look:'Midnight reef',location:"Duncan's Barbershop · bespoke exhibition",
  features:['living-world','bespoke-exhibit','plasma','soft-flora','schooling'],
@@ -732,7 +732,7 @@ habitat({
   coolantEntrainment:.90,coolantMoveChance:.50,coolantTarget:.045,coolantTrickleOn:1,coolantRate:1.5,coolantEvapBand:.015,coolantEvapRate:.002,
   rainPerTick:520,rainTicks:3,waterFX:0,growthMul:.28,detailOn:0,pbrOn:0},
  substances:{WATER:'living_coolant',ROCK:'duncan_charcoal'},
- spawn:{critters:{duncan_cuttlefish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
+ spawn:{critters:{duncan_cuttlefish:0,duncan_crayfish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
  env:{flow:'legacy',light:{mode:'top',dir:[0,1],color:[222,239,247],intensity:.86},
   sources:[source('nutrient',.21,.80,.022,120,'duncan-reef',.12),source('nutrient',.79,.80,.022,120,'duncan-reef',.12)],
   living:{...living,wakes:false,sediment:false,lifecycle:false}},
@@ -762,6 +762,23 @@ habitat({
   c.notice('Curated cast: one pearl cuttlefish, three coral shrimp, six silver-blue shoalers. Original coolant storms remain available.');
  }
 });
+
+
+const duncanHeroes=Object.freeze({cuttlefish:'duncan_cuttlefish',crayfish:'duncan_crayfish'});
+const duncanActive=()=>ENV.scene?.id==='living-duncans-barbershop';
+function duncanHero(){
+  if(!duncanActive())return null;
+  const c=crActors.find(c=>!c.dead&&!c.fade&&Object.values(duncanHeroes).includes(c.s.id));
+  return c?Object.keys(duncanHeroes).find(k=>duncanHeroes[k]===c.s.id):null;
+}
+function chooseDuncanHero(choice){
+  if(!duncanActive())return {ok:false,error:'Load Duncan’s habitat first'};
+  if(!Object.hasOwn(duncanHeroes,choice))return {ok:false,error:'Unknown centerpiece'};
+  const r=crReplaceExhibitHero(Object.values(duncanHeroes),duncanHeroes[choice]);
+  if(r.ok){ENV.emit('duncanHeroChanged',choice);render();}
+  return r;
+}
+ENV.register('duncanExhibit',{active:duncanActive,hero:duncanHero,choose:chooseDuncanHero});
 
 ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
 ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});
