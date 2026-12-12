@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 6f7ff68624678e81002078b426058c38c5b848d2cdc1a8775bb05d38615c7797. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 0dc8c38574dcf0e12b35b6034d7aa1a9c8f8a42827f8e1ef440135fe32fd1de0. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"6f7ff68624678e81002078b426058c38c5b848d2cdc1a8775bb05d38615c7797","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"0dc8c38574dcf0e12b35b6034d7aa1a9c8f8a42827f8e1ef440135fe32fd1de0","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -17680,8 +17680,9 @@ habitat({
     const u=x/c.W,v=y/c.H,band=.36+.64*Math.pow(.5+.5*Math.sin(u*16-v*21+Math.sin(v*12)),2);
     if(c.layers.region[i]===r&&c.empty(x,y)&&c.rng.float()<band&&c.setCell(x,y,WATER,'duncan_coolant',{region:r}))suspended--;
   }
-  admit(c,[['duncan_cuttlefish',.48,.52],
-    ['duncan_coralshrimp',.30,.76],['duncan_coralshrimp',.54,.80],['duncan_coralshrimp',.73,.76],
+  // Reserve the seabed lane for the alternative large crayfish, even on the 192x120 grid.
+   admit(c,[['duncan_cuttlefish',.48,.43],
+    ['duncan_coralshrimp',.29,.61],['duncan_coralshrimp',.54,.62],['duncan_coralshrimp',.75,.60],
     ['duncan_silverfin',.36,.27],['duncan_silverfin',.43,.24],['duncan_silverfin',.50,.29],
     ['duncan_silverfin',.57,.25],['duncan_silverfin',.64,.30],['duncan_silverfin',.70,.23]],r);
   c.after(()=>{let k=0;for(const a of crActors)if(a.s.id==='duncan_coralshrimp')a.duncanTint=k++%3;});

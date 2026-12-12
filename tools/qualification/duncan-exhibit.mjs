@@ -17,7 +17,7 @@ await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;let seed=71237;
 try{
  await page.goto(pathToFileURL(html).href);await page.waitForFunction(()=>globalThis.XO?.N>0);
  assert.equal(await page.evaluate(()=>XO.ENV.scene?.id),'living-duncans-barbershop');
- for(const [w,h]of [[192,120],[384,240],[512,320]]){
+ for(const [w,h]of [[384,240],[192,120],[512,320]]){
   const boot=await page.evaluate(({w,h})=>{
    const E=XO.ENV;XO.paused=true;const r=E.modules.scenes.load('living-duncans-barbershop',{locks:'override',silent:true,override:{autoFit:0,gridW:w,gridH:h,pbrOn:0}});
    const cast={};for(const c of XO.crActors)cast[c.s.id]=(cast[c.s.id]||0)+1;
@@ -30,6 +30,9 @@ try{
   if(w===384){const hide=await page.addStyleTag({content:'#xo-exhibit-bar{visibility:hidden!important}'});await page.waitForTimeout(80);await page.locator('#world').screenshot({path:path.join(out,'cuttlefish.png')});await hide.evaluate(n=>n.remove());}
   await page.evaluate(()=>XO.ENV.modules.exhibition.reveal());
   await page.locator('#xo-exhibit-duncan').click();
+  const switchDiagnostic=await page.evaluate(()=>({hero:XO.ENV.modules.duncanExhibit.hero(),cast:XO.crActors.map(c=>({id:c.s.id,x:c.x,y:c.y,w:c.s.w,h:c.s.h})),status:document.querySelector('#xo-exhibit-status')?.textContent}));
+  console.log(JSON.stringify({w,h,switchDiagnostic}));
+  assert.equal(switchDiagnostic.hero,'crayfish',JSON.stringify(switchDiagnostic));
   const swap=await page.evaluate(()=>{
    const E=XO.ENV,c=XO.crActors.find(c=>c.s.id==='duncan_crayfish');
    const unchanged=E.hashWorld()===globalThis.__world&&globalThis.__companions.every(x=>XO.crActors.includes(x)&&!x.dead);
@@ -51,6 +54,8 @@ try{
    XO.paused=true;XO.render();
    return {hero:E.modules.duncanExhibit.hero(),count:XO.crActors.length,unchanged,kind:c?.s.kind,travel,clip,start:[x,y],end:[c?.x,c?.y],finite:XO.crActors.every(c=>Number.isFinite(c.x+c.y)),crayPeak,shrimpPeak,dartTicks,hoverTicks,advanceTicks,threats:c?.duncanThreats||0,evades:shrimp.reduce((n,s)=>n+(s.duncanEvades||0),0),darts:shrimp.reduce((n,s)=>n+(s.duncanDarts||0),0),frames};
   });
+  rows.push({boot,swap});
+  console.log(JSON.stringify({w,h,boot,swap}));
   assert.equal(swap.hero,'crayfish');assert.equal(swap.kind,'crawler');assert.equal(swap.count,10);assert.ok(swap.unchanged&&swap.finite&&swap.travel>1,JSON.stringify(swap));
   assert.ok(swap.shrimpPeak>.75&&swap.crayPeak<=.151&&swap.shrimpPeak>swap.crayPeak*5,JSON.stringify(swap));
   assert.ok(swap.dartTicks>10&&swap.hoverTicks>10&&swap.darts+swap.evades>2,JSON.stringify(swap));
@@ -60,7 +65,6 @@ try{
   await page.evaluate(()=>XO.ENV.modules.exhibition.reveal());
   await page.locator('#xo-exhibit-duncan').click();assert.equal(await page.evaluate(()=>XO.ENV.modules.duncanExhibit.hero()),'cuttlefish');
   assert.equal(await page.evaluate(()=>XO.crActors.length),10);
-  rows.push({boot,swap});
   await page.evaluate(()=>XO.ENV.modules.exhibition.exit({lab:false}));
  }
  report.pass=errors.length===0;assert.ok(report.pass,JSON.stringify(errors));

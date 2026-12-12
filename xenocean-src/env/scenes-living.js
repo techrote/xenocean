@@ -763,8 +763,9 @@ habitat({
     const u=x/c.W,v=y/c.H,band=.36+.64*Math.pow(.5+.5*Math.sin(u*16-v*21+Math.sin(v*12)),2);
     if(c.layers.region[i]===r&&c.empty(x,y)&&c.rng.float()<band&&c.setCell(x,y,WATER,'duncan_coolant',{region:r}))suspended--;
   }
-  admit(c,[['duncan_cuttlefish',.48,.52],
-    ['duncan_coralshrimp',.30,.76],['duncan_coralshrimp',.54,.80],['duncan_coralshrimp',.73,.76],
+  // Reserve the seabed lane for the alternative large crayfish, even on the 192x120 grid.
+   admit(c,[['duncan_cuttlefish',.48,.43],
+    ['duncan_coralshrimp',.29,.61],['duncan_coralshrimp',.54,.62],['duncan_coralshrimp',.75,.60],
     ['duncan_silverfin',.36,.27],['duncan_silverfin',.43,.24],['duncan_silverfin',.50,.29],
     ['duncan_silverfin',.57,.25],['duncan_silverfin',.64,.30],['duncan_silverfin',.70,.23]],r);
   c.after(()=>{let k=0;for(const a of crActors)if(a.s.id==='duncan_coralshrimp')a.duncanTint=k++%3;});
