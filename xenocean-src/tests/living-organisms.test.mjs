@@ -395,6 +395,32 @@ check('dense sustained population retains finite bounded native actor positions 
  step(1200);for(const c of crActors){assert.ok(Number.isFinite(c.x+c.y+c.dx+c.dy+c.living.reserve));assert.ok(c.x>=c.s.ox&&c.x<=W-c.s.right);assert.ok(c.living.alarm>=0&&c.living.alarm<=1);}
  assert.ok(API.snapshot().tracked<=120);assert.ok(API.snapshot().peakCandidates<=72);assert.ok(API.snapshot().peakNavNodes<=128);
 });
+
+check('selective soft foliage traversal matches native movement and living route admission',()=>{
+ reset();P.crSoftFlora=1;P.crGraze=0;world.fill(EMPTY);
+ const fill=(t,protect=false)=>{for(let y=0;y<H;y++)for(let x=110;x<113;x++){const i=ix(x,y);world[i]=t;envProt[i]=protect?1:0;}};
+ const cross=(id)=>{const c=actor(id,90,75);c.dx=1;c.dy=0;for(let k=0;k<46;k++)crMove(c);return c;};
+ try{
+  fill(FROND);const f=actor('guppy',90,75);
+  assert.ok(API.navigation.segmentOpen(f,90,75,125,75),'planner accepts soft foliage');
+  for(const id of ['guppy','decactopus','sparkshrimp'])assert.ok(cross(id).x>125,id+' crosses soft foliage');
+  assert.equal(world[ix(111,75)],FROND);
+  P.crSoftFlora=0;assert.ok(cross('guppy').x<110,'historical mode blocks foliage');
+  assert.equal(API.navigation.segmentOpen(f,90,75,125,75),false);
+  P.crSoftFlora=1;
+  for(const type of [ROCK,CRYSTAL,THORN]){fill(type);assert.ok(cross('guppy').x<110);assert.equal(API.navigation.segmentOpen(f,90,75,125,75),false);}
+  fill(FROND,true);assert.ok(cross('guppy').x<110,'protected foliage blocks');assert.equal(API.navigation.segmentOpen(f,90,75,125,75),false);
+  world.fill(EMPTY);envProt.fill(0);
+  for(let x=0;x<W;x++)world[ix(x,90)]=ROCK;
+  for(let y=0;y<90;y++)world[ix(110,y)]=VINE;
+  const crawler=actor('microcrab',90,89-type('microcrab').bottom+.5);crawler.dx=.8;crawler.dy=0;
+  for(let k=0;k<65;k++)crMove(crawler);
+  assert.ok(crawler.x>125,'crawler traverses vine without climbing it');
+  assert.ok(Math.abs(crawler.y-(89-crawler.s.bottom+.5))<1,'hard floor still supports crawler');
+  return {swimmers:3,crawler:true,softCellUnchanged:true,protectedAndRigidBlocked:true,legacyModeBlocked:true};
+ }finally{P.crSoftFlora=0;P.crGraze=1;reset();}
+});
+
 console.log(JSON.stringify({passed:RESULTS.length,tests:RESULTS},null,2));
 `,context,{timeout:120000});
 const outputArg=process.argv.indexOf('--out');

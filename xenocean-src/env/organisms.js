@@ -8,7 +8,7 @@ const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
 const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,rejoin:.92,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
-const STROKE_RATE=Object.freeze({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
+const STROKE_RATE=Object.freeze({cuttlehover:2.0,shrimpjet:3.3,hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
 const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
 const roles = {
@@ -64,7 +64,9 @@ function profileFor(s) {
   const high=clamp(Number.isFinite(Number(band[1]))?Number(band[1]):s.depth?.[1]??.9,low,1);
   p.depth=Object.freeze([low,high]);
   p.dry=typeof explicit.dry==='boolean'?explicit.dry:s.kind==='burrower'||!!ENV.speciesProfiles.get(s.id)?.dry;
-  p.aquatic=!p.dry&&s.kind!=='burrower';
+  // Display-native synthetic species inhabit the plasma medium, not a water column.
+  // They remain non-dry animals; only wet-refuge preference is disabled.
+  p.aquatic=!p.dry&&s.kind!=='burrower'&&!s.coolantDisplay;
   p.social=clamp(Number(p.social)||0,0,1.5);p.flow=clamp(Number(p.flow)||0,-1,1);
   p.period=clamp(Number(p.period)||12,4,60);p.impulse=clamp(Number(p.impulse)||0,0,1);
   for(const key of ['territory','shelter','curiosity','rest'])p[key]=clamp(Number(p[key])||0,0,1);
@@ -253,7 +255,7 @@ function sample(c,l){
     }
   }else l.localFood=0;
 }
-function materialOpen(c,t){return crOpen(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
+function materialOpen(c,t){return crPassMaterial(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
 // The native exact hard-box query rejects structural obstacles inside the
 // silhouette; centre/tips also reject protected cells and climbable growth.
 // Navigation can never grant the native movement code permission to cross.
@@ -381,7 +383,7 @@ function visibleNeighbour(c,o){
   const n=Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay)));
   for(let k=1;k<n;k++){
     const x=Math.round(ax+(bx-ax)*k/n),y=Math.round(ay+(by-ay)*k/n),i=ix(x,y);
-    if(crCellFlags[world[i]]&2)return false;
+    if(P.crSoftFlora?crActorCellFlag(i)===2:!!(crCellFlags[world[i]]&2))return false;
   }
   return true;
 }

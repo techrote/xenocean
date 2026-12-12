@@ -710,5 +710,58 @@ habitat({
     build:old.build});
 }
 
+
+/* DUNCAN — a single authored exhibition. Native WATER is only a sparse
+ * circulating coolant stock; the luminous open plasma field is the medium.
+ * No synthetic fish overlay, no flooded optical region, no roof lip. */
+defineSub('duncan_charcoal',ROCK,[29,37,45],['rock','solid'],{grain:.055,mix:.97});
+defineSub('duncan_brass',ROCK,[155,121,72],['solid','structure'],{grain:.025,mix:.97});
+defineSub('duncan_steel',ROCK,[75,94,108],['solid','structure'],{grain:.04,mix:.96});
+habitat({
+ id:'living-duncans-barbershop',name:"Duncan's Barbershop Fishtank",seed:62120413,
+ variant:'Pearl cuttlefish · silver shoal · luminous coolant',
+ description:'A restrained, charcoal-and-brass exhibition reef. One pearl cuttlefish, three coral shrimp and six silver-blue shoalers move through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
+ mechanism:'Native plasma-driven coolant circulation, curated native animals and selective soft foliage traversal',
+ look:'Midnight reef',location:"Duncan's Barbershop · bespoke exhibition",
+ features:['living-world','bespoke-exhibit','plasma','soft-flora','schooling'],
+ notes:['Speculative digital aquarium; not real animal husbandry. The open plasma medium supports the exhibit species.','Soft foliage is passable only for creatures, not liquid or terrain. Protected and rigid geometry remains solid.','Recruitment, predation, lifecycle and drinking are off by default to retain the curated cast.'],
+ target:{actors:[10,10],populated:[.025,.20]},
+ params:{crCap:10,crSpawn:0,crOutbreakShare:0,crDrain:0,crHunt:0,crGraze:0,crPoll:0,crDrink:0,eraOn:0,crSoftFlora:1,crSpeed:.83,crRimLight:.88,
+  plasmaOn:1,plasmaTheme:1,pixelTheme:0,plasmaAmount:1.25,plasmaVoidWeight:.56,plasmaCoolantWeight:.82,plasmaEmittersWeight:.42,plasmaFoliageWeight:.03,plasmaHueShiftSpeed:.45,
+  gravityMode:0,gravSolid:.115,gravWater:.045,currentsOn:1,currentStrength:2.1,currentUpwell:0,currentCoolantWeight:.72,currentSeedWeight:.10,currentSedimentWeight:.04,
+  coolantEntrainment:.90,coolantMoveChance:.50,coolantTarget:.045,coolantTrickleOn:1,coolantRate:1.5,coolantEvapBand:.015,coolantEvapRate:.002,
+  rainPerTick:520,rainTicks:3,waterFX:0,growthMul:.28,detailOn:0,pbrOn:0},
+ substances:{WATER:'living_coolant',ROCK:'duncan_charcoal'},
+ spawn:{critters:{duncan_cuttlefish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
+ env:{flow:'legacy',light:{mode:'top',dir:[0,1],color:[222,239,247],intensity:.86},
+  sources:[source('nutrient',.21,.80,.022,120,'duncan-reef',.12),source('nutrient',.79,.80,.022,120,'duncan-reef',.12)],
+  living:{...living,wakes:false,sediment:false,lifecycle:false}},
+ build(c){
+  // A low, dark layered plinth, rather than a picture frame that catches rain.
+  const bed=c.curve(u=>.91-.045*Math.exp(-Math.pow((u-.15)/.13,2))-.033*Math.exp(-Math.pow((u-.84)/.15,2)),.007,5);
+  c.below(bed,ROCK,'duncan_charcoal');
+  c.band(u=>bed(u)-.022,bed,SOIL,'living_silt');
+  c.rect(0,.965,1,.975,ROCK,'duncan_brass',{protect:true});
+  c.rect(0,.978,1,1,ROCK,'duncan_charcoal',{protect:true});
+  c.ellipse(.10,.865,.08,.055,ROCK,'duncan_charcoal',{jag:.14});
+  c.ellipse(.21,.884,.058,.033,ROCK,'duncan_steel',{jag:.18});
+  c.ellipse(.83,.889,.10,.037,ROCK,'duncan_charcoal',{jag:.13});
+  c.ellipse(.92,.861,.058,.052,ROCK,'duncan_steel',{jag:.15});
+  const r=c.region({id:'duncan-reef',name:'Open coolant reef',kind:'aquatic-water',bbox:[0,.015,1,.96],policy:WET},{rect:[0,.015,1,.96],only:t=>t!==ROCK});
+  // Tropical asymmetry and taper. Only low foreground planting near the nave.
+  for(const [u,h,lean,v] of [[.055,.35,.025,1],[.105,.53,.025,0],[.18,.43,-.025,0],[.255,.21,.05,1],[.77,.24,-.035,1],[.86,.48,-.035,0],[.935,.39,-.025,0]])frond(c,u,h,lean,v);
+  for(const [u,h,lean]of [[.075,.25,.03],[.205,.32,.035],[.815,.29,-.035],[.955,.27,-.035]])ribbon(c,u,h,lean);
+  meadow(c,.31,.07,.045,5);meadow(c,.68,.07,.035,5);
+  filament(c,.13,null,.075);filament(c,.88,null,.085);
+  c.pool(0,1,{fraction:.04,within:r,region:r,minY:.02,maxY:.96,sub:'living_coolant'});
+  admit(c,[['duncan_cuttlefish',.48,.52],
+    ['duncan_coralshrimp',.30,.76],['duncan_coralshrimp',.54,.80],['duncan_coralshrimp',.73,.76],
+    ['duncan_silverfin',.36,.27],['duncan_silverfin',.43,.24],['duncan_silverfin',.50,.29],
+    ['duncan_silverfin',.57,.25],['duncan_silverfin',.64,.30],['duncan_silverfin',.70,.23]],r);
+  causticLight(c,48);
+  c.notice('Curated cast: one pearl cuttlefish, three coral shrimp, six silver-blue shoalers. Original coolant storms remain available.');
+ }
+});
+
 ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
 ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});

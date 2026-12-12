@@ -1052,6 +1052,7 @@ const PARAMS=[
   prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
+  prm('Critters','crSoftFlora','Pass through soft foliage',0,0,1,1,'Allow animals to traverse unprotected flexible foliage; mineral, structural and rigid biological barriers still block movement.'),
   prm('Critters','crRimLight','Sprite edge highlights',.42,0,1,.02,'Soften pale outer ink of reef companions; interior markings and eyes remain intact.'),
   prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
@@ -2371,6 +2372,20 @@ const crMaterials={SEED,STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,CACTUS,REED,
                    CRYSTAL,PETAL,POD,CORAL,TENDRIL,LILY,THORN};
 const crPlants=new Set(Object.values(crMaterials));
 const crOpen=t=>t===EMPTY||t===WATER;
+// Keep material openness separate from actor-only traversal. Never alter liquid,
+// growth, recruitment, or terrain support globally when the exhibit option is on.
+const crSoftTypes=new Set([STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,REED,PETAL,POD,TENDRIL,LILY]);
+const crPassMaterial=t=>crOpen(t)||!!P.crSoftFlora&&crSoftTypes.has(t);
+const crActorCellFlag=i=>i<0||i>=world.length||envProt[i]?2:crPassMaterial(world[i])?0:2;
+function crActorFootprintOpen(s,bx,by,burrow=false){
+  const x=bx-s.ox,y=by-s.oy;
+  if(x<0||y<0||x+s.w>W||y+s.h>H)return false;
+  for(let yy=y;yy<y+s.h;yy++)for(let xx=x;xx<x+s.w;xx++){
+    const i=ix(xx,yy),t=world[i];
+    if(envProt[i]||(!crPassMaterial(t)&&!(burrow&&(t===SOIL||t===SAND))))return false;
+  }
+  return true;
+}
 const crTau=2*Math.PI, crFadeSec=.75;
 const crActors=[], crSeen=new Set(), crEffects=[], CR_BITE_FLASH=[255,190,154];
 // Ecosystem eras: role weights are selection odds, not quotas.
@@ -2723,6 +2738,7 @@ function crFourFlags(i){
 function crRowFlags(x,y,w){
   if(x<0||x+w>W||y<0||y>=H)return 2;
   let i=ix(x,y);
+  if(P.crSoftFlora){for(let k=0;k<w;k++)if(crActorCellFlag(i+k))return 2;return 0;}
   if(w===1)return crCellFlags[world[i]];
   if(crViewedWorld!==world){
     crViewedWorld=world;
@@ -2794,11 +2810,11 @@ function crUpdateFace(c,wallFace){
 function crWallSurface(s,x,y){
   const {gx,gy}=gravAt(x,y);
   let cx=Math.round(x),cy=Math.round(y);
-  if(!inb(cx,cy)||!crOpen(world[ix(cx,cy)]))return null;
+  if(!inb(cx,cy)||(P.crSoftFlora?crActorCellFlag(ix(cx,cy))!==0:!crOpen(world[ix(cx,cy)])))return null;
   for(let k=0;k<Math.max(W,H);k++){
     const nx=cx+gx,ny=cy+gy;
     if(!inb(nx,ny))return null;
-    if(!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
+    if(P.crSoftFlora?crActorCellFlag(ix(nx,ny))!==0:!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
     cx=nx;cy=ny;
   }
   return null;
@@ -2892,12 +2908,13 @@ function crRecover(c,part=1){
 function crReefVisit(c,x,y,ground){
   const s=c.s,bx=Math.floor(x),by=Math.floor(y);
   if(bx<s.ox||bx>W-1-s.right||by<s.oy||by>H-1-s.bottom)return false;
-  if(!crOpen(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(!crPassMaterial(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(P.crSoftFlora&&!crActorFootprintOpen(s,bx,by,s.kind==='burrower'))return false;
   if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
   if(ground)return !crHardBox(s,bx,by);
   return s.tips.every(p=>{
     const i=crPixelIndex(s,bx,by,c.facing<0,p);
-    return i>=0&&!envProt[i]&&crOpen(world[i]);
+    return i>=0&&!envProt[i]&&crPassMaterial(world[i]);
   });
 }
 const CR_REEF_PLANT_PROBES=[[-8,0],[8,0],[0,7],[0,-7],[-6,6],[6,6]];
@@ -3094,6 +3111,10 @@ function crSteer(c,currentsActive){
     pace=.75+.25*Math.sin(t*2.3);sway=.35*Math.sin(t*1.7);
   }else if(s.motion==='hover'){
     pace=.50+.55*Math.max(0,Math.sin(t*3.8))**2;sway=.62*Math.sin(t*1.4);
+  }else if(s.motion==='cuttlehover'){
+    pace=.48+.36*Math.max(0,Math.sin(t*1.8))**2;sway=.25*Math.sin(t*.9);
+  }else if(s.motion==='shrimpjet'){
+    pace=.42+.8*Math.max(0,Math.sin(t*3.3))**4;sway=.34*Math.sin(t*1.8);
   }else if(s.motion==='finglide'){
     pace=.83+.25*Math.sin(t*1.8);sway=.26*Math.sin(t*1.1);
   }else if(s.motion==='tailwag'){
@@ -3445,7 +3466,7 @@ function crWalk(c,left,tip){
       // Only the entering column can present a new side obstacle.
       const edge=dir>0?bx+s.right:bx-s.ox;
       for(let r=foot;r>=ay-s.oy;r--){
-        const f=crCellFlags[world[ix(edge,r)]];
+        const f=P.crSoftFlora?crActorCellFlag(ix(edge,r)):crCellFlags[world[ix(edge,r)]];
         if(!f)continue;
         // Step up a low terrain lip. A taller hard face is a wall,
         // not a vine. A plant face can be ascended over many ticks.
@@ -3509,7 +3530,7 @@ function crMove(c){
       const i=crPixelIndex(s,nx,ny,left,tip);
       crTouch(c,i);
       const t=world[i];
-      if(!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
+      if(P.crSoftFlora?!crActorFootprintOpen(s,Math.floor(nx),Math.floor(ny),burrow):!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
         crDeflect(c,dx,dy,true,true);
         break;
       }
@@ -3724,6 +3745,10 @@ function crVisualIndex(c,p){
   }
   else if(s.motion==='hover'&&p.x<=3&&p.y>=6&&p.y<=7)y+=c.poseFin;
   else if(s.motion==='tailwag'&&p.x<=2)y+=c.poseFin;
+  else if(s.motion==='cuttlehover'){
+    if(p.x>s.w*.77)y+=((p.y&1)?1:-1)*c.poseFin;
+    else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
+  }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;

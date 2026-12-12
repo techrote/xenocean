@@ -36,7 +36,8 @@ try{
   const legacy=['enceladus-vents','europa-abyss','titan-kraken','trappist1e-terminator','lhs1140b-eyeball','toi270d-continuum','lua-facility','lua-crustdust','aquatic-luminous-abyss','aquatic-spectral-reef','aquatic-tidal-estuary','aquatic-plankton-weather','aquatic-submerged-facility','aquatic-vortex-garden','aquatic-critter-cove'];
   for(const id of legacy)assert.ok(report.boot.scenes.includes(id),'retained '+id);
   const ids=args.includes('--all')?report.boot.scenes:report.boot.scenes.filter(id=>id.startsWith('living-'));
-  assert.equal(report.boot.scenes.filter(id=>id.startsWith('living-')).length,9);
+  assert.equal(report.boot.scenes.filter(id=>id.startsWith('living-')).length,10);
+  assert.ok(report.boot.scenes.includes('living-duncans-barbershop'));
   if(!args.includes('--no-staging')){
     report.staging=[];
     // Yield between stage pairs: hundreds of full grids must not share one
@@ -73,6 +74,14 @@ try{
         dry:id==='living-regolith-colony'?E.modules.dry?.diag():null,devices:E.modules.devices?.list().map(d=>({id:d.id,type:d.type,state:d.state})),diag:E.diag()};
     },{id,width,height,ticks});
     row.pass=!!row.load.ok&&row.finite&&row.changedProtected===0&&row.badVelocity===0;
+    if(id==='living-duncans-barbershop'){
+      const expected={duncan_cuttlefish:1,duncan_coralshrimp:3,duncan_silverfin:6};
+      const counts={};for(const t of row.trajectories||[])counts[t.species]=(counts[t.species]||0)+1;
+      assert.deepEqual(counts,expected,'curated native cast persists');
+      assert.equal(row.initial,10);assert.equal(row.actors,10);
+      assert.ok(row.census[3]>0&&row.census[3]<width*height*.18,'sparse real coolant');
+      for(const id of Object.keys(expected))assert.ok(row.trajectories.some(t=>t.species===id&&Math.hypot(t.dx,t.dy)>1),id+' moves');
+    }
     rows.push(row);
     if(row.load.ok){
       const hide=await page.addStyleTag({content:'#xu-belt,#xu-deck,#xu-guide,#xu-toast,#xu-notice{visibility:hidden!important}'});
@@ -86,6 +95,19 @@ try{
     fs.writeFileSync(path.join(out,'scenes.json'),JSON.stringify(report,null,2)+'\n');
     console.log(JSON.stringify({id,pass:row.pass,actors:row.actors,initial:row.initial,stepMs:row.stepMs,writes:row.physics?.liquidWrites,errors:errors.length}));
   }
+  const bespoke=path.join(path.dirname(html),'xenocean-duncans-barbershop.html');
+  assert.ok(fs.existsSync(bespoke),'bespoke evaluator exists');
+  await page.goto(pathToFileURL(bespoke).href);
+  await page.waitForFunction(()=>globalThis.XO?.N>0);
+  report.duncan=await page.evaluate(()=>{
+    const E=XO.ENV,cast={};for(const c of XO.crActors)cast[c.s.id]=(cast[c.s.id]||0)+1;
+    const result=E.modules.exhibition.enter();XO.paused=true;XO.render();
+    return {scene:E.scene?.id,cast,soft:XO.P.crSoftFlora,exhibit:result.active,reducedFlash:E.features.reducedFlash,disco:E.features.disco};
+  });
+  report.duncan.sha256=createHash('sha256').update(fs.readFileSync(bespoke)).digest('hex');
+  assert.equal(report.duncan.scene,'living-duncans-barbershop');assert.deepEqual(report.duncan.cast,{duncan_cuttlefish:1,duncan_coralshrimp:3,duncan_silverfin:6});
+  assert.equal(report.duncan.soft,1);assert.equal(report.duncan.exhibit,true);assert.equal(report.duncan.reducedFlash,true);assert.equal(report.duncan.disco,false);
+  await page.waitForTimeout(100);await page.screenshot({path:path.join(out,'duncan-standalone-exhibition.png')});
   report.pass=rows.every(r=>r.pass)&&errors.length===0;
 }catch(e){report.failure=e.stack||String(e);report.pass=false;console.error(report.failure);}
 finally{

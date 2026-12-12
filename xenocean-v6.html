@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 d3fcacc98ed78b29e17310561346d3f2ba68133192210adaf35475fdd8c7dd84. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 1cd39e4c8f6f7ffd15c36309234ad46d0228f3794562471ebf86f1121104404c. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"d3fcacc98ed78b29e17310561346d3f2ba68133192210adaf35475fdd8c7dd84","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-plasma-grove","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"1cd39e4c8f6f7ffd15c36309234ad46d0228f3794562471ebf86f1121104404c","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -1054,6 +1054,7 @@ const PARAMS=[
   prm('Critters','crSpawn','Spawn rate',.05,0,1,.001,'Eras on: 60 × this value gives base attempts per simulated second, before era and boot multipliers. Eras off: chance per physics tick. Outbreak entries are independent.'),
   prm('Critters','crCap','Population cap',150,0,500,1,'Maximum entities, including fading critters.'),
   prm('Critters','crSpeed','Speed multiplier',1,0,12,.05,'Multiplier for self-propelled movement.'),
+  prm('Critters','crSoftFlora','Pass through soft foliage',0,0,1,1,'Allow animals to traverse unprotected flexible foliage; mineral, structural and rigid biological barriers still block movement.'),
   prm('Critters','crRimLight','Sprite edge highlights',.42,0,1,.02,'Soften pale outer ink of reef companions; interior markings and eyes remain intact.'),
   prm('Critters','crGraze','Grazing multiplier',.8,0,20,.05,'Scale grazing probability on contact.'),
   prm('Critters','crDrink','Drink rate',1,0,100,.05,'Multiplier for coolant drinking on sprite contact. Larger fish drink more; zero disables drinking.'),
@@ -2373,6 +2374,20 @@ const crMaterials={SEED,STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,CACTUS,REED,
                    CRYSTAL,PETAL,POD,CORAL,TENDRIL,LILY,THORN};
 const crPlants=new Set(Object.values(crMaterials));
 const crOpen=t=>t===EMPTY||t===WATER;
+// Keep material openness separate from actor-only traversal. Never alter liquid,
+// growth, recruitment, or terrain support globally when the exhibit option is on.
+const crSoftTypes=new Set([STEM,FROND,BLOOM,VINE,GLOW,FUNGUS,REED,PETAL,POD,TENDRIL,LILY]);
+const crPassMaterial=t=>crOpen(t)||!!P.crSoftFlora&&crSoftTypes.has(t);
+const crActorCellFlag=i=>i<0||i>=world.length||envProt[i]?2:crPassMaterial(world[i])?0:2;
+function crActorFootprintOpen(s,bx,by,burrow=false){
+  const x=bx-s.ox,y=by-s.oy;
+  if(x<0||y<0||x+s.w>W||y+s.h>H)return false;
+  for(let yy=y;yy<y+s.h;yy++)for(let xx=x;xx<x+s.w;xx++){
+    const i=ix(xx,yy),t=world[i];
+    if(envProt[i]||(!crPassMaterial(t)&&!(burrow&&(t===SOIL||t===SAND))))return false;
+  }
+  return true;
+}
 const crTau=2*Math.PI, crFadeSec=.75;
 const crActors=[], crSeen=new Set(), crEffects=[], CR_BITE_FLASH=[255,190,154];
 // Ecosystem eras: role weights are selection odds, not quotas.
@@ -2725,6 +2740,7 @@ function crFourFlags(i){
 function crRowFlags(x,y,w){
   if(x<0||x+w>W||y<0||y>=H)return 2;
   let i=ix(x,y);
+  if(P.crSoftFlora){for(let k=0;k<w;k++)if(crActorCellFlag(i+k))return 2;return 0;}
   if(w===1)return crCellFlags[world[i]];
   if(crViewedWorld!==world){
     crViewedWorld=world;
@@ -2796,11 +2812,11 @@ function crUpdateFace(c,wallFace){
 function crWallSurface(s,x,y){
   const {gx,gy}=gravAt(x,y);
   let cx=Math.round(x),cy=Math.round(y);
-  if(!inb(cx,cy)||!crOpen(world[ix(cx,cy)]))return null;
+  if(!inb(cx,cy)||(P.crSoftFlora?crActorCellFlag(ix(cx,cy))!==0:!crOpen(world[ix(cx,cy)])))return null;
   for(let k=0;k<Math.max(W,H);k++){
     const nx=cx+gx,ny=cy+gy;
     if(!inb(nx,ny))return null;
-    if(!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
+    if(P.crSoftFlora?crActorCellFlag(ix(nx,ny))!==0:!crOpen(world[ix(nx,ny)]))return {x:cx,y:cy};
     cx=nx;cy=ny;
   }
   return null;
@@ -2894,12 +2910,13 @@ function crRecover(c,part=1){
 function crReefVisit(c,x,y,ground){
   const s=c.s,bx=Math.floor(x),by=Math.floor(y);
   if(bx<s.ox||bx>W-1-s.right||by<s.oy||by>H-1-s.bottom)return false;
-  if(!crOpen(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(!crPassMaterial(world[ix(bx,by)])||envProt[ix(bx,by)])return false;
+  if(P.crSoftFlora&&!crActorFootprintOpen(s,bx,by,s.kind==='burrower'))return false;
   if(envEco?.reefVisit&&!envEco.reefVisit(c,bx,by))return false;
   if(ground)return !crHardBox(s,bx,by);
   return s.tips.every(p=>{
     const i=crPixelIndex(s,bx,by,c.facing<0,p);
-    return i>=0&&!envProt[i]&&crOpen(world[i]);
+    return i>=0&&!envProt[i]&&crPassMaterial(world[i]);
   });
 }
 const CR_REEF_PLANT_PROBES=[[-8,0],[8,0],[0,7],[0,-7],[-6,6],[6,6]];
@@ -3096,6 +3113,10 @@ function crSteer(c,currentsActive){
     pace=.75+.25*Math.sin(t*2.3);sway=.35*Math.sin(t*1.7);
   }else if(s.motion==='hover'){
     pace=.50+.55*Math.max(0,Math.sin(t*3.8))**2;sway=.62*Math.sin(t*1.4);
+  }else if(s.motion==='cuttlehover'){
+    pace=.48+.36*Math.max(0,Math.sin(t*1.8))**2;sway=.25*Math.sin(t*.9);
+  }else if(s.motion==='shrimpjet'){
+    pace=.42+.8*Math.max(0,Math.sin(t*3.3))**4;sway=.34*Math.sin(t*1.8);
   }else if(s.motion==='finglide'){
     pace=.83+.25*Math.sin(t*1.8);sway=.26*Math.sin(t*1.1);
   }else if(s.motion==='tailwag'){
@@ -3447,7 +3468,7 @@ function crWalk(c,left,tip){
       // Only the entering column can present a new side obstacle.
       const edge=dir>0?bx+s.right:bx-s.ox;
       for(let r=foot;r>=ay-s.oy;r--){
-        const f=crCellFlags[world[ix(edge,r)]];
+        const f=P.crSoftFlora?crActorCellFlag(ix(edge,r)):crCellFlags[world[ix(edge,r)]];
         if(!f)continue;
         // Step up a low terrain lip. A taller hard face is a wall,
         // not a vine. A plant face can be ascended over many ticks.
@@ -3511,7 +3532,7 @@ function crMove(c){
       const i=crPixelIndex(s,nx,ny,left,tip);
       crTouch(c,i);
       const t=world[i];
-      if(!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
+      if(P.crSoftFlora?!crActorFootprintOpen(s,Math.floor(nx),Math.floor(ny),burrow):!crOpen(t)&&!(burrow&&(t===SOIL||t===SAND))){
         crDeflect(c,dx,dy,true,true);
         break;
       }
@@ -3726,6 +3747,10 @@ function crVisualIndex(c,p){
   }
   else if(s.motion==='hover'&&p.x<=3&&p.y>=6&&p.y<=7)y+=c.poseFin;
   else if(s.motion==='tailwag'&&p.x<=2)y+=c.poseFin;
+  else if(s.motion==='cuttlehover'){
+    if(p.x>s.w*.77)y+=((p.y&1)?1:-1)*c.poseFin;
+    else if(p.x<s.w*.68&&(p.y===1||p.y===s.h-2))y+=p.y===1?-Math.max(0,c.poseFin):Math.max(0,c.poseFin);
+  }else if(s.motion==='shrimpjet'&&(p.x<3||p.x>s.w*.72))y+=c.poseFin;
   else if(s.motion==='finglide'&&p.x<=3)y+=c.poseFin;
   else if(s.motion==='starstep'&&p.y>=3&&p.y<=5&&(p.x<=2||p.x>=s.w-3))
     y+=(p.x<s.ox?1:-1)*c.poseFin;
@@ -15180,6 +15205,67 @@ const originals = [
   }
 ];
 
+
+/* Duncan exhibit: authored native sprites. They use the same actor engine as
+ * the Living Worlds species, but are adapted to the open coolant/plasma
+ * display rather than requiring a completely liquid-filled tank. */
+const exhibitSpecies=[
+ {
+  id:'duncan_cuttlefish',name:'Pearl cuttlefish',kind:'swimmer',motion:'cuttlehover',coolantDisplay:true,
+  sprite:[
+   '.........bbbbbbbbbb',
+   '.....bbbbdddddddddbbb',
+   '...bbdaadaadaadaadaaabb',
+   '..bdaeaadaadaadeadaaaab',
+   '.bdaaadaaeadaadaaaaabbb..b',
+   'bdaaadaadaadeadaaaabdcab.bbb',
+   'baeaadaadaadaadaaaabccaaaaabb',
+   'bdaaadaadeadaadaaabdaacaaaaab',
+   '.bdaadaadaadaadaaaabaaaa.bbb',
+   '..bdaaedaadaadaaaabb.ab..ab',
+   '...bbdaadaadaaddbb...a.b...b',
+   '.....bbdddddbbbb......b..b',
+   '.........bbbbbb'
+  ],palette:{a:'#c99d75',b:'#f2dbc0',c:'#252838',d:'#f1c59e',e:'#785c63'},
+  speed:.17,turnRate:.075,spawnWeight:0,maxCount:1,lifespanSec:86400,
+  schooling:0,currentFollow:.035,depth:[.25,.70],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'A pearl-and-copper mantle, gently rippling fins and long periods of hovering in the open nave.',
+  livingProfile:{role:'shelter',family:'cephalopod',social:.03,flow:.05,forage:'none',wake:'fin',impulse:.12,territory:.64,shelter:.12,curiosity:.68,rest:.52,depth:[.23,.70],period:22}
+ },{
+  id:'duncan_coralshrimp',name:'Coral shrimp',kind:'swimmer',motion:'shrimpjet',coolantDisplay:true,
+  sprite:[
+   '..........b.b',
+   '.........b.b',
+   '...bb..bbabb',
+   '.badabbdaacb',
+   'badaaaddaaaab',
+   '.baabbbbaabb',
+   '...b.b.b.b',
+   '....b.b.b'
+  ],palette:{a:'#e76b61',b:'#ffd0a1',c:'#392f46',d:'#b63756'},
+  speed:.21,turnRate:.16,spawnWeight:0,maxCount:4,lifespanSec:86400,
+  schooling:.18,currentFollow:.045,depth:[.58,.86],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Small warm coral-red scavengers with quick antenna-led excursions along the lower planting.',
+  livingProfile:{role:'scavenger',family:'shrimp',social:.18,flow:.05,forage:'nutrient',wake:'jet',impulse:.07,sediment:'none',territory:.32,shelter:.30,curiosity:.75,rest:.42,depth:[.58,.86],period:12}
+ },{
+  id:'duncan_silverfin',name:'Silver-blue shoaler',kind:'swimmer',motion:'tailwag',coolantDisplay:true,
+  sprite:[
+   'b....bbb',
+   'ab.bbdddbb',
+   'bbaadddacbb',
+   'abaeeaaadbb',
+   'b....bbb'
+  ],palette:{a:'#6c9bc7',b:'#cfeaf5',c:'#243755',d:'#f0f6ff',e:'#436b99'},
+  speed:.28,turnRate:.13,spawnWeight:0,maxCount:7,lifespanSec:86400,
+  schooling:.9,currentFollow:.045,depth:[.20,.62],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'A bright silver flank, deep blue shadow and a compact, coordinated shoal.',
+  livingProfile:{role:'school',family:'silverfin',social:1.25,flow:.04,forage:'none',wake:'tail',impulse:.055,territory:0,shelter:.08,curiosity:.43,rest:.18,depth:[.19,.60],period:10}
+ }
+];
+for(const s of exhibitSpecies){
+ const width=Math.max(...s.sprite.map(row=>row.length));s.sprite=s.sprite.map(row=>row.padEnd(width,'.'));
+}
+
 function compile(s) {
   const h=s.sprite.length,w=s.sprite[0].length,ox=w>>1,oy=h>>1;
   if(!s.sprite.every(row=>row.length===w))throw new Error('Nonrectangular living sprite: '+s.id);
@@ -15201,13 +15287,15 @@ function compile(s) {
     maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
     reefRoutine:null,reefModes:null,hunt:null,diet:new Set(s.eats),food,threats:new Set(s.fleesFrom)};
 }
-for(const species of originals){
+for(const species of [...originals,...exhibitSpecies]){
   if(crTypes.some(t=>t.id===species.id))continue;
   const t=compile(species);crTypes.push(t);
   crEraRoles.set(t,t.kind==='crawler'?'graze':t.kind==='drifter'?'drift':t.schooling>.4?'shoal':'other');
-  ENV.setSpeciesProfile(t.id,{aquatic:true,needsLiquid:true,dry:false,energy:t.id==='currentmender'?'chem':'any',temp:[.08,.9],kind:t.kind,substrate:t.kind==='crawler'?'surface':null,habitat:t.kind==='crawler'?'surface':'water'});
+  ENV.setSpeciesProfile(t.id,{aquatic:true,needsLiquid:!t.coolantDisplay,dry:false,energy:t.id==='currentmender'?'chem':'any',temp:[.08,.9],kind:t.kind,substrate:t.kind==='crawler'?'surface':null,habitat:t.kind==='crawler'?'surface':'water'});
 }
 ENV.register('livingSpecies',{ids:originals.map(s=>s.id),list:()=>originals.map(s=>({id:s.id,name:s.name,kind:s.kind,role:s.livingProfile.role,description:s.blurb}))});
+
+ENV.register('duncanSpecies',{ids:exhibitSpecies.map(s=>s.id),list:()=>exhibitSpecies.map(s=>({id:s.id,name:s.name,description:s.blurb}))});
 
 })();
 
@@ -15223,7 +15311,7 @@ const CAP = 72, CELL = 16, NAV_CAP = 128, NAV_TOTAL = 512;
 const clamp01 = v => clamp(v,0,1);
 const TAU = Math.PI*2;
 const MODE_PACE=Object.freeze({rest:.12,hover:.25,filter:.38,drift:.42,bask:.35,sift:.45,burrow:.72,inspect:.65,browse:.7,return:.8,feed:.82,school:1,rejoin:.92,ride:.8,patrol:1.1,circulate:.68,refuge:.75,shelter:.9,evade:1.35});
-const STROKE_RATE=Object.freeze({hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
+const STROKE_RATE=Object.freeze({cuttlehover:2.0,shrimpjet:3.3,hover:9,tailwag:6,finglide:3,puff:2.8,loach:5,whisker:4,ratglide:3,fluff:2,sharkglide:4,octopulse:3,starstep:2.1,serpentine:5.2,pulse:3,ray:2.2});
 const AVOID_TURNS=Float64Array.of(Math.PI/3,-Math.PI/3,Math.PI/2,-Math.PI/2,Math.PI);
 const profiles = new WeakMap();
 const roles = {
@@ -15279,7 +15367,9 @@ function profileFor(s) {
   const high=clamp(Number.isFinite(Number(band[1]))?Number(band[1]):s.depth?.[1]??.9,low,1);
   p.depth=Object.freeze([low,high]);
   p.dry=typeof explicit.dry==='boolean'?explicit.dry:s.kind==='burrower'||!!ENV.speciesProfiles.get(s.id)?.dry;
-  p.aquatic=!p.dry&&s.kind!=='burrower';
+  // Display-native synthetic species inhabit the plasma medium, not a water column.
+  // They remain non-dry animals; only wet-refuge preference is disabled.
+  p.aquatic=!p.dry&&s.kind!=='burrower'&&!s.coolantDisplay;
   p.social=clamp(Number(p.social)||0,0,1.5);p.flow=clamp(Number(p.flow)||0,-1,1);
   p.period=clamp(Number(p.period)||12,4,60);p.impulse=clamp(Number(p.impulse)||0,0,1);
   for(const key of ['territory','shelter','curiosity','rest'])p[key]=clamp(Number(p[key])||0,0,1);
@@ -15468,7 +15558,7 @@ function sample(c,l){
     }
   }else l.localFood=0;
 }
-function materialOpen(c,t){return crOpen(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
+function materialOpen(c,t){return crPassMaterial(t)||(profileFor(c.s).dry&&c.s.kind==='burrower'&&(t===SOIL||t===SAND));}
 // The native exact hard-box query rejects structural obstacles inside the
 // silhouette; centre/tips also reject protected cells and climbable growth.
 // Navigation can never grant the native movement code permission to cross.
@@ -15596,7 +15686,7 @@ function visibleNeighbour(c,o){
   const n=Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay)));
   for(let k=1;k<n;k++){
     const x=Math.round(ax+(bx-ax)*k/n),y=Math.round(ay+(by-ay)*k/n),i=ix(x,y);
-    if(crCellFlags[world[i]]&2)return false;
+    if(P.crSoftFlora?crActorCellFlag(i)===2:!!(crCellFlags[world[i]]&2))return false;
   }
   return true;
 }
@@ -17369,6 +17459,59 @@ habitat({
     spawn:old.spawn,env:{flow:'legacy',sources:[source('nutrient',.12,.77,.055,180,'cathedral',.13)],light:{mode:'top',dir:[0,1],color:[255,255,255],intensity:1},living:{...living,sediment:false}},
     build:old.build});
 }
+
+
+/* DUNCAN — a single authored exhibition. Native WATER is only a sparse
+ * circulating coolant stock; the luminous open plasma field is the medium.
+ * No synthetic fish overlay, no flooded optical region, no roof lip. */
+defineSub('duncan_charcoal',ROCK,[29,37,45],['rock','solid'],{grain:.055,mix:.97});
+defineSub('duncan_brass',ROCK,[155,121,72],['solid','structure'],{grain:.025,mix:.97});
+defineSub('duncan_steel',ROCK,[75,94,108],['solid','structure'],{grain:.04,mix:.96});
+habitat({
+ id:'living-duncans-barbershop',name:"Duncan's Barbershop Fishtank",seed:62120413,
+ variant:'Pearl cuttlefish · silver shoal · luminous coolant',
+ description:'A restrained, charcoal-and-brass exhibition reef. One pearl cuttlefish, three coral shrimp and six silver-blue shoalers move through soft tropical planting and the open plasma field. A small real coolant stock circulates, with the original storm controls retained.',
+ mechanism:'Native plasma-driven coolant circulation, curated native animals and selective soft foliage traversal',
+ look:'Midnight reef',location:"Duncan's Barbershop · bespoke exhibition",
+ features:['living-world','bespoke-exhibit','plasma','soft-flora','schooling'],
+ notes:['Speculative digital aquarium; not real animal husbandry. The open plasma medium supports the exhibit species.','Soft foliage is passable only for creatures, not liquid or terrain. Protected and rigid geometry remains solid.','Recruitment, predation, lifecycle and drinking are off by default to retain the curated cast.'],
+ target:{actors:[10,10],populated:[.025,.20]},
+ params:{crCap:10,crSpawn:0,crOutbreakShare:0,crDrain:0,crHunt:0,crGraze:0,crPoll:0,crDrink:0,eraOn:0,crSoftFlora:1,crSpeed:.83,crRimLight:.88,
+  plasmaOn:1,plasmaTheme:1,pixelTheme:0,plasmaAmount:1.25,plasmaVoidWeight:.56,plasmaCoolantWeight:.82,plasmaEmittersWeight:.42,plasmaFoliageWeight:.03,plasmaHueShiftSpeed:.45,
+  gravityMode:0,gravSolid:.115,gravWater:.045,currentsOn:1,currentStrength:2.1,currentUpwell:0,currentCoolantWeight:.72,currentSeedWeight:.10,currentSedimentWeight:.04,
+  coolantEntrainment:.90,coolantMoveChance:.50,coolantTarget:.045,coolantTrickleOn:1,coolantRate:1.5,coolantEvapBand:.015,coolantEvapRate:.002,
+  rainPerTick:520,rainTicks:3,waterFX:0,growthMul:.28,detailOn:0,pbrOn:0},
+ substances:{WATER:'living_coolant',ROCK:'duncan_charcoal'},
+ spawn:{critters:{duncan_cuttlefish:0,duncan_coralshrimp:0,duncan_silverfin:0},genomes:['neon fern','signal reed','Dragonfold kelp']},
+ env:{flow:'legacy',light:{mode:'top',dir:[0,1],color:[222,239,247],intensity:.86},
+  sources:[source('nutrient',.21,.80,.022,120,'duncan-reef',.12),source('nutrient',.79,.80,.022,120,'duncan-reef',.12)],
+  living:{...living,wakes:false,sediment:false,lifecycle:false}},
+ build(c){
+  // A low, dark layered plinth, rather than a picture frame that catches rain.
+  const bed=c.curve(u=>.91-.045*Math.exp(-Math.pow((u-.15)/.13,2))-.033*Math.exp(-Math.pow((u-.84)/.15,2)),.007,5);
+  c.below(bed,ROCK,'duncan_charcoal');
+  c.band(u=>bed(u)-.022,bed,SOIL,'living_silt');
+  c.rect(0,.965,1,.975,ROCK,'duncan_brass',{protect:true});
+  c.rect(0,.978,1,1,ROCK,'duncan_charcoal',{protect:true});
+  c.ellipse(.10,.865,.08,.055,ROCK,'duncan_charcoal',{jag:.14});
+  c.ellipse(.21,.884,.058,.033,ROCK,'duncan_steel',{jag:.18});
+  c.ellipse(.83,.889,.10,.037,ROCK,'duncan_charcoal',{jag:.13});
+  c.ellipse(.92,.861,.058,.052,ROCK,'duncan_steel',{jag:.15});
+  const r=c.region({id:'duncan-reef',name:'Open coolant reef',kind:'aquatic-water',bbox:[0,.015,1,.96],policy:WET},{rect:[0,.015,1,.96],only:t=>t!==ROCK});
+  // Tropical asymmetry and taper. Only low foreground planting near the nave.
+  for(const [u,h,lean,v] of [[.055,.35,.025,1],[.105,.53,.025,0],[.18,.43,-.025,0],[.255,.21,.05,1],[.77,.24,-.035,1],[.86,.48,-.035,0],[.935,.39,-.025,0]])frond(c,u,h,lean,v);
+  for(const [u,h,lean]of [[.075,.25,.03],[.205,.32,.035],[.815,.29,-.035],[.955,.27,-.035]])ribbon(c,u,h,lean);
+  meadow(c,.31,.07,.045,5);meadow(c,.68,.07,.035,5);
+  filament(c,.13,null,.075);filament(c,.88,null,.085);
+  c.pool(0,1,{fraction:.04,within:r,region:r,minY:.02,maxY:.96,sub:'living_coolant'});
+  admit(c,[['duncan_cuttlefish',.48,.52],
+    ['duncan_coralshrimp',.30,.76],['duncan_coralshrimp',.54,.80],['duncan_coralshrimp',.73,.76],
+    ['duncan_silverfin',.36,.27],['duncan_silverfin',.43,.24],['duncan_silverfin',.50,.29],
+    ['duncan_silverfin',.57,.25],['duncan_silverfin',.64,.30],['duncan_silverfin',.70,.23]],r);
+  causticLight(c,48);
+  c.notice('Curated cast: one pearl cuttlefish, three coral shrimp, six silver-blue shoalers. Original coolant storms remain available.');
+ }
+});
 
 ENV.on('sceneUnload',()=>{floraReceipt={scene:null,requested:0,accepted:0,roots:[]};});
 ENV.register('livingScenes',{ids:habitats.map(h=>h.id),list:()=>habitats.map(h=>({...h})),flagship:'living-kelp-cathedral',flora:()=>({...floraReceipt,roots:floraReceipt.roots.map(r=>({...r}))})});

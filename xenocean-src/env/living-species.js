@@ -87,6 +87,67 @@ const originals = [
   }
 ];
 
+
+/* Duncan exhibit: authored native sprites. They use the same actor engine as
+ * the Living Worlds species, but are adapted to the open coolant/plasma
+ * display rather than requiring a completely liquid-filled tank. */
+const exhibitSpecies=[
+ {
+  id:'duncan_cuttlefish',name:'Pearl cuttlefish',kind:'swimmer',motion:'cuttlehover',coolantDisplay:true,
+  sprite:[
+   '.........bbbbbbbbbb',
+   '.....bbbbdddddddddbbb',
+   '...bbdaadaadaadaadaaabb',
+   '..bdaeaadaadaadeadaaaab',
+   '.bdaaadaaeadaadaaaaabbb..b',
+   'bdaaadaadaadeadaaaabdcab.bbb',
+   'baeaadaadaadaadaaaabccaaaaabb',
+   'bdaaadaadeadaadaaabdaacaaaaab',
+   '.bdaadaadaadaadaaaabaaaa.bbb',
+   '..bdaaedaadaadaaaabb.ab..ab',
+   '...bbdaadaadaaddbb...a.b...b',
+   '.....bbdddddbbbb......b..b',
+   '.........bbbbbb'
+  ],palette:{a:'#c99d75',b:'#f2dbc0',c:'#252838',d:'#f1c59e',e:'#785c63'},
+  speed:.17,turnRate:.075,spawnWeight:0,maxCount:1,lifespanSec:86400,
+  schooling:0,currentFollow:.035,depth:[.25,.70],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'A pearl-and-copper mantle, gently rippling fins and long periods of hovering in the open nave.',
+  livingProfile:{role:'shelter',family:'cephalopod',social:.03,flow:.05,forage:'none',wake:'fin',impulse:.12,territory:.64,shelter:.12,curiosity:.68,rest:.52,depth:[.23,.70],period:22}
+ },{
+  id:'duncan_coralshrimp',name:'Coral shrimp',kind:'swimmer',motion:'shrimpjet',coolantDisplay:true,
+  sprite:[
+   '..........b.b',
+   '.........b.b',
+   '...bb..bbabb',
+   '.badabbdaacb',
+   'badaaaddaaaab',
+   '.baabbbbaabb',
+   '...b.b.b.b',
+   '....b.b.b'
+  ],palette:{a:'#e76b61',b:'#ffd0a1',c:'#392f46',d:'#b63756'},
+  speed:.21,turnRate:.16,spawnWeight:0,maxCount:4,lifespanSec:86400,
+  schooling:.18,currentFollow:.045,depth:[.58,.86],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'Small warm coral-red scavengers with quick antenna-led excursions along the lower planting.',
+  livingProfile:{role:'scavenger',family:'shrimp',social:.18,flow:.05,forage:'nutrient',wake:'jet',impulse:.07,sediment:'none',territory:.32,shelter:.30,curiosity:.75,rest:.42,depth:[.58,.86],period:12}
+ },{
+  id:'duncan_silverfin',name:'Silver-blue shoaler',kind:'swimmer',motion:'tailwag',coolantDisplay:true,
+  sprite:[
+   'b....bbb',
+   'ab.bbdddbb',
+   'bbaadddacbb',
+   'abaeeaaadbb',
+   'b....bbb'
+  ],palette:{a:'#6c9bc7',b:'#cfeaf5',c:'#243755',d:'#f0f6ff',e:'#436b99'},
+  speed:.28,turnRate:.13,spawnWeight:0,maxCount:7,lifespanSec:86400,
+  schooling:.9,currentFollow:.045,depth:[.20,.62],eats:[],fleesFrom:[],plantEffect:'none',effectRate:0,
+  blurb:'A bright silver flank, deep blue shadow and a compact, coordinated shoal.',
+  livingProfile:{role:'school',family:'silverfin',social:1.25,flow:.04,forage:'none',wake:'tail',impulse:.055,territory:0,shelter:.08,curiosity:.43,rest:.18,depth:[.19,.60],period:10}
+ }
+];
+for(const s of exhibitSpecies){
+ const width=Math.max(...s.sprite.map(row=>row.length));s.sprite=s.sprite.map(row=>row.padEnd(width,'.'));
+}
+
 function compile(s) {
   const h=s.sprite.length,w=s.sprite[0].length,ox=w>>1,oy=h>>1;
   if(!s.sprite.every(row=>row.length===w))throw new Error('Nonrectangular living sprite: '+s.id);
@@ -108,10 +169,12 @@ function compile(s) {
     maxCount:Math.max(1,Math.round(s.maxCount*CR_ABUNDANCE)),drinkPerSec:0,
     reefRoutine:null,reefModes:null,hunt:null,diet:new Set(s.eats),food,threats:new Set(s.fleesFrom)};
 }
-for(const species of originals){
+for(const species of [...originals,...exhibitSpecies]){
   if(crTypes.some(t=>t.id===species.id))continue;
   const t=compile(species);crTypes.push(t);
   crEraRoles.set(t,t.kind==='crawler'?'graze':t.kind==='drifter'?'drift':t.schooling>.4?'shoal':'other');
-  ENV.setSpeciesProfile(t.id,{aquatic:true,needsLiquid:true,dry:false,energy:t.id==='currentmender'?'chem':'any',temp:[.08,.9],kind:t.kind,substrate:t.kind==='crawler'?'surface':null,habitat:t.kind==='crawler'?'surface':'water'});
+  ENV.setSpeciesProfile(t.id,{aquatic:true,needsLiquid:!t.coolantDisplay,dry:false,energy:t.id==='currentmender'?'chem':'any',temp:[.08,.9],kind:t.kind,substrate:t.kind==='crawler'?'surface':null,habitat:t.kind==='crawler'?'surface':'water'});
 }
 ENV.register('livingSpecies',{ids:originals.map(s=>s.id),list:()=>originals.map(s=>({id:s.id,name:s.name,kind:s.kind,role:s.livingProfile.role,description:s.blurb}))});
+
+ENV.register('duncanSpecies',{ids:exhibitSpecies.map(s=>s.id),list:()=>exhibitSpecies.map(s=>({id:s.id,name:s.name,description:s.blurb}))});
