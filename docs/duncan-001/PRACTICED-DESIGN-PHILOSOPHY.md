@@ -22,6 +22,7 @@ The owner's final response to v20 was **"Ok that'll do."** Preserve that exact a
 8. **Resize, state continuity and presentation** — Preserve a living habitat rather than rebuild a rectangular toy.
 9. **Generic adoption and source reconciliation** — Ordered implementation plan, scope boundaries and risks.
 10. **Qualification and decision-making discipline** — Instrument actual outcomes, inspect the real product and avoid overcorrection.
+11. **Subsequent owner observation** — Dynamic resting sites, independent destinations, personal space and graded shrimp–shoal interaction.
 
 ## 1. Authority and provenance
 
@@ -290,3 +291,45 @@ Make small, accountable changes to individual axes; state what was preserved. Wh
 **Next implementer:** Read this issue before touching generic critter behavior. Open the exact v20 reference in a browser; use the observations and rejected endpoints above to calibrate design choices. Reconcile the accepted bespoke product first, then promptly backport the shared behavioral and physical primitives in reviewed, testable increments. Retain the evidence and explicitly report any deviations from these design principles.
 
 [Tracking issue](https://github.com/techrote/xenocean/issues/26)
+
+
+## 11. Subsequent owner observation — persistent intent must not become a scripted circuit (v21, 12 December 2026)
+
+### Explicit feedback and correction to the earlier design record
+
+After accepting v20 as a useful exhibit baseline, the owner noticed a significant remaining defect: shrimp had specific resting locations and specific paths between them. All three repeatedly followed one another around essentially the same course, often resting at the same coordinates and perfectly overlapping. A crayfish encounter disturbed the circuit temporarily, but the animals soon returned to it or briefly reversed its direction. The owner wants more intelligent selection of resting sites, e.g. the upper bounds of foliage; no destination selection that leads to overlapping another shrimp; and mild disturbance of silver shoalers by moving shrimp.
+
+Retain v20 as the frozen historical baseline; the owner's feedback is further refinement, not a contradiction of the earlier acceptance. The description of persistent travel stations in section 6 is **historical evidence, not a pattern to propagate**. A persistent individual destination is good; a shared ordered itinerary is not. The same anti-pattern should be investigated for cuttlefish (v20 still has its own fixed station sequence), and any generic role controllers using cycling normalized coordinates.
+
+### Root cause and inferred design rule
+
+Inspection of v20 confirms that all Duncan shrimp advance the same six-element array of normalized coordinates in order via `crDuncanVisit`. An initial phase offset only staggers the start of the same circuit. A time-limited escape changes the immediate target but does not create a new meaningful post-encounter choice. The route solver checks terrain but not other shrimp's space, and the system does not reserve rest destinations. This is a clear example of a superficially purposeful state machine becoming a railway: its individual modes and transitions may be valid while its long-term spatial behavior is conspicuously artificial.
+
+**Persistent goals, dynamically chosen in a changing world, are the desired abstraction. Persistent itineraries are not.** Avoid both extremes: per-tick random wandering and deterministic cycling through common destinations. Animals should choose a worthwhile, reachable next place from local habitat affordances, remember recent visits, respond to changing vegetation, nearby animals and material, commit to the journey while it remains useful, and settle naturally. Reusing a genuinely attractive site after a time is fine; exact shared circuits and overlapping occupants are not. Distinct individuals need not be artificially assigned exclusive territories, but should have a meaningful notion of personal space, site availability and recent experience.
+
+A resting location should be a consequence of the scene, not an invisible authored coordinate. In a vegetated aquarium, visible upper foliage surfaces are particularly valuable: resting animals look supported or sheltered, their departure has a recognizable starting point, and a growing/recovered habitat naturally changes the available resting sites. Treat foliage as a habitat affordance without making it a rigid fluid or locomotion obstacle. Open-water hovering remains a legitimate fallback when no appropriate free perch exists. Do not automatically manufacture vegetation or teleport an animal to a perch merely to satisfy a counter.
+
+### Reusable implementation approach
+
+- At activity transitions, sample a bounded set of actual candidate sites. Score them by suitable foliage/support, travel distance, nearby threats, space around current residents, recent visits, and other animals' active routes. Use small individual variation and retained short-term memory, not independent white-noise steering. Reserve a chosen destination for the duration of the journey; occupancy at a resting site is implicit in the resident's actual position. Reject overlapping body/appendage clearance envelopes, including other agents' reservations. Prefer independent travel paths, and yield/replan if a previously clear route becomes occupied.
+- Goal clearance is insufficient by itself: actual motion substeps must not allow two shrimp to cross through one another. Use conservative silhouette/footprint clearance and a bounded local detour or wait. In larger populations use spatial indexing rather than unbounded all-pairs queries. Distinguish different species' allowable visual overlaps from same-species personal-space rules; do not turn soft flora into collision geometry.
+- A predator escape is an encounter with a new outcome, not a temporary interruption of an otherwise fixed playlist. Select a safe destination that increases clearance, retain backward-escape facing and the encounter cooldown, then choose a fresh context-dependent rest/foraging destination rather than resume an authored loop.
+- Mild cross-species disturbance must be graded by actual relative proximity and movement. A moving shrimp can cause nearby small fish to gently yield and accelerate locally, even while the overall shoal continues its cruise/rest rhythm. A stationary shrimp should not continually alarm the school. Use local filtered influence with bounded magnitude and release, not a full-school panic, rigid exclusion halo, or artificial synchronized speed burst. Preserve stronger predator responses as a separate policy.
+- Test the actual spatial trajectories, not merely mode counts: destination history diversity, path recurrence, shared destinations, pairwise body overlap, completed journeys versus retries, whether arrivals are genuinely associated with available foliage, and speed/turn behavior. Inspect real-time movement over enough cycles to see repetition. A successful unit test of goal selection is not proof of actual arrival, just as a completed journey is not proof of visual non-overlap.
+
+### v21 local prototype and evidence
+
+A further standalone, `xenocean-duncans-barbershop-v21.html`, derives from the exact v20 archive. SHA-256 `36efe430cd68c0fc2d7c66a30160cd2b06db8364b0d3f537e4161178ed20cf28`; Git blob identity computed locally `17c5c5db3f74b6e138197e8925b571fdd784e68f` (not a claim that this blob has been uploaded). v21 is pending owner visual acceptance and source reconciliation; the existing v20 archive remains unchanged.
+
+The new native helpers `crDuncanShrimpGoal`, `crDuncanShrimpPerch`, `crDuncanShrimpSpace`, `crDuncanShrimpRay`, `crDuncanShrimpDepart`, `crDuncanShrimpRest` and `crDuncanShrimpDisturbance` replace the shrimp's fixed itinerary. Bounded candidate sampling reads the actual independent flora occupancy, checks native terrain, favors exposed local canopy, excludes occupied/reserved sites, penalizes repeated recent visits and another shrimp's active travel corridor, and allows a hovering fallback. The last five arrived sites are remembered. Routes account for other shrimp, actual movement substeps reject same-species footprint intersections, and a blocked or non-progressing journey can choose a fresh target. Resize remaps goal/history, revalidates destinations and corrects invalid overlapping shrimp placement. Moving shrimp contribute a filtered local repulsion and modest pace allowance to individual fish; shrimp are removed from the existing strong school alarm input, which remains available for larger animals.
+
+Actual deterministic Chromium browser stepping at 60 Hz, 60 simulated seconds each, with real scenes and full cast:
+| Grid | Completed shrimp journeys | Foliage-associated arrivals | Rest samples near foliage | Same-species AABB overlaps | Reserved destination overlaps | Fish-ticks with filtered shrimp-yield > 0.05 |
+|---|---:|---:|---:|---:|---:|---:|
+| 192×120 | 20 | 20 | 112/117 | 0 | 0 | 33,924 |
+| 384×240 | 22 | 22 | 117/122 | 0 | 0 | 5,984 |
+
+Across 21,600 pair-tick samples there were zero sampled shrimp AABB overlaps, zero sampled rapid (<0.5s) facing reversals and no sampled rigid terrain intersections. All 28 residents retained after four remaps per run, with no post-remap shrimp overlaps or runtime errors. Candidate selection is still heuristic rather than a complete ecological intelligence engine; attractive perches can legitimately be revisited, and some selected journeys were replanned or did not arrive before the observation ended. The smaller grid has more crowding and substantially more local fish-yield activity, so inspect amplitude and frequency visually rather than assuming a larger count is better. No long-duration visual acceptance, normal real-time hardware FPS or generalized scene qualification claimed. Do not equate AABB tests with exhaustive pixel-level verification or a guarantee that all future routes will complete.
+
+**Generic adoption priority:** include environment-dependent destination selection, occupancy/reservations, personal-space-aware travel, recent-site memory, post-encounter re-selection and graded cross-species local response in the P1 behavior programme. Preserve the distinction between purposeful state progression and a scripted spatial loop. Add negative controls using the old shared waypoint circuit, simultaneous requests for the same perch, an occupied route, blocked/cropped perches, and stationary versus moving nearby shrimp. This lesson materially refines sections 4, 6, 9 and 10.
+
