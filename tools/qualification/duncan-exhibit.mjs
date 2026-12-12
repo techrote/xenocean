@@ -15,7 +15,7 @@ const report={engine,sha256:createHash('sha256').update(fs.readFileSync(html)).d
 page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 await page.addInitScript(()=>{window.requestAnimationFrame=()=>0;let seed=71237;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
 try{
- await page.goto(pathToFileURL(html).href);await page.wait_forFunction(()=>globalThis.XO?.N>0);
+ await page.goto(pathToFileURL(html).href);await page.waitForFunction(()=>globalThis.XO?.N>0);
  assert.equal(await page.evaluate(()=>XO.ENV.scene?.id),'living-duncans-barbershop');
  for(const [w,h]of [[192,120],[384,240],[512,320]]){
   const boot=await page.evaluate(({w,h})=>{
