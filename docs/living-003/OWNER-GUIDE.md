@@ -1,4 +1,4 @@
-# Living Worlds v6 — owner guide for completion 003
+# Living Worlds v6 — owner guide for final delivery 005
 
 **Experimental / Draft / HOLD.** Open the downloaded `xenocean-v6.html` directly in your usual hardware-accelerated Firefox or Chromium. No server or network is required. Both retained PRs remain drafts; this guide does not imply production publication or physical GPU acceptance.
 
@@ -30,7 +30,11 @@ Regolith Burrow Colony contains finite ore, real spoil alcoves, supported tunnel
 
 Open ENV (or **All environment controls** from LIVING) and find **Worker body clearance** in the dry colony card. This makes falling loose grains respect actual worker bodies. It only applies to authored colonies; historical dry behaviour is retained. It can change hauling throughput. The dry status reports real successful delivery trips and finite mineral units, separately from excavation and spoil placement.
 
-The B6 development witnesses pass repeated delivery at three native grids and demonstrate late delivery in a ten-minute run with exact material, mineral and energy accounts. Guarded native granular-contact witnesses eliminate measured body penetration. Some workers can still become stranded or dormant, and finite disposal capacity remains a limitation. The selected qualification report is authoritative for the final default and outcome; a successful flat fixture alone is not general hauling acceptance.
+The selected B6 **Worker body clearance defaults ON**; OFF remains accessible in ENV. The matched 36,000-tick 384×240 witness delivered 1,744 finite mineral units over 26 trips with zero occupied-body cell-ticks (OFF: 1,424 over 32 trips, 623,978 occupied-body cell-ticks). Last ON delivery was at tick 22,158: late-haul stalling and finite disposal capacity remain limitations, not solved claims. Three fresh grid/seed cases passed zero body penetration and closed accounts. Rejected B7 experiments are not active. See the [engineering handoff](../living-004/A-ENGINEERING-HANDOFF.md).
+
+## Colonial Gardens and delivery identity
+
+The corrected Gardens has a protected real lower mineral terrace, two attached root requests and an ordinary native founder in the lower browsing region. Observe actual rooted growth and native grazing; the original 300-second donor witness recorded paid tissue cells in both Chromium and Firefox (Gardens 13/6, Kelp 11/8, OFF 0), not synthetic food. These are software witnesses, not guarantees for every seed or physical device. The final evaluator archive records its own source commit, tree and HTML checksum in SOURCE-COMMIT.txt, SOURCE-TREE.txt and SHA256SUMS.txt. Its gallery is freshly photographed by the native engine; the embedded catalogue thumbnails retain their historical capture provenance.
 
 ## Practical acceptance pass
 

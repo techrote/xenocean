@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 d95fd8e6040b0427c25b696198bf3978f66aad7d01495118e3a028bfc2111a56. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
+<!-- Generated Xenocean v6 / Living Worlds. Canonical source: techrote/xenocean, xenocean-src/build.mjs. Source digest SHA-256 213e8b97ad61b0bf18b40d85f8bc9800d888133992afb8c23a9909d98e59d600. Cumulative base f1c3b542775499356eef8b05ca7099a142b6c447. Experimental / Draft / HOLD. -->
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -214,7 +214,7 @@
 </div>
 <canvas id="waterOverlay" aria-hidden="true" hidden></canvas>
 <script>
-globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"d95fd8e6040b0427c25b696198bf3978f66aad7d01495118e3a028bfc2111a56","modules":27});
+globalThis.XO_PRODUCT=Object.freeze({"id":"xenocean-v6","title":"Xenocean v6 / Living Worlds","disposition":"Experimental / Draft / HOLD","defaultScene":"living-kelp-cathedral","description":"Original alien habitats, resource-driven organisms and bidirectional environmental physics. An offline pixel-art living-world laboratory.","cumulativeBase":"f1c3b542775499356eef8b05ca7099a142b6c447","behaviouralDonor":"78d78af8daa625df31346505294b35396b261b74","sourceDigest":"213e8b97ad61b0bf18b40d85f8bc9800d888133992afb8c23a9909d98e59d600","modules":27});
 (() => {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const EMPTY=0,SOIL=1,SAND=2,WATER=3,SEED=4,STEM=5,FROND=6,BLOOM=7,ROCK=8,VINE=9,GLOW=10,FUNGUS=11,CACTUS=12,REED=13,CRYSTAL=14,PETAL=15,POD=16,CORAL=17,TENDRIL=18,LILY=19,THORN=20;
@@ -10030,7 +10030,7 @@ const isMineral = s => s === SUB.seam || s === SUB.hidden || s === SUB.ore;
 // ---------- parameters (controls card) ----------
 const DP = {
   hardness: 1, compaction: 1, digRate: 1, payload: 1, support: 1, resource: 1, population: 1, disturbance: .35,
-  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1, bodyClearance:0, physicalGuides:1,
+  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1, bodyClearance:1, physicalGuides:1,
 };
 const DP_META = [
   ['hardness', 'Substrate hardness', .3, 3, .05], ['compaction', 'Compaction / cohesion', .3, 3, .05],
@@ -17292,6 +17292,10 @@ habitat({
         if(x%11===0)c.seed(x,y-1,c.genome('plasma moss'),35);
       }
     }
+    // A lower feeding terrace places genuinely growing edible plants within
+    // the Nibblebyte's native middle/deep browsing band. Keep an open approach
+    // above and around the physical ledge; no food or animal is moved at runtime.
+    c.ellipse(.72,.74,.065,.019,ROCK,'living_raft',{jag:.12,protect:true});
     surfaceTint(c,['living_raft'],'living_raft_edge',1);
     const r=wet(c,'gardens',[0,.055,1,.96],wetProfile([21,73,82],{surface:.055,haze:.055,atten:.26,count:54,nutrient:.62,kinds:[0,0,2,3]}));
     for(const [u,v]of rafts){
@@ -17308,14 +17312,15 @@ habitat({
     frond(c,.04,.23,0,1);ribbon(c,.96,.30,-.03);laceFan(c,.57,.10,.8);
     meadow(c,.22,.11,.045,10);meadow(c,.81,.09,.04,9);
     admit(c,[['mossballfish',.19,.17],['mossballfish',.47,.27],['mossballfish',.81,.15],['lanternbell',.30,.46],['lanternbell',.65,.40],['lanternbell',.84,.56],
-      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.78,.32]],r);
+      ['ribbonray',.30,.70],['ribbonray',.64,.71],['seahorse',.18,.55],['seahorse',.79,.48],['guppy',.41,.57],['guppy',.56,.53],['siltcomb',.46,.88,true],['mossmunch',.76,.63]],r);
     causticLight(c,68);
     livingRoots(c,[{u:.12,v:.18,range:.15,kind:'fan',height:.09},{u:.47,v:.28,range:.16,kind:'lumen',height:.10},
       {u:.85,v:.16,range:.15,kind:'seagrass',height:.07,maxCells:90},
       {u:.16,v:.27,range:.13,kind:'filament',height:.14,direction:[-.15,1]},
       {u:.50,v:.37,range:.13,kind:'filament',height:.16,direction:[.12,1]},
       {u:.82,v:.25,range:.13,kind:'lumen',height:.15,direction:[.1,1]},
-      {u:.10,kind:'kelp',height:.16},{u:.77,kind:'fan',height:.09}]);
+      {u:.10,kind:'kelp',height:.16},{u:.77,kind:'fan',height:.09},
+      {u:.70,v:.63,range:.14,kind:'kelp',height:.15},{u:.75,v:.63,range:.14,kind:'seagrass',height:.12,maxCells:90}]);
   }
 });
 

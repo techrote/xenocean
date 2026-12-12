@@ -66,7 +66,7 @@ const isMineral = s => s === SUB.seam || s === SUB.hidden || s === SUB.ore;
 // ---------- parameters (controls card) ----------
 const DP = {
   hardness: 1, compaction: 1, digRate: 1, payload: 1, support: 1, resource: 1, population: 1, disturbance: .35,
-  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1, bodyClearance:0, physicalGuides:1,
+  activation: 1, eject: 1, openBoundary: 0, life: 1, eraScale: 1, erasOn: 1, bodyClearance:1, physicalGuides:1,
 };
 const DP_META = [
   ['hardness', 'Substrate hardness', .3, 3, .05], ['compaction', 'Compaction / cohesion', .3, 3, .05],

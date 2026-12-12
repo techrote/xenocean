@@ -1,0 +1,100 @@
+--- a/xenocean-src/env/dry.js
++++ b/xenocean-src/env/dry.js
+@@ -550,7 +550,43 @@
+   d.guideAttempt=key;d.guideAfter=ENV.simTime+.5;d.guide=null;return null;
+ }
++// Experimental authored surface outlet: finite admitted cells, not virtual storage.
++function authoredOutletCell(c,col,x,y) {
++  const box=col.outlet?.bounds;if(!box)return -1;
++  const s=c.s,x0=x-s.ox,y0=y-s.oy,x1=x0+s.w-1,y1=y0+s.h-1,side=col.outlet.side;
++  for(let r=1;r<=6;r++)for(const yy of [y1-1,y1,y1+1,y0-1,y0,y]){
++    const xx=side<0?x0-r:x1+r;if(!inb(xx,yy)||!inBox(xx,yy,box)||actorOverlap(xx,yy))continue;
++    const i=ix(xx,yy);if(envRegion[i]!==col.region||envProt[i]||world[i]!==EMPTY)continue;
++    const steps=Math.max(1,Math.ceil(Math.max(Math.abs(xx-x),Math.abs(yy-y))));let clear=true;
++    for(let k=1;k<=steps;k++){
++      const px=Math.floor(x+(xx-x)*k/steps),py=Math.floor(y+(yy-y)*k/steps);
++      if(px>=x0&&px<=x1&&py>=y0&&py<=y1)continue;
++      if(!inb(px,py)){clear=false;break;}const q=ix(px,py);
++      if(envRegion[q]!==col.region||envProt[q]||world[q]!==EMPTY){clear=false;break;}
++    }
++    if(clear)return i;
++  }return -1;
++}
++function authoredOutletPose(c,col) {
++  const d=c.dr,entry=st.nodes[col.entrance],valid=(x,y)=>inb(x,y)&&envRegion[ix(x,y)]===col.region&&authoredOpen(c,x,y)&&authoredGripAt(c,x,y)&&segmentOpen(entry.x,entry.y,x+.5,y+.5,0)&&authoredOutletCell(c,col,x,y)>=0;
++  const cache=d.outletGuide;if(cache&&ENV.simTime<cache.until&&valid(cache.x,cache.y))return [cache.x+.5,cache.y+.5];
++  if(ENV.simTime<(d.outletAfter||0))return null;
++  if(st.guideTick!==ENV.tick){st.guideTick=ENV.tick;st.guideBudget=192;}
++  const gx=Math.floor(entry.x),gy=Math.floor(entry.y),xs=[0];for(let i=1;i<=10;i++)xs.push(i*col.outlet.side,-i*col.outlet.side);
++  for(let n=0;n<693;n++){
++    if(st.guideBudget<=0)return null;st.guideBudget--;st.stats.guideProbes++;
++    const p=d.outletCursor||0;d.outletCursor=(p+1)%693;
++    const dy=Math.floor(p/21),x=gx+xs[p%21],y=gy+(dy===0?0:Math.ceil(dy/2)*(dy%2?1:-1));if(!valid(x,y))continue;
++    d.outletGuide={x,y,until:ENV.simTime+1};d.outletCursor=0;return [x+.5,y+.5];
++  }
++  d.outletAfter=ENV.simTime+.25;return null;
++}
+ // advance one step toward (tx,ty). returns 1 moved, 0 digging, -1 blocked/stuck, -2 full, 2 arrived
+ function advance(c, tx, ty) {
+-  const d=c.dr;
++  const d=c.dr,col=colonyOf(c),terminalOutlet=d.authored&&d.mode==='unload'&&d.way.length===1&&col?.outlet;
++  if(terminalOutlet){
++    const x=Math.floor(c.x),y=Math.floor(c.y);
++    if(authoredGripAt(c,x,y)&&authoredOutletCell(c,col,x,y)>=0)return 2;
++    const p=authoredOutletPose(c,col);if(!p){d.stuck++;return -1;}tx=p[0];ty=p[1];
++  }
+   if(d.authored&&DP.physicalGuides&&d.way.length>1&&d.way[0]?.[2]>=0){const p=supportedAuthoredGuide(c,tx,ty);if(p){tx=p[0];ty=p[1];}}
+   const dx = tx - c.x, dy = ty - c.y, adx = Math.abs(dx), ady = Math.abs(dy);
+@@ -560,5 +596,5 @@
+   // remaining on real support. Requiring their centres to occupy a point in
+   // mid-air caused perpetual climb/fall cycles in otherwise open chambers.
+-  if(d.authored && d.way[0]?.[2]>=0){
++  if(d.authored && !terminalOutlet && d.way[0]?.[2]>=0){
+     const reach=colonyOf(c)?.gripReach||0;
+     if(adx<=c.s.ox+reach && ady<=c.s.oy+reach && segmentOpen(c.x,c.y,tx,ty,0))return 2;
+@@ -794,4 +830,12 @@
+ function ejectSpoil(c, col) {
+   const d = c.dr; if (!d.inv.length) return false;
++  if(d.authored&&col?.outlet){
++    let payload=-1;for(let k=d.inv.length-1;k>=0;k--)if(!itemR(d.inv[k])){payload=k;break;}
++    if(payload<0){planUnload(c,col);return 'go';}
++    const x=Math.floor(c.x),y=Math.floor(c.y),i=authoredGripAt(c,x,y)?authoredOutletCell(c,col,x,y):-1;
++    if(i<0){planUnload(c,col);return 'go';}
++    d.ej=(d.ej||0)+1;if(d.ej%3)return true;
++    depositItem(i,d.inv.splice(payload,1)[0],col.outlet.side*.10,.04);st.stats.ejected++;st.stats.surfaceSpoil=(st.stats.surfaceSpoil||0)+1;return d.inv.length>0;
++  }
+   const s = c.s, x0 = Math.floor(c.x) - s.ox, y0 = Math.floor(c.y) - s.oy;
+   // low-g ballistic ejection of real cells from the burrow mouth (vacuum: no wind)
+@@ -1773,4 +1817,5 @@
+       store:bound(item.store??opts.store,0,1000,36),bank:Math.round(bound(item.bank??opts.bank,0,32,4)),chambers:[home]});
+     col.authored=true;
++    const outlet=item.outlet,b=outlet?.bounds;if(Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&b[0]<=b[2]&&b[1]<=b[3]&&[1,-1].includes(outlet.side))col.outlet={side:outlet.side,bounds:[Math.max(0,Math.ceil(b[0])),Math.max(0,Math.ceil(b[1])),Math.min(W-1,Math.floor(b[2])),Math.min(H-1,Math.floor(b[3]))]};
+     col.gripReach=Math.round(bound(item.gripReach??opts.gripReach,0,2,2));
+     if(item.service){
+--- a/xenocean-src/env/scenes-living.js
++++ b/xenocean-src/env/scenes-living.js
+@@ -515,4 +515,14 @@
+     c.tunnel([[c.X(.24),c.Y(.65)],[c.X(.32),c.Y(.52)],[c.X(.37),c.Y(.40)]],entranceRadius,{region:r});
+     c.tunnel([[c.X(.68),c.Y(.66)],[c.X(.74),c.Y(.49)],[c.X(.78),c.Y(.37)]],entranceRadius,{region:r});
++    // Reclassify only existing unprotected empty air at each real surface mouth.
++    // A finite flank catches locally discharged material without filling the shaft.
++    const outlets=[[.37,-1],[.78,1]].map(([u,side])=>{
++      const x=c.X(u),reach=Math.max(12,Math.round(c.W*.058)),far=Math.max(7,Math.round(c.W*.017)),a=Math.max(1,Math.min(x+side*far,x+side*reach)),b=Math.min(c.W-2,Math.max(x+side*far,x+side*reach));
++      const lo=Math.max(c.Y(.28),Math.min(...Array.from({length:b-a+1},(_,k)=>c.Y(surface((a+k)/(c.W-1)))))-12),hi=Math.min(c.H-1,Math.max(...Array.from({length:b-a+1},(_,k)=>c.Y(surface((a+k)/(c.W-1)))))+2);
++      for(let yy=lo;yy<=hi;yy++)for(let xx=Math.max(1,x-reach-4);xx<=Math.min(c.W-2,x+reach+4);xx++){
++        const i=xx+yy*c.W;if(c.layers.world[i]===EMPTY&&!c.layers.prot[i])c.layers.region[i]=r;
++      }
++      return {side,bounds:[a,lo,b,hi]};
++    });
+     // The entrance routes are established colony infrastructure. Compact their
+     // actual material boundaries and reinforce the ceiling rather than relying
+@@ -569,7 +579,7 @@
+     const path=pts=>pts.map(([u,v])=>[c.X(u),c.Y(v)]);
+     const colonies=[
+-      {name:'Ochre colony',nest:[c.X(.24),c.Y(.65)],service:service[0],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
++      {name:'Ochre colony',outlet:outlets[0],nest:[c.X(.24),c.Y(.65)],service:service[0],paths:[path([[.14,.67],[.24,.65],[.36,.625]]),path([[.24,.65],[.32,.52],[.37,.40]])],
+         collector:[c.X(.37),c.Y(.40)],spoilSites:[{dock:[c.X(.178),c.Y(.682)],pit:[c.X(.125),c.Y(.725)],bounds:[Math.floor(c.W*.080),Math.floor(c.H*.670),Math.ceil(c.W*.170),Math.ceil(c.H*.780)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','grubzilla'],store:42,bank:3},
+-      {name:'Cobalt colony',nest:[c.X(.68),c.Y(.66)],service:service[1],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
++      {name:'Cobalt colony',outlet:outlets[1],nest:[c.X(.68),c.Y(.66)],service:service[1],paths:[path([[.58,.68],[.68,.66],[.80,.635]]),path([[.68,.66],[.74,.49],[.78,.37]])],
+         collector:[c.X(.78),c.Y(.37)],spoilSites:[{dock:[c.X(.618),c.Y(.692)],pit:[c.X(.565),c.Y(.735)],bounds:[Math.floor(c.W*.520),Math.floor(c.H*.680),Math.ceil(c.W*.610),Math.ceil(c.H*.790)]}],crew:['quasarmole','orbitgrub','dustmule','pillarpede','ionbadger'],store:42,bank:3}
+     ];
